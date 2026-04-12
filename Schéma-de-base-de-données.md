@@ -131,18 +131,19 @@ Ne pas modifier manuellement. Créées et maintenues par Better-Auth.
 
 ### `users`
 
-| Colonne          | Type          | Nullable | Description                               |
-| ---------------- | ------------- | -------- | ----------------------------------------- |
-| `id`               | `text`        | non      | PK — ID généré par Better Auth (pas UUID)         |
-| `name`             | `text`        | non      | Nom affiché                                       |
-| `email`            | `text`        | non      | Email unique (contact/récupération, pas login)    |
-| `email_verified`   | `boolean`     | non      | `false` par défaut                                |
-| `image`            | `text`        | **oui**  | URL avatar (non utilisé)                          |
-| `role`             | `text`        | non      | `user` \| `admin` — défaut `user`                 |
-| `username`         | `text`        | **oui**  | Identifiant de connexion unique (minuscules)      |
-| `display_username` | `text`        | **oui**  | Identifiant pour l'affichage                      |
-| `created_at`       | `timestamptz` | non      | —                                                 |
-| `updated_at`       | `timestamptz` | non      | —                                                 |
+| Colonne            | Type          | Nullable | Description                                    |
+| ------------------ | ------------- | -------- | ---------------------------------------------- |
+| `id`               | `text`        | non      | PK — ID généré par Better Auth (pas UUID)      |
+| `name`             | `text`        | non      | Nom affiché                                    |
+| `email`            | `text`        | non      | Email unique (contact/récupération, pas login) |
+| `email_verified`   | `boolean`     | non      | `false` par défaut                             |
+| `image`            | `text`        | **oui**  | URL avatar (non utilisé)                       |
+| `role`             | `text`        | non      | `user` \| `admin` — défaut `user`              |
+| `username`               | `text`      | **oui**  | Identifiant de connexion unique (minuscules)          |
+| `display_username`       | `text`      | **oui**  | Identifiant pour l'affichage                          |
+| `must_change_credentials`| `boolean`   | non      | `true` à la création par l'admin — flag premier login |
+| `created_at`             | `timestamptz`| non     | —                                                     |
+| `updated_at`             | `timestamptz`| non     | —                                                     |
 
 ### `sessions`
 

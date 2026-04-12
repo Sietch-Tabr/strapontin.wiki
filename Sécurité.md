@@ -2,15 +2,15 @@
 
 ## Données personnelles stockées
 
-| Donnée | Table | Pourquoi |
-|--------|-------|---------|
-| Email | `users` | Identifiant de connexion unique |
-| Nom affiché | `users` | Affiché dans l'interface |
-| Hash du mot de passe | `accounts.password` | Géré par Better-Auth (bcrypt) — jamais en clair |
-| IP + User-Agent | `sessions` | Stockés par Better-Auth pour la gestion des sessions |
-| Artistes suivis | `user_artistes` | Données de préférences culturelles |
-| Salles suivies | `user_salles` | Données de préférences culturelles |
-| Configuration | `user_config` | Départements, rayon, filtres |
+| Donnée               | Table               | Pourquoi                                             |
+| -------------------- | ------------------- | ---------------------------------------------------- |
+| Email                | `users`             | Identifiant de connexion unique                      |
+| Nom affiché          | `users`             | Affiché dans l'interface                             |
+| Hash du mot de passe | `accounts.password` | Géré par Better-Auth (bcrypt) — jamais en clair      |
+| IP + User-Agent      | `sessions`          | Stockés par Better-Auth pour la gestion des sessions |
+| Artistes suivis      | `user_artistes`     | Données de préférences culturelles                   |
+| Salles suivies       | `user_salles`       | Données de préférences culturelles                   |
+| Configuration        | `user_config`       | Départements, rayon, filtres                         |
 
 **Aucune donnée de paiement** n'est stockée. L'application redirige vers les sites de billetterie externes.
 
@@ -36,12 +36,12 @@ SvelteKit applique une protection CSRF native sur toutes les `form actions` : il
 
 ## Gestion des secrets
 
-| Secret | Stockage | À ne jamais faire |
-|--------|----------|-------------------|
-| Clés API (TM, Bandsintown, Resend) | `.env` sur le LXC | Committer dans git |
-| `BETTER_AUTH_SECRET` | `.env` sur le LXC | Committer dans git, logger |
-| `DATABASE_URL` | `.env` sur le LXC | Committer dans git, exposer dans les logs |
-| Clé SSH Woodpecker | Secret Woodpecker CI | Stocker dans le repo |
+| Secret                             | Stockage             | À ne jamais faire                         |
+| ---------------------------------- | -------------------- | ----------------------------------------- |
+| Clés API (TM, Bandsintown, Resend) | `.env` sur le LXC    | Committer dans git                        |
+| `BETTER_AUTH_SECRET`               | `.env` sur le LXC    | Committer dans git, logger                |
+| `DATABASE_URL`                     | `.env` sur le LXC    | Committer dans git, exposer dans les logs |
+| Clé SSH Woodpecker                 | Secret Woodpecker CI | Stocker dans le repo                      |
 
 Le fichier `.env` est dans `.gitignore`. Un `.env.example` versionné liste les variables sans valeurs.
 
@@ -61,13 +61,13 @@ Le fichier `.env` est dans `.gitignore`. Un `.env.example` versionné liste les 
 
 L'application tourne dans un LXC privé, derrière Nginx Proxy Manager, sur un réseau VLAN isolé. Elle n'est pas exposée directement sur internet — seul Nginx Proxy Manager l'est.
 
-| Vecteur | Mitigation |
-|---------|------------|
-| Accès non authentifié | Toutes les routes `/(app)/` protégées par le layout SvelteKit |
+| Vecteur                 | Mitigation                                                            |
+| ----------------------- | --------------------------------------------------------------------- |
+| Accès non authentifié   | Toutes les routes `/(app)/` protégées par le layout SvelteKit         |
 | Élévation de privilèges | Vérification `role === "admin"` côté serveur dans les routes `/admin` |
-| Injection SQL | Drizzle ORM — requêtes paramétrées, pas de SQL brut |
-| Exposition des secrets | `.env` hors git, secrets CI dans Woodpecker |
-| Accès SSH non autorisé | Clé dédiée Woodpecker, `authorized_keys` restreint sur le LXC |
+| Injection SQL           | Drizzle ORM — requêtes paramétrées, pas de SQL brut                   |
+| Exposition des secrets  | `.env` hors git, secrets CI dans Woodpecker                           |
+| Accès SSH non autorisé  | Clé dédiée Woodpecker, `authorized_keys` restreint sur le LXC         |
 
 ---
 
