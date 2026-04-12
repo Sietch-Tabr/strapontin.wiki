@@ -12,10 +12,10 @@ Les routes publiques (hors garde d'auth) sont `/login`, `/setup` et `/health`.
 | `/decouverte` | **Découverte** — tous les concerts en base. Chips département, catégories, genres, tri. Filtres mois, budget. Bannière si dept hors prefs (timestamp Redis + actions Actualiser / Ajouter aux prefs).   |
 | `/artistes`   | Recherche MusicBrainz + DB → suggestions avec nom canonique → suivre / supprimer. Déclenche `fetch:artiste` immédiatement à l'ajout.                                                                    |
 | `/salles`     | Recherche DB (ILIKE) + Ticketmaster Venues → suggestions → suivre / supprimer + saisie libre. Déclenche `fetch:salle` si `tmVenueId` présent.                                                           |
-| `/parametres` | Préférences (`user_config` : depts, rayon, filtreDisponibles), thème, nom + mot de passe. Export JSON. Import JSON (fusionner / écraser).                                                               |
-| `/admin`      | Création de comptes (mot de passe temporaire généré) + liste + suppression. Quota API Ticketmaster. Réservé `role=admin`.                                                                               |
-| `/setup`      | Création du premier compte admin. Accessible uniquement si 0 users en base — redirige vers `/login` sinon.                                                                                              |
-| `/login`      | Authentification email / password.                                                                                                                                                                      |
+| `/parametres` | Préférences (`user_config` : depts, rayon, filtreDisponibles), thème, nom, identifiant, mot de passe. Export JSON. Import JSON (fusionner / écraser).                                                   |
+| `/admin`      | Création de comptes (nom + identifiant + email + mot de passe temporaire généré) + liste (`@username`) + suppression. Quota API Ticketmaster. Réservé `role=admin`.                                     |
+| `/setup`      | Création du premier compte admin (nom, identifiant, email, mot de passe). Accessible uniquement si 0 users en base — redirige vers `/login` sinon.                                                      |
+| `/login`      | Authentification par identifiant (username) / password — insensible à la casse.                                                                                                                         |
 | `/health`     | `GET` — vérifie la DB (`SELECT 1`). Retourne `{"status":"ok"}` (200) ou 503. Hors garde d'auth.                                                                                                         |
 
 ## API routes
