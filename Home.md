@@ -1,24 +1,44 @@
 # Strapontin
 
-Strapontin est une application web personnelle pour suivre les concerts, spectacles et événements culturels en France.
-
-Elle agrège les données de plusieurs sources (Ticketmaster, Bandsintown, Eventim) et les présente dans une interface unifiée, filtrée selon les artistes et salles que tu suis.
-
-## Accès
+Application web personnelle pour suivre les concerts, spectacles et événements culturels en France. Agrège Ticketmaster, Bandsintown et Eventim dans une interface unifiée, filtrée selon les artistes et salles que tu suis.
 
 - **Production** : https://strapontin.kwaite.fr
-- **Invite-only** : l'accès se fait via invitation (pas d'inscription publique)
+- **Accès** : invite-only (pas d'inscription publique)
 
-## Pages du wiki
+---
 
-- [[Architecture]] — monorepo, flux de données, jobs BullMQ, clés Redis
-- [[Développement-local]] — prérequis, variables d'environnement, commandes dev
-- [[Sources-de-données]] — Ticketmaster, Bandsintown, Eventim, dédoublonnage
-- [[Schéma-de-base-de-données]] — tables, rôles, migrations Drizzle
-- [[Authentification]] — modèle invite-only, rôles, flux de création de compte
-- [[Déploiement]] — infrastructure LXC, pipeline Woodpecker, update.sh
-- [[Exploitation]] — backups, health check, logs, quota API
-- [[Roadmap]] — fonctionnalités implémentées, phases 2 et 3, points ouverts
-- [[Routes]] — toutes les routes applicatives, affichage tournées, densité
-- [[Préférences-export-import]] — format JSON, modes fusionner/écraser, seed-artistes.ts
-- [[Design-et-navigation]] — design system, thème clair/sombre, navigation desktop/mobile
+## Fonctionnel
+
+| Page | Contenu |
+|------|---------|
+| [[Glossaire]] | Termes du projet : match, tournée, normalisation, salle libre… |
+| [[Spécifications]] | Cas d'utilisation, règles métier, contraintes non-fonctionnelles |
+| [[Manuel-utilisateur]] | Guide d'utilisation : artistes, salles, concerts, préférences, admin |
+| [[Préférences-export-import]] | Format JSON, modes fusionner/écraser, seed-artistes.ts |
+| [[Roadmap]] | Fonctionnalités implémentées, phases 2 et 3, points ouverts |
+
+## Technique
+
+| Page | Contenu |
+|------|---------|
+| [[Architecture]] | Monorepo, flux de données, jobs BullMQ, clés Redis, interface sources |
+| [[Routes]] | Toutes les routes applicatives, affichage tournées, densité |
+| [[Sources-de-données]] | Ticketmaster, Bandsintown, Eventim, dédoublonnage inter-sources |
+| [[Schéma-de-base-de-données]] | Tables Better Auth et applicatives, migrations Drizzle |
+| [[Authentification]] | Modèle invite-only, rôles, flux premier compte et création admin |
+| [[Design-et-navigation]] | Design system, thème clair/sombre, sidebar desktop, bottom nav mobile |
+
+## Opérations
+
+| Page | Contenu |
+|------|---------|
+| [[Déploiement]] | Infrastructure LXC, pipeline Woodpecker, update.sh, config CI/CD |
+| [[Exploitation]] | Backups, health check, logs pino, quota TM, services systemd |
+| [[Développement-local]] | Prérequis, variables d'environnement, commandes dev, migrations |
+
+## Décisions et historique
+
+| Page | Contenu |
+|------|---------|
+| [[ADR]] | Décisions d'architecture : SvelteKit, BullMQ, PostgreSQL, monorepo… |
+| [[Limitations]] | Comportements connus par conception : quota TM, dédoublonnage, worker, auth |

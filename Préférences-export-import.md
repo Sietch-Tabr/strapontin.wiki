@@ -6,12 +6,8 @@
 {
   "version": 1,
   "exportedAt": "2026-01-15T10:30:00.000Z",
-  "artistes": [
-    { "nom": "Radiohead", "nomNormalise": "radiohead" }
-  ],
-  "salles": [
-    { "nom": "Salle Pleyel", "tmVenueId": "KovZpZAEAJeA" }
-  ],
+  "artistes": [{ "nom": "Radiohead", "nomNormalise": "radiohead" }],
+  "salles": [{ "nom": "Salle Pleyel", "tmVenueId": "KovZpZAEAJeA" }],
   "config": {
     "departements": ["75", "92", "93", "94"],
     "rayon": 50,
@@ -54,6 +50,7 @@ Toutes les opérations DB s'exécutent dans une transaction unique → rollback 
 ### Fetches déclenchés post-import
 
 Après un import réussi :
+
 - `fetch:artistes:batch` — mise à jour de tous les artistes importés
 - `fetch:salle` — déclenché pour chaque salle avec `tmVenueId`
 - `fetch:region` — déclenché pour chaque département nouvellement ajouté
