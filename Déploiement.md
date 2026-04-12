@@ -2,13 +2,13 @@
 
 ## Infrastructure
 
-| Élément | Valeur |
-|---------|--------|
-| LXC | VMID 113, `strapontin`, Debian 13 |
-| IP | `192.168.20.79` (VLAN 20) |
-| Ressources | 2 vCPU, 2 Go RAM, 20 Go disque |
-| Services | `postgresql` (18), `redis` (8), `strapontin-web`, `strapontin-worker` |
-| Reverse proxy | Nginx Proxy Manager → `strapontin.kwaite.fr` → `192.168.20.79:3000` |
+| Élément       | Valeur                                                                |
+| ------------- | --------------------------------------------------------------------- |
+| LXC           | VMID 113, `strapontin`, Debian 13                                     |
+| IP            | `192.168.20.79` (VLAN 20)                                             |
+| Ressources    | 2 vCPU, 2 Go RAM, 20 Go disque                                        |
+| Services      | `postgresql` (18), `redis` (8), `strapontin-web`, `strapontin-worker` |
+| Reverse proxy | Nginx Proxy Manager → `strapontin.kwaite.fr` → `192.168.20.79:3000`   |
 
 ## Pipeline Woodpecker
 

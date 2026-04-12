@@ -2,14 +2,14 @@
 
 ## Tableau des sources
 
-| Source | Méthode | Statut |
-|--------|---------|--------|
-| Ticketmaster Discovery v2 | API officielle (clé `.env`) | Actif — Core |
-| Bandsintown | API gratuite (app_id `.env`) | Actif — Core |
-| Eventim France | API publique reverse-engineered | Actif — Core |
-| Shotgun.live | Playwright + API interne JSON | Phase 2 |
-| Dice.fm | Scraping Playwright | Phase 3 |
-| Fnac Spectacles | — | Abandonné (Cloudflare JS challenge, timeout même Playwright) |
+| Source                    | Méthode                         | Statut                                                       |
+| ------------------------- | ------------------------------- | ------------------------------------------------------------ |
+| Ticketmaster Discovery v2 | API officielle (clé `.env`)     | Actif — Core                                                 |
+| Bandsintown               | API gratuite (app_id `.env`)    | Actif — Core                                                 |
+| Eventim France            | API publique reverse-engineered | Actif — Core                                                 |
+| Shotgun.live              | Playwright + API interne JSON   | Phase 2                                                      |
+| Dice.fm                   | Scraping Playwright             | Phase 3                                                      |
+| Fnac Spectacles           | —                               | Abandonné (Cloudflare JS challenge, timeout même Playwright) |
 
 ## Ticketmaster Discovery v2
 
@@ -37,13 +37,17 @@
 Les concerts issus de sources différentes sont fusionnés en deux passes :
 
 ### Passe 1 — exacte
+
 Clé : `(artiste_normalisé, date, ville_normalisée)`
 
 ### Passe 2 — fuzzy
+
 Clé : `(date, ville_normalisée)` avec similarité artiste ≥ 0.85 (SequenceMatcher)
 
 ### Fallback salle
+
 Index secondaire sur `(date, salle_normalisée)` pour les cas où TM et Eventim donnent des villes différentes (ex. Stade de France, Arkea Arena, LDLC Arena).
 
 ### Normalisation
+
 `_normaliser_ville()` supprime les accents et normalise les tirets avant comparaison.

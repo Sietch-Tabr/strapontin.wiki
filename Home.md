@@ -19,3 +19,6 @@ Elle agrège les données de plusieurs sources (Ticketmaster, Bandsintown, Event
 - [[Déploiement]] — infrastructure LXC, pipeline Woodpecker, update.sh
 - [[Exploitation]] — backups, health check, logs, quota API
 - [[Roadmap]] — fonctionnalités implémentées, phases 2 et 3, points ouverts
+- [[Routes]] — toutes les routes applicatives, affichage tournées, densité
+- [[Préférences-export-import]] — format JSON, modes fusionner/écraser, seed-artistes.ts
+- [[Design-et-navigation]] — design system, thème clair/sombre, navigation desktop/mobile

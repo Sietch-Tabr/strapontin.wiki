@@ -23,15 +23,15 @@ Copier `.env.example` en `.env.local` (prioritaire sur `.env`) et renseigner les
 cp .env.example .env.local
 ```
 
-| Variable | Description |
-|----------|-------------|
-| `TICKETMASTER_API_KEY` | Clé API Ticketmaster Discovery v2 |
-| `BANDSINTOWN_APP_ID` | Identifiant app Bandsintown |
-| `DATABASE_URL` | `postgresql://strapontin:password@localhost:5432/strapontin` |
-| `REDIS_URL` | `redis://localhost:6379` |
-| `BETTER_AUTH_SECRET` | Secret aléatoire pour Better-Auth |
-| `RESEND_API_KEY` | Clé API Resend (notifications email) |
-| `PUBLIC_BASE_URL` | `http://localhost:3000` en dev |
+| Variable               | Description                                                  |
+| ---------------------- | ------------------------------------------------------------ |
+| `TICKETMASTER_API_KEY` | Clé API Ticketmaster Discovery v2                            |
+| `BANDSINTOWN_APP_ID`   | Identifiant app Bandsintown                                  |
+| `DATABASE_URL`         | `postgresql://strapontin:password@localhost:5432/strapontin` |
+| `REDIS_URL`            | `redis://localhost:6379`                                     |
+| `BETTER_AUTH_SECRET`   | Secret aléatoire pour Better-Auth                            |
+| `RESEND_API_KEY`       | Clé API Resend (notifications email)                         |
+| `PUBLIC_BASE_URL`      | `http://localhost:3000` en dev                               |
 
 ## Lancer le dev server
 

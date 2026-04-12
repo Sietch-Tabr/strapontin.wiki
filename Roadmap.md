@@ -3,18 +3,21 @@
 ## Fonctionnalités implémentées
 
 ### Sources de données
+
 - Ticketmaster Discovery v2 (artiste + région + salle)
 - Bandsintown (artiste)
 - Eventim France (artiste + région)
 - Dédoublonnage inter-sources (passe exacte + fuzzy)
 
 ### Gestion du catalogue
+
 - Suivi d'artistes (recherche MusicBrainz + DB)
 - Suivi de salles (recherche Ticketmaster + saisie libre)
 - Fetch automatique au suivi + cron toutes les 2h
 - Purge quotidienne des concerts passés (> 7 jours)
 
 ### Interface
+
 - `/` — Accueil, concerts des artistes suivis, regroupement en tournées
 - `/spectacles` — Mes concerts (artistes + salles suivis), filtres multiples
 - `/decouverte` — Tous les concerts en base, filtres par département
@@ -27,6 +30,7 @@
 - Notifications SSE fin de fetch région sur `/decouverte`
 
 ### Infrastructure
+
 - Monorepo pnpm workspaces
 - Pipeline Woodpecker CI/CD (push main → deploy LXC)
 - Backups automatiques quotidiens (pg_dump + NAS)
@@ -34,21 +38,21 @@
 
 ## Phase 2
 
-| Fonctionnalité | Notes |
-|---------------|-------|
-| Notifications email | Resend — colonne `notificationsEmail` déjà en DB, rien envoyé côté worker |
-| Shotgun.live | Playwright + API interne JSON (Vercel bot protection contournée via session browser) |
+| Fonctionnalité      | Notes                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------ |
+| Notifications email | Resend — colonne `notificationsEmail` déjà en DB, rien envoyé côté worker            |
+| Shotgun.live        | Playwright + API interne JSON (Vercel bot protection contournée via session browser) |
 
 ## Phase 3
 
-| Fonctionnalité | Notes |
-|---------------|-------|
-| Dice.fm | Scraping Playwright |
+| Fonctionnalité | Notes               |
+| -------------- | ------------------- |
+| Dice.fm        | Scraping Playwright |
 
 ## Abandonné
 
-| Source | Raison |
-|--------|--------|
+| Source          | Raison                                                |
+| --------------- | ----------------------------------------------------- |
 | Fnac Spectacles | Cloudflare JS challenge, timeout même avec Playwright |
 
 ## Points ouverts
