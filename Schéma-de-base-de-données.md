@@ -1,41 +1,176 @@
 # Schéma de base de données
 
-Les migrations sont dans `packages/core/migrations/`, générées par Drizzle ORM.
+Schéma défini dans `packages/core/src/schema.ts` via Drizzle ORM.
+Migrations dans `packages/core/migrations/`.
 
 ```bash
-# Générer une migration après modification du schéma Drizzle
+# Générer une migration après modification du schéma
 pnpm --filter @strapontin/core db:generate
 
-# Appliquer les migrations
+# Appliquer les migrations en attente
 pnpm --filter @strapontin/core db:migrate
 ```
 
-## Tables Better Auth (gérées par la lib)
-
-Ces tables sont créées et maintenues automatiquement par Better-Auth. Ne pas les modifier manuellement.
-
-| Table           | Rôle                                                                     |
-| --------------- | ------------------------------------------------------------------------ |
-| `users`         | Utilisateurs — colonnes Better Auth + colonne `role` (`user` \| `admin`) |
-| `sessions`      | Sessions actives                                                         |
-| `accounts`      | Comptes d'auth (stocke le hash du mot de passe côté credential)          |
-| `verifications` | Tokens de vérification email / reset password                            |
-
-`users.id` est de type `text` (Better Auth génère ses propres IDs, pas UUID).
+---
 
 ## Tables applicatives
 
-| Table           | Rôle                                                                                         |
-| --------------- | -------------------------------------------------------------------------------------------- |
-| `concerts`      | Source de vérité concerts — `classification` (music/theatre) + `genre` (Rock/Pop…) depuis TM |
-| `user_artistes` | Artistes suivis par user                                                                     |
-| `user_salles`   | Salles suivies par user — `tmVenueId` (ID Ticketmaster, nullable)                            |
-| `user_config`   | Préférences par user (départements, rayon, filtres…)                                         |
-| `user_matches`  | Index concerts ↔ users — calculé par le worker après chaque fetch                            |
-| `fetch_jobs`    | Historique et planning des jobs BullMQ                                                       |
+### `concerts`
 
-## Notes importantes
+Source de vérité pour tous les concerts, toutes sources confondues et dédoublonnés.
 
-- **`user_matches`** est un index calculé, pas une source de vérité. Il est entièrement recalculé par le job `recalculer:matches` après chaque fetch. Ne pas y écrire manuellement.
-- **`user_salles.tmVenueId`** est nullable : une salle peut être saisie librement sans ID Ticketmaster. Seules les salles avec `tmVenueId` déclenchent un `fetch:salle`.
-- Les concerts passés depuis plus de 7 jours sont purgés quotidiennement par le job `purger:concerts`.
+| Colonne | Type | Nullable | Description |
+|---------|------|----------|-------------|
+| `id` | `uuid` | non | Clé primaire, générée aléatoirement |
+| `artiste` | `text` | non | Nom d'artiste tel que fourni par la source |
+| `artiste_norm` | `text` | non | Nom normalisé (minuscules, sans accents) — clé de dédoublonnage |
+| `date` | `date` | non | Date du concert |
+| `heure` | `time` | **oui** | Heure de début (non fournie par toutes les sources) |
+| `salle` | `text` | non | Nom de la salle tel que fourni par la source |
+| `salle_norm` | `text` | non | Nom de salle normalisé — clé de dédoublonnage |
+| `ville` | `text` | **oui** | Ville |
+| `dept` | `varchar(3)` | **oui** | Code département (ex. `"75"`, `"2A"`) |
+| `prix_min` | `numeric(8,2)` | **oui** | Prix minimum en euros |
+| `prix_max` | `numeric(8,2)` | **oui** | Prix maximum en euros |
+| `url` | `text` | **oui** | Lien de billetterie |
+| `source` | `text` | non | Source d'origine (`ticketmaster`, `bandsintown`, `eventim`) |
+| `classification` | `text` | **oui** | `music` \| `theatre` \| `opera` \| `musical` (depuis TM) |
+| `genre` | `text` | **oui** | `Rock` \| `Pop` \| `Jazz` \| … (depuis TM) |
+| `disponible` | `boolean` | non | `true` par défaut — `false` si billets épuisés |
+| `first_seen` | `timestamptz` | non | Date de première insertion en base |
+| `updated_at` | `timestamptz` | non | Date de dernière mise à jour |
+
+**Contrainte unique** : `(artiste_norm, date, salle_norm)` — empêche les doublons inter-sources.
+
+**Index** : `artiste_norm`, `date`, `dept`, `disponible`.
+
+---
+
+### `user_artistes`
+
+Artistes suivis par utilisateur. Clé composite `(user_id, artiste_normalise)`.
+
+| Colonne | Type | Nullable | Description |
+|---------|------|----------|-------------|
+| `user_id` | `text` | non | FK → `users.id` (cascade delete) |
+| `artiste_normalise` | `text` | non | Forme normalisée — utilisée pour matcher avec `concerts.artiste_norm` |
+| `artiste_affiche` | `text` | non | Nom d'affichage canonique (depuis MusicBrainz) |
+| `created_at` | `timestamptz` | non | Date d'ajout |
+
+**Index** : `artiste_normalise`.
+
+---
+
+### `user_salles`
+
+Salles suivies par utilisateur.
+
+| Colonne | Type | Nullable | Description |
+|---------|------|----------|-------------|
+| `user_id` | `text` | non | FK → `users.id` (cascade delete) |
+| `salle_id` | `text` | non | Identifiant interne de la salle |
+| `tm_venue_id` | `text` | **oui** | ID Ticketmaster — `null` si salle saisie librement ou non résolue |
+
+---
+
+### `user_config`
+
+Préférences par utilisateur. Clé primaire = `user_id` (une ligne par user).
+
+| Colonne | Type | Nullable | Défaut | Description |
+|---------|------|----------|--------|-------------|
+| `user_id` | `text` | non | — | PK + FK → `users.id` (cascade delete) |
+| `departements` | `text[]` | non | `[]` | Codes départements configurés |
+| `rayon_km` | `integer` | non | `50` | Rayon en km autour du centroïde du département |
+| `filtre_disponibles` | `boolean` | non | `true` | Masquer les concerts épuisés |
+| `notifications_email` | `boolean` | non | `false` | Notifications email (Phase 2 — non actif) |
+| `updated_at` | `timestamptz` | non | `now()` | Date de dernière modification |
+
+---
+
+### `user_matches`
+
+Index de matching concerts ↔ utilisateurs. Calculé par le worker, jamais écrit manuellement.
+
+| Colonne | Type | Nullable | Description |
+|---------|------|----------|-------------|
+| `user_id` | `text` | non | FK → `users.id` (cascade delete) |
+| `concert_id` | `uuid` | non | FK → `concerts.id` (cascade delete) |
+| `notifie_le` | `timestamptz` | **oui** | Date à laquelle la notification email a été envoyée (Phase 2) |
+| `vu_le` | `timestamptz` | **oui** | Date à laquelle l'utilisateur a consulté ce concert |
+
+**Contrainte unique** : `(user_id, concert_id)`.
+
+**Index** : `user_id`, `(user_id)` pour les nouveaux (non vus).
+
+---
+
+### `fetch_jobs`
+
+Historique et état des jobs BullMQ. Lu par `/admin`.
+
+| Colonne | Type | Nullable | Description |
+|---------|------|----------|-------------|
+| `id` | `uuid` | non | Clé primaire |
+| `type` | `text` | non | Type de job (`fetch:artiste`, `fetch:region`, etc.) |
+| `params` | `jsonb` | non | Paramètres du job |
+| `status` | `text` | non | `pending` \| `running` \| `done` \| `failed` |
+| `last_run` | `timestamptz` | **oui** | Dernière exécution |
+| `next_run` | `timestamptz` | **oui** | Prochaine exécution planifiée |
+| `duration_ms` | `integer` | **oui** | Durée de la dernière exécution en ms |
+| `error` | `text` | **oui** | Message d'erreur si `status = failed` |
+| `created_at` | `timestamptz` | non | Date de création |
+
+**Index** : `next_run`, `status`.
+
+---
+
+## Tables Better Auth (gérées par la lib)
+
+Ne pas modifier manuellement. Créées et maintenues par Better-Auth.
+
+### `users`
+
+| Colonne | Type | Nullable | Description |
+|---------|------|----------|-------------|
+| `id` | `text` | non | PK — ID généré par Better Auth (pas UUID) |
+| `name` | `text` | non | Nom affiché |
+| `email` | `text` | non | Email unique |
+| `email_verified` | `boolean` | non | `false` par défaut |
+| `image` | `text` | **oui** | URL avatar (non utilisé) |
+| `role` | `text` | non | `user` \| `admin` — défaut `user` |
+| `created_at` | `timestamptz` | non | — |
+| `updated_at` | `timestamptz` | non | — |
+
+### `sessions`
+
+| Colonne | Type | Nullable | Description |
+|---------|------|----------|-------------|
+| `id` | `text` | non | PK |
+| `expires_at` | `timestamptz` | non | Expiration de la session |
+| `token` | `text` | non | Token de session unique |
+| `ip_address` | `text` | **oui** | IP du client |
+| `user_agent` | `text` | **oui** | User-Agent du client |
+| `user_id` | `text` | non | FK → `users.id` (cascade delete) |
+| `created_at` | `timestamptz` | non | — |
+| `updated_at` | `timestamptz` | non | — |
+
+### `accounts`
+
+Stocke les credentials (hash du mot de passe dans la colonne `password`).
+
+| Colonne notable | Description |
+|-----------------|-------------|
+| `provider_id` | `credential` pour email/password |
+| `password` | Hash du mot de passe (géré par Better Auth) |
+| `user_id` | FK → `users.id` (cascade delete) |
+
+### `verifications`
+
+Tokens éphémères pour la vérification email et le reset de mot de passe.
+
+| Colonne | Description |
+|---------|-------------|
+| `identifier` | Email ou identifiant cible |
+| `value` | Token hashé |
+| `expires_at` | Expiration |

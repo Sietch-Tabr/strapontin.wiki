@@ -65,13 +65,13 @@ Sur la page d'accueil (`/`), si un artiste que tu suis est en tournée (≥ 2 da
 
 Depuis **Paramètres** (`/parametres`) :
 
-| Préférence | Description |
-|------------|-------------|
-| Départements | Les départements pour lesquels tu veux voir des concerts (ex. 75, 92, 93) |
-| Rayon | Distance en km autour du centroïde du département |
-| Billets disponibles | Masquer les concerts dont les billets sont épuisés |
-| Thème | Clair ou sombre |
-| Nom / Mot de passe | Modifier tes informations de compte |
+| Préférence          | Description                                                               |
+| ------------------- | ------------------------------------------------------------------------- |
+| Départements        | Les départements pour lesquels tu veux voir des concerts (ex. 75, 92, 93) |
+| Rayon               | Distance en km autour du centroïde du département                         |
+| Billets disponibles | Masquer les concerts dont les billets sont épuisés                        |
+| Thème               | Clair ou sombre                                                           |
+| Nom / Mot de passe  | Modifier tes informations de compte                                       |
 
 ---
 

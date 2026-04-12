@@ -13,6 +13,7 @@ Besoin d'un frontend SSR (pas de FOUC sur le thème, données pré-rendues) et d
 SvelteKit unifie le frontend (composants Svelte), le SSR (`+page.server.ts`), et les API routes (`+server.ts`) dans un seul process Node.js.
 
 **Alternatives considérées**
+
 - React + Next.js : plus lourd, ecosystème plus verbeux
 - Svelte + Express séparé : deux processes à maintenir, pas de partage de types natif
 - Vue + Nuxt : viable mais moins familier
@@ -31,6 +32,7 @@ Les appels API externes (Ticketmaster, Bandsintown, Eventim) ne doivent jamais b
 BullMQ (queue persistée dans Redis) + un worker Node.js séparé (`apps/worker/`). Les jobs survivent aux redémarrages, les retries sont configurables, la queue est observable.
 
 **Alternatives considérées**
+
 - Cron systemd simple : pas de retry, pas d'observabilité, pas de déduplication de jobs
 - `node-cron` dans le process web : mélange responsabilités, risque de surcharge mémoire
 - Inngest / Trigger.dev : dépendance cloud, non justifiée pour un usage personnel
@@ -49,6 +51,7 @@ La logique métier (dédoublonnage, normalisation) et les clients API (sources) 
 pnpm workspaces avec trois packages : `apps/web`, `apps/worker`, `packages/core`, `packages/sources`. Les imports cross-packages sont résolus nativement par pnpm.
 
 **Alternatives considérées**
+
 - Turborepo : ajoute de la complexité (cache, pipelines) non justifiée pour 2 apps
 - Dépôts séparés : duplication de code, synchronisation difficile
 - Tout dans `apps/web` : mélange des responsabilités, worker ne peut pas importer proprement
@@ -67,6 +70,7 @@ Choix de la base de données pour un projet personnel à faible trafic.
 PostgreSQL 18. Les requêtes impliquent des JOINs multi-tables (`user_matches` × `concerts` × `user_artistes`), des index composites, et des opérations de dédoublonnage. PostgreSQL offre plus de robustesse sur ces patterns.
 
 **Alternatives considérées**
+
 - SQLite : suffisant pour le volume, mais concurrence en écriture limitée (le worker et le serveur web écrivent simultanément), pas de types natifs aussi riches
 - MySQL : moins familier, pas d'avantage sur ce cas d'usage
 
@@ -84,6 +88,7 @@ L'application est personnelle. Pas besoin d'inscription publique ni d'OAuth.
 Better-Auth avec email/password uniquement. L'admin crée les comptes manuellement. Pas de page d'inscription publique. `/setup` pour le premier compte (désactivé ensuite).
 
 **Alternatives considérées**
+
 - Auth.js (NextAuth) : orienté Next.js, moins adapté à SvelteKit
 - Lucia : déprécié
 - Implémentation maison : risque sécurité, maintenance
