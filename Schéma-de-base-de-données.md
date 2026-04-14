@@ -1,7 +1,8 @@
 # Schéma de base de données
 
 Schéma défini dans `packages/core/src/schema.ts` via Drizzle ORM.
-Migrations dans `packages/core/migrations/`.
+Migration initiale unique dans `packages/core/migrations/0000_friendly_thunderbolt_ross.sql` — reflète le schéma complet de la v1.
+Les nouvelles migrations (post-v1) seront numérotées à partir de `0001`.
 
 ```bash
 # Générer une migration après modification du schéma
@@ -33,14 +34,16 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 | `prix_min`       | `numeric(8,2)` | **oui**  | Prix minimum en euros                                           |
 | `prix_max`       | `numeric(8,2)` | **oui**  | Prix maximum en euros                                           |
 | `url`            | `text`         | **oui**  | Lien de billetterie                                             |
-| `source`         | `text`         | non      | Source d'origine (`ticketmaster`, `bandsintown`, `eventim`)     |
-| `classification` | `text`         | **oui**  | `music` \| `theatre` \| `opera` \| `musical` (depuis TM)        |
-| `genre`          | `text`         | **oui**  | `Rock` \| `Pop` \| `Jazz` \| … (depuis TM)                      |
-| `disponible`     | `boolean`      | non      | `true` par défaut — `false` si billets épuisés                  |
+| `source`         | `text`         | non      | Source d'origine : `ticketmaster`, `eventim`, `bandsintown`     |
+| `classification` | `text`         | **oui**  | Segment TM France en français : `musique`, `arts et théâtre`, `sports`, `film`… Non contraint (valeurs libres depuis l'API externe) |
+| `genre`          | `text`         | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (depuis TM uniquement)        |
+| `disponible`     | `boolean`      | non      | `true` par défaut — `false` si annulé, reporté ou épuisé        |
 | `first_seen`     | `timestamptz`  | non      | Date de première insertion en base                              |
 | `updated_at`     | `timestamptz`  | non      | Date de dernière mise à jour                                    |
 
 **Contrainte unique** : `(artiste_norm, date, salle_norm)` — empêche les doublons inter-sources.
+
+**CHECK** : `source IN ('ticketmaster', 'eventim', 'bandsintown')`.
 
 **Index** : `artiste_norm`, `date`, `dept`, `disponible`.
 
@@ -48,7 +51,7 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 
 ### `user_artistes`
 
-Artistes suivis par utilisateur. Clé composite `(user_id, artiste_normalise)`.
+Artistes suivis par utilisateur.
 
 | Colonne             | Type          | Nullable | Description                                                           |
 | ------------------- | ------------- | -------- | --------------------------------------------------------------------- |
@@ -56,6 +59,8 @@ Artistes suivis par utilisateur. Clé composite `(user_id, artiste_normalise)`.
 | `artiste_normalise` | `text`        | non      | Forme normalisée — utilisée pour matcher avec `concerts.artiste_norm` |
 | `artiste_affiche`   | `text`        | non      | Nom d'affichage canonique (depuis MusicBrainz)                        |
 | `created_at`        | `timestamptz` | non      | Date d'ajout                                                          |
+
+**Contrainte unique** : `(user_id, artiste_normalise)` — empêche de suivre le même artiste en double.
 
 **Index** : `artiste_normalise`.
 
@@ -67,9 +72,11 @@ Salles suivies par utilisateur.
 
 | Colonne       | Type   | Nullable | Description                                                       |
 | ------------- | ------ | -------- | ----------------------------------------------------------------- |
-| `user_id`     | `text` | non      | FK → `users.id` (cascade delete)                                  |
-| `salle_id`    | `text` | non      | Identifiant interne de la salle                                   |
+| `user_id`     | `text` | non      | PK + FK → `users.id` (cascade delete)                             |
+| `salle_id`    | `text` | non      | PK — identifiant interne de la salle                              |
 | `tm_venue_id` | `text` | **oui**  | ID Ticketmaster — `null` si salle saisie librement ou non résolue |
+
+**Clé primaire composite** : `(user_id, salle_id)`.
 
 ---
 
@@ -101,7 +108,9 @@ Index de matching concerts ↔ utilisateurs. Calculé par le worker, jamais écr
 
 **Contrainte unique** : `(user_id, concert_id)`.
 
-**Index** : `user_id`, `(user_id)` pour les nouveaux (non vus).
+**Index** :
+- `idx_user_matches_user` sur `user_id` — requêtes de listing
+- `idx_user_matches_non_vus` sur `(user_id) WHERE vu_le IS NULL` — index partiel pour les nouveaux concerts non lus
 
 ---
 
@@ -114,12 +123,14 @@ Historique et état des jobs BullMQ. Lu par `/admin`.
 | `id`          | `uuid`        | non      | Clé primaire                                        |
 | `type`        | `text`        | non      | Type de job (`fetch:artiste`, `fetch:region`, etc.) |
 | `params`      | `jsonb`       | non      | Paramètres du job                                   |
-| `status`      | `text`        | non      | `pending` \| `running` \| `done` \| `failed`        |
+| `status`      | `text`        | non      | `pending` \| `running` \| `done` \| `error`         |
 | `last_run`    | `timestamptz` | **oui**  | Dernière exécution                                  |
 | `next_run`    | `timestamptz` | **oui**  | Prochaine exécution planifiée                       |
 | `duration_ms` | `integer`     | **oui**  | Durée de la dernière exécution en ms                |
-| `error`       | `text`        | **oui**  | Message d'erreur si `status = failed`               |
+| `error`       | `text`        | **oui**  | Message d'erreur si `status = error`                |
 | `created_at`  | `timestamptz` | non      | Date de création                                    |
+
+**CHECK** : `status IN ('pending', 'running', 'done', 'error')`.
 
 **Index** : `next_run`, `status`.
 
@@ -131,19 +142,21 @@ Ne pas modifier manuellement. Créées et maintenues par Better-Auth.
 
 ### `users`
 
-| Colonne            | Type          | Nullable | Description                                    |
-| ------------------ | ------------- | -------- | ---------------------------------------------- |
-| `id`               | `text`        | non      | PK — ID généré par Better Auth (pas UUID)      |
-| `name`             | `text`        | non      | Nom affiché                                    |
-| `email`            | `text`        | non      | Email unique (contact/récupération, pas login) |
-| `email_verified`   | `boolean`     | non      | `false` par défaut                             |
-| `image`            | `text`        | **oui**  | URL avatar (non utilisé)                       |
-| `role`             | `text`        | non      | `user` \| `admin` — défaut `user`              |
-| `username`               | `text`      | **oui**  | Identifiant de connexion unique (minuscules)          |
-| `display_username`       | `text`      | **oui**  | Identifiant pour l'affichage                          |
-| `must_change_credentials`| `boolean`   | non      | `true` à la création par l'admin — flag premier login |
-| `created_at`             | `timestamptz`| non     | —                                                     |
-| `updated_at`             | `timestamptz`| non     | —                                                     |
+| Colonne                   | Type          | Nullable | Description                                           |
+| ------------------------- | ------------- | -------- | ----------------------------------------------------- |
+| `id`                      | `text`        | non      | PK — ID généré par Better Auth (pas UUID)             |
+| `name`                    | `text`        | non      | Nom affiché                                           |
+| `email`                   | `text`        | non      | Email unique (contact/récupération, pas login)        |
+| `email_verified`          | `boolean`     | non      | `false` par défaut                                    |
+| `image`                   | `text`        | **oui**  | URL avatar (non utilisé)                              |
+| `role`                    | `text`        | non      | `user` \| `admin` — défaut `user`                     |
+| `username`                | `text`        | **oui**  | Identifiant de connexion unique (minuscules)          |
+| `display_username`        | `text`        | **oui**  | Identifiant pour l'affichage                          |
+| `must_change_credentials` | `boolean`     | non      | `true` à la création par l'admin — flag premier login |
+| `created_at`              | `timestamptz` | non      | —                                                     |
+| `updated_at`              | `timestamptz` | non      | —                                                     |
+
+**CHECK** : `role IN ('user', 'admin')`.
 
 ### `sessions`
 
