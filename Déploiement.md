@@ -12,12 +12,35 @@
 
 ## Pipeline Woodpecker
 
-Woodpecker CI tourne sur le LXC 111 (VLAN 20). Il déploie **uniquement sur push vers `main`**.
+Woodpecker CI tourne sur le LXC 111 (`192.168.20.88`, VLAN 20). Il déploie **uniquement sur push vers `main`**.
+
+Deux steps :
+
+1. **`typecheck`** (image `node:22-alpine`) — vérifie la compilation avant le deploy :
+   - `svelte-check` sur `@strapontin/web`
+   - `tsc --noEmit` sur `@strapontin/worker`
+   - Crée un `.env` stub pour que `svelte-kit sync` génère les types `$env/static/*`
+2. **`deploy`** (image `alpine`, `depends_on: [typecheck]`) — SSH vers le LXC prod, exécute `update.sh`
+
+Le deploy ne se déclenche pas si le typecheck échoue.
 
 ```yaml
 steps:
+  - name: typecheck
+    image: node:22-alpine
+    commands:
+      - corepack enable
+      - pnpm install --frozen-lockfile
+      - printf 'DATABASE_URL=x\nBETTER_AUTH_SECRET=x\n...\n' > .env
+      - pnpm --filter @strapontin/web run check
+      - pnpm --filter @strapontin/worker exec tsc --noEmit
+    when:
+      - event: push
+        branch: main
+
   - name: deploy
     image: alpine
+    depends_on: [typecheck]
     commands:
       - apk add openssh-client
       - echo "$$SSH_KEY" > /tmp/key && chmod 600 /tmp/key
