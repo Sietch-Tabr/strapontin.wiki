@@ -57,6 +57,30 @@ Le fichier `.env` est dans `.gitignore`. Un `.env.example` versionné liste les 
 
 ---
 
+## Headers de sécurité HTTP
+
+Appliqués à toutes les réponses via le hook `securiser` dans `hooks.server.ts` (`sequence(securiser, gererAuth)`) :
+
+| Header                    | Valeur                                      | Protection                                         |
+| ------------------------- | ------------------------------------------- | -------------------------------------------------- |
+| `X-Content-Type-Options`  | `nosniff`                                   | Interdit le MIME sniffing                          |
+| `X-Frame-Options`         | `DENY`                                      | Interdit l'intégration dans une iframe (clickjacking) |
+| `Referrer-Policy`         | `strict-origin-when-cross-origin`           | Limite les informations envoyées dans le Referer   |
+| `Permissions-Policy`      | `camera=(), microphone=(), geolocation=()`  | Désactive les APIs sensibles du navigateur         |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`     | Force HTTPS pour 1 an                              |
+| `X-Robots-Tag`            | `noindex, nofollow`                         | Aucune indexation par les moteurs de recherche     |
+
+---
+
+## Indexation et robots
+
+L'application est invite-only — aucune indexation n'est souhaitée.
+
+- `static/robots.txt` : `Disallow: /` pour tous les agents (crawlers, moteurs de recherche, bots IA)
+- `X-Robots-Tag: noindex, nofollow` : double protection au niveau HTTP
+
+---
+
 ## Modèle de menace
 
 L'application tourne dans un LXC privé, derrière Nginx Proxy Manager, sur un réseau VLAN isolé. Elle n'est pas exposée directement sur internet — seul Nginx Proxy Manager l'est.
@@ -68,6 +92,7 @@ L'application tourne dans un LXC privé, derrière Nginx Proxy Manager, sur un r
 | Injection SQL           | Drizzle ORM — requêtes paramétrées, pas de SQL brut                   |
 | Exposition des secrets  | `.env` hors git, secrets CI dans Woodpecker                           |
 | Accès SSH non autorisé  | Clé dédiée Woodpecker, `authorized_keys` restreint sur le LXC         |
+| Clickjacking / MIME     | Headers de sécurité HTTP sur toutes les réponses                      |
 
 ---
 
