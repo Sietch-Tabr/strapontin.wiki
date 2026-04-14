@@ -29,12 +29,32 @@
 - Toasts de feedback pour les actions utilisateur
 - Notifications SSE fin de fetch région sur `/decouverte`
 
-### Infrastructure
+### Infrastructure (v0.80 — système)
 
 - Monorepo pnpm workspaces
 - Pipeline Woodpecker CI/CD (push main → deploy LXC)
+  - Step `typecheck` (svelte-check + tsc --noEmit) bloque le déploiement en cas d'erreur TypeScript
 - Backups automatiques quotidiens (pg_dump + NAS)
 - Auth invite-only (Better-Auth, email/password)
+- Schéma PostgreSQL figé — migration initiale unique `0000_*` (v1)
+- robots.txt + headers de sécurité HTTP (no-index, CSP, HSTS…)
+- Licence définie
+- Stratégie de mise à jour OS du LXC : `unattended-upgrades` (sécurité uniquement) + `scripts/system-update.sh` (snapshot Proxmox → apt upgrade → healthcheck)
+
+## Jalon en cours — v0.90 (revue globale)
+
+| # | Titre |
+|---|---|
+| #41 | Erreurs silencieuses : logger les échecs Redis et les cas catch vides |
+| #38 | Bug : rowCount undefined dans purger:concerts |
+| #25 | Analyse des logs de prod avant la v1 |
+| #24 | Configuration du conteneur Proxmox |
+| #18 | Revue de code |
+| #16 | Audit UI/UX |
+| #14 | Test de sécurité |
+| #10 | RGPD |
+| #9 | Création d'une page d'aide et d'infos |
+| #6 | Optimiser les appels aux API externes |
 
 ## Phase 2
 
