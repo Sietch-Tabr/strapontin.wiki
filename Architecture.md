@@ -38,7 +38,7 @@ Eventim France      ──fetch:salle──►   dédoublonnage  ◄────
 | Job                    | Déclenchement             | Description                                   |
 | ---------------------- | ------------------------- | --------------------------------------------- |
 | `fetch:artiste`        | Ajout artiste + cron 2h   | Fetch TM + Bandsintown + Eventim par nom      |
-| `fetch:artistes:batch` | Cron 2h                   | Fetch TM en lots de 20 attractionIds          |
+| `fetch:artistes:batch` | Cron 2h                   | Fetch TM en lots de 20 attractionIds (200 concerts/lot, paginé) |
 | `fetch:region`         | Cron 2h + action manuelle | Fetch TM + Eventim par département            |
 | `fetch:salle`          | Ajout salle + cron 2h     | Fetch TM par venueId                          |
 | `recalculer:matches`   | Après chaque fetch        | Recalcule `user_matches` pour tous les users  |

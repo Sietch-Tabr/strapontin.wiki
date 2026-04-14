@@ -19,6 +19,26 @@
 - Batching : lots de 20 `attractionId` pour `fetch:artistes:batch`
 - Cache Redis des `attractionId` : `strapontin:tm:attraction:{artisteNorm}` — TTL 7 jours
 
+### Pagination et taille de page
+
+| Appel | Taille de page | Pagination |
+| --- | --- | --- |
+| `fetchArtiste` (1 artiste) | 20 | Non (rarement > 20 concerts FR) |
+| `fetchSalle` (1 salle) | 20 | Non (rarement > 20 concerts FR) |
+| `fetchArtistesBatch` (lots de 20 IDs) | 200 (max TM) | Oui — jusqu'à 5 pages (1 000 concerts max) |
+| `fetchRegion` (par département) | 200 (max TM) | Oui — jusqu'à 5 pages (1 000 concerts max) |
+
+La pagination boucle sur les pages suivantes si `total > size`, avec un délai de 250ms entre chaque page pour respecter le rate limit TM (5 req/s).
+
+### Guard quota
+
+Avant chaque `fetch:artistes:batch` et `fetch:region`, le quota TM est lu depuis Redis (`strapontin:tm:quota`) :
+
+- `dispo < 200` → log `warn` (quota faible)
+- `dispo < 10` → log `error` + annulation du job (quota épuisé)
+
+Le quota se réinitialise toutes les 24h côté TM.
+
 ## Bandsintown
 
 - Identifiant dans `.env` : `BANDSINTOWN_APP_ID`
