@@ -5,19 +5,19 @@ Les routes publiques (hors garde d'auth) sont `/login`, `/setup` et `/health`. L
 
 ## Routes principales
 
-| Route         | Description                                                                                                                                                                                             |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`           | **Accueil** — prochains concerts des artistes suivis (JOIN `user_artistes`), groupés en tournées. Badge "Tournée · N dates" si ≥ 2 concerts à venir pour un artiste.                                    |
-| `/spectacles` | **Mes spectacles** — concerts issus de `user_matches` (artistes + salles suivis). Chips : Mes artistes / Mes salles / 15 prochains jours / tri. Filtres : classification, genre, artiste, mois, budget. |
-| `/decouverte` | **Découverte** — tous les concerts en base. Chips département, catégories, genres, tri. Filtres mois, budget. Bannière si dept hors prefs (timestamp Redis + actions Actualiser / Ajouter aux prefs).   |
-| `/artistes`   | Recherche MusicBrainz + DB → suggestions avec nom canonique → suivre / supprimer. Déclenche `fetch:artiste` immédiatement à l'ajout.                                                                    |
-| `/salles`     | Recherche DB (ILIKE) + Ticketmaster Venues → suggestions → suivre / supprimer + saisie libre. Déclenche `fetch:salle` si `tmVenueId` présent.                                                           |
-| `/parametres` | Préférences (`user_config` : depts, rayon, filtreDisponibles), thème, nom, identifiant, mot de passe. Export JSON. Import JSON (fusionner / écraser).                                                   |
-| `/admin`      | Invitation par email (username + mdp temporaires générés, flag `must_change_credentials = true`) + liste + suppression. Badge "premier login en attente". Quota TM. Réservé `role=admin`.               |
-| `/setup`      | Création du premier compte admin (nom, identifiant, email, mot de passe 12 chars min). Accessible uniquement si 0 users en base — redirige vers `/login` sinon.                                         |
-| `/login`      | Authentification par identifiant (username) / password — insensible à la casse.                                                                                                                         |
-| `/first-login`| Première connexion : choix du nom, identifiant et nouveau mot de passe (12 chars min). Redirection automatique si `must_change_credentials = true`. Flag → `false` après validation.                    |
-| `/health`     | `GET` — vérifie la DB (`SELECT 1`). Retourne `{"status":"ok"}` (200) ou 503. Hors garde d'auth.                                                                                                         |
+| Route          | Description                                                                                                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`            | **Accueil** — prochains concerts des artistes suivis (JOIN `user_artistes`), groupés en tournées. Badge "Tournée · N dates" si ≥ 2 concerts à venir pour un artiste.                                    |
+| `/spectacles`  | **Mes spectacles** — concerts issus de `user_matches` (artistes + salles suivis). Chips : Mes artistes / Mes salles / 15 prochains jours / tri. Filtres : classification, genre, artiste, mois, budget. |
+| `/decouverte`  | **Découverte** — tous les concerts en base. Chips département, catégories, genres, tri. Filtres mois, budget. Bannière si dept hors prefs (timestamp Redis + actions Actualiser / Ajouter aux prefs).   |
+| `/artistes`    | Recherche MusicBrainz + DB → suggestions avec nom canonique → suivre / supprimer. Déclenche `fetch:artiste` immédiatement à l'ajout.                                                                    |
+| `/salles`      | Recherche DB (ILIKE) + Ticketmaster Venues → suggestions → suivre / supprimer + saisie libre. Déclenche `fetch:salle` si `tmVenueId` présent.                                                           |
+| `/parametres`  | Préférences (`user_config` : depts, rayon, filtreDisponibles), thème, nom, identifiant, mot de passe. Export JSON. Import JSON (fusionner / écraser).                                                   |
+| `/admin`       | Invitation par email (username + mdp temporaires générés, flag `must_change_credentials = true`) + liste + suppression. Badge "premier login en attente". Quota TM. Réservé `role=admin`.               |
+| `/setup`       | Création du premier compte admin (nom, identifiant, email, mot de passe 12 chars min). Accessible uniquement si 0 users en base — redirige vers `/login` sinon.                                         |
+| `/login`       | Authentification par identifiant (username) / password — insensible à la casse.                                                                                                                         |
+| `/first-login` | Première connexion : choix du nom, identifiant et nouveau mot de passe (12 chars min). Redirection automatique si `must_change_credentials = true`. Flag → `false` après validation.                    |
+| `/health`      | `GET` — vérifie la DB (`SELECT 1`). Retourne `{"status":"ok"}` (200) ou 503. Hors garde d'auth.                                                                                                         |
 
 ## API routes
 

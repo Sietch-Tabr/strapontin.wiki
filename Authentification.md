@@ -20,6 +20,7 @@ L'email est conservé comme donnée de contact (récupération de compte future 
 
 **12 caractères minimum, pas de contrainte de complexité** (recommandation NIST SP 800-63B).
 S'applique à :
+
 - `/setup` (création premier admin)
 - `/parametres` → changement de mot de passe
 - `/first-login` (première connexion utilisateur invité)

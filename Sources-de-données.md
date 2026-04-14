@@ -5,7 +5,7 @@
 | Source                    | Méthode                         | Statut                                                       |
 | ------------------------- | ------------------------------- | ------------------------------------------------------------ |
 | Ticketmaster Discovery v2 | API officielle (clé `.env`)     | Actif — Core                                                 |
-| Bandsintown               | API gratuite (app_id `.env`)    | Dégradé — HTTP 401 depuis 2026-04-10 (issue #65, v1.1)      |
+| Bandsintown               | API gratuite (app_id `.env`)    | Dégradé — HTTP 401 depuis 2026-04-10 (issue #65, v1.1)       |
 | Eventim France            | API publique reverse-engineered | Actif — Core                                                 |
 | Shotgun.live              | Playwright + API interne JSON   | Phase 2                                                      |
 | Dice.fm                   | Scraping Playwright             | Phase 3                                                      |

@@ -61,14 +61,14 @@ Le fichier `.env` est dans `.gitignore`. Un `.env.example` versionné liste les 
 
 Appliqués à toutes les réponses via le hook `securiser` dans `hooks.server.ts` (`sequence(securiser, gererAuth)`) :
 
-| Header                    | Valeur                                      | Protection                                         |
-| ------------------------- | ------------------------------------------- | -------------------------------------------------- |
-| `X-Content-Type-Options`  | `nosniff`                                   | Interdit le MIME sniffing                          |
-| `X-Frame-Options`         | `DENY`                                      | Interdit l'intégration dans une iframe (clickjacking) |
-| `Referrer-Policy`         | `strict-origin-when-cross-origin`           | Limite les informations envoyées dans le Referer   |
-| `Permissions-Policy`      | `camera=(), microphone=(), geolocation=()`  | Désactive les APIs sensibles du navigateur         |
-| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`     | Force HTTPS pour 1 an                              |
-| `X-Robots-Tag`            | `noindex, nofollow`                         | Aucune indexation par les moteurs de recherche     |
+| Header                      | Valeur                                     | Protection                                            |
+| --------------------------- | ------------------------------------------ | ----------------------------------------------------- |
+| `X-Content-Type-Options`    | `nosniff`                                  | Interdit le MIME sniffing                             |
+| `X-Frame-Options`           | `DENY`                                     | Interdit l'intégration dans une iframe (clickjacking) |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`          | Limite les informations envoyées dans le Referer      |
+| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()` | Désactive les APIs sensibles du navigateur            |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`      | Force HTTPS pour 1 an                                 |
+| `X-Robots-Tag`              | `noindex, nofollow`                        | Aucune indexation par les moteurs de recherche        |
 
 ---
 

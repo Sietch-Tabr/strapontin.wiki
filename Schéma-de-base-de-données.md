@@ -20,26 +20,26 @@ pnpm --filter @strapontin/core db:migrate
 
 Source de vérité pour tous les concerts, toutes sources confondues et dédoublonnés.
 
-| Colonne          | Type           | Nullable | Description                                                     |
-| ---------------- | -------------- | -------- | --------------------------------------------------------------- |
-| `id`             | `uuid`         | non      | Clé primaire, générée aléatoirement                             |
-| `artiste`        | `text`         | non      | Nom d'artiste tel que fourni par la source                      |
-| `artiste_norm`   | `text`         | non      | Nom normalisé (minuscules, sans accents) — clé de dédoublonnage |
-| `date`           | `date`         | non      | Date du concert                                                 |
-| `heure`          | `time`         | **oui**  | Heure de début (non fournie par toutes les sources)             |
-| `salle`          | `text`         | non      | Nom de la salle tel que fourni par la source                    |
-| `salle_norm`     | `text`         | non      | Nom de salle normalisé — clé de dédoublonnage                   |
-| `ville`          | `text`         | **oui**  | Ville                                                           |
-| `dept`           | `varchar(3)`   | **oui**  | Code département (ex. `"75"`, `"2A"`)                           |
-| `prix_min`       | `numeric(8,2)` | **oui**  | Prix minimum en euros                                           |
-| `prix_max`       | `numeric(8,2)` | **oui**  | Prix maximum en euros                                           |
-| `url`            | `text`         | **oui**  | Lien de billetterie                                             |
-| `source`         | `text`         | non      | Source d'origine : `ticketmaster`, `eventim`, `bandsintown`     |
+| Colonne          | Type           | Nullable | Description                                                                                                                         |
+| ---------------- | -------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | `uuid`         | non      | Clé primaire, générée aléatoirement                                                                                                 |
+| `artiste`        | `text`         | non      | Nom d'artiste tel que fourni par la source                                                                                          |
+| `artiste_norm`   | `text`         | non      | Nom normalisé (minuscules, sans accents) — clé de dédoublonnage                                                                     |
+| `date`           | `date`         | non      | Date du concert                                                                                                                     |
+| `heure`          | `time`         | **oui**  | Heure de début (non fournie par toutes les sources)                                                                                 |
+| `salle`          | `text`         | non      | Nom de la salle tel que fourni par la source                                                                                        |
+| `salle_norm`     | `text`         | non      | Nom de salle normalisé — clé de dédoublonnage                                                                                       |
+| `ville`          | `text`         | **oui**  | Ville                                                                                                                               |
+| `dept`           | `varchar(3)`   | **oui**  | Code département (ex. `"75"`, `"2A"`)                                                                                               |
+| `prix_min`       | `numeric(8,2)` | **oui**  | Prix minimum en euros                                                                                                               |
+| `prix_max`       | `numeric(8,2)` | **oui**  | Prix maximum en euros                                                                                                               |
+| `url`            | `text`         | **oui**  | Lien de billetterie                                                                                                                 |
+| `source`         | `text`         | non      | Source d'origine : `ticketmaster`, `eventim`, `bandsintown`                                                                         |
 | `classification` | `text`         | **oui**  | Segment TM France en français : `musique`, `arts et théâtre`, `sports`, `film`… Non contraint (valeurs libres depuis l'API externe) |
-| `genre`          | `text`         | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (depuis TM uniquement)        |
-| `disponible`     | `boolean`      | non      | `true` par défaut — `false` si annulé, reporté ou épuisé        |
-| `first_seen`     | `timestamptz`  | non      | Date de première insertion en base                              |
-| `updated_at`     | `timestamptz`  | non      | Date de dernière mise à jour                                    |
+| `genre`          | `text`         | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (depuis TM uniquement)                                                                            |
+| `disponible`     | `boolean`      | non      | `true` par défaut — `false` si annulé, reporté ou épuisé                                                                            |
+| `first_seen`     | `timestamptz`  | non      | Date de première insertion en base                                                                                                  |
+| `updated_at`     | `timestamptz`  | non      | Date de dernière mise à jour                                                                                                        |
 
 **Contrainte unique** : `(artiste_norm, date, salle_norm)` — empêche les doublons inter-sources.
 
@@ -109,6 +109,7 @@ Index de matching concerts ↔ utilisateurs. Calculé par le worker, jamais écr
 **Contrainte unique** : `(user_id, concert_id)`.
 
 **Index** :
+
 - `idx_user_matches_user` sur `user_id` — requêtes de listing
 - `idx_user_matches_non_vus` sur `(user_id) WHERE vu_le IS NULL` — index partiel pour les nouveaux concerts non lus
 
