@@ -21,12 +21,12 @@
 
 ### Pagination et taille de page
 
-| Appel | Taille de page | Pagination |
-| --- | --- | --- |
-| `fetchArtiste` (1 artiste) | 20 | Non (rarement > 20 concerts FR) |
-| `fetchSalle` (1 salle) | 20 | Non (rarement > 20 concerts FR) |
-| `fetchArtistesBatch` (lots de 20 IDs) | 200 (max TM) | Oui — jusqu'à 5 pages (1 000 concerts max) |
-| `fetchRegion` (par département) | 200 (max TM) | Oui — jusqu'à 5 pages (1 000 concerts max) |
+| Appel                                 | Taille de page | Pagination                                 |
+| ------------------------------------- | -------------- | ------------------------------------------ |
+| `fetchArtiste` (1 artiste)            | 20             | Non (rarement > 20 concerts FR)            |
+| `fetchSalle` (1 salle)                | 20             | Non (rarement > 20 concerts FR)            |
+| `fetchArtistesBatch` (lots de 20 IDs) | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max) |
+| `fetchRegion` (par département)       | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max) |
 
 La pagination boucle sur les pages suivantes si `total > size`, avec un délai de 250ms entre chaque page pour respecter le rate limit TM (5 req/s).
 
@@ -71,4 +71,27 @@ Index secondaire sur `(date, salle_normalisée)` pour les cas où TM et Eventim 
 
 ### Normalisation
 
-`_normaliser_ville()` supprime les accents et normalise les tirets avant comparaison.
+`normaliserVille()` supprime les accents et normalise les tirets avant comparaison.
+
+## Persistance en base (`apps/worker/persister.ts`)
+
+### Nom d'artiste TM — résolution du fallback
+
+TM retourne parfois des événements sans `_embedded.attractions`. `mapEvenement()` résout le nom d'artiste dans l'ordre :
+
+1. `_embedded.attractions[0].name` (toujours préféré)
+2. `artisteFallback` passé par l'appelant (`fetchArtiste(nom)` passe le mot-clé de recherche — garanti correct)
+3. Partie avant le premier ` - ` du titre de l'événement (heuristique pour les appels sans contexte artiste : batch, région, salle)
+
+Sans cette logique, TM peut produire deux entrées distinctes pour le même concert : "Hoshi" (via attraction) et "Hoshi - Bonjour Docteur Tour" (via titre d'événement).
+
+### Upsert — préférences en cas de conflit
+
+Clé de conflit : `(artiste_norm, date, salle_norm)`. En cas de doublon :
+
+- **`artiste`** : version avec diacritiques préférée (ex. "Julien Doré" conservé face à "Julien Dore")
+- **`salle`** : casse mixte préférée sur tout-majuscule (ex. "Accor Arena" remplace "ACCOR ARENA")
+
+### `recalculerMatches` — matching salle normalisé
+
+Le matching des salles suivies utilise `concerts.salle_norm` (insensible à la casse et aux accents) et non `concerts.salle`. TM retourne le même lieu avec des casses différentes selon le type d'appel ; le matching sur `salle_norm` évite les faux doublons dans `user_matches`.
