@@ -59,6 +59,14 @@ Les boutons à l'intérieur d'un `<form>` et destinés à soumettre n'ont pas de
 
 Le layout `(app)/+layout.svelte` inclut un lien `<a href="#contenu-principal">` en premier élément de la page. Il est masqué visuellement (`sr-only`) et visible uniquement au focus clavier (`focus:not-sr-only`). Le `<main>` porte `id="contenu-principal"`.
 
+### Focus après suppression d'un élément de liste
+
+Quand un artiste ou une salle est supprimé(e) via `use:enhance`, le focus est déplacé sur le `<h2>` "Artistes suivis" / "Salles suivies" après la mise à jour du DOM (`tick()`). Ce `<h2>` porte `tabindex="-1"` pour être focusable sans apparaître dans la navigation au Tab.
+
+### Confirmation inline (suppression de compte)
+
+La page `/admin` n'utilise pas `window.confirm()`. À la place, un état `confirmationSupprimer` affiche un mini-bandeau inline "Supprimer ? Confirmer / Annuler" avant la soumission du formulaire.
+
 ### Drawer mobile — gestion du focus
 
 Le drawer mobile (`BottomNav.svelte`) implémente le pattern ARIA **dialog modal** :
