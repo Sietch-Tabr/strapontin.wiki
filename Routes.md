@@ -7,7 +7,7 @@ Les routes publiques (hors garde d'auth) sont `/login`, `/setup` et `/health`. L
 
 | Route          | Description                                                                                                                                                                                             |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`            | **Accueil** — prochains concerts des artistes suivis (JOIN `user_artistes`), groupés en tournées. Badge "Tournée · N dates" si ≥ 2 concerts à venir pour un artiste.                                    |
+| `/`            | **Accueil** — prochains concerts des artistes suivis (JOIN `user_artistes`), groupés en tournées. Badge "Tournée · N dates" si ≥ 2 concerts à venir pour un artiste. État vide contextuel : si aucun artiste ni salle n'est suivi, message de bienvenue + boutons vers `/artistes` et `/salles` ; sinon message indiquant le prochain rafraîchissement. |
 | `/spectacles`  | **Mes spectacles** — concerts issus de `user_matches` (artistes + salles suivis). Chips : Mes artistes / Mes salles / 15 prochains jours / tri. Filtres : classification, genre, artiste, mois, budget. |
 | `/decouverte`  | **Découverte** — tous les concerts en base. Chips département, catégories, genres, tri. Filtres mois, budget. Bannière si dept hors prefs (timestamp Redis + actions Actualiser / Ajouter aux prefs).   |
 | `/artistes`    | Recherche MusicBrainz + DB → suggestions avec nom canonique → suivre / supprimer. Déclenche `fetch:artiste` immédiatement à l'ajout.                                                                    |
