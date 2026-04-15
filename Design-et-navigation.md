@@ -37,6 +37,13 @@ Accueil | Mes spectacles | Découvrir
 ```
 
 Le bouton `···` ouvre un **drawer** donnant accès à : Artistes, Salles, Paramètres.
+Le bouton `···` se surligne (`text-foreground`) quand la page courante est l'une des pages du drawer.
+
+## Conventions boutons
+
+Tous les `<button>` hors contexte de formulaire portent `type="button"` — sans ça, le défaut HTML est `type="submit"`, ce qui peut déclencher la soumission d'un formulaire parent sur certains navigateurs mobiles.
+
+Les boutons à l'intérieur d'un `<form>` et destinés à soumettre n'ont pas de `type` explicite (défaut `submit` intentionnel).
 
 ## Palette et style
 
