@@ -92,6 +92,16 @@ Dans `/parametres`, clique sur **Exporter** → télécharge un fichier `strapon
 
 ---
 
+## Aide et informations légales
+
+Depuis **Paramètres** (`/parametres`), un lien en bas de page ouvre `/aide` qui contient :
+
+- **Guide d'utilisation** : prise en main rapide de l'application (artistes, salles, spectacles, découverte, paramètres)
+- **RGPD** — Règlement Général sur la Protection des Données : données collectées, finalité, hébergement, droits (export via `/api/preferences`, suppression via l'admin)
+- **Licence** : texte complet de la licence MIT
+
+---
+
 ## Administration (réservé admin)
 
 Depuis `/admin` :
