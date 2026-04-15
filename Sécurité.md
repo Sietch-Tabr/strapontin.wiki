@@ -30,10 +30,10 @@ Les données de préférences (artistes, salles, départements) constituent des 
 
 Activé via l'option `rateLimit` native de Better-Auth (`apps/web/src/lib/auth.ts`) :
 
-| Route                 | Fenêtre   | Tentatives max | Comportement en cas de dépassement |
-| --------------------- | --------- | -------------- | ---------------------------------- |
-| `/sign-in/username`   | 15 min    | 5              | HTTP 429                           |
-| Toutes les routes auth | 10 s     | 100            | HTTP 429 (limite souple globale)   |
+| Route                  | Fenêtre | Tentatives max | Comportement en cas de dépassement |
+| ---------------------- | ------- | -------------- | ---------------------------------- |
+| `/sign-in/username`    | 15 min  | 5              | HTTP 429                           |
+| Toutes les routes auth | 10 s    | 100            | HTTP 429 (limite souple globale)   |
 
 Storage en mémoire (suffisant pour une instance unique).
 
@@ -72,17 +72,18 @@ Le fichier `.env` est dans `.gitignore`. Un `.env.example` versionné liste les 
 
 Appliqués à toutes les réponses via le hook `securiser` dans `hooks.server.ts` (`sequence(securiser, gererAuth)`) :
 
-| Header                      | Valeur                                                                                                             | Protection                                            |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| `X-Content-Type-Options`    | `nosniff`                                                                                                          | Interdit le MIME sniffing                             |
-| `X-Frame-Options`           | `DENY`                                                                                                             | Interdit l'intégration dans une iframe (clickjacking) |
-| `Referrer-Policy`           | `strict-origin-when-cross-origin`                                                                                  | Limite les informations envoyées dans le Referer      |
-| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()`                                                                         | Désactive les APIs sensibles du navigateur            |
-| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`                                                                              | Force HTTPS pour 1 an                                 |
-| `X-Robots-Tag`              | `noindex, nofollow`                                                                                                | Aucune indexation par les moteurs de recherche        |
-| `Content-Security-Policy`   | `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'` | Restreint les sources de contenu autorisées (XSS)     |
+| Header                      | Valeur                                                                                                                  | Protection                                            |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `X-Content-Type-Options`    | `nosniff`                                                                                                               | Interdit le MIME sniffing                             |
+| `X-Frame-Options`           | `DENY`                                                                                                                  | Interdit l'intégration dans une iframe (clickjacking) |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`                                                                                       | Limite les informations envoyées dans le Referer      |
+| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()`                                                                              | Désactive les APIs sensibles du navigateur            |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`                                                                                   | Force HTTPS pour 1 an                                 |
+| `X-Robots-Tag`              | `noindex, nofollow`                                                                                                     | Aucune indexation par les moteurs de recherche        |
+| `Content-Security-Policy`   | `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'` | Restreint les sources de contenu autorisées (XSS)     |
 
-`'unsafe-inline'` sur `style-src` est requis par Tailwind CSS v4 et SvelteKit SSR (styles injectés inline au rendu serveur).
+`'unsafe-inline'` sur `style-src` est requis par Tailwind CSS v4 (styles injectés inline au rendu serveur).
+`'unsafe-inline'` sur `script-src` est requis par SvelteKit SSR (scripts d'hydratation inline). La suppression de cette directive est suivie dans l'issue #80 (nonces SvelteKit, v 1.1).
 
 ---
 
