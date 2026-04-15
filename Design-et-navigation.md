@@ -7,12 +7,15 @@
 - **Tailwind CSS v4** — configuration via `@theme` dans le CSS (plus de `tailwind.config.js`)
 - **Typographie** : Geist ou Inter
 
-## Thème clair / sombre
+## Thème
 
-- Deux thèmes : clair et sombre, sobres dans les deux cas
+Trois options : `auto` (suit les préférences système), `clair`, `sombre`.
+
 - Bascule via CSS custom properties + classe `dark` sur `<html>`
-- **Persisté en cookie** lu côté serveur SvelteKit → pas de flash de contenu (FOUC)
-- Le choix est modifiable dans `/parametres`
+- **Persisté en DB** (`user_config.theme`) + **cookie** (durée 1 an) → synchronisé entre appareils, pas de FOUC
+- Résolution au chargement : cookie en priorité ; si absent (nouvel appareil), lecture de `user_config.theme` + pose du cookie automatique
+- `auto` : le serveur ne pose pas `class="dark"` ; un script inline dans `<head>` détecte `prefers-color-scheme` côté client avant le premier rendu
+- Le choix est modifiable dans `/parametres` (3 boutons : Automatique / Clair / Sombre)
 
 ## Navigation desktop (≥ 1024px)
 

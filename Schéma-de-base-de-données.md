@@ -84,14 +84,15 @@ Salles suivies par utilisateur.
 
 Préférences par utilisateur. Clé primaire = `user_id` (une ligne par user).
 
-| Colonne               | Type          | Nullable | Défaut  | Description                                    |
-| --------------------- | ------------- | -------- | ------- | ---------------------------------------------- |
-| `user_id`             | `text`        | non      | —       | PK + FK → `users.id` (cascade delete)          |
-| `departements`        | `text[]`      | non      | `[]`    | Codes départements configurés                  |
-| `rayon_km`            | `integer`     | non      | `50`    | Rayon en km autour du centroïde du département |
-| `filtre_disponibles`  | `boolean`     | non      | `true`  | Masquer les concerts épuisés                   |
-| `notifications_email` | `boolean`     | non      | `false` | Notifications email (Phase 2 — non actif)      |
-| `updated_at`          | `timestamptz` | non      | `now()` | Date de dernière modification                  |
+| Colonne               | Type          | Nullable | Défaut   | Description                                                           |
+| --------------------- | ------------- | -------- | -------- | --------------------------------------------------------------------- |
+| `user_id`             | `text`        | non      | —        | PK + FK → `users.id` (cascade delete)                                 |
+| `departements`        | `text[]`      | non      | `[]`     | Codes départements configurés                                         |
+| `rayon_km`            | `integer`     | non      | `50`     | Rayon en km autour du centroïde du département                        |
+| `filtre_disponibles`  | `boolean`     | non      | `true`   | Masquer les concerts épuisés                                          |
+| `notifications_email` | `boolean`     | non      | `false`  | Notifications email (Phase 2 — non actif)                             |
+| `theme`               | `text`        | non      | `'auto'` | Préférence de thème : `auto` \| `clair` \| `sombre`. CHECK constraint |
+| `updated_at`          | `timestamptz` | non      | `now()`  | Date de dernière modification                                         |
 
 ---
 
