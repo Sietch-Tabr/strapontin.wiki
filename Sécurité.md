@@ -26,6 +26,17 @@ Les données de préférences (artistes, salles, départements) constituent des 
 - `BETTER_AUTH_SECRET` doit être un secret aléatoire fort (≥ 32 caractères) — utilisé pour signer les tokens de session
 - Les tokens de session sont transmis via cookie HTTP-only
 
+### Rate limiting login
+
+Activé via l'option `rateLimit` native de Better-Auth (`apps/web/src/lib/auth.ts`) :
+
+| Route                 | Fenêtre   | Tentatives max | Comportement en cas de dépassement |
+| --------------------- | --------- | -------------- | ---------------------------------- |
+| `/sign-in/username`   | 15 min    | 5              | HTTP 429                           |
+| Toutes les routes auth | 10 s     | 100            | HTTP 429 (limite souple globale)   |
+
+Storage en mémoire (suffisant pour une instance unique).
+
 ---
 
 ## Protection CSRF
@@ -61,14 +72,17 @@ Le fichier `.env` est dans `.gitignore`. Un `.env.example` versionné liste les 
 
 Appliqués à toutes les réponses via le hook `securiser` dans `hooks.server.ts` (`sequence(securiser, gererAuth)`) :
 
-| Header                      | Valeur                                     | Protection                                            |
-| --------------------------- | ------------------------------------------ | ----------------------------------------------------- |
-| `X-Content-Type-Options`    | `nosniff`                                  | Interdit le MIME sniffing                             |
-| `X-Frame-Options`           | `DENY`                                     | Interdit l'intégration dans une iframe (clickjacking) |
-| `Referrer-Policy`           | `strict-origin-when-cross-origin`          | Limite les informations envoyées dans le Referer      |
-| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()` | Désactive les APIs sensibles du navigateur            |
-| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`      | Force HTTPS pour 1 an                                 |
-| `X-Robots-Tag`              | `noindex, nofollow`                        | Aucune indexation par les moteurs de recherche        |
+| Header                      | Valeur                                                                                                             | Protection                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| `X-Content-Type-Options`    | `nosniff`                                                                                                          | Interdit le MIME sniffing                             |
+| `X-Frame-Options`           | `DENY`                                                                                                             | Interdit l'intégration dans une iframe (clickjacking) |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`                                                                                  | Limite les informations envoyées dans le Referer      |
+| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()`                                                                         | Désactive les APIs sensibles du navigateur            |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`                                                                              | Force HTTPS pour 1 an                                 |
+| `X-Robots-Tag`              | `noindex, nofollow`                                                                                                | Aucune indexation par les moteurs de recherche        |
+| `Content-Security-Policy`   | `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'` | Restreint les sources de contenu autorisées (XSS)     |
+
+`'unsafe-inline'` sur `style-src` est requis par Tailwind CSS v4 et SvelteKit SSR (styles injectés inline au rendu serveur).
 
 ---
 
