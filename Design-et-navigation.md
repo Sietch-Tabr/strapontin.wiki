@@ -55,6 +55,20 @@ Les boutons à l'intérieur d'un `<form>` et destinés à soumettre n'ont pas de
 - Les `<table>` comportent un `<caption class="sr-only">` décrivant leur contenu
 - Les badges "Nouveau" sont en français (pas "NEW")
 
+### Lien d'évitement (skip link)
+
+Le layout `(app)/+layout.svelte` inclut un lien `<a href="#contenu-principal">` en premier élément de la page. Il est masqué visuellement (`sr-only`) et visible uniquement au focus clavier (`focus:not-sr-only`). Le `<main>` porte `id="contenu-principal"`.
+
+### Drawer mobile — gestion du focus
+
+Le drawer mobile (`BottomNav.svelte`) implémente le pattern ARIA **dialog modal** :
+
+- Le bouton `···` porte `aria-expanded={drawerOuvert}` et `aria-controls="drawer-menu"`
+- Le conteneur du drawer porte `role="dialog"`, `aria-modal="true"`, `id="drawer-menu"` et `tabindex="-1"`
+- À l'ouverture : le focus est déplacé sur le premier élément focusable du drawer via `tick()` + `querySelector`
+- À la fermeture : le focus est restitué au bouton `···` déclencheur
+- La navigation au clavier (`Tab` / `Shift+Tab`) est piégée dans le drawer tant qu'il est ouvert
+
 ## Palette et style
 
 - Neutres (gris, blanc/noir) + une couleur accent unique
