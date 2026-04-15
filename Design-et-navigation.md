@@ -33,7 +33,7 @@ Paramètres      ← en bas
 Bottom navigation bar avec 3 items fixes :
 
 ```
-Accueil | Mes spectacles | Découvrir
+Accueil | Mes spectacles | Découverte
 ```
 
 Le bouton `···` ouvre un **drawer** donnant accès à : Artistes, Salles, Paramètres.
@@ -44,6 +44,16 @@ Le bouton `···` se surligne (`text-foreground`) quand la page courante est l'
 Tous les `<button>` hors contexte de formulaire portent `type="button"` — sans ça, le défaut HTML est `type="submit"`, ce qui peut déclencher la soumission d'un formulaire parent sur certains navigateurs mobiles.
 
 Les boutons à l'intérieur d'un `<form>` et destinés à soumettre n'ont pas de `type` explicite (défaut `submit` intentionnel).
+
+## Accessibilité (WCAG 2.1 AA)
+
+- Chaque page déclare un `<svelte:head><title>Nom de la page — Strapontin</title></svelte:head>`
+- Les champs `<input>` et `<select>` sans label visible ont un `<label class="sr-only">` associé par `for`/`id`
+- Les icônes Lucide décoratives à l'intérieur de `<h1>`/`<h2>` portent `aria-hidden="true"`
+- Les chips de filtre actifs (balises `<a>`) portent `aria-current="true"`
+- Les messages d'erreur apparus dynamiquement portent `role="alert"` pour être annoncés par les lecteurs d'écran
+- Les `<table>` comportent un `<caption class="sr-only">` décrivant leur contenu
+- Les badges "Nouveau" sont en français (pas "NEW")
 
 ## Palette et style
 
