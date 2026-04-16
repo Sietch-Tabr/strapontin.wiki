@@ -10,8 +10,10 @@
   "salles": [{ "nom": "Salle Pleyel", "tmVenueId": "KovZpZAEAJeA" }],
   "config": {
     "departements": ["75", "92", "93", "94"],
-    "rayon": 50,
-    "filtreDisponibles": false
+    "rayonKm": 50,
+    "filtreDisponibles": false,
+    "notificationsEmail": false,
+    "theme": "auto"
   }
 }
 ```
@@ -41,7 +43,7 @@ Déclenche le téléchargement du fichier `strapontin-preferences-YYYY-MM-DD.jso
 
 ### Checkbox "Importer la configuration"
 
-Opt-in dans les deux modes. Si décochée, `departements`, `rayon` et `filtreDisponibles` ne sont pas touchés, même en mode Écraser.
+Opt-in dans les deux modes. Si décochée, `departements`, `rayon`, `filtreDisponibles` et `theme` ne sont pas touchés, même en mode Écraser. Si le champ `theme` est absent du fichier (export ancien), le thème actuel est conservé.
 
 ### Garanties transactionnelles
 
