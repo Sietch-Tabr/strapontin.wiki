@@ -72,14 +72,14 @@ Le fichier `.env` est dans `.gitignore`. Un `.env.example` versionné liste les 
 
 Appliqués à toutes les réponses via le hook `securiser` dans `hooks.server.ts` (`sequence(securiser, gererAuth)`) :
 
-| Header                      | Valeur                                                                                                                  | Protection                                            |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `X-Content-Type-Options`    | `nosniff`                                                                                                               | Interdit le MIME sniffing                             |
-| `X-Frame-Options`           | `DENY`                                                                                                                  | Interdit l'intégration dans une iframe (clickjacking) |
-| `Referrer-Policy`           | `strict-origin-when-cross-origin`                                                                                       | Limite les informations envoyées dans le Referer      |
-| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()`                                                                              | Désactive les APIs sensibles du navigateur            |
-| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`                                                                                   | Force HTTPS pour 1 an                                 |
-| `X-Robots-Tag`              | `noindex, nofollow`                                                                                                     | Aucune indexation par les moteurs de recherche        |
+| Header                      | Valeur                                                                                                                                  | Protection                                            |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `X-Content-Type-Options`    | `nosniff`                                                                                                                               | Interdit le MIME sniffing                             |
+| `X-Frame-Options`           | `DENY`                                                                                                                                  | Interdit l'intégration dans une iframe (clickjacking) |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`                                                                                                       | Limite les informations envoyées dans le Referer      |
+| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()`                                                                                              | Désactive les APIs sensibles du navigateur            |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`                                                                                                   | Force HTTPS pour 1 an                                 |
+| `X-Robots-Tag`              | `noindex, nofollow`                                                                                                                     | Aucune indexation par les moteurs de recherche        |
 | `Content-Security-Policy`   | `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'` | Restreint les sources de contenu autorisées (XSS)     |
 
 `'unsafe-inline'` sur `style-src` est requis par Tailwind CSS v4 (styles injectés inline au rendu serveur).
@@ -96,6 +96,29 @@ L'application est invite-only — aucune indexation n'est souhaitée.
 
 ---
 
+## Validation des entrées utilisateur
+
+| Entrée | Limite | Route(s) |
+|---|---|---|
+| Paramètre de recherche `q` | 100 chars (`.slice`) | `/spectacles`, `/decouverte`, `/salles`, `/artistes` |
+| Filtre `genre` | 50 chars | `/spectacles` |
+| Tableaux `genres[]`, `classifications[]` | 20 valeurs max | `/decouverte` |
+| Nom d'artiste (import) | 200 chars | `/parametres` import |
+| Nom normalisé artiste (import) | 200 chars | `/parametres` import |
+| Identifiant de salle (import) | 200 chars | `/parametres` import |
+| `tmVenueId` (import) | regex `^[A-Za-z0-9]{1,30}$` | `/parametres` import |
+
+### Cap par utilisateur
+
+| Ressource | Limite | Vérification |
+|---|---|---|
+| Artistes suivis | 500 max | Action `ajouter` + import |
+| Salles suivies | 200 max | Action `ajouter` + import |
+
+Ces caps préviennent l'épuisement du quota TM quotidien par des ajouts en masse depuis un compte authentifié.
+
+---
+
 ## Modèle de menace
 
 L'application tourne dans un LXC privé, derrière Nginx Proxy Manager, sur un réseau VLAN isolé. Elle n'est pas exposée directement sur internet — seul Nginx Proxy Manager l'est.
@@ -105,6 +128,8 @@ L'application tourne dans un LXC privé, derrière Nginx Proxy Manager, sur un r
 | Accès non authentifié   | Toutes les routes `/(app)/` protégées par le layout SvelteKit         |
 | Élévation de privilèges | Vérification `role === "admin"` côté serveur dans les routes `/admin` |
 | Injection SQL           | Drizzle ORM — requêtes paramétrées, pas de SQL brut                   |
+| DoS via ILIKE           | Paramètre `q` borné à 100 chars dans toutes les routes de recherche   |
+| Abus de quota TM        | Cap 500 artistes / 200 salles par utilisateur                         |
 | Exposition des secrets  | `.env` hors git, secrets CI dans Woodpecker                           |
 | Accès SSH non autorisé  | Clé dédiée Woodpecker, `authorized_keys` restreint sur le LXC         |
 | Clickjacking / MIME     | Headers de sécurité HTTP sur toutes les réponses                      |
