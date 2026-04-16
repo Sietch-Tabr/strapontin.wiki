@@ -81,9 +81,17 @@ TM retourne parfois des événements sans `_embedded.attractions`. `mapEvenement
 
 1. `_embedded.attractions[0].name` (toujours préféré)
 2. `artisteFallback` passé par l'appelant (`fetchArtiste(nom)` passe le mot-clé de recherche — garanti correct)
-3. Partie avant le premier ` - ` du titre de l'événement (heuristique pour les appels sans contexte artiste : batch, région, salle)
+3. Partie avant le premier `-` du titre de l'événement (heuristique pour les appels sans contexte artiste : batch, région, salle)
 
 Sans cette logique, TM peut produire deux entrées distinctes pour le même concert : "Hoshi" (via attraction) et "Hoshi - Bonjour Docteur Tour" (via titre d'événement).
+
+### Réconciliation inter-jobs (`reconcilierSalles`)
+
+Avant chaque lot d'upsert, `persisterConcerts()` interroge la base pour tous les concerts ayant le même `(artiste_norm, date)` que les concerts entrants. Si un concert entrant a un `salle_norm` différent mais sémantiquement identique à un existant (similarité ≥ 0.5 **ou** containment — l'un contient l'autre, longueur ≥ 4), son `salle_norm` est réécrit pour correspondre à l'existant. L'upsert frappe alors le conflict attendu et met à jour le row au lieu d'en créer un nouveau.
+
+Exemple : `fetch:artiste` a inséré `salle_norm = "galaxie"` ; `fetch:region` apporte `"le galaxie amne ville"`. Le containment détecte que `"galaxie"` ⊂ `"le galaxie amne ville"` → `salle_norm` réécrit en `"galaxie"` avant l'upsert.
+
+Seul `salle_norm` (clé de conflit) est réécrit ; `salle` (nom d'affichage) est conservé, laissant la règle casse-mixte de l'upsert choisir le meilleur libellé.
 
 ### Upsert — préférences en cas de conflit
 
