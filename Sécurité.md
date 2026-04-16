@@ -80,10 +80,11 @@ Appliqués à toutes les réponses via le hook `securiser` dans `hooks.server.ts
 | `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()`                                                                                              | Désactive les APIs sensibles du navigateur            |
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`                                                                                                   | Force HTTPS pour 1 an                                 |
 | `X-Robots-Tag`              | `noindex, nofollow`                                                                                                                     | Aucune indexation par les moteurs de recherche        |
-| `Content-Security-Policy`   | `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'` | Restreint les sources de contenu autorisées (XSS)     |
+| `Content-Security-Policy`   | Générée par SvelteKit (`csp.mode: 'nonce'` dans `svelte.config.js`) — `default-src 'self'; script-src 'self' 'nonce-{valeur}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'` | Restreint les sources de contenu autorisées (XSS)     |
 
-`'unsafe-inline'` sur `style-src` est requis par Tailwind CSS v4 (styles injectés inline au rendu serveur).
-`'unsafe-inline'` sur `script-src` est requis par SvelteKit SSR (scripts d'hydratation inline). La suppression de cette directive est suivie dans l'issue #80 (nonces SvelteKit, v 1.1).
+Le header CSP est généré par SvelteKit à chaque requête. Un nonce aléatoire est injecté sur tous les scripts inline (hydratation, script thème). Le hook `securiser` ne pose plus ce header manuellement.
+
+`'unsafe-inline'` reste sur `style-src` (requis par Tailwind CSS v4). Le script de détection thème (`app.html`) utilise `%sveltekit.nonce%`.
 
 ---
 
@@ -98,22 +99,22 @@ L'application est invite-only — aucune indexation n'est souhaitée.
 
 ## Validation des entrées utilisateur
 
-| Entrée | Limite | Route(s) |
-|---|---|---|
-| Paramètre de recherche `q` | 100 chars (`.slice`) | `/spectacles`, `/decouverte`, `/salles`, `/artistes` |
-| Filtre `genre` | 50 chars | `/spectacles` |
-| Tableaux `genres[]`, `classifications[]` | 20 valeurs max | `/decouverte` |
-| Nom d'artiste (import) | 200 chars | `/parametres` import |
-| Nom normalisé artiste (import) | 200 chars | `/parametres` import |
-| Identifiant de salle (import) | 200 chars | `/parametres` import |
-| `tmVenueId` (import) | regex `^[A-Za-z0-9]{1,30}$` | `/parametres` import |
+| Entrée                                   | Limite                      | Route(s)                                             |
+| ---------------------------------------- | --------------------------- | ---------------------------------------------------- |
+| Paramètre de recherche `q`               | 100 chars (`.slice`)        | `/spectacles`, `/decouverte`, `/salles`, `/artistes` |
+| Filtre `genre`                           | 50 chars                    | `/spectacles`                                        |
+| Tableaux `genres[]`, `classifications[]` | 20 valeurs max              | `/decouverte`                                        |
+| Nom d'artiste (import)                   | 200 chars                   | `/parametres` import                                 |
+| Nom normalisé artiste (import)           | 200 chars                   | `/parametres` import                                 |
+| Identifiant de salle (import)            | 200 chars                   | `/parametres` import                                 |
+| `tmVenueId` (import)                     | regex `^[A-Za-z0-9]{1,30}$` | `/parametres` import                                 |
 
 ### Cap par utilisateur
 
-| Ressource | Limite | Vérification |
-|---|---|---|
+| Ressource       | Limite  | Vérification              |
+| --------------- | ------- | ------------------------- |
 | Artistes suivis | 500 max | Action `ajouter` + import |
-| Salles suivies | 200 max | Action `ajouter` + import |
+| Salles suivies  | 200 max | Action `ajouter` + import |
 
 Ces caps préviennent l'épuisement du quota TM quotidien par des ajouts en masse depuis un compte authentifié.
 
