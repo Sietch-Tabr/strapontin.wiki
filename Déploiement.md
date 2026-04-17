@@ -71,12 +71,29 @@ Ne jamais committer directement sur `main`.
 ## update.sh — ordre strict
 
 1. `backup.sh` — jamais d'update sans backup préalable
-2. `git fetch origin && git reset --hard origin/main`
+2. `git fetch origin && git reset --hard origin/main` — mémorise `PREV_COMMIT` au préalable
 3. `pnpm install`
 4. `set -a; source .env; set +a && pnpm build`
 5. `drizzle-kit migrate`
 6. `systemctl restart strapontin-web strapontin-worker`
-7. Health check : `curl -f http://localhost:3000/health`
+7. Health check : `curl -f http://localhost:3000/health` (10 retries × 3s)
+
+Si le health check expire, `update.sh` déclenche un **rollback automatique** :
+
+- `git reset --hard $PREV_COMMIT`
+- rebuild + restart avec l'ancienne version
+- log `ERREUR CRITIQUE` si le rollback lui-même échoue (intervention manuelle requise)
+
+## Page de maintenance (NPM)
+
+Fichier `scripts/maintenance.html` — page statique à charger dans Nginx Proxy Manager.
+
+**Configuration dans NPM :**
+
+1. Aller dans **Settings → Custom Error Pages**
+2. Uploader `maintenance.html` pour les codes `502`, `503` et `504`
+
+La page s'affiche automatiquement quand l'upstream (`192.168.20.79:3000`) est injoignable — pendant un déploiement qui tourne mal ou lors d'un crash applicatif. Aucun service supplémentaire sur le LXC n'est nécessaire.
 
 ## Premier déploiement
 
