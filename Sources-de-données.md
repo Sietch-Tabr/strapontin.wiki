@@ -19,6 +19,14 @@
 - Batching : lots de 20 `attractionId` pour `fetch:artistes:batch`
 - Cache Redis des `attractionId` : `strapontin:tm:attraction:{artisteNorm}` — TTL 7 jours
 
+### Centroïdes des départements (CENTRES_DEPT)
+
+La table `CENTRES_DEPT` dans `packages/sources/src/ticketmaster.ts` contient la latitude/longitude du centroïde de chaque département métropolitain (01–95 + 20 pour la Corse). Ces coordonnées servent de point d'ancrage pour les appels `fetchRegion` (radius TM).
+
+Les coordonnées ont été générées par le script one-shot `scripts/generer-centres-dept.ts` qui calcule la moyenne des centres de communes de chaque département via `geo.api.gouv.fr`. Le code `"20"` est la moyenne de 2A et 2B (les codes corses sont normalisés en `"20"` à la saisie utilisateur).
+
+La table est statique dans le code — pas besoin de relancer le script sauf création d'un nouveau département.
+
 ### Casse des noms de salles
 
 L'API TM Events (et Venues) retourne les noms de salles en TOUT MAJUSCULE pour les événements France. Deux couches corrigent ce problème :
