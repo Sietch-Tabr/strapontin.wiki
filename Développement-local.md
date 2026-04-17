@@ -55,6 +55,23 @@ pnpm --filter @strapontin/core db:generate
 pnpm --filter @strapontin/core db:migrate
 ```
 
+## Tests
+
+```bash
+# Tous les packages (core + sources + worker)
+pnpm -r test
+
+# Par package
+pnpm --filter @strapontin/core test
+pnpm --filter @strapontin/sources test
+pnpm --filter @strapontin/worker test
+
+# Mode watch (développement)
+pnpm --filter @strapontin/sources test:watch
+```
+
+Les tests du worker mockent automatiquement la connexion DB — aucune base PostgreSQL requise pour les lancer.
+
 ## Accès réseau local
 
 Le dev server est accessible depuis le réseau local via WireGuard (`http://192.168.100.3:3000`), utile pour tester sur mobile ou valider le SSR sans déployer.
