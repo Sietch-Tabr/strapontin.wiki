@@ -28,6 +28,9 @@ Découverte
 Mes artistes
 Mes salles
 ──────────────
+[Admin]         ← si role=admin
+Nouveautés
+Aide
 Paramètres      ← en bas
 ```
 
@@ -39,7 +42,7 @@ Bottom navigation bar avec 3 items fixes :
 Accueil | Mes spectacles | Découverte
 ```
 
-Le bouton `···` ouvre un **drawer** donnant accès à : Artistes, Salles, Paramètres.
+Le bouton `···` ouvre un **drawer** donnant accès à : Artistes, Salles, Nouveautés, Aide, Paramètres.
 Le bouton `···` se surligne (`text-foreground`) quand la page courante est l'une des pages du drawer.
 
 ## Conventions boutons
