@@ -21,9 +21,11 @@
 
 ### Casse des noms de salles
 
-L'API TM Events retourne les noms de salles en TOUT MAJUSCULE pour les événements France (`"ACCOR ARENA"`). L'API TM Venues retourne les mêmes lieux en casse mixte (`"Accor Arena"`).
+L'API TM Events (et Venues) retourne les noms de salles en TOUT MAJUSCULE pour les événements France. Deux couches corrigent ce problème :
 
-`fetchSalle(venueId)` appelle préalablement `GET /venues/{venueId}` pour obtenir le nom canonique et l'injecte dans tous les concerts retournés. Ce surcoût (1 appel par salle) n'est effectué que lors du job `fetch:salle`. Les concerts issus de `fetch:artiste` ou `fetch:region` utilisent le nom de l'API Events mais sont corrigés lors du prochain `fetch:salle` via la règle d'upsert (casse mixte > tout-majuscule). Un script one-shot `scripts/corriger-noms-salles.ts` permet de corriger l'existant en base.
+**Couche 1 — déduplication** : quand TM et Eventim couvrent le même concert, le nom de salle retenu est celui avec le plus de diacritiques ou en casse mixte — Eventim retourne les noms avec accents et casse correcte.
+
+**Couche 2 — source TM** : `mapEvenement()` applique un title-case français (`normaliserCasse`) sur les noms tout-majuscule avant de retourner le concert. Les articles courants (de, du, le, la, les…) restent en minuscules. Les accents ne sont pas restaurés pour les concerts couverts uniquement par TM (information perdue dans le tout-majuscule).
 
 ### Pagination et taille de page
 
