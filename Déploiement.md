@@ -8,7 +8,64 @@
 | IP            | `192.168.20.79` (VLAN 20)                                             |
 | Ressources    | 2 vCPU, 2 Go RAM, 20 Go disque                                        |
 | Services      | `postgresql` (18), `redis` (8), `strapontin-web`, `strapontin-worker` |
-| Reverse proxy | Nginx Proxy Manager → `strapontin.kwaite.fr` → `192.168.20.79:3000`   |
+| Reverse proxy | Nginx Proxy Manager (LXC 100) → `strapontin.kwaite.fr` → `192.168.20.79:3000` |
+
+## Configuration NPM (proxy host 26)
+
+Paramètres du proxy host Strapontin dans NPM :
+
+| Option                  | Valeur  | Raison                                                    |
+| ----------------------- | ------- | --------------------------------------------------------- |
+| WebSocket Support       | **off** | Strapontin utilise SSE (`keep-alive`), pas de WS          |
+| Block Common Exploits   | **off** | Redondant avec le contenu du `advanced_config`            |
+| SSL forcé               | on      | Redirect 80 → 443                                         |
+| HTTP/2                  | on      |                                                           |
+| Trust Forwarded Proto   | off     | NPM n'est pas derrière un autre proxy                     |
+
+Le champ **Custom Nginx Configuration** (onglet Advanced) contient la config de sécurité commune à tous les services :
+
+```nginx
+  location ~ /\.(git|env|htaccess|svn) { deny all; return 404; }
+
+  location / {
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer-when-downgrade" always;
+    add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;
+    limit_req zone=perip burst=300 nodelay;
+    limit_req_status 429;
+    proxy_http_version 1.1;
+    include /etc/nginx/conf.d/include/proxy.conf;
+  }
+```
+
+> **Piège NPM** : si ce contenu est collé via un outil externe qui encode les sauts de ligne en `\n` littéraux (deux caractères `\` et `n`), nginx échoue au test de config avec `unknown directive "\n\n"`. NPM supprime alors le `.conf` en rollback silencieux — le site devient inaccessible sans message d'erreur visible dans les logs NPM. Toujours coller directement dans le champ Advanced de l'interface NPM.
+
+### Régénération forcée du conf (en cas de `.conf` manquant)
+
+Si `26.conf` est absent après un échec NPM :
+
+```bash
+# Vérifier l'erreur stockée en DB
+pct exec 100 -- sqlite3 /data/database.sqlite "SELECT meta FROM proxy_host WHERE id=26;"
+
+# Corriger advanced_config si besoin, puis régénérer via le script
+pct push 100 /tmp/regenerate.mjs /tmp/regenerate.mjs
+pct exec 100 -- node /tmp/regenerate.mjs
+```
+
+Contenu de `/tmp/regenerate.mjs` :
+
+```javascript
+process.chdir("/app");
+process.env.NODE_ENV = "production";
+const { default: internalNginx } = await import("/app/internal/nginx.js");
+const { default: proxyHostModel } = await import("/app/models/proxy_host.js");
+const host = await proxyHostModel.query().where("id", 26).withGraphFetched("[certificate]").first();
+await internalNginx.configure(proxyHostModel, "proxy_host", host);
+process.exit(0);
+```
 
 ## Pipeline Woodpecker
 
