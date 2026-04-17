@@ -35,14 +35,14 @@ Eventim France      ──fetch:salle──►   dédoublonnage  ◄────
 
 ## Jobs BullMQ
 
-| Job                    | Déclenchement             | Description                                   |
-| ---------------------- | ------------------------- | --------------------------------------------- |
-| `fetch:artiste`        | Ajout artiste + cron 2h   | Fetch TM + Bandsintown + Eventim par nom      |
+| Job                    | Déclenchement             | Description                                                     |
+| ---------------------- | ------------------------- | --------------------------------------------------------------- |
+| `fetch:artiste`        | Ajout artiste + cron 2h   | Fetch TM + Bandsintown + Eventim par nom                        |
 | `fetch:artistes:batch` | Cron 2h                   | Fetch TM en lots de 20 attractionIds (200 concerts/lot, paginé) |
-| `fetch:region`         | Cron 2h + action manuelle | Fetch TM + Eventim par département            |
-| `fetch:salle`          | Ajout salle + cron 2h     | Fetch TM par venueId                          |
-| `recalculer:matches`   | Après chaque fetch        | Recalcule `user_matches` pour tous les users  |
-| `purger:concerts`      | Cron quotidien (minuit)   | Supprime les concerts passés depuis > 7 jours |
+| `fetch:region`         | Cron 2h + action manuelle | Fetch TM + Eventim par département                              |
+| `fetch:salle`          | Ajout salle + cron 2h     | Fetch TM par venueId                                            |
+| `recalculer:matches`   | Après chaque fetch        | Recalcule `user_matches` pour tous les users                    |
+| `purger:concerts`      | Cron quotidien (minuit)   | Supprime les concerts passés depuis > 7 jours                   |
 
 ### Règle de nommage des jobId
 
@@ -81,7 +81,8 @@ interface SourceConcerts {
 
 | Couche          | Technologie                               |
 | --------------- | ----------------------------------------- |
-| Frontend        | SvelteKit + TypeScript                    |
+| Runtime         | Node.js ≥ 22 (pino 10 requiert ≥ 19)     |
+| Frontend        | SvelteKit + TypeScript 6                  |
 | UI              | shadcn-svelte (Bits UI) + Tailwind CSS v4 |
 | ORM             | Drizzle ORM                               |
 | Base de données | PostgreSQL 18                             |
