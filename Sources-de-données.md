@@ -19,6 +19,12 @@
 - Batching : lots de 20 `attractionId` pour `fetch:artistes:batch`
 - Cache Redis des `attractionId` : `strapontin:tm:attraction:{artisteNorm}` — TTL 7 jours
 
+### Casse des noms de salles
+
+L'API TM Events retourne les noms de salles en TOUT MAJUSCULE pour les événements France (`"ACCOR ARENA"`). L'API TM Venues retourne les mêmes lieux en casse mixte (`"Accor Arena"`).
+
+`fetchSalle(venueId)` appelle préalablement `GET /venues/{venueId}` pour obtenir le nom canonique et l'injecte dans tous les concerts retournés. Ce surcoût (1 appel par salle) n'est effectué que lors du job `fetch:salle`. Les concerts issus de `fetch:artiste` ou `fetch:region` utilisent le nom de l'API Events mais sont corrigés lors du prochain `fetch:salle` via la règle d'upsert (casse mixte > tout-majuscule). Un script one-shot `scripts/corriger-noms-salles.ts` permet de corriger l'existant en base.
+
 ### Pagination et taille de page
 
 | Appel                                 | Taille de page | Pagination                                 |
