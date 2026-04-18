@@ -156,6 +156,40 @@ Fichier `scripts/maintenance.html` — page statique à charger dans Nginx Proxy
 
 La page s'affiche automatiquement quand l'upstream (`192.168.20.79:3000`) est injoignable — pendant un déploiement qui tourne mal ou lors d'un crash applicatif. Aucun service supplémentaire sur le LXC n'est nécessaire.
 
+## Prérequis réseau (une seule fois)
+
+### Réservation DHCP
+
+Le LXC est créé avec la MAC fixe `02:00:00:00:00:13`. Configurer une réservation statique sur le serveur DHCP du VLAN 20 pour que cette MAC reçoive toujours `192.168.20.79` :
+
+| Champ    | Valeur               |
+| -------- | -------------------- |
+| MAC      | `02:00:00:00:00:13`  |
+| IP       | `192.168.20.79`      |
+| Masque   | `255.255.255.0` (/24)|
+| Gateway  | `192.168.20.1`       |
+
+Sans cette réservation, le LXC tombera sur une IP dynamique au prochain redémarrage et ne sera plus joignable via NPM ni par Woodpecker.
+
+### Création du proxy host dans NPM
+
+Si le proxy host n'existe pas encore (nouvelle installation) :
+
+1. Ouvrir NPM (LXC 100) → **Proxy Hosts → Add Proxy Host**
+2. Onglet **Details** :
+   - Domain Names : `strapontin.kwaite.fr`
+   - Forward Hostname/IP : `192.168.20.79`
+   - Forward Port : `3000`
+   - WebSocket Support : **off**
+   - Block Common Exploits : **off**
+3. Onglet **SSL** :
+   - SSL Certificate : sélectionner ou demander un certificat Let's Encrypt
+   - Force SSL : **on**
+   - HTTP/2 Support : **on**
+4. Onglet **Advanced** → coller la config nginx (voir section "Configuration NPM" ci-dessus)
+
+> **Piège** : coller la config via un outil externe encode parfois les sauts de ligne en `\n` littéraux → nginx échoue silencieusement. Toujours coller directement dans le champ Advanced de l'interface NPM.
+
 ## Premier déploiement
 
 ```bash
