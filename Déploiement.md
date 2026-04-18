@@ -2,25 +2,25 @@
 
 ## Infrastructure
 
-| Élément       | Valeur                                                                |
-| ------------- | --------------------------------------------------------------------- |
-| LXC           | VMID 113, `strapontin`, Debian 13                                     |
-| IP            | `192.168.20.79` (VLAN 20)                                             |
-| Ressources    | 2 vCPU, 2 Go RAM, 20 Go disque                                        |
-| Services      | `postgresql` (18), `redis` (8), `strapontin-web`, `strapontin-worker` |
+| Élément       | Valeur                                                                        |
+| ------------- | ----------------------------------------------------------------------------- |
+| LXC           | VMID 113, `strapontin`, Debian 13                                             |
+| IP            | `192.168.20.79` (VLAN 20)                                                     |
+| Ressources    | 2 vCPU, 2 Go RAM, 20 Go disque                                                |
+| Services      | `postgresql` (18), `redis` (8), `strapontin-web`, `strapontin-worker`         |
 | Reverse proxy | Nginx Proxy Manager (LXC 100) → `strapontin.kwaite.fr` → `192.168.20.79:3000` |
 
 ## Configuration NPM (proxy host 26)
 
 Paramètres du proxy host Strapontin dans NPM :
 
-| Option                  | Valeur  | Raison                                                    |
-| ----------------------- | ------- | --------------------------------------------------------- |
-| WebSocket Support       | **off** | Strapontin utilise SSE (`keep-alive`), pas de WS          |
-| Block Common Exploits   | **off** | Redondant avec le contenu du `advanced_config`            |
-| SSL forcé               | on      | Redirect 80 → 443                                         |
-| HTTP/2                  | on      |                                                           |
-| Trust Forwarded Proto   | off     | NPM n'est pas derrière un autre proxy                     |
+| Option                | Valeur  | Raison                                           |
+| --------------------- | ------- | ------------------------------------------------ |
+| WebSocket Support     | **off** | Strapontin utilise SSE (`keep-alive`), pas de WS |
+| Block Common Exploits | **off** | Redondant avec le contenu du `advanced_config`   |
+| SSL forcé             | on      | Redirect 80 → 443                                |
+| HTTP/2                | on      |                                                  |
+| Trust Forwarded Proto | off     | NPM n'est pas derrière un autre proxy            |
 
 Le champ **Custom Nginx Configuration** (onglet Advanced) contient la config de sécurité commune à tous les services :
 
@@ -62,7 +62,11 @@ process.chdir("/app");
 process.env.NODE_ENV = "production";
 const { default: internalNginx } = await import("/app/internal/nginx.js");
 const { default: proxyHostModel } = await import("/app/models/proxy_host.js");
-const host = await proxyHostModel.query().where("id", 26).withGraphFetched("[certificate]").first();
+const host = await proxyHostModel
+  .query()
+  .where("id", 26)
+  .withGraphFetched("[certificate]")
+  .first();
 await internalNginx.configure(proxyHostModel, "proxy_host", host);
 process.exit(0);
 ```
@@ -155,11 +159,15 @@ La page s'affiche automatiquement quand l'upstream (`192.168.20.79:3000`) est in
 ## Premier déploiement
 
 ```bash
-# Depuis le host Proxmox
-bash scripts/provision-lxc.sh   # création + provisioning LXC (idempotent)
+# 1. Depuis le Mac — pousser les scripts vers le host Proxmox
+ssh root@192.168.1.99 "mkdir -p /opt/strapontin/scripts"
+scp scripts/provision-lxc.sh scripts/deploy.sh root@192.168.1.99:/opt/strapontin/scripts/
 
-# Depuis le LXC (après provisioning)
-bash scripts/deploy.sh          # clone + build + migrations + démarrage services
+# 2. Depuis le host Proxmox — créer et provisionner le LXC
+ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision-lxc.sh"
+
+# 3. Depuis le LXC (après provisioning) — premier déploiement
+bash /opt/strapontin/scripts/deploy.sh   # clone + build + migrations + démarrage services
 ```
 
 ## Configuration CI/CD (une seule fois)
