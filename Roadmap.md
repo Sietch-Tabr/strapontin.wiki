@@ -41,11 +41,14 @@
 - Licence définie
 - Stratégie de mise à jour OS du LXC : `unattended-upgrades` (sécurité uniquement) + `scripts/system-update.sh` (snapshot Proxmox → apt upgrade → healthcheck)
 
-## Jalon en cours — v1.0
+## v1.0 — Avril 2026 (livré)
 
-| #   | Titre                                      | Statut       |
-| --- | ------------------------------------------ | ------------ |
-| #88 | Squash des migrations 0000+0001            | En cours     |
+Première version publique. Déploiement validé de bout en bout sur LXC Proxmox.
+
+Corrections notables avant livraison :
+
+- #88 — Squash des migrations en `0000_initial.sql`
+- #114 — Extension PostgreSQL `unaccent` intégrée à la migration initiale
 
 ## Phase 2
 
