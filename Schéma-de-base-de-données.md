@@ -1,7 +1,7 @@
 # Schéma de base de données
 
 Schéma défini dans `packages/core/src/schema.ts` via Drizzle ORM.
-Migration initiale unique dans `packages/core/migrations/0000_friendly_thunderbolt_ross.sql` — reflète le schéma complet de la v1.
+Migration initiale unique dans `packages/core/migrations/0000_initial.sql` — reflète le schéma complet de la v1 (toutes les tables + colonne `theme`).
 Les nouvelles migrations (post-v1) seront numérotées à partir de `0001`.
 
 ```bash
