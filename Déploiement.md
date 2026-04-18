@@ -4,7 +4,7 @@
 
 | Élément       | Valeur                                                                        |
 | ------------- | ----------------------------------------------------------------------------- |
-| LXC           | VMID 113, `strapontin`, Debian 13                                             |
+| LXC           | VMID 113, `strapontin`, Debian 13, non-privilégié, `nesting=1`                |
 | IP            | `192.168.20.79` (VLAN 20)                                                     |
 | Ressources    | 2 vCPU, 2 Go RAM, 20 Go disque                                                |
 | Services      | `postgresql` (18), `redis` (8), `strapontin-web`, `strapontin-worker`         |
