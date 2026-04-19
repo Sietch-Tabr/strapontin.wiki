@@ -2,14 +2,14 @@
 
 ## Tableau des sources
 
-| Source                    | Méthode                         | Statut                                                                                                    |
-| ------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Ticketmaster Discovery v2 | API officielle (clé `.env`)     | Actif — Core                                                                                              |
-| Eventim France            | API publique reverse-engineered | Actif — Core                                                                                              |
-| Shotgun.live              | Playwright + API interne JSON   | Phase 2                                                                                                   |
-| Dice.fm                   | Scraping Playwright             | Phase 3                                                                                                   |
-| Bandsintown               | API gratuite (app_id `.env`)    | Abandonné — HTTP 401 depuis 2026-04-10. API free tier inaccessible sans contrat partenaire. (issue #65)   |
-| Fnac Spectacles           | —                               | Abandonné — Cloudflare JS challenge, timeout même Playwright                                              |
+| Source                    | Méthode                         | Statut                                                                                                  |
+| ------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Ticketmaster Discovery v2 | API officielle (clé `.env`)     | Actif — Core                                                                                            |
+| Eventim France            | API publique reverse-engineered | Actif — Core                                                                                            |
+| Shotgun.live              | Playwright + API interne JSON   | Phase 2                                                                                                 |
+| Dice.fm                   | Scraping Playwright             | Phase 3                                                                                                 |
+| Bandsintown               | API gratuite (app_id `.env`)    | Abandonné — HTTP 401 depuis 2026-04-10. API free tier inaccessible sans contrat partenaire. (issue #65) |
+| Fnac Spectacles           | —                               | Abandonné — Cloudflare JS challenge, timeout même Playwright                                            |
 
 ## Ticketmaster Discovery v2
 
@@ -35,7 +35,7 @@ L'API TM Events (et Venues) retourne les noms de salles en TOUT MAJUSCULE pour l
 
 **Couche 2 — source TM** : `mapEvenement()` applique un title-case français (`normaliserCasse`) sur les noms tout-majuscule avant de retourner le concert. Les articles courants (de, du, le, la, les…) restent en minuscules. Les accents ne sont pas restaurés pour les concerts couverts uniquement par TM (information perdue dans le tout-majuscule).
 
-**Couche 3 — resolver MusicBrainz/Deezer** : pour les noms d'artistes encore tout-majuscule après déduplication (concerts couverts uniquement par TM), le worker résout le nom canonique via MusicBrainz (score ≥ 90) puis Deezer en fallback. Les résultats sont mis en cache Redis (`strapontin:nom:canonique:artiste:{norm}`, TTL 7 jours). La résolution n'est déclenchée que si le nom est tout-majuscule et absent du cache — les appels API sont donc rares en fonctionnement normal.
+**Couche 3 — resolver MusicBrainz/Deezer** : pour tous les noms d'artistes après déduplication, le worker résout le nom canonique via MusicBrainz (score ≥ 90) puis Deezer en fallback (résultat validé par similitude ≥ 0.7 pour éviter un résultat hors-sujet). Timeout réseau 8 s sur chaque requête. Les résultats sont toujours mis en cache Redis (`strapontin:nom:canonique:artiste:{norm}`, TTL 7 jours), y compris quand le nom n'a pas changé (évite les appels répétés à chaque cron). Appliquée dans les jobs `fetch:artiste`, `fetch:artistes:batch`, `fetch:region` et `fetch:salle`. Limite : si Deezer lui-même retourne un nom en tout-majuscule (ex. certains artistes indexés en caps sur Deezer), le résultat est mis en cache tel quel.
 
 ### Pagination et taille de page
 
