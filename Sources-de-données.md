@@ -31,9 +31,11 @@ La table est statique dans le code — pas besoin de relancer le script sauf cr�
 
 L'API TM Events (et Venues) retourne les noms de salles en TOUT MAJUSCULE pour les événements France. Deux couches corrigent ce problème :
 
-**Couche 1 — déduplication** : quand TM et Eventim couvrent le même concert, le nom de salle retenu est celui avec le plus de diacritiques ou en casse mixte — Eventim retourne les noms avec accents et casse correcte.
+**Couche 1 — déduplication** : quand TM et Eventim couvrent le même concert, le nom de salle **et le nom d'artiste** retenus sont ceux avec le plus de diacritiques — Eventim retourne les noms avec accents et casse correcte. L'artiste est désormais choisi indépendamment du gagnant global (comme la salle), évitant la perte d'accent quand TM est plus complet qu'Eventim.
 
 **Couche 2 — source TM** : `mapEvenement()` applique un title-case français (`normaliserCasse`) sur les noms tout-majuscule avant de retourner le concert. Les articles courants (de, du, le, la, les…) restent en minuscules. Les accents ne sont pas restaurés pour les concerts couverts uniquement par TM (information perdue dans le tout-majuscule).
+
+**Couche 3 — resolver MusicBrainz/Deezer** : pour les noms d'artistes encore tout-majuscule après déduplication (concerts couverts uniquement par TM), le worker résout le nom canonique via MusicBrainz (score ≥ 90) puis Deezer en fallback. Les résultats sont mis en cache Redis (`strapontin:nom:canonique:artiste:{norm}`, TTL 7 jours). La résolution n'est déclenchée que si le nom est tout-majuscule et absent du cache — les appels API sont donc rares en fonctionnement normal.
 
 ### Pagination et taille de page
 
@@ -88,6 +90,10 @@ Index secondaire sur `(date, salle_normalisée)` pour les cas où TM et Eventim 
 ### Normalisation
 
 `normaliserVille()` supprime les accents et normalise les tirets avant comparaison.
+
+### Sélection du meilleur représentant (`fusionner`)
+
+Quand plusieurs doublons sont fusionnés, le concert retenu est celui avec le meilleur score de complétude (prix, heure, ville renseignés). L'artiste et la salle sont ensuite choisis **indépendamment** parmi tous les candidats du groupe : la valeur avec le plus de diacritiques est préférée dans les deux cas. Cela évite la perte d'accent lorsque TM est plus complet qu'Eventim pour un concert donné.
 
 ## Persistance en base (`apps/worker/persister.ts`)
 
