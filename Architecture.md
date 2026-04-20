@@ -59,6 +59,12 @@ BullMQ v5 interdit les `:` dans les `jobId`. Utiliser `__` comme séparateur :
 
 Les `:` dans le _type de job_ (premier argument de `queue.add`) restent acceptés.
 
+### Piège : `removeOnFail` + `jobId` fixe
+
+Avec `removeOnFail: { count: N }`, la clé Redis d'un job échoué persiste. Tout appel ultérieur à `queue.add` avec le même `jobId` retourne silencieusement le job échoué sans en créer un nouveau — le job ne se relance plus jusqu'au prochain redémarrage du worker.
+
+**Règle** : utiliser `removeOnFail: true` sur tous les jobs à `jobId` fixe (`artistes__batch`, `region__all`, `matches__all`, `purge__*`).
+
 ## Clés Redis
 
 | Clé                                      | Valeur                                 | TTL     | Usage                      |
@@ -81,7 +87,7 @@ interface SourceConcerts {
 
 | Couche          | Technologie                               |
 | --------------- | ----------------------------------------- |
-| Runtime         | Node.js ≥ 22 (pino 10 requiert ≥ 19)     |
+| Runtime         | Node.js ≥ 22 (pino 10 requiert ≥ 19)      |
 | Frontend        | SvelteKit + TypeScript 6                  |
 | UI              | shadcn-svelte (Bits UI) + Tailwind CSS v4 |
 | ORM             | Drizzle ORM                               |
