@@ -96,10 +96,10 @@ Quand plusieurs doublons sont fusionnés, le concert retenu est celui avec le me
 TM retourne parfois des événements sans `_embedded.attractions`. `mapEvenement()` résout le nom d'artiste dans l'ordre :
 
 1. `_embedded.attractions[0].name` (toujours préféré)
-2. `artisteFallback` passé par l'appelant (`fetchArtiste(nom)` passe le mot-clé de recherche — garanti correct)
-3. Partie avant le premier `-` du titre de l'événement (heuristique pour les appels sans contexte artiste : batch, région, salle)
+2. `artisteFallback` passé par l'appelant (`fetchArtiste(nom)`) — utilisé seulement si le titre de l'événement contient le nom de l'artiste (insensible à la casse). Sinon → `null` (faux positif rejeté). La recherche keyword TM est peu précise et peut retourner des événements sans rapport.
+3. Sans attraction ni fallback (fetch:region, fetchArtistesBatch) → `null`. L'heuristique `split(" - ")` a été supprimée car elle produisait des faux artistes en base (mots français, titres de spectacles, noms de compétitions mal classifiés par TM).
 
-Sans cette logique, TM peut produire deux entrées distinctes pour le même concert : "Hoshi" (via attraction) et "Hoshi - Bonjour Docteur Tour" (via titre d'événement).
+Les concerts légitimes sans attractions dans les contextes sans fallback (batch, région) sont capturés par `fetchArtiste` et `fetchArtistesBatch` avec les données correctes.
 
 ### Réconciliation inter-jobs (`reconcilierSalles`)
 
