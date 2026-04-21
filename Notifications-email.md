@@ -1,0 +1,89 @@
+# Notifications email
+
+## Stack
+
+- **Service** : [Resend](https://resend.com) — API REST, SDK TypeScript officiel
+- **Domaine d'envoi** : `strapontin.kwaite.fr` (validé dans Resend, enregistrements DNS SPF/DKIM/DMARC ajoutés chez OVH)
+- **Expéditeur** : `noreply@strapontin.kwaite.fr`
+- **Reply-to** : `admin@strapontin.kwaite.fr`
+- **Variable d'env** : `RESEND_API_KEY` (si absente, tous les envois sont désactivés silencieusement — aucune erreur fatale)
+
+## Types d'emails
+
+### 1. Email d'invitation (admin → nouvel utilisateur)
+
+Déclenché automatiquement lors de la création d'un compte depuis `/admin`.
+
+Contenu :
+- Identifiant temporaire et mot de passe temporaire
+- Lien vers `/login`
+- Rappel de changement d'identifiants à la première connexion
+
+L'affichage des identifiants à l'écran est conservé en filet de sécurité.
+
+**Fichier** : `apps/web/src/lib/server/email.ts` → `envoyerInvitation()`
+
+### 2. Reset de mot de passe
+
+Déclenché par Better-Auth lors d'une demande sur `/forgot-password`.
+
+Contenu :
+- Lien tokenisé vers `/reset-password?token=...` (valable 1 heure)
+
+**Fichier** : `apps/web/src/lib/server/email.ts` → `envoyerResetMotDePasse()`  
+Configuré dans `auth.ts` via `emailAndPassword.sendResetPassword`.
+
+### 3. Digest concerts (nouveaux matches)
+
+Notifie l'utilisateur quand de nouveaux concerts correspondent à ses préférences (artistes ou salles suivis). Opt-in — désactivé par défaut.
+
+**Fréquence choisie par l'utilisateur** dans Paramètres → Notifications :
+
+| Valeur `frequence_notifications` | Comportement |
+| --------------------------------- | ------------ |
+| `jamais` (défaut)                 | Aucun email  |
+| `temps_reel`                      | Envoi après chaque recalcul des matches (toutes les 2h max) |
+| `quotidien`                       | Digest regroupé, envoyé chaque matin à 8h |
+
+Contenu du digest : liste des concerts (artiste, date, salle, lien billets si disponible).
+
+**Fichier** : `apps/worker/src/email.ts` → `envoyerDigestConcerts()`  
+**Orchestration** :
+- Mode `temps_reel` : `apps/worker/src/persister.ts` → `notifierUsersTempsReel()` appelée après `recalculerMatches()`
+- Mode `quotidien` : job BullMQ `notifier:digest` planifié à 8h dans `cron.ts` → `notifierUsersQuotidien()`
+
+La colonne `user_matches.notifie_le` (timestamp nullable) trace le dernier envoi par concert. Un match sans `notifie_le` est "non notifié" — seuls ces concerts sont inclus dans le digest.
+
+## Garde RESEND_API_KEY
+
+Si `RESEND_API_KEY` est absent ou vide, le client Resend n'est pas instancié. Toutes les fonctions d'envoi logguent un warning et retournent silencieusement. L'application fonctionne normalement sans clé (invitation affichée à l'écran, reset MDP sans email).
+
+## Schéma DB
+
+Colonne `frequence_notifications` dans `user_config` (migration `0001_frequence_notifications.sql`) :
+
+```sql
+ALTER TABLE "user_config" ADD COLUMN "frequence_notifications" text NOT NULL DEFAULT 'jamais';
+ALTER TABLE "user_config" ADD CONSTRAINT "chk_frequence_notifications"
+  CHECK ("frequence_notifications" IN ('jamais', 'temps_reel', 'quotidien'));
+```
+
+Ancienne colonne `notifications_email` (boolean) supprimée — les users ayant `notifications_email = true` sont migrés vers `'temps_reel'`.
+
+## Jobs BullMQ
+
+| Job ID | Type | Déclenchement |
+| ------ | ---- | ------------- |
+| `digest__YYYY-MM-DD` | `notifier:digest` | Cron 8h quotidien (planifié dans `cron.ts`) |
+
+Le job `notifier:digest` est idempotent via jobId fixe journalier.
+
+## Configuration Resend (une seule fois)
+
+1. Créer un compte sur [resend.com](https://resend.com)
+2. Ajouter le domaine `strapontin.kwaite.fr` → Resend génère les enregistrements DNS à ajouter chez OVH
+3. Vérifier le domaine (SPF + DKIM)
+4. Générer une API key → ajouter dans `.env` et sur le LXC prod :
+   ```
+   RESEND_API_KEY=re_...
+   ```

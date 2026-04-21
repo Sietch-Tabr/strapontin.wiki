@@ -7,7 +7,7 @@
 - **Invite-only** — pas de page d'inscription publique
 - **Rôles** : `user` | `admin`
 
-L'email est conservé comme donnée de contact (récupération de compte future — v 1.2) mais n'est plus l'identifiant de connexion.
+L'email est la donnée de contact : il sert au reset de mot de passe et aux notifications, mais pas comme identifiant de connexion.
 
 ## Identifiant (username)
 
@@ -44,8 +44,9 @@ Accessible uniquement si aucun utilisateur n'existe en base :
    - Un username temporaire (`u_` + 8 chars aléatoires)
    - Un mot de passe temporaire (16 chars base64url)
    - Le flag `must_change_credentials = true`
-4. L'admin transmet le username temporaire et le mot de passe temporaire hors-bande
-5. L'utilisateur se connecte → redirigé automatiquement vers `/first-login`
+4. Un email d'invitation est envoyé via Resend avec les identifiants temporaires et un lien vers `/login`
+5. L'affichage à l'écran conserve les identifiants (filet de sécurité si l'email n'arrive pas)
+6. L'utilisateur se connecte → redirigé automatiquement vers `/first-login`
 
 ## Flux — première connexion (/first-login)
 
@@ -58,9 +59,19 @@ Déclenché automatiquement si `must_change_credentials = true` (guard dans `hoo
 
 Le badge "premier login en attente" est visible dans la liste des utilisateurs sur `/admin`.
 
+## Reset de mot de passe
+
+1. L'utilisateur clique sur « Mot de passe oublié ? » sur `/login`
+2. Il saisit son adresse email sur `/forgot-password`
+3. Better-Auth (`requestPasswordReset`) génère un token tokenisé et appelle `sendResetPassword` → Resend envoie un lien vers `/reset-password?token=...` (valable 1 heure)
+4. L'utilisateur choisit un nouveau mot de passe (12 chars min) sur `/reset-password`
+5. Redirection vers `/login` avec message de confirmation
+
+La réponse de `/forgot-password` est identique que l'email existe ou non (protection contre l'énumération de comptes).
+
 ## Routes protégées
 
-Toutes les routes sous `/(app)/` sont protégées par `hooks.server.ts`. Les routes publiques sont `/login`, `/setup` et `/health`. La route `/first-login` requiert une session mais est accessible même avec `must_change_credentials = true`.
+Toutes les routes sous `/(app)/` sont protégées par `hooks.server.ts`. Les routes publiques sont `/login`, `/forgot-password`, `/reset-password`, `/setup` et `/health`. La route `/first-login` requiert une session mais est accessible même avec `must_change_credentials = true`.
 
 ## Configuration Better-Auth
 
@@ -69,3 +80,5 @@ La variable `BETTER_AUTH_SECRET` dans `.env` doit être un secret aléatoire for
 Plugin `username` activé dans `apps/web/src/lib/auth.ts` (min 3, max 30 caractères).
 
 Champ additionnel `must_change_credentials` déclaré dans `additionalFields` de `auth.ts` pour exposition via le session user.
+
+`sendResetPassword` configuré dans `emailAndPassword` — délègue à `envoyerResetMotDePasse()` dans `apps/web/src/lib/server/email.ts`.
