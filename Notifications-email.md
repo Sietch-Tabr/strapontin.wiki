@@ -15,6 +15,7 @@
 Déclenché automatiquement lors de la création d'un compte depuis `/admin`.
 
 Contenu :
+
 - Identifiant temporaire et mot de passe temporaire
 - Lien vers `/login`
 - Rappel de changement d'identifiants à la première connexion
@@ -28,6 +29,7 @@ L'affichage des identifiants à l'écran est conservé en filet de sécurité.
 Déclenché par Better-Auth lors d'une demande sur `/forgot-password`.
 
 Contenu :
+
 - Lien tokenisé vers `/reset-password?token=...` (valable 1 heure)
 
 **Fichier** : `apps/web/src/lib/server/email.ts` → `envoyerResetMotDePasse()`  
@@ -39,16 +41,17 @@ Notifie l'utilisateur quand de nouveaux concerts correspondent à ses préféren
 
 **Fréquence choisie par l'utilisateur** dans Paramètres → Notifications :
 
-| Valeur `frequence_notifications` | Comportement |
-| --------------------------------- | ------------ |
-| `jamais` (défaut)                 | Aucun email  |
-| `temps_reel`                      | Envoi après chaque recalcul des matches (toutes les 2h max) |
-| `quotidien`                       | Digest regroupé, envoyé chaque matin à 8h |
+| Valeur `frequence_notifications` | Comportement                                                |
+| -------------------------------- | ----------------------------------------------------------- |
+| `jamais` (défaut)                | Aucun email                                                 |
+| `temps_reel`                     | Envoi après chaque recalcul des matches (toutes les 2h max) |
+| `quotidien`                      | Digest regroupé, envoyé chaque matin à 8h                   |
 
 Contenu du digest : liste des concerts (artiste, date, salle, lien billets si disponible).
 
 **Fichier** : `apps/worker/src/email.ts` → `envoyerDigestConcerts()`  
 **Orchestration** :
+
 - Mode `temps_reel` : `apps/worker/src/persister.ts` → `notifierUsersTempsReel()` appelée après `recalculerMatches()`
 - Mode `quotidien` : job BullMQ `notifier:digest` planifié à 8h dans `cron.ts` → `notifierUsersQuotidien()`
 
@@ -57,6 +60,10 @@ La colonne `user_matches.notifie_le` (timestamp nullable) trace le dernier envoi
 ## Garde RESEND_API_KEY
 
 Si `RESEND_API_KEY` est absent ou vide, le client Resend n'est pas instancié. Toutes les fonctions d'envoi logguent un warning et retournent silencieusement. L'application fonctionne normalement sans clé (invitation affichée à l'écran, reset MDP sans email).
+
+**Comportement UI** : `resendDisponible` (booléen exporté depuis `email.ts`) est transmis aux pages `/parametres` et `/aide` via leur `load`. Si absent :
+- `/parametres` → section Notifications affiche un message informatif à la place des options de fréquence
+- `/aide` → section "Signaler un problème" affiche un lien `mailto:` à la place du formulaire
 
 ## Schéma DB
 
@@ -72,8 +79,8 @@ Ancienne colonne `notifications_email` (boolean) supprimée — les users ayant 
 
 ## Jobs BullMQ
 
-| Job ID | Type | Déclenchement |
-| ------ | ---- | ------------- |
+| Job ID               | Type              | Déclenchement                               |
+| -------------------- | ----------------- | ------------------------------------------- |
 | `digest__YYYY-MM-DD` | `notifier:digest` | Cron 8h quotidien (planifié dans `cron.ts`) |
 
 Le job `notifier:digest` est idempotent via jobId fixe journalier.
@@ -87,3 +94,12 @@ Le job `notifier:digest` est idempotent via jobId fixe journalier.
    ```
    RESEND_API_KEY=re_...
    ```
+
+## Formulaire de signalement (/aide)
+
+Quatrième usage de Resend : le formulaire "Signaler un problème" dans `/aide` permet à un utilisateur authentifié d'envoyer un message à l'admin (bug, amélioration, question).
+
+**Fichier** : `apps/web/src/lib/server/email.ts` → `envoyerSignalement()`  
+**Action** : `apps/web/src/routes/(app)/aide/+page.server.ts` → `signalerBug`
+
+Champs validés côté serveur : `type` (bug / suggestion / question), `message` (non vide, max 2000 chars). L'email de l'expéditeur est récupéré depuis la session — pas de champ libre. L'email est envoyé à `admin@strapontin.kwaite.fr` (hardcodé dans `REPLY_TO` de `email.ts`, sera configurable via #143).

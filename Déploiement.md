@@ -162,12 +162,12 @@ La page s'affiche automatiquement quand l'upstream (`192.168.20.79:3000`) est in
 
 Le LXC est créé avec la MAC fixe `02:00:00:00:00:13`. Configurer une réservation statique sur le serveur DHCP du VLAN 20 pour que cette MAC reçoive toujours `192.168.20.79` :
 
-| Champ    | Valeur               |
-| -------- | -------------------- |
-| MAC      | `02:00:00:00:00:13`  |
-| IP       | `192.168.20.79`      |
-| Masque   | `255.255.255.0` (/24)|
-| Gateway  | `192.168.20.1`       |
+| Champ   | Valeur                |
+| ------- | --------------------- |
+| MAC     | `02:00:00:00:00:13`   |
+| IP      | `192.168.20.79`       |
+| Masque  | `255.255.255.0` (/24) |
+| Gateway | `192.168.20.1`        |
 
 Sans cette réservation, le LXC tombera sur une IP dynamique au prochain redémarrage et ne sera plus joignable via NPM ni par Woodpecker.
 
