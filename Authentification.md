@@ -59,6 +59,26 @@ Déclenché automatiquement si `must_change_credentials = true` (guard dans `hoo
 
 Le badge "premier login en attente" est visible dans la liste des utilisateurs sur `/admin`.
 
+## Gestion du compte par l'utilisateur
+
+Accessible depuis `/parametres → Mon compte` :
+
+- **Nom d'affichage** — modifiable à tout moment
+- **Adresse email** — modifiable (unicité vérifiée). Utilisée pour les notifications et le reset MDP
+- **Identifiant (username)** — modifiable (format `[a-z0-9_]+`, 3-30 chars)
+- **Mot de passe** — changeable avec confirmation du mot de passe actuel (révocation des autres sessions)
+
+**Suppression du compte (RGPD art. 17)** — accessible depuis `/parametres → Zone de danger`. Suppression irréversible de toutes les données via cascade FK (`user_artistes`, `user_salles`, `user_config`, `user_matches`, `sessions`, `accounts`). Confirmation à deux étapes (bouton + confirmation).
+
+## Gestion des utilisateurs par l'admin
+
+Accessible depuis `/admin` :
+
+- **Créer** — email uniquement → username + mdp temporaires générés, email d'invitation envoyé
+- **Modifier** — nom d'affichage et email (formulaire inline par utilisateur)
+- **Réinitialiser le mot de passe** — envoie un lien de reset via Resend à l'adresse email du compte
+- **Supprimer** — confirmation à deux étapes, irréversible
+
 ## Reset de mot de passe
 
 1. L'utilisateur clique sur « Mot de passe oublié ? » sur `/login`
