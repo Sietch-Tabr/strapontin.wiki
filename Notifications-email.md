@@ -49,11 +49,21 @@ Notifie l'utilisateur quand de nouveaux concerts correspondent à ses préféren
 
 Contenu du digest : liste des concerts (artiste, date, salle, lien billets si disponible).
 
+**Types inclus** (choix dans Paramètres → Notifications, visibles uniquement si fréquence ≠ `jamais`) :
+
+| Colonne `user_config`  | Défaut  | Description                                  |
+| ---------------------- | ------- | -------------------------------------------- |
+| `notif_artistes`       | `true`  | Inclure les concerts des artistes suivis     |
+| `notif_salles`         | `false` | Inclure les concerts dans les salles suivies |
+
+La sélection est une union (OR) : un concert correspondant à l'un ou l'autre des critères activés est inclus. Si les deux sont décochés, aucun email n'est envoyé même si la fréquence est activée.
+
 **Fichier** : `apps/worker/src/email.ts` → `envoyerDigestConcerts()`  
 **Orchestration** :
 
 - Mode `temps_reel` : `apps/worker/src/persister.ts` → `notifierUsersTempsReel()` appelée après `recalculerMatches()`
 - Mode `quotidien` : job BullMQ `notifier:digest` planifié à 8h dans `cron.ts` → `notifierUsersQuotidien()`
+- Filtrage des matches : `envoyerDigestPourUser()` joint `concerts` sur `artiste_norm` (si `notif_artistes`) ou `salle_norm` (si `notif_salles`) pour ne sélectionner que les concerts du type voulu
 
 La colonne `user_matches.notifie_le` (timestamp nullable) trace le dernier envoi par concert. Un match sans `notifie_le` est "non notifié" — seuls ces concerts sont inclus dans le digest.
 
@@ -62,10 +72,20 @@ La colonne `user_matches.notifie_le` (timestamp nullable) trace le dernier envoi
 Si `RESEND_API_KEY` est absent ou vide, le client Resend n'est pas instancié. Toutes les fonctions d'envoi logguent un warning et retournent silencieusement. L'application fonctionne normalement sans clé (invitation affichée à l'écran, reset MDP sans email).
 
 **Comportement UI** : `resendDisponible` (booléen exporté depuis `email.ts`) est transmis aux pages `/parametres` et `/aide` via leur `load`. Si absent :
+
 - `/parametres` → section Notifications affiche un message informatif à la place des options de fréquence
 - `/aide` → section "Signaler un problème" affiche un lien `mailto:` à la place du formulaire
 
 ## Schéma DB
+
+Colonnes dans `user_config` :
+
+Migration `0002_notif-preferences.sql` :
+
+```sql
+ALTER TABLE "user_config" ADD COLUMN "notif_artistes" boolean NOT NULL DEFAULT true;
+ALTER TABLE "user_config" ADD COLUMN "notif_salles" boolean NOT NULL DEFAULT false;
+```
 
 Colonne `frequence_notifications` dans `user_config` (migration `0001_frequence_notifications.sql`) :
 
