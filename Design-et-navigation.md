@@ -11,12 +11,23 @@
 
 Deux fichiers statiques dans `apps/web/static/` :
 
-| Fichier       | Usage                                                                                         |
-| ------------- | --------------------------------------------------------------------------------------------- |
+| Fichier       | Usage                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `logo.png`    | Pages hors-app (login, setup, first-login, forgot-password, reset-password) — 96×96, coins arrondis (`rounded-2xl`) |
-| `favicon.png` | Onglet navigateur (`<link rel="icon">`) + apple-touch-icon iOS + icône dans la sidebar (28×28, `rounded-sm`) |
+| `favicon.png`  | Onglet navigateur (`<link rel="icon">`) + apple-touch-icon iOS                              |
+| `icon-192.png` | Icône PWA 192×192 (générée depuis `favicon.png` via `sips`)                                  |
+| `icon-512.png` | Icône PWA 512×512 (générée depuis `favicon.png` via `sips`) — aussi `maskable`               |
 
-La sidebar desktop affiche `favicon.png` à gauche du texte « Strapontin » dans son en-tête.
+## PWA (Web App Manifest)
+
+`apps/web/static/manifest.json` — permet l'installation de l'application sur Android, iOS et desktop.
+
+- `display: standalone` — s'ouvre sans barre d'adresse
+- `theme_color: #ffffff` — couleur de la barre de statut (cohérente avec le thème clair)
+- Icônes : `icon-192.png` et `icon-512.png`
+- Déclaré dans `app.html` via `<link rel="manifest">` et `<meta name="theme-color">`
+
+Le volet 2 (Service Worker + notifications push VAPID) est prévu en Phase 7.
 
 ## Thème
 
