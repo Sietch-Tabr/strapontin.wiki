@@ -100,12 +100,12 @@ Préférences par utilisateur. Clé primaire = `user_id` (une ligne par user).
 
 Index de matching concerts ↔ utilisateurs. Calculé par le worker, jamais écrit manuellement.
 
-| Colonne      | Type          | Nullable | Description                                                   |
-| ------------ | ------------- | -------- | ------------------------------------------------------------- |
-| `user_id`    | `text`        | non      | FK → `users.id` (cascade delete)                              |
-| `concert_id` | `uuid`        | non      | FK → `concerts.id` (cascade delete)                           |
-| `notifie_le` | `timestamptz` | **oui**  | Date à laquelle la notification email a été envoyée           |
-| `vu_le`      | `timestamptz` | **oui**  | Date à laquelle l'utilisateur a consulté ce concert           |
+| Colonne      | Type          | Nullable | Description                                                                           |
+| ------------ | ------------- | -------- | ------------------------------------------------------------------------------------- |
+| `user_id`    | `text`        | non      | FK → `users.id` (cascade delete)                                                      |
+| `concert_id` | `uuid`        | non      | FK → `concerts.id` (cascade delete)                                                   |
+| `notifie_le` | `timestamptz` | **oui**  | Date à laquelle la notification email a été envoyée                                   |
+| `vu_le`      | `timestamptz` | **oui**  | Date à laquelle l'utilisateur a consulté ce concert                                   |
 | `masque_le`  | `timestamptz` | **oui**  | Date à laquelle l'utilisateur a masqué ce concert depuis l'Accueil (`NULL` = visible) |
 
 **Contrainte unique** : `(user_id, concert_id)`.
@@ -136,6 +136,46 @@ Historique et état des jobs BullMQ. Lu par `/admin`.
 **CHECK** : `status IN ('pending', 'running', 'done', 'error')`.
 
 **Index** : `next_run`, `status`.
+
+---
+
+### `push_abonnements`
+
+Abonnements Web Push des utilisateurs. Un utilisateur peut avoir plusieurs abonnements (multi-appareils).
+
+| Colonne    | Type          | Nullable | Description                                          |
+| ---------- | ------------- | -------- | ---------------------------------------------------- |
+| `id`       | `uuid`        | non      | Clé primaire, générée aléatoirement                  |
+| `user_id`  | `text`        | non      | FK → `users.id` (cascade delete)                     |
+| `endpoint` | `text`        | non      | URL du push service propre à l'appareil              |
+| `p256dh`   | `text`        | non      | Clé publique ECDH de l'abonnement                    |
+| `auth`     | `text`        | non      | Secret d'authentification de l'abonnement            |
+| `cree_le`  | `timestamptz` | non      | Date d'abonnement                                    |
+
+**Contrainte unique** : `(user_id, endpoint)`.
+
+**Index** : `user_id`.
+
+---
+
+### `app_config`
+
+Configuration applicative chiffrée. Modifiable par l'admin depuis `/admin`. Prend le dessus sur les variables d'environnement correspondantes.
+
+| Colonne           | Type          | Nullable | Description                                            |
+| ----------------- | ------------- | -------- | ------------------------------------------------------ |
+| `cle`             | `text`        | non      | Clé de configuration — PK (ex. `TICKETMASTER_API_KEY`) |
+| `valeur_chiffree` | `text`        | non      | Valeur chiffrée AES-256-GCM en base64                  |
+| `mis_a_jour_le`   | `timestamptz` | non      | Horodatage de la dernière modification                 |
+
+**Chiffrement** : AES-256-GCM. Clé de 32 bytes dérivée de `BETTER_AUTH_SECRET` via `scryptSync` (salt fixe `strapontin-app-config`). Si `BETTER_AUTH_SECRET` change, les valeurs en base sont illisibles — ne pas changer ce secret en production sans vider la table.
+
+**Clés gérées** : `TICKETMASTER_API_KEY`, `RESEND_API_KEY`, `CONTACT_EMAIL`, `PUBLIC_BASE_URL`.
+
+**Lecture** :
+
+- Web : `apps/web/src/lib/server/config.ts` → `lireConfig(cle)`
+- Worker : `apps/worker/src/config.ts` → `lireConfig(cle)` avec cache mémoire TTL 5 min
 
 ---
 
