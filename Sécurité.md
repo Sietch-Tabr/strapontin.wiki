@@ -23,7 +23,7 @@ Les données de préférences (artistes, salles, départements) constituent des 
 - **Better-Auth** gère l'intégralité du cycle d'authentification — création de session, rotation de token, expiration
 - Les mots de passe sont hashés par Better-Auth avant stockage (bcrypt)
 - Les sessions sont validées côté serveur à chaque requête via le layout SvelteKit
-- `BETTER_AUTH_SECRET` doit être un secret aléatoire fort (≥ 32 caractères) — utilisé pour signer les tokens de session
+- `BETTER_AUTH_SECRET` doit être un secret aléatoire fort (≥ 32 caractères) — utilisé pour signer les tokens de session et dériver la clé de chiffrement de `app_config`. **Fail-fast** : le serveur refuse de démarrer si cette variable est absente.
 - Les tokens de session sont transmis via cookie HTTP-only
 
 ### Rate limiting login
@@ -133,15 +133,18 @@ L'application est invite-only — aucune indexation n'est souhaitée.
 | Nom normalisé artiste (import)           | 200 chars                   | `/parametres` import                                 |
 | Identifiant de salle (import)            | 200 chars                   | `/parametres` import                                 |
 | `tmVenueId` (import)                     | regex `^[A-Za-z0-9]{1,30}$` | `/parametres` import                                 |
+| Endpoint push                            | 2 048 chars                 | `/api/push` POST                                     |
+| Clés push (`p256dh`, `auth`)             | 256 chars chacune           | `/api/push` POST                                     |
 
 ### Cap par utilisateur
 
-| Ressource       | Limite  | Vérification              |
-| --------------- | ------- | ------------------------- |
-| Artistes suivis | 500 max | Action `ajouter` + import |
-| Salles suivies  | 200 max | Action `ajouter` + import |
+| Ressource           | Limite  | Vérification                  | Code HTTP |
+| ------------------- | ------- | ----------------------------- | --------- |
+| Artistes suivis     | 500 max | Action `ajouter` + import     | 400       |
+| Salles suivies      | 200 max | Action `ajouter` + import     | 400       |
+| Abonnements push    | 10 max  | `POST /api/push`              | 429       |
 
-Ces caps préviennent l'épuisement du quota TM quotidien par des ajouts en masse depuis un compte authentifié.
+Ces caps préviennent l'épuisement du quota TM quotidien et le flood de la table `push_abonnements` par des ajouts en masse depuis un compte authentifié.
 
 ---
 
@@ -156,6 +159,8 @@ L'application tourne dans un LXC privé, derrière Nginx Proxy Manager, sur un r
 | Injection SQL                | Drizzle ORM — requêtes paramétrées, pas de SQL brut                                       |
 | DoS via ILIKE                | Paramètre `q` borné à 100 chars dans toutes les routes de recherche                       |
 | Abus de quota TM             | Cap 500 artistes / 200 salles par utilisateur                                             |
+| Flood `push_abonnements`     | Cap 10 abonnements par utilisateur (HTTP 429) + validation longueur endpoint/clés         |
+| HTML injection email         | Champs utilisateur échappés via `echapperHtml()` avant insertion dans les emails HTML     |
 | Exposition des secrets       | `.env` hors git, secrets CI dans Woodpecker                                               |
 | Accès SSH non autorisé       | Clé dédiée Woodpecker, `authorized_keys` restreint sur le LXC                             |
 | Clickjacking / MIME          | Headers de sécurité HTTP sur toutes les réponses                                          |

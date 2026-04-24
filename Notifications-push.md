@@ -54,11 +54,11 @@ Table `push_abonnements` (migration `0005_rainy_christian_walker.sql`) :
 
 ## Routes API
 
-| Route       | Méthode  | Description                                                                          |
-| ----------- | -------- | ------------------------------------------------------------------------------------ |
-| `/api/push` | `GET`    | Retourne `{ disponible, clePublique }` — si VAPID non configuré, `disponible: false` |
-| `/api/push` | `POST`   | Enregistre `{ endpoint, keys: { p256dh, auth } }` dans `push_abonnements`            |
-| `/api/push` | `DELETE` | Supprime l'abonnement par `endpoint` pour l'utilisateur connecté                     |
+| Route       | Méthode  | Auth requise | Description                                                                          |
+| ----------- | -------- | ------------ | ------------------------------------------------------------------------------------ |
+| `/api/push` | `GET`    | Non          | Retourne `{ disponible, clePublique }` — si VAPID non configuré, `disponible: false`. Intentionnellement public : le service worker doit récupérer la clé VAPID avant toute session. |
+| `/api/push` | `POST`   | Oui          | Enregistre `{ endpoint, keys: { p256dh, auth } }` dans `push_abonnements`. Cap : 10 abonnements par utilisateur (HTTP 429 au-delà). Validation : `endpoint` ≤ 2 048 chars, `p256dh` et `auth` ≤ 256 chars. |
+| `/api/push` | `DELETE` | Oui          | Supprime l'abonnement par `endpoint` pour l'utilisateur connecté                     |
 
 ## Service Worker
 
