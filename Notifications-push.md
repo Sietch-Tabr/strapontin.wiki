@@ -25,7 +25,7 @@ Worker (notifier:digest)
 Générées une seule fois via le script :
 
 ```bash
-pnpm exec tsx scripts/generer-vapid.ts
+node scripts/generer-vapid.mjs
 # → VAPID_PUBLIC_KEY  = ...
 # → VAPID_PRIVATE_KEY = ...
 ```
@@ -99,7 +99,7 @@ Section "Notifications push" affichée uniquement si `'serviceWorker' in navigat
 
 ## Mise en place initiale
 
-1. Générer les clés : `pnpm exec tsx scripts/generer-vapid.ts`
+1. Générer les clés : `node scripts/generer-vapid.mjs`
 2. Aller dans `/admin` → Configuration
 3. Renseigner `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY`
 4. L'activation push est désormais disponible dans `/parametres` pour les utilisateurs
