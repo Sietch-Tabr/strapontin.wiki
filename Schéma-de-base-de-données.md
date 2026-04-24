@@ -104,8 +104,9 @@ Index de matching concerts ↔ utilisateurs. Calculé par le worker, jamais écr
 | ------------ | ------------- | -------- | ------------------------------------------------------------- |
 | `user_id`    | `text`        | non      | FK → `users.id` (cascade delete)                              |
 | `concert_id` | `uuid`        | non      | FK → `concerts.id` (cascade delete)                           |
-| `notifie_le` | `timestamptz` | **oui**  | Date à laquelle la notification email a été envoyée (Phase 2) |
+| `notifie_le` | `timestamptz` | **oui**  | Date à laquelle la notification email a été envoyée           |
 | `vu_le`      | `timestamptz` | **oui**  | Date à laquelle l'utilisateur a consulté ce concert           |
+| `masque_le`  | `timestamptz` | **oui**  | Date à laquelle l'utilisateur a masqué ce concert depuis l'Accueil (`NULL` = visible) |
 
 **Contrainte unique** : `(user_id, concert_id)`.
 
