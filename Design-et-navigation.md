@@ -11,12 +11,12 @@
 
 Deux fichiers statiques dans `apps/web/static/` :
 
-| Fichier       | Usage                                                                                                               |
-| ------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `logo.png`    | Pages hors-app (login, setup, first-login, forgot-password, reset-password) — 96×96, coins arrondis (`rounded-2xl`) |
-| `favicon.png`  | Onglet navigateur (`<link rel="icon">`) + apple-touch-icon iOS                              |
-| `icon-192.png` | Icône PWA 192×192 (générée depuis `favicon.png` via `sips`)                                  |
-| `icon-512.png` | Icône PWA 512×512 (générée depuis `favicon.png` via `sips`) — aussi `maskable`               |
+| Fichier        | Usage                                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `logo.png`     | Pages hors-app (login, setup, first-login, forgot-password, reset-password) — 96×96, coins arrondis (`rounded-2xl`) |
+| `favicon.png`  | Onglet navigateur (`<link rel="icon">`) + apple-touch-icon iOS                                                      |
+| `icon-192.png` | Icône PWA 192×192 (générée depuis `favicon.png` via `sips`)                                                         |
+| `icon-512.png` | Icône PWA 512×512 (générée depuis `favicon.png` via `sips`) — aussi `maskable`                                      |
 
 ## PWA (Web App Manifest)
 

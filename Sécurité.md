@@ -138,11 +138,11 @@ L'application est invite-only — aucune indexation n'est souhaitée.
 
 ### Cap par utilisateur
 
-| Ressource           | Limite  | Vérification                  | Code HTTP |
-| ------------------- | ------- | ----------------------------- | --------- |
-| Artistes suivis     | 500 max | Action `ajouter` + import     | 400       |
-| Salles suivies      | 200 max | Action `ajouter` + import     | 400       |
-| Abonnements push    | 10 max  | `POST /api/push`              | 429       |
+| Ressource        | Limite  | Vérification              | Code HTTP |
+| ---------------- | ------- | ------------------------- | --------- |
+| Artistes suivis  | 500 max | Action `ajouter` + import | 400       |
+| Salles suivies   | 200 max | Action `ajouter` + import | 400       |
+| Abonnements push | 10 max  | `POST /api/push`          | 429       |
 
 Ces caps préviennent l'épuisement du quota TM quotidien et le flood de la table `push_abonnements` par des ajouts en masse depuis un compte authentifié.
 

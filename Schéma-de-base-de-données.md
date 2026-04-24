@@ -143,14 +143,14 @@ Historique et état des jobs BullMQ. Lu par `/admin`.
 
 Abonnements Web Push des utilisateurs. Un utilisateur peut avoir plusieurs abonnements (multi-appareils).
 
-| Colonne    | Type          | Nullable | Description                                          |
-| ---------- | ------------- | -------- | ---------------------------------------------------- |
-| `id`       | `uuid`        | non      | Clé primaire, générée aléatoirement                  |
-| `user_id`  | `text`        | non      | FK → `users.id` (cascade delete)                     |
-| `endpoint` | `text`        | non      | URL du push service propre à l'appareil              |
-| `p256dh`   | `text`        | non      | Clé publique ECDH de l'abonnement                    |
-| `auth`     | `text`        | non      | Secret d'authentification de l'abonnement            |
-| `cree_le`  | `timestamptz` | non      | Date d'abonnement                                    |
+| Colonne    | Type          | Nullable | Description                               |
+| ---------- | ------------- | -------- | ----------------------------------------- |
+| `id`       | `uuid`        | non      | Clé primaire, générée aléatoirement       |
+| `user_id`  | `text`        | non      | FK → `users.id` (cascade delete)          |
+| `endpoint` | `text`        | non      | URL du push service propre à l'appareil   |
+| `p256dh`   | `text`        | non      | Clé publique ECDH de l'abonnement         |
+| `auth`     | `text`        | non      | Secret d'authentification de l'abonnement |
+| `cree_le`  | `timestamptz` | non      | Date d'abonnement                         |
 
 **Contrainte unique** : `(user_id, endpoint)`.
 
