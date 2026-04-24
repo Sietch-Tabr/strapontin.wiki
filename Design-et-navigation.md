@@ -7,6 +7,17 @@
 - **Tailwind CSS v4** — configuration via `@theme` dans le CSS (plus de `tailwind.config.js`)
 - **Typographie** : Geist ou Inter
 
+## Logo et favicon
+
+Deux fichiers statiques dans `apps/web/static/` :
+
+| Fichier       | Usage                                                                                         |
+| ------------- | --------------------------------------------------------------------------------------------- |
+| `logo.png`    | Pages hors-app (login, setup, first-login, forgot-password, reset-password) — 96×96, coins arrondis (`rounded-2xl`) |
+| `favicon.png` | Onglet navigateur (`<link rel="icon">`) + apple-touch-icon iOS + icône dans la sidebar (28×28, `rounded-sm`) |
+
+La sidebar desktop affiche `favicon.png` à gauche du texte « Strapontin » dans son en-tête.
+
 ## Thème
 
 Trois options : `auto` (suit les préférences système), `clair`, `sombre`.

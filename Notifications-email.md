@@ -51,10 +51,10 @@ Contenu du digest : liste des concerts (artiste, date, salle, lien billets si di
 
 **Types inclus** (choix dans Paramètres → Notifications, visibles uniquement si fréquence ≠ `jamais`) :
 
-| Colonne `user_config`  | Défaut  | Description                                  |
-| ---------------------- | ------- | -------------------------------------------- |
-| `notif_artistes`       | `true`  | Inclure les concerts des artistes suivis     |
-| `notif_salles`         | `false` | Inclure les concerts dans les salles suivies |
+| Colonne `user_config` | Défaut  | Description                                  |
+| --------------------- | ------- | -------------------------------------------- |
+| `notif_artistes`      | `true`  | Inclure les concerts des artistes suivis     |
+| `notif_salles`        | `false` | Inclure les concerts dans les salles suivies |
 
 La sélection est une union (OR) : un concert correspondant à l'un ou l'autre des critères activés est inclus. Si les deux sont décochés, aucun email n'est envoyé même si la fréquence est activée.
 
