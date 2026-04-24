@@ -25,7 +25,7 @@ Worker (notifier:digest)
 Générées une seule fois via le script :
 
 ```bash
-tsx scripts/generer-vapid.ts
+pnpm exec tsx scripts/generer-vapid.ts
 # → VAPID_PUBLIC_KEY  = ...
 # → VAPID_PRIVATE_KEY = ...
 ```
@@ -38,24 +38,24 @@ Les deux clés sont stockées dans `app_config` (chiffrées AES-256-GCM). Config
 
 Table `push_abonnements` (migration `0005_rainy_christian_walker.sql`) :
 
-| Colonne    | Type          | Description                                |
-| ---------- | ------------- | ------------------------------------------ |
-| `id`       | `uuid`        | Clé primaire                               |
-| `user_id`  | `text`        | FK → `users.id` (cascade delete)           |
-| `endpoint` | `text`        | URL du push service (propre à l'appareil)  |
-| `p256dh`   | `text`        | Clé publique ECDH de l'abonnement          |
-| `auth`     | `text`        | Secret d'authentification de l'abonnement  |
-| `cree_le`  | `timestamptz` | Date d'abonnement                          |
+| Colonne    | Type          | Description                               |
+| ---------- | ------------- | ----------------------------------------- |
+| `id`       | `uuid`        | Clé primaire                              |
+| `user_id`  | `text`        | FK → `users.id` (cascade delete)          |
+| `endpoint` | `text`        | URL du push service (propre à l'appareil) |
+| `p256dh`   | `text`        | Clé publique ECDH de l'abonnement         |
+| `auth`     | `text`        | Secret d'authentification de l'abonnement |
+| `cree_le`  | `timestamptz` | Date d'abonnement                         |
 
 **Contrainte unique** : `(user_id, endpoint)` — un seul abonnement par couple user/appareil.
 
 ## Routes API
 
-| Route       | Méthode  | Description                                                         |
-| ----------- | -------- | ------------------------------------------------------------------- |
+| Route       | Méthode  | Description                                                                          |
+| ----------- | -------- | ------------------------------------------------------------------------------------ |
 | `/api/push` | `GET`    | Retourne `{ disponible, clePublique }` — si VAPID non configuré, `disponible: false` |
-| `/api/push` | `POST`   | Enregistre `{ endpoint, keys: { p256dh, auth } }` dans `push_abonnements` |
-| `/api/push` | `DELETE` | Supprime l'abonnement par `endpoint` pour l'utilisateur connecté    |
+| `/api/push` | `POST`   | Enregistre `{ endpoint, keys: { p256dh, auth } }` dans `push_abonnements`            |
+| `/api/push` | `DELETE` | Supprime l'abonnement par `endpoint` pour l'utilisateur connecté                     |
 
 ## Service Worker
 
@@ -92,14 +92,14 @@ Section "Notifications push" affichée uniquement si `'serviceWorker' in navigat
 
 ## Gestion des erreurs
 
-| Code HTTP push service | Action                                    |
-| ---------------------- | ----------------------------------------- |
-| 404 / 410              | Abonnement révoqué → suppression auto DB  |
-| Autre erreur           | `logger.warn` — aucun effet sur DB        |
+| Code HTTP push service | Action                                   |
+| ---------------------- | ---------------------------------------- |
+| 404 / 410              | Abonnement révoqué → suppression auto DB |
+| Autre erreur           | `logger.warn` — aucun effet sur DB       |
 
 ## Mise en place initiale
 
-1. Générer les clés : `tsx scripts/generer-vapid.ts`
+1. Générer les clés : `pnpm exec tsx scripts/generer-vapid.ts`
 2. Aller dans `/admin` → Configuration
 3. Renseigner `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY`
 4. L'activation push est désormais disponible dans `/parametres` pour les utilisateurs
