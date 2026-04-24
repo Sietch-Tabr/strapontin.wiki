@@ -59,11 +59,17 @@ BullMQ v5 interdit les `:` dans les `jobId`. Utiliser `__` comme séparateur :
 
 Les `:` dans le _type de job_ (premier argument de `queue.add`) restent acceptés.
 
-### Piège : `removeOnFail` + `jobId` fixe
+### Piège : `removeOnFail` / `removeOnComplete` + `jobId` fixe (BullMQ ≥ 5.76)
 
-Avec `removeOnFail: { count: N }`, la clé Redis d'un job échoué persiste. Tout appel ultérieur à `queue.add` avec le même `jobId` retourne silencieusement le job échoué sans en créer un nouveau — le job ne se relance plus jusqu'au prochain redémarrage du worker.
+Avec `removeOnFail: { count: N }` ou `removeOnComplete: { count: N }`, le hash Redis du job persiste après complétion ou échec. Depuis BullMQ 5.76, tout appel ultérieur à `queue.add` avec le même `jobId` est ignoré silencieusement — le job ne se relance plus.
 
-**Règle** : utiliser `removeOnFail: true` sur tous les jobs à `jobId` fixe (`artistes__batch`, `region__all`, `matches__all`, `purge__*`).
+**Règle** : utiliser `removeOnFail: true` **et** `removeOnComplete: true` sur tous les jobs à `jobId` fixe (`artistes__batch`, `region__all`, `matches__all`, `salle__*`, `region__manuel__*`).
+
+**Fix d'urgence** si les jobs sont bloqués en prod : supprimer les hashes Redis des jobs concernés puis redémarrer le worker :
+```bash
+redis-cli DEL bull:concerts:artistes__batch bull:concerts:region__all bull:concerts:matches__all
+systemctl restart strapontin-worker
+```
 
 ## Clés Redis
 
