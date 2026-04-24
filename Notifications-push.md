@@ -22,15 +22,18 @@ Worker (notifier:digest)
 
 ## Clés VAPID
 
-Générées une seule fois via le script :
+Générées depuis l'IHM admin : `/admin` → section Configuration → bouton **Générer** sur la ligne `VAPID_PUBLIC_KEY`. Les deux clés (publique + privée) sont créées et enregistrées en un clic.
+
+Alternative (ligne de commande) :
 
 ```bash
 node scripts/generer-vapid.mjs
 # → VAPID_PUBLIC_KEY  = ...
 # → VAPID_PRIVATE_KEY = ...
+# Coller les valeurs dans /admin → Configuration
 ```
 
-Les deux clés sont stockées dans `app_config` (chiffrées AES-256-GCM). Configurables depuis `/admin` → section Configuration.
+Les deux clés sont stockées dans `app_config` (chiffrées AES-256-GCM).
 
 **Ne jamais changer les clés VAPID sans supprimer tous les abonnements existants** — les anciennes clés sont intégrées dans les endpoints des push services et les anciens abonnements deviendront invalides (codes 404/410 retournés par le push service, nettoyés automatiquement lors du prochain envoi).
 
@@ -99,7 +102,6 @@ Section "Notifications push" affichée uniquement si `'serviceWorker' in navigat
 
 ## Mise en place initiale
 
-1. Générer les clés : `node scripts/generer-vapid.mjs`
-2. Aller dans `/admin` → Configuration
-3. Renseigner `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY`
-4. L'activation push est désormais disponible dans `/parametres` pour les utilisateurs
+1. Aller dans `/admin` → Configuration
+2. Cliquer sur **Générer** sur la ligne `VAPID_PUBLIC_KEY` — les deux clés sont créées et enregistrées automatiquement
+3. L'activation push est désormais disponible dans `/parametres` pour les utilisateurs
