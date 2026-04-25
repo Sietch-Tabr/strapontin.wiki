@@ -5,9 +5,10 @@
 ### Sources de données
 
 - Ticketmaster Discovery v2 (artiste + région + salle)
-- Bandsintown (artiste) — en erreur 401 (#65)
 - Eventim France (artiste + région)
-- Dédoublonnage inter-sources (passe exacte + fuzzy)
+- Dédoublonnage inter-sources (passe exacte + fuzzy + index salle)
+- Resolver noms canoniques (MusicBrainz + Deezer, cache Redis 7j)
+- Bandsintown — abandonné (HTTP 401 depuis avril 2026, free tier inaccessible)
 
 ### Gestion du catalogue
 
@@ -15,63 +16,87 @@
 - Suivi de salles (recherche Ticketmaster + saisie libre)
 - Fetch automatique au suivi + cron toutes les 2h
 - Purge quotidienne des concerts passés (> 7 jours)
+- Bouton "Masquer" sur l'accueil (concert exclu de `/`, visible dans chip Masqués)
 
 ### Interface
 
-- `/` — Accueil, concerts des artistes suivis, regroupement en tournées
-- `/spectacles` — Mes concerts (artistes + salles suivis), filtres multiples
-- `/decouverte` — Tous les concerts en base, filtres par département
+- `/` — Accueil, concerts des artistes suivis, regroupement en tournées, bouton Masquer
+- `/spectacles` — Mes concerts (artistes + salles suivis), filtres multiples, chip Masqués/Réafficher
+- `/decouverte` — Tous les concerts en base, filtres par département, bannière fetch
 - `/artistes`, `/salles` — Gestion du catalogue suivi
-- `/parametres` — 4 sections : Mon compte, Recherche de concerts, Apparence, Export/Import JSON
-- `/admin` — Invitation utilisateurs, quota API TM, stats actualisations
+- `/parametres` — 5 sections : Mon compte, Recherche de concerts, Notifications, Apparence, Export/Import JSON
+- `/admin` — Invitation utilisateurs, modification/suppression, réinit MDP, quota API TM, stats, configuration clés
 - `/aide` — Guide d'utilisation, RGPD, licence MIT
 - `/changelog` — Nouveautés par version
 - Vue cartes (défaut) + vue tableau (desktop)
-- Thème clair/sombre sans FOUC (cookie côté serveur)
-- Toasts de feedback pour les actions utilisateur
-- Notifications SSE fin de fetch région sur `/decouverte`
+- Thème clair/sombre/auto sans FOUC (cookie + DB)
+- Logo + favicon (S blanc sur fond sombre)
+
+### Authentification et sécurité
+
+- Auth invite-only (Better-Auth, username/password)
+- First-login flow (changement identifiants obligatoire)
+- Rate limiting login (5 tentatives / 15 min)
+- ORIGIN check + proxy de confiance + CSRF + headers sécurité HTTP
+- Suppression de compte RGPD (art. 17, cascade FK)
+
+### Notifications
+
+- Email invitation (Resend)
+- Reset de mot de passe par email
+- Digest concerts (jamais / temps_réel / quotidien, filtre artistes/salles)
+- Web Push (opt-in `/parametres`, clés VAPID dans `app_config`)
 
 ### Infrastructure
 
-- Monorepo pnpm workspaces
-- Pipeline Woodpecker CI/CD (push main → typecheck → deploy LXC)
-- Backups automatiques quotidiens (pg_dump + NAS)
-- Auth invite-only (Better-Auth, username/password, first-login flow)
-- Schéma PostgreSQL — migration initiale unique `0000_initial.sql`
-- robots.txt + headers de sécurité HTTP
-- Stratégie de mise à jour OS : `unattended-upgrades` + `system-update.sh`
+- Monorepo pnpm workspaces (web + worker + core + sources)
+- Pipeline Woodpecker CI/CD (typecheck → deploy sur push main)
+- Backups automatiques quotidiens (pg_dump + NAS bind mount)
+- Rollback automatique sur échec de déploiement
 - Page de maintenance statique (502/503/504 via NPM)
-- Rollback automatique sur échec de déploiement (`update.sh`)
+- Clés API configurables depuis `/admin` (table `app_config`, chiffrement AES-256-GCM)
+- PWA : manifest + service worker + push
 
-## v1.0 — Avril 2026 (livré)
+---
+
+## v1.0 — Avril 2026 ✅
 
 Première version publique. Déploiement validé de bout en bout sur LXC Proxmox.
 
-## v1.1 — Jalon actif
+## v1.1 — Terminé ✅
 
 | #    | Item                                                              |
 | ---- | ----------------------------------------------------------------- |
-| #65  | Bandsintown 401 — désactiver ou remplacer                         |
-| #115 | LXC de développement dédié                                        |
+| #65  | Bandsintown 401 — désactivé                                       |
+| #37  | Doublons inter-jobs — corrigé                                     |
 | #118 | Fiabilité noms canoniques artistes/salles (fix dédup + MB+Deezer) |
 
-## v1.2
+## v1.2 — Jalon actif
 
-| #    | Item                                                              |
-| ---- | ----------------------------------------------------------------- |
-| #19  | Nouvelles sources : Shotgun.live, Dice.fm                         |
-| #22  | Gestion inscription/désinscription emails                         |
-| #23  | Notifications email (Resend) — invitation + concerts              |
-| #26  | Remontée de bugs/suggestions par les utilisateurs                 |
-| #30  | PWA                                                               |
-| #44  | Masquer un concert dans la liste                                  |
-| #53  | Reset de mot de passe par email                                   |
-| #110 | Configurer la page de maintenance dans NPM                        |
-| #116 | Portabilité de l'installation — paramétrage par variables         |
-| #117 | Sécurité : ORIGIN + proxy de confiance + headers defense-in-depth |
-| #119 | Gestion complète des utilisateurs en page admin                   |
-| #120 | Suppression de compte par l'utilisateur (RGPD art. 17)            |
+### Infrastructure
 
-## Points ouverts
+| #    | Item                                                        |
+| ---- | ----------------------------------------------------------- |
+| #110 | Configurer la page de maintenance dans NPM                  |
+| #115 | LXC de développement dédié                                  |
+| #116 | Portabilité de l'installation — paramétrage par variables   |
 
-- **Stratégie de déploiement** : évaluer si Woodpecker + SSH est justifié, ou si une release Codeberg + webhook (ou SSH manuel depuis le Mac) est plus simple.
+### Tests (bloqués sur #115)
+
+| #    | Item                                                                          |
+| ---- | ----------------------------------------------------------------------------- |
+| #163 | Tests d'intégration worker (cron, persister, reconcilier) — Redis + PG réels |
+| #164 | Tests E2E Playwright — BDD léger, scénarios métier                            |
+| #165 | Tests fonctionnels routes SvelteKit (actions/load sans navigateur)            |
+
+### Nouvelles sources
+
+| #   | Item                                   |
+| --- | -------------------------------------- |
+| #19 | Shotgun.live + Dice.fm                 |
+
+### Qualité
+
+| #    | Item                        |
+| ---- | --------------------------- |
+| #137 | Suivi faux positifs TM      |
