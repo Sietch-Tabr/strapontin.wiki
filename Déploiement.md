@@ -75,41 +75,20 @@ process.exit(0);
 
 Woodpecker CI tourne sur le LXC 111 (`192.168.20.88`, VLAN 20). Il déploie **uniquement sur push vers `main`**.
 
-Deux steps :
+Trois steps :
 
-1. **`typecheck`** (image `node:22-alpine`) — vérifie la compilation avant le deploy :
+1. **`test`** (image `node:22`) — lance `pnpm -r test`
+2. **`typecheck`** (image `node:22`) — vérifie la compilation avant le deploy :
    - `svelte-check` sur `@strapontin/web`
    - `tsc --noEmit` sur `@strapontin/worker`
-   - Crée un `.env` stub pour que `svelte-kit sync` génère les types `$env/static/*`
-2. **`deploy`** (image `alpine`, `depends_on: [typecheck]`) — SSH vers le LXC prod, exécute `update.sh`
+   - Crée un `.env` stub (dont `PUBLIC_BASE_URL=http://localhost`) pour la génération des types
+3. **`deploy`** (image `alpine`, `depends_on: [typecheck, test]`) — SSH vers le LXC prod, exécute `update.sh`
+
+Images **Debian** (`node:22`, pas Alpine) — Alpine causait des incompatibilités avec le postinstall d'esbuild.
 
 Le deploy ne se déclenche pas si le typecheck échoue.
 
-```yaml
-steps:
-  - name: typecheck
-    image: node:22-alpine
-    commands:
-      - corepack enable
-      - pnpm install --frozen-lockfile
-      - printf 'DATABASE_URL=x\nBETTER_AUTH_SECRET=x\n...\n' > .env
-      - pnpm --filter @strapontin/web run check
-      - pnpm --filter @strapontin/worker exec tsc --noEmit
-    when:
-      - event: push
-        branch: main
-
-  - name: deploy
-    image: alpine
-    depends_on: [typecheck]
-    commands:
-      - apk add openssh-client
-      - echo "$$SSH_KEY" > /tmp/key && chmod 600 /tmp/key
-      - ssh -i /tmp/key -o StrictHostKeyChecking=no root@$$LXC_HOST "/opt/strapontin/scripts/update.sh"
-    when:
-      - event: push
-        branch: main
-```
+Voir `.woodpecker.yaml` pour le YAML complet.
 
 Secrets Woodpecker : `ssh_key` (clé privée dédiée), `lxc_host` = `192.168.20.79`.
 
@@ -228,6 +207,8 @@ ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision-lxc.sh"
 # 3. Depuis le LXC (après provisioning) — premier déploiement
 bash /opt/strapontin/scripts/deploy.sh   # clone + build + migrations + démarrage services
 ```
+
+Le script `provision-lxc.sh` génère un `.env` minimal (`DATABASE_URL`, `REDIS_URL`, `BETTER_AUTH_SECRET`). L'URL publique (`PUBLIC_BASE_URL`) est saisie lors du setup dans l'IHM (`/setup`) et stockée dans `app_config`.
 
 ## Configuration CI/CD (une seule fois)
 
