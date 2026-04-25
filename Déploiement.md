@@ -86,11 +86,19 @@ Trois steps :
 
 Images **Debian** (`node:22`, pas Alpine) — Alpine causait des incompatibilités avec le postinstall d'esbuild.
 
-Le deploy ne se déclenche pas si le typecheck échoue.
+Le deploy ne se déclenche pas si le typecheck ou les tests échouent.
 
 Voir `.woodpecker.yaml` pour le YAML complet.
 
-Secrets Woodpecker : `ssh_key` (clé privée dédiée), `lxc_host` = `192.168.20.79`.
+**Secrets Woodpecker** :
+- `ssh_key` : clé privée générée par `provision.sh --env prod` (affichée dans le résumé de fin)
+- `lxc_host` : IP du LXC prod (également affichée dans le résumé de fin)
+
+> **Recréation du LXC** : `provision.sh` génère une nouvelle paire de clés à chaque provisioning. Mettre à jour `ssh_key` dans Woodpecker avec la nouvelle clé privée.
+
+### Piège pnpm store en CI
+
+`.npmrc` contient `package-import-method=copy` — évite l'erreur `ENOENT: uv_cwd` sur le postinstall d'esbuild. Sans ça, pnpm utilise des hardlinks depuis le store bind-mounté (`/var/cache/pnpm-store` sur LXC 111), et le répertoire courant disparaît pendant que le script postinstall tourne.
 
 ### Cache pnpm persistant
 
@@ -211,17 +219,22 @@ bash /opt/strapontin/scripts/deploy.sh   # clone + build + migrations + démarra
 # Note : le dev est entièrement provisionné par provision.sh --env dev (pas de deploy.sh séparé)
 ```
 
-Le script `provision.sh` génère un `.env` minimal (`DATABASE_URL`, `REDIS_URL`, `BETTER_AUTH_SECRET`). L'URL publique (`PUBLIC_BASE_URL`) est saisie lors du setup dans l'IHM (`/setup`) et stockée dans `app_config`.
+Le script `provision.sh` génère un `.env` minimal (`DATABASE_URL`, `REDIS_URL`, `BETTER_AUTH_SECRET`). L'URL publique (`PUBLIC_BASE_URL`) est saisie lors du setup dans l'IHM (`/setup`) — le champ est pré-rempli avec l'origin de l'URL visitée — et stockée dans `app_config`.
 
 ## Configuration CI/CD (une seule fois)
 
-```bash
-# 1. Générer la clé SSH dédiée Woodpecker
-ssh-keygen -t ed25519 -C "woodpecker-strapontin" -f ~/.ssh/woodpecker_strapontin -N ""
+La clé SSH Woodpecker est **générée automatiquement par `provision.sh --env prod`** — aucune commande manuelle requise.
 
-# 2. Autoriser la clé sur le LXC strapontin
-cat ~/.ssh/woodpecker_strapontin.pub | ssh root@192.168.1.99 \
-  "pct exec 113 -- bash -c 'mkdir -p /root/.ssh && cat >> /root/.ssh/authorized_keys'"
+À la fin du provisioning, le résumé affiche :
+
+```
+  Mettre à jour les secrets Woodpecker :
+    lxc_host = 192.168.20.79
+    ssh_key  = clé privée ci-dessous
+
+-----BEGIN OPENSSH PRIVATE KEY-----
+...
+-----END OPENSSH PRIVATE KEY-----
 ```
 
-Ensuite dans Woodpecker (http://LXC-111) : activer le repo, ajouter les secrets `ssh_key` et `lxc_host`.
+Dans Woodpecker (`http://192.168.20.88`) : activer le repo, puis mettre à jour les secrets `ssh_key` (coller la clé privée affichée) et `lxc_host` (IP affichée).
