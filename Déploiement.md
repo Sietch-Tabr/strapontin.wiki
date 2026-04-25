@@ -199,16 +199,19 @@ Si le proxy host n'existe pas encore (nouvelle installation) :
 ```bash
 # 1. Depuis le Mac — pousser les scripts vers le host Proxmox
 ssh root@192.168.1.99 "mkdir -p /opt/strapontin/scripts"
-scp scripts/provision-lxc.sh scripts/deploy.sh root@192.168.1.99:/opt/strapontin/scripts/
+scp scripts/provision.sh scripts/deploy.sh root@192.168.1.99:/opt/strapontin/scripts/
 
 # 2. Depuis le host Proxmox — créer et provisionner le LXC
-ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision-lxc.sh"
+ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision.sh --env prod"
+# Pour le LXC dev :
+ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision.sh --env dev"
 
-# 3. Depuis le LXC (après provisioning) — premier déploiement
+# 3. Depuis le LXC prod (après provisioning) — premier déploiement
 bash /opt/strapontin/scripts/deploy.sh   # clone + build + migrations + démarrage services
+# Note : le dev est entièrement provisionné par provision.sh --env dev (pas de deploy.sh séparé)
 ```
 
-Le script `provision-lxc.sh` génère un `.env` minimal (`DATABASE_URL`, `REDIS_URL`, `BETTER_AUTH_SECRET`). L'URL publique (`PUBLIC_BASE_URL`) est saisie lors du setup dans l'IHM (`/setup`) et stockée dans `app_config`.
+Le script `provision.sh` génère un `.env` minimal (`DATABASE_URL`, `REDIS_URL`, `BETTER_AUTH_SECRET`). L'URL publique (`PUBLIC_BASE_URL`) est saisie lors du setup dans l'IHM (`/setup`) et stockée dans `app_config`.
 
 ## Configuration CI/CD (une seule fois)
 
