@@ -75,28 +75,17 @@ Première version publique. Déploiement validé de bout en bout sur LXC Proxmox
 
 ### Infrastructure
 
-| #    | Item                                                        |
-| ---- | ----------------------------------------------------------- |
-| #110 | Configurer la page de maintenance dans NPM                  |
-| #115 | LXC de développement dédié                                  |
-| #116 | Portabilité de l'installation — paramétrage par variables   |
+| #    | Item                                                      |
+| ---- | --------------------------------------------------------- |
+| #110 | Configurer la page de maintenance dans NPM                |
+| #115 | LXC de développement dédié                                |
+| #116 | Portabilité de l'installation — paramétrage par variables |
 
 ### Tests (bloqués sur #115)
 
-| #    | Item                                                                          |
-| ---- | ----------------------------------------------------------------------------- |
+| #    | Item                                                                         |
+| ---- | ---------------------------------------------------------------------------- |
 | #163 | Tests d'intégration worker (cron, persister, reconcilier) — Redis + PG réels |
-| #164 | Tests E2E Playwright — BDD léger, scénarios métier                            |
-| #165 | Tests fonctionnels routes SvelteKit (actions/load sans navigateur)            |
+| #164 | Tests E2E Playwright — BDD léger, scénarios métier                           |
+| #165 | Tests fonctionnels routes SvelteKit (actions/load sans navigateur)           |
 
-### Nouvelles sources
-
-| #   | Item                                   |
-| --- | -------------------------------------- |
-| #19 | Shotgun.live + Dice.fm                 |
-
-### Qualité
-
-| #    | Item                        |
-| ---- | --------------------------- |
-| #137 | Suivi faux positifs TM      |
