@@ -1,6 +1,6 @@
 # Strapontin
 
-Application web personnelle pour suivre les concerts, spectacles et événements culturels en France. Agrège Ticketmaster, Bandsintown et Eventim dans une interface unifiée, filtrée selon les artistes et salles que tu suis.
+Application web personnelle pour suivre les concerts, spectacles et événements culturels en France. Agrège Ticketmaster et Eventim dans une interface unifiée, filtrée selon les artistes et salles que tu suis.
 
 - **Production** : https://strapontin.kwaite.fr
 - **Accès** : invite-only (pas d'inscription publique)

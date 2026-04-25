@@ -91,6 +91,7 @@ Le deploy ne se déclenche pas si le typecheck ou les tests échouent.
 Voir `.woodpecker.yaml` pour le YAML complet.
 
 **Secrets Woodpecker** :
+
 - `ssh_key` : clé privée générée par `provision.sh --env prod` (affichée dans le résumé de fin)
 - `lxc_host` : IP du LXC prod (également affichée dans le résumé de fin)
 
@@ -98,32 +99,9 @@ Voir `.woodpecker.yaml` pour le YAML complet.
 
 ### Piège pnpm store en CI
 
-`.npmrc` contient `package-import-method=copy` — évite l'erreur `ENOENT: uv_cwd` sur le postinstall d'esbuild. Sans ça, pnpm utilise des hardlinks depuis le store bind-mounté (`/var/cache/pnpm-store` sur LXC 111), et le répertoire courant disparaît pendant que le script postinstall tourne.
+`.npmrc` contient `package-import-method=copy` — évite l'erreur `ENOENT: uv_cwd` sur le postinstall d'esbuild (pnpm utiliserait sinon des hardlinks dont la source disparaît pendant le postinstall).
 
-### Cache pnpm persistant
-
-Les steps `test` et `typecheck` montent un volume Docker pour éviter de retélécharger les packages à chaque build. Le store pnpm (~224 packages) est conservé entre les pipelines sur le LXC 111.
-
-**Répertoire sur LXC 111 :** `/var/cache/pnpm-store` (permissions 777, accessible à l'utilisateur root du container Docker)
-
-**Configuration dans `.woodpecker.yaml`** :
-
-```yaml
-environment:
-  PNPM_STORE_DIR: /root/.local/share/pnpm/store
-backend_options:
-  docker:
-    volumes:
-      - /var/cache/pnpm-store:/root/.local/share/pnpm/store:rw
-```
-
-La variable `PNPM_STORE_DIR` force pnpm à utiliser un chemin fixe à l'intérieur du container, ce qui permet de le faire correspondre au bind mount.
-
-**Création du répertoire (une seule fois depuis le host Proxmox) :**
-
-```bash
-ssh root@192.168.1.99 "pct exec 111 -- bash -c 'mkdir -p /var/cache/pnpm-store && chmod 777 /var/cache/pnpm-store'"
-```
+Les steps `test` et `typecheck` définissent `PNPM_STORE_DIR=/tmp/pnpm-store` pour forcer le store dans `/tmp`, éphémère par conteneur. Sans ça, pnpm auto-détecte `/woodpecker/.pnpm-store` — un répertoire sur le mount persistant de Woodpecker partagé entre tous les runs CI, sujet à corruption par écriture concurrente.
 
 ## Workflow Git
 

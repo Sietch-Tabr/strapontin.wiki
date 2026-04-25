@@ -54,8 +54,8 @@ Les clés applicatives (Ticketmaster, Resend, VAPID) se configurent depuis `/adm
 
 ```bash
 # Depuis le Mac — pousser le script vers Proxmox puis l'exécuter
-scp scripts/provision-lxc-dev.sh root@192.168.1.99:/opt/strapontin/scripts/
-ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision-lxc-dev.sh"
+scp scripts/provision.sh root@192.168.1.99:/opt/strapontin/scripts/
+ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision.sh --env dev"
 ```
 
 Le script demande interactivement :
@@ -113,6 +113,6 @@ En environnement vierge, accéder à `/setup` pour créer le premier compte admi
 ```bash
 ssh root@192.168.1.99 "pct set 114 --protection 0 && pct stop 114 && pct destroy 114"
 # Puis relancer le provisioning
-scp scripts/provision-lxc-dev.sh root@192.168.1.99:/opt/strapontin/scripts/
-ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision-lxc-dev.sh"
+scp scripts/provision.sh root@192.168.1.99:/opt/strapontin/scripts/
+ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision.sh --env dev"
 ```
