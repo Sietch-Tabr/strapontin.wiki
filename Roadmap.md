@@ -75,32 +75,32 @@ Première version publique. Déploiement validé de bout en bout sur LXC Proxmox
 
 ### Infrastructure et qualité
 
-| #    | Item                                                           |
-| ---- | -------------------------------------------------------------- |
-| #115 | LXC de développement dédié                                     |
-| #116 | `provision.sh` unifié — `--env prod\|dev`, portable            |
-| —    | Clé SSH Woodpecker générée automatiquement au provisioning     |
-| —    | CI pnpm stabilisé — store éphémère `/tmp` par conteneur        |
-| —    | Better Auth : URL auto-détectée depuis la requête              |
+| #    | Item                                                       |
+| ---- | ---------------------------------------------------------- |
+| #115 | LXC de développement dédié                                 |
+| #116 | `provision.sh` unifié — `--env prod\|dev`, portable        |
+| —    | Clé SSH Woodpecker générée automatiquement au provisioning |
+| —    | CI pnpm stabilisé — store éphémère `/tmp` par conteneur    |
+| —    | Better Auth : URL auto-détectée depuis la requête          |
 
 ### Fonctionnalités
 
 | #    | Item                                                                            |
 | ---- | ------------------------------------------------------------------------------- |
-| #30  | Notifications Web Push (opt-in `/parametres`, clés VAPID dans `app_config`)    |
-| #30  | PWA — application installable (manifest + service worker)                      |
+| #30  | Notifications Web Push (opt-in `/parametres`, clés VAPID dans `app_config`)     |
+| #30  | PWA — application installable (manifest + service worker)                       |
 | #44  | Masquer un concert depuis l'Accueil                                             |
 | #122 | Logo et favicon                                                                 |
-| #140 | Choix du contenu des notifications email (artistes / salles)                   |
-| #143 | Clés API configurables depuis `/admin` (AES-256-GCM, sans accès au serveur)    |
+| #140 | Choix du contenu des notifications email (artistes / salles)                    |
+| #143 | Clés API configurables depuis `/admin` (AES-256-GCM, sans accès au serveur)     |
 | #119 | Modification et suppression de compte utilisateur                               |
-| #120 | Suppression de compte RGPD (art. 17, cascade FK)                               |
+| #120 | Suppression de compte RGPD (art. 17, cascade FK)                                |
 | #172 | Déclenchement des workers après sauvegarde de la clé Ticketmaster dans `/admin` |
 | #173 | Auto-save rayon, filtre disponibles et notifications dans `/parametres`         |
-| #174 | Formulaire de signalement dans `/aide` (overlay, canevas pré-rempli)           |
-| —    | Pré-remplissage de l'URL au `/setup` depuis l'origin de la requête             |
+| #174 | Formulaire de signalement dans `/aide` (overlay, canevas pré-rempli)            |
+| —    | Pré-remplissage de l'URL au `/setup` depuis l'origin de la requête              |
 | —    | Génération VAPID automatique au premier `/setup`                                |
-| —    | Validation des clés de configuration avec appel API de vérification            |
+| —    | Validation des clés de configuration avec appel API de vérification             |
 
 ---
 
@@ -112,5 +112,5 @@ Première version publique. Déploiement validé de bout en bout sur LXC Proxmox
 | #163 | Tests d'intégration worker (cron, persister, reconcilier) — Redis + PG réels |
 | #164 | Tests E2E Playwright — BDD léger, scénarios métier                           |
 | #165 | Tests fonctionnels routes SvelteKit (actions/load sans navigateur)           |
-| —    | Shotgun.live (Playwright + API interne)                                       |
-| —    | Dice.fm (scraping Playwright)                                                 |
+| —    | Shotgun.live (Playwright + API interne)                                      |
+| —    | Dice.fm (scraping Playwright)                                                |
