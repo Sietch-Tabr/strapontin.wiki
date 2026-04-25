@@ -1,49 +1,61 @@
 # Développement local
 
-## Prérequis
+## Environnement
 
-- Node.js (version compatible SvelteKit)
-- pnpm
-- PostgreSQL 18 (installé via Homebrew sur Mac)
-- Redis 8 (installé via Homebrew sur Mac)
+Le développement se fait sur un LXC dédié (VMID 114, `192.168.20.78`, VLAN 20).
+Stack : PostgreSQL 18, Redis 8, Node 22, pnpm — même stack que prod.
 
-## Installation
+Le LXC ne démarre pas automatiquement. Le démarrer et l'arrêter selon le besoin depuis le host Proxmox :
 
 ```bash
-git clone https://codeberg.org/Kwaite/strapontin.git
-cd strapontin
-pnpm install
+# Depuis le host Proxmox (192.168.1.99)
+pct start 114
+pct stop 114
 ```
 
-## Variables d'environnement
-
-Copier `.env.example` en `.env.local` (prioritaire sur `.env`) et renseigner les valeurs :
+## Connexion
 
 ```bash
-cp .env.example .env.local
+ssh root@192.168.20.78
 ```
-
-| Variable               | Description                                                  |
-| ---------------------- | ------------------------------------------------------------ |
-| `TICKETMASTER_API_KEY` | Clé API Ticketmaster Discovery v2                            |
-| `BANDSINTOWN_APP_ID`   | Identifiant app Bandsintown                                  |
-| `DATABASE_URL`         | `postgresql://strapontin:password@localhost:5432/strapontin` |
-| `REDIS_URL`            | `redis://localhost:6379`                                     |
-| `BETTER_AUTH_SECRET`   | Secret aléatoire pour Better-Auth                            |
-| `RESEND_API_KEY`       | Clé API Resend (notifications email)                         |
-| `PUBLIC_BASE_URL`      | `http://localhost:3000` en dev                               |
 
 ## Lancer le dev server
 
-Le worker et le serveur web doivent tourner dans deux terminaux séparés :
+Le worker et le serveur web doivent tourner dans deux terminaux SSH séparés :
 
 ```bash
-# Terminal 1 — SvelteKit (HMR, port 3000)
-pnpm dev
+# Terminal 1 — SvelteKit HMR (port 3000)
+cd /opt/strapontin && pnpm dev
 
 # Terminal 2 — BullMQ worker
-pnpm worker:dev
+cd /opt/strapontin && pnpm worker:dev
 ```
+
+L'application est accessible sur `http://192.168.20.78:3000`.
+
+## Variables d'environnement
+
+Le fichier `.env` sur le LXC contient uniquement les variables d'infrastructure :
+
+| Variable             | Description                                                  |
+| -------------------- | ------------------------------------------------------------ |
+| `DATABASE_URL`       | `postgresql://strapontin:password@localhost:5432/strapontin` |
+| `REDIS_URL`          | `redis://localhost:6379`                                     |
+| `BETTER_AUTH_SECRET` | Secret généré lors du provisioning                           |
+| `PUBLIC_BASE_URL`    | `http://192.168.20.78:3000`                                  |
+
+Les clés applicatives (Ticketmaster, Resend, VAPID) se configurent depuis `/admin` → Configuration après le premier `/setup`.
+
+## Provisioning (première fois)
+
+```bash
+# Depuis le host Proxmox
+bash /opt/strapontin-scripts/provision-lxc-dev.sh
+# ou depuis le Mac :
+ssh root@192.168.1.99 "bash -s" < scripts/provision-lxc-dev.sh
+```
+
+Le script demande interactivement la clé SSH publique du Mac pour configurer l'accès.
 
 ## Migrations
 
@@ -66,16 +78,14 @@ pnpm --filter @strapontin/core test
 pnpm --filter @strapontin/sources test
 pnpm --filter @strapontin/worker test
 
-# Mode watch (développement)
+# Mode watch
 pnpm --filter @strapontin/sources test:watch
 ```
 
-Les tests du worker mockent automatiquement la connexion DB — aucune base PostgreSQL requise pour les lancer.
+Les tests du worker mockent la connexion DB — aucune base PostgreSQL requise.
 
-## Accès réseau local
-
-Le dev server est accessible depuis le réseau local via WireGuard (`http://192.168.100.3:3000`), utile pour tester sur mobile ou valider le SSR sans déployer.
+Les tests tournent aussi automatiquement dans Woodpecker sur chaque push (toutes branches).
 
 ## Premier compte
 
-En environnement vierge, aucune page d'inscription n'est disponible. Accéder à `/setup` pour créer le premier compte admin (accessible uniquement si aucun utilisateur en base).
+En environnement vierge, accéder à `/setup` pour créer le premier compte admin (accessible uniquement si aucun utilisateur en base).

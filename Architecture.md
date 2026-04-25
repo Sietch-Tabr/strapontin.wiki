@@ -66,6 +66,7 @@ Avec `removeOnFail: { count: N }` ou `removeOnComplete: { count: N }`, le hash R
 **Règle** : utiliser `removeOnFail: true` **et** `removeOnComplete: true` sur tous les jobs à `jobId` fixe (`artistes__batch`, `region__all`, `matches__all`, `salle__*`, `region__manuel__*`).
 
 **Fix d'urgence** si les jobs sont bloqués en prod : supprimer les hashes Redis des jobs concernés puis redémarrer le worker :
+
 ```bash
 redis-cli DEL bull:concerts:artistes__batch bull:concerts:region__all bull:concerts:matches__all
 systemctl restart strapontin-worker

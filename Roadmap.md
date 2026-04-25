@@ -88,4 +88,3 @@ Première version publique. Déploiement validé de bout en bout sur LXC Proxmox
 | #163 | Tests d'intégration worker (cron, persister, reconcilier) — Redis + PG réels |
 | #164 | Tests E2E Playwright — BDD léger, scénarios métier                           |
 | #165 | Tests fonctionnels routes SvelteKit (actions/load sans navigateur)           |
-

@@ -47,7 +47,7 @@ SvelteKit applique une protection CSRF native sur toutes les `form actions` : il
 
 Le hook `bloquerAccesDirectIP` (premier dans la chaîne `sequence`) vérifie le header `Host` de chaque requête. En production, si l'hôte ne correspond pas au domaine attendu (dérivé de `PUBLIC_BASE_URL`), la requête est rejetée avec un `403`. Ce mécanisme empêche de contourner Nginx Proxy Manager en accédant directement à `http://192.168.20.79:3000`.
 
-En mode dev (`dev === true`), cette vérification est ignorée pour permettre l'accès via `localhost` ou WireGuard.
+En mode dev (`dev === true`), cette vérification est ignorée pour permettre l'accès via `localhost` ou le LXC dev.
 
 ## Proxy de confiance
 
