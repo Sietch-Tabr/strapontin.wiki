@@ -59,6 +59,7 @@ ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision-lxc-dev.sh"
 ```
 
 Le script demande interactivement :
+
 1. La clé SSH publique du Mac (contenu de `~/.ssh/id_*.pub`)
 2. La clé deploy Codeberg (générée par le script, à ajouter dans Codeberg → Settings → Deploy Keys)
 
@@ -66,12 +67,13 @@ Le script demande interactivement :
 
 ## Mettre à jour le code
 
+Le script `scripts/update-dev.sh` déploie la branche courante du dépôt local sur le LXC dev. À exécuter depuis la racine du dépôt sur le Mac :
+
 ```bash
-ssh root@192.168.20.78
-su - strapontin -c "GIT_SSH_COMMAND='ssh -i ~/.ssh/id_ed25519' git -C /opt/strapontin pull"
-su - strapontin -c "cd /opt/strapontin && pnpm install --frozen-lockfile"
-systemctl restart strapontin-dev-web strapontin-dev-worker
+bash scripts/update-dev.sh
 ```
+
+Le script fetch origin, checkout la branche locale, installe les dépendances, redémarre les services et vérifie le healthcheck.
 
 ## Migrations
 
