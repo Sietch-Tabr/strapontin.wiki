@@ -13,25 +13,29 @@ pct start 114
 pct stop 114
 ```
 
-## Connexion
+## Accès
 
 ```bash
 ssh root@192.168.20.78
 ```
 
-## Lancer le dev server
+Application : `http://192.168.20.78:3000`
 
-Le worker et le serveur web doivent tourner dans deux terminaux SSH séparés :
+## Démarrage automatique
+
+Les services `strapontin-dev-web` (`pnpm dev`, port 3000) et `strapontin-dev-worker` (`pnpm worker:dev`) démarrent automatiquement au lancement du LXC. Aucune action manuelle requise.
 
 ```bash
-# Terminal 1 — SvelteKit HMR (port 3000)
-cd /opt/strapontin && pnpm dev
+# Logs en direct
+journalctl -fu strapontin-dev-web
+journalctl -fu strapontin-dev-worker
 
-# Terminal 2 — BullMQ worker
-cd /opt/strapontin && pnpm worker:dev
+# Redémarrer après git pull + pnpm install
+systemctl restart strapontin-dev-web strapontin-dev-worker
+
+# État des services
+systemctl status strapontin-dev-web strapontin-dev-worker
 ```
-
-L'application est accessible sur `http://192.168.20.78:3000`.
 
 ## Variables d'environnement
 
@@ -49,13 +53,25 @@ Les clés applicatives (Ticketmaster, Resend, VAPID) se configurent depuis `/adm
 ## Provisioning (première fois)
 
 ```bash
-# Depuis le host Proxmox
-bash /opt/strapontin-scripts/provision-lxc-dev.sh
-# ou depuis le Mac :
-ssh root@192.168.1.99 "bash -s" < scripts/provision-lxc-dev.sh
+# Depuis le Mac — pousser le script vers Proxmox puis l'exécuter
+scp scripts/provision-lxc-dev.sh root@192.168.1.99:/opt/strapontin/scripts/
+ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision-lxc-dev.sh"
 ```
 
-Le script demande interactivement la clé SSH publique du Mac pour configurer l'accès.
+Le script demande interactivement :
+1. La clé SSH publique du Mac (contenu de `~/.ssh/id_*.pub`)
+2. La clé deploy Codeberg (générée par le script, à ajouter dans Codeberg → Settings → Deploy Keys)
+
+À la fin, l'application est opérationnelle et accessible sur `http://192.168.20.78:3000`.
+
+## Mettre à jour le code
+
+```bash
+ssh root@192.168.20.78
+su - strapontin -c "GIT_SSH_COMMAND='ssh -i ~/.ssh/id_ed25519' git -C /opt/strapontin pull"
+su - strapontin -c "cd /opt/strapontin && pnpm install --frozen-lockfile"
+systemctl restart strapontin-dev-web strapontin-dev-worker
+```
 
 ## Migrations
 
@@ -89,3 +105,12 @@ Les tests tournent aussi automatiquement dans Woodpecker sur chaque push (toutes
 ## Premier compte
 
 En environnement vierge, accéder à `/setup` pour créer le premier compte admin (accessible uniquement si aucun utilisateur en base).
+
+## Détruire et reprovisioner
+
+```bash
+ssh root@192.168.1.99 "pct set 114 --protection 0 && pct stop 114 && pct destroy 114"
+# Puis relancer le provisioning
+scp scripts/provision-lxc-dev.sh root@192.168.1.99:/opt/strapontin/scripts/
+ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision-lxc-dev.sh"
+```
