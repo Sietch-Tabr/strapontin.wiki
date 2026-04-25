@@ -113,6 +113,31 @@ steps:
 
 Secrets Woodpecker : `ssh_key` (clé privée dédiée), `lxc_host` = `192.168.20.79`.
 
+### Cache pnpm persistant
+
+Les steps `test` et `typecheck` montent un volume Docker pour éviter de retélécharger les packages à chaque build. Le store pnpm (~224 packages) est conservé entre les pipelines sur le LXC 111.
+
+**Répertoire sur LXC 111 :** `/var/cache/pnpm-store` (permissions 777, accessible à l'utilisateur root du container Docker)
+
+**Configuration dans `.woodpecker.yaml`** :
+
+```yaml
+environment:
+  PNPM_STORE_DIR: /root/.local/share/pnpm/store
+backend_options:
+  docker:
+    volumes:
+      - /var/cache/pnpm-store:/root/.local/share/pnpm/store:rw
+```
+
+La variable `PNPM_STORE_DIR` force pnpm à utiliser un chemin fixe à l'intérieur du container, ce qui permet de le faire correspondre au bind mount.
+
+**Création du répertoire (une seule fois depuis le host Proxmox) :**
+
+```bash
+ssh root@192.168.1.99 "pct exec 111 -- bash -c 'mkdir -p /var/cache/pnpm-store && chmod 777 /var/cache/pnpm-store'"
+```
+
 ## Workflow Git
 
 ```
