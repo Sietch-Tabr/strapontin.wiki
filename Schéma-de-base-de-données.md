@@ -37,7 +37,8 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 | `source`         | `text`         | non      | Source d'origine : `ticketmaster`, `eventim`, `bandsintown`                                                                         |
 | `classification` | `text`         | **oui**  | Segment TM France en français : `musique`, `arts et théâtre`, `sports`, `film`… Non contraint (valeurs libres depuis l'API externe) |
 | `genre`          | `text`         | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (depuis TM uniquement)                                                                            |
-| `disponible`     | `boolean`      | non      | `true` par défaut — `false` si annulé, reporté ou épuisé                                                                            |
+| `disponible`     | `boolean`      | non      | `true` par défaut — `false` si annulé, reporté ou épuisé (legacy, remplacé par `statut`)                                           |
+| `statut`         | `text`         | **oui**  | Statut brut TM : `onsale`, `offsale`, `cancelled`, `postponed`, `rescheduled`. `NULL` pour les concerts Eventim.                    |
 | `first_seen`     | `timestamptz`  | non      | Date de première insertion en base                                                                                                  |
 | `updated_at`     | `timestamptz`  | non      | Date de dernière mise à jour                                                                                                        |
 

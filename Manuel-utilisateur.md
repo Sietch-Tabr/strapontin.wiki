@@ -39,13 +39,23 @@ Depuis **Mes salles** dans le menu :
 
 ### Filtrer et trier
 
-- **Chips en haut** : basculer entre "Mes artistes" / "Mes salles" / "15 prochains jours"
+- **Chips en haut** : basculer entre "Mes artistes" / "Mes salles" / "15 prochains jours" / "Complet" / "Annulé·Reporté"
 - **Tri** : Par date · Nouveautés (concerts ajoutés récemment en base)
 - **Filtres** : classification (musique, théâtre…), genre (Rock, Jazz…), artiste spécifique, mois, budget
+
+Les chips **Complet** et **Annulé·Reporté** sont actifs ou non par défaut selon la préférence "Masquer les concerts complets et annulés" dans tes paramètres.
 
 ### Lire un concert
 
 Chaque carte affiche : artiste, date, salle. Si un lien de billetterie est disponible, un bouton **Billets** apparaît.
+
+Un badge coloré indique le statut d'un concert quand il n'est plus en vente :
+
+| Badge | Couleur | Signification |
+| --- | --- | --- |
+| Complet | Orange | Billetterie fermée (`offsale`) |
+| Annulé | Rouge | Concert annulé |
+| Reporté | Jaune | Date déplacée ou à confirmer |
 
 ### Tournées
 
@@ -70,7 +80,7 @@ Depuis **Paramètres** (`/parametres`) :
 | ------------------- | ------------------------------------------------------------------------- |
 | Départements        | Les départements pour lesquels tu veux voir des concerts (ex. 75, 92, 93) |
 | Rayon               | Distance en km autour du centroïde du département                         |
-| Billets disponibles | Masquer les concerts dont les billets sont épuisés                        |
+| Concerts complets/annulés | Masquer par défaut les concerts complets et annulés (réglage par défaut des chips)  |
 | Thème               | Clair ou sombre                                                           |
 | Nom / Mot de passe  | Modifier tes informations de compte                                       |
 
