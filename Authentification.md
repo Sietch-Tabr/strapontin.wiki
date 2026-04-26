@@ -41,7 +41,7 @@ Accessible uniquement si aucun utilisateur n'existe en base :
 1. L'admin accède à `/admin`
 2. Il saisit uniquement l'**email** du nouvel utilisateur
 3. Le système génère automatiquement :
-   - Un username temporaire (`u_` + 8 chars aléatoires)
+   - Un username temporaire (`u_` + 8 chars hex, ex. `u_3f9a1c4e`)
    - Un mot de passe temporaire (16 chars base64url)
    - Le flag `must_change_credentials = true`
 4. Un email d'invitation est envoyé via Resend avec les identifiants temporaires et un lien vers `/login`

@@ -80,7 +80,8 @@ Première version publique. Déploiement validé de bout en bout sur LXC Proxmox
 | #115 | LXC de développement dédié                                 |
 | #116 | `provision.sh` unifié — `--env prod\|dev`, portable        |
 | —    | Clé SSH Woodpecker générée automatiquement au provisioning |
-| —    | CI pnpm stabilisé — store éphémère `/tmp` par conteneur    |
+| —    | CI pnpm stabilisé — store workspace, suppression `package-import-method=copy` |
+| #191 | Fix invitation : username hex + signUpEmail via Better Auth (normalisation)   |
 | —    | Better Auth : URL auto-détectée depuis la requête          |
 
 ### Fonctionnalités
