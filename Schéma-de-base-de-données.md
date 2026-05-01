@@ -4,6 +4,8 @@ Schéma défini dans `packages/core/src/schema.ts` via Drizzle ORM.
 Migration initiale unique dans `packages/core/migrations/0000_initial.sql` — reflète le schéma complet de la v1 (toutes les tables + colonne `theme`).
 Les nouvelles migrations (post-v1) seront numérotées à partir de `0001`.
 
+⚠️ **Convention** : toujours créer les migrations via `pnpm --filter @strapontin/core db:generate` — jamais à la main. Le fichier `_journal.json` doit être à jour, sinon `drizzle-kit migrate` ignore la migration (exit 0 silencieux).
+
 ```bash
 # Générer une migration après modification du schéma
 pnpm --filter @strapontin/core db:generate
@@ -37,7 +39,7 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 | `source`         | `text`         | non      | Source d'origine : `ticketmaster`, `eventim`, `bandsintown`                                                                         |
 | `classification` | `text`         | **oui**  | Segment TM France en français : `musique`, `arts et théâtre`, `sports`, `film`… Non contraint (valeurs libres depuis l'API externe) |
 | `genre`          | `text`         | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (depuis TM uniquement)                                                                            |
-| `disponible`     | `boolean`      | non      | `true` par défaut — `false` si annulé, reporté ou épuisé (legacy, remplacé par `statut`)                                           |
+| `disponible`     | `boolean`      | non      | `true` par défaut — `false` si annulé, reporté ou épuisé (legacy, remplacé par `statut`)                                            |
 | `statut`         | `text`         | **oui**  | Statut brut TM : `onsale`, `offsale`, `cancelled`, `postponed`, `rescheduled`. `NULL` pour les concerts Eventim.                    |
 | `first_seen`     | `timestamptz`  | non      | Date de première insertion en base                                                                                                  |
 | `updated_at`     | `timestamptz`  | non      | Date de dernière mise à jour                                                                                                        |
@@ -85,15 +87,16 @@ Salles suivies par utilisateur.
 
 Préférences par utilisateur. Clé primaire = `user_id` (une ligne par user).
 
-| Colonne               | Type          | Nullable | Défaut   | Description                                                           |
-| --------------------- | ------------- | -------- | -------- | --------------------------------------------------------------------- |
-| `user_id`             | `text`        | non      | —        | PK + FK → `users.id` (cascade delete)                                 |
-| `departements`        | `text[]`      | non      | `[]`     | Codes départements configurés                                         |
-| `rayon_km`            | `integer`     | non      | `50`     | Rayon en km autour du centroïde du département                        |
-| `filtre_disponibles`  | `boolean`     | non      | `true`   | Masquer les concerts épuisés                                          |
-| `notifications_email` | `boolean`     | non      | `false`  | Notifications email (Phase 2 — non actif)                             |
-| `theme`               | `text`        | non      | `'auto'` | Préférence de thème : `auto` \| `clair` \| `sombre`. CHECK constraint |
-| `updated_at`          | `timestamptz` | non      | `now()`  | Date de dernière modification                                         |
+| Colonne                   | Type          | Nullable | Défaut     | Description                                                           |
+| ------------------------- | ------------- | -------- | ---------- | --------------------------------------------------------------------- |
+| `user_id`                 | `text`        | non      | —          | PK + FK → `users.id` (cascade delete)                                 |
+| `departements`            | `text[]`      | non      | `[]`       | Codes départements configurés                                         |
+| `filtre_disponibles`      | `boolean`     | non      | `true`     | Masquer les concerts épuisés                                          |
+| `frequence_notifications` | `text`        | non      | `'jamais'` | Fréquence des notifications : `jamais` \| `temps_reel` \| `quotidien` |
+| `notif_artistes`          | `boolean`     | non      | `true`     | Notifier les nouveaux concerts d'artistes suivis                      |
+| `notif_salles`            | `boolean`     | non      | `false`    | Notifier les nouveaux concerts dans les salles suivies                |
+| `theme`                   | `text`        | non      | `'auto'`   | Préférence de thème : `auto` \| `clair` \| `sombre`. CHECK constraint |
+| `updated_at`              | `timestamptz` | non      | `now()`    | Date de dernière modification                                         |
 
 ---
 

@@ -136,48 +136,48 @@ Première version publique. Déploiement validé de bout en bout sur LXC Proxmox
 
 ### Corrections de bugs
 
-| #    | Item                                                                              |
-| ---- | --------------------------------------------------------------------------------- |
+| #    | Item                                                                             |
+| ---- | -------------------------------------------------------------------------------- |
 | #215 | Notifications email jamais envoyées (RESEND_API_KEY) + marquage notifié trop tôt |
-| #210 | Déconnexion : goto('/login') non atteint si signOut() lève                        |
-| #209 | Paramètres : import fusionner ignorait le plafond existants + nouveaux            |
-| #208 | Admin : lien reset invalide si PUBLIC_BASE_URL non configurée                     |
-| #207 | Mes artistes/salles : toast post-suppression manquant                             |
-| #206 | Mes salles : doublon non détecté à l'ajout                                        |
-| #205 | Mes artistes : doublon non détecté à l'ajout                                      |
-| #204 | Découverte : état vide budget, chip Mes depts, lien Réinitialiser                 |
-| #203 | Découverte : labels catégories bruts au lieu des libellés traduits                |
-| #202 | Accueil : message vide incorrect quand les filtres expliquent le résultat         |
-| #201 | Accueil : chips Complet/Annulé masquées à tort                                    |
-| #200 | Mes spectacles : chip Masqués perd les autres filtres                             |
-| #199 | Filtre budget : comparaison lexicographique sur colonne text                      |
-| #198 | Mes spectacles : état vide incorrect selon filtre catégorie/genre                 |
-| #197 | Filtre catégorie inopérant (TM retourne locale=fr)                                |
-| #196 | Accueil : limite de 50 concerts supprimée                                         |
-| #182 | Setup : URL publique en première position                                         |
+| #210 | Déconnexion : goto('/login') non atteint si signOut() lève                       |
+| #209 | Paramètres : import fusionner ignorait le plafond existants + nouveaux           |
+| #208 | Admin : lien reset invalide si PUBLIC_BASE_URL non configurée                    |
+| #207 | Mes artistes/salles : toast post-suppression manquant                            |
+| #206 | Mes salles : doublon non détecté à l'ajout                                       |
+| #205 | Mes artistes : doublon non détecté à l'ajout                                     |
+| #204 | Découverte : état vide budget, chip Mes depts, lien Réinitialiser                |
+| #203 | Découverte : labels catégories bruts au lieu des libellés traduits               |
+| #202 | Accueil : message vide incorrect quand les filtres expliquent le résultat        |
+| #201 | Accueil : chips Complet/Annulé masquées à tort                                   |
+| #200 | Mes spectacles : chip Masqués perd les autres filtres                            |
+| #199 | Filtre budget : comparaison lexicographique sur colonne text                     |
+| #198 | Mes spectacles : état vide incorrect selon filtre catégorie/genre                |
+| #197 | Filtre catégorie inopérant (TM retourne locale=fr)                               |
+| #196 | Accueil : limite de 50 concerts supprimée                                        |
+| #182 | Setup : URL publique en première position                                        |
 
 ### Observabilité
 
-| #    | Item                                                                        |
-| ---- | --------------------------------------------------------------------------- |
-| #216 | Logs auth : connexions réussies/échouées via hook Better Auth               |
-| #214 | Logs worker enrichis : durée, inserts/updates, cache, pages max, erreurs    |
-| #213 | Quota TM : log 429, historique Redis, concurrence BullMQ réduite à 1        |
+| #    | Item                                                                     |
+| ---- | ------------------------------------------------------------------------ |
+| #216 | Logs auth : connexions réussies/échouées via hook Better Auth            |
+| #214 | Logs worker enrichis : durée, inserts/updates, cache, pages max, erreurs |
+| #213 | Quota TM : log 429, historique Redis, concurrence BullMQ réduite à 1     |
 
 ### Sécurité et infrastructure
 
-| #    | Item                                                                    |
-| ---- | ----------------------------------------------------------------------- |
+| #    | Item                                                                   |
+| ---- | ---------------------------------------------------------------------- |
 | #212 | Score Mozilla Observatory C → A (CSP nonce, COOP/CORP, séparation NPM) |
-| #211 | Migration Node 22 → Node 24 LTS                                         |
+| #211 | Migration Node 22 → Node 24 LTS                                        |
 
 ### Tests
 
-| #    | Item                                                       |
-| ---- | ---------------------------------------------------------- |
-| #165 | Tests fonctionnels SvelteKit : 28 tests load/actions       |
-| #163 | Tests d'intégration worker : 16 tests PG + Redis réels     |
-| #164 | Tests E2E Playwright : 16 tests sur app déployée           |
+| #    | Item                                                   |
+| ---- | ------------------------------------------------------ |
+| #165 | Tests fonctionnels SvelteKit : 28 tests load/actions   |
+| #163 | Tests d'intégration worker : 16 tests PG + Redis réels |
+| #164 | Tests E2E Playwright : 16 tests sur app déployée       |
 
 ---
 
@@ -187,9 +187,9 @@ Bugfixes post-v1.2.1.
 
 ## v1.3.0 — Planifié
 
-| #    | Item                                                          |
-| ---- | ------------------------------------------------------------- |
-| #110 | Configurer la page de maintenance dans NPM (action manuelle)  |
+| #    | Item                                                           |
+| ---- | -------------------------------------------------------------- |
+| #110 | Configurer la page de maintenance dans NPM (action manuelle)   |
 | #170 | Email OVH — domaine `strapontin.kwaite.fr` comme CONTACT_EMAIL |
 
 ## v1.4.0 — À planifier

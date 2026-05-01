@@ -20,13 +20,15 @@
 - Batching : lots de 20 `attractionId` pour `fetch:artistes:batch`
 - Cache Redis des `attractionId` : `strapontin:tm:attraction:{artisteNorm}` — TTL 7 jours
 
-### Centroïdes des départements (CENTRES_DEPT)
+### Centroïdes et rayons des départements (CENTRES_DEPT)
 
-La table `CENTRES_DEPT` dans `packages/sources/src/ticketmaster.ts` contient la latitude/longitude du centroïde de chaque département métropolitain (01–95 + 20 pour la Corse). Ces coordonnées servent de point d'ancrage pour les appels `fetchRegion` (radius TM).
+La table `CENTRES_DEPT` dans `packages/sources/src/ticketmaster.ts` contient la latitude/longitude du centroïde **et le rayon de recherche** de chacun des 95 départements métropolitains (01–95, y compris `"20"` pour la Corse). Ces données servent de paramètre `geoPoint` + `radius` pour les appels `fetchRegion`.
 
-Les coordonnées ont été générées par le script one-shot `scripts/generer-centres-dept.ts` qui calcule la moyenne des centres de communes de chaque département via `geo.api.gouv.fr`. Le code `"20"` est la moyenne de 2A et 2B (les codes corses sont normalisés en `"20"` à la saisie utilisateur).
+**Génération** : script one-shot `scripts/fetch-bboxes-depts.mjs` — interroge Nominatim (`nominatim.openstreetmap.org`) pour obtenir la bounding box OSM de chaque département (`class=boundary && type=administrative`). Le centroïde est le centre du bbox ; le rayon est la demi-diagonale (`Math.ceil(√(dLat² + dLng²) / 2)` en km), ce qui garantit que les coins du département restent dans le rayon.
 
-La table est statique dans le code — pas besoin de relancer le script sauf création d'un nouveau département.
+Le code `"20"` représente la Corse entière (bbox union de 2A + 2B). Les codes corses sont normalisés en `"20"` à la saisie utilisateur.
+
+La table est statique dans le code — pas besoin de relancer le script sauf modification des limites administratives d'un département.
 
 ### Casse des noms de salles
 
@@ -42,12 +44,20 @@ L'API TM Events (et Venues) retourne les noms de salles en TOUT MAJUSCULE pour l
 
 | Appel                                 | Taille de page | Pagination                                 |
 | ------------------------------------- | -------------- | ------------------------------------------ |
-| `fetchArtiste` (1 artiste)            | 20             | Non (rarement > 20 concerts FR)            |
-| `fetchSalle` (1 salle)                | 20             | Non (rarement > 20 concerts FR)            |
+| `fetchArtiste` (1 artiste)            | 200 (max TM)   | Non (rarement > 200 concerts FR)           |
+| `fetchSalle` (1 salle)                | 200 (max TM)   | Non (rarement > 200 concerts FR)           |
 | `fetchArtistesBatch` (lots de 20 IDs) | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max) |
 | `fetchRegion` (par département)       | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max) |
 
 La pagination boucle sur les pages suivantes si `total > size`, avec un délai de 250ms entre chaque page pour respecter le rate limit TM (5 req/s).
+
+`fetchArtiste` et `fetchSalle` sont passés de `size=20` à `size=200` pour éviter de rater des concerts lorsqu'un artiste ou une salle a plus de 20 événements à venir en France.
+
+### Fenêtre temporelle
+
+`fetchRegion` et `fetchSalle` limitent les résultats aux **6 prochains mois** via les paramètres `startDateTime` (maintenant) et `endDateTime` (maintenant + 6 mois). Cela réduit le volume de réponses TM et évite de stocker des événements trop lointains pour des recherches géographiques ou par lieu.
+
+`fetchArtiste` et `fetchArtistesBatch` n'ont **pas de limite de date** : un concert à 18 mois pour un artiste explicitement suivi reste pertinent pour l'utilisateur.
 
 ### Guard quota
 
@@ -57,6 +67,17 @@ Avant chaque `fetch:artistes:batch` et `fetch:region`, le quota TM est lu depuis
 - `dispo < 10` → log `error` + annulation du job (quota épuisé)
 
 Le quota se réinitialise toutes les 24h côté TM.
+
+Les réponses HTTP **429** de TM correspondent à un rate-limit par seconde (5 req/s) et retournent un header `Rate-Limit: 5`. Ces valeurs sont distinctes du quota quotidien (5 000 requêtes/jour) et ne doivent pas être stockées comme quota journalier. Le worker ignore les headers de réponse 429 : seules les réponses 200 mettent à jour `strapontin:tm:quota`.
+
+### Paramètre de géolocalisation (`geoPoint`)
+
+L'API TM accepte deux paramètres pour les recherches géographiques :
+
+- `latlong` (déprécié) — ancienne syntaxe `lat,lng`
+- `geoPoint` (actif) — nouvelle syntaxe recommandée
+
+`fetchRegion` utilise `geoPoint` depuis le ticket **#230** (migration depuis `latlong`).
 
 ## Eventim France
 
