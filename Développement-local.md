@@ -87,6 +87,8 @@ pnpm --filter @strapontin/core db:migrate
 
 ## Tests
 
+### Tests unitaires (Vitest — aucune dépendance externe)
+
 ```bash
 # Tous les packages (core + sources + worker)
 pnpm -r test
@@ -100,9 +102,41 @@ pnpm --filter @strapontin/worker test
 pnpm --filter @strapontin/sources test:watch
 ```
 
-Les tests du worker mockent la connexion DB — aucune base PostgreSQL requise.
-
 Les tests tournent aussi automatiquement dans Woodpecker sur chaque push (toutes branches).
+
+### Tests fonctionnels SvelteKit (Vitest — sans navigateur)
+
+Tests des `load` et `actions` de `+page.server.ts` avec mocks Drizzle. Aucune base PostgreSQL requise.
+
+```bash
+pnpm --filter web test:fonctionnel
+```
+
+### Tests d'intégration worker (Vitest — PostgreSQL + Redis réels)
+
+Ces tests s'exécutent contre une base `strapontin_test` sur le LXC dev. Un tunnel SSH est requis :
+
+```bash
+# Ouvrir le tunnel (dans un terminal séparé)
+ssh -L 15432:127.0.0.1:5432 -L 16379:127.0.0.1:6379 root@192.168.20.78
+
+# Lancer les tests
+pnpm --filter worker test:integration
+```
+
+Le tunnel peut aussi être ouvert automatiquement par le global-setup si les ports ne sont pas accessibles.
+
+### Tests E2E Playwright (Chromium — app déployée sur LXC dev)
+
+Tests de bout en bout sur l'app déployée. Le LXC dev doit être démarré.
+
+```bash
+E2E_BASE_URL=http://192.168.20.78:3000 pnpm --filter web test:e2e
+```
+
+Le global-setup crée automatiquement la session E2E (`e2e@test.local` / `E2e-Test-2026!!`). Si le compte n'existe pas, il est créé au premier lancement.
+
+> Note : Better Auth exige le header `Origin` pour accepter les requêtes depuis Node.js — déjà géré dans le global-setup.
 
 ## Premier compte
 
