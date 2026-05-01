@@ -42,17 +42,17 @@ Le champ **Custom Nginx Configuration** (onglet Advanced) contient la config de 
 
 ### Responsabilité des headers de sécurité
 
-| Header | Couche | Remarque |
-| --- | --- | --- |
-| `Strict-Transport-Security` | NPM | max-age=63072000, preload |
-| `X-Frame-Options` | NPM | SAMEORIGIN |
-| `X-Content-Type-Options` | NPM | nosniff |
-| `Referrer-Policy` | NPM | no-referrer-when-downgrade |
-| `Permissions-Policy` | NPM | camera, mic, geoloc désactivés |
-| `Content-Security-Policy` | SvelteKit | mode nonce via `svelte.config.js` — spécifique à l'app |
-| `X-Robots-Tag` | SvelteKit | noindex, nofollow — spécifique à l'app |
-| `Cross-Origin-Opener-Policy` | SvelteKit | same-origin — non géré par NPM |
-| `Cross-Origin-Resource-Policy` | SvelteKit | same-origin — non géré par NPM |
+| Header                         | Couche    | Remarque                                               |
+| ------------------------------ | --------- | ------------------------------------------------------ |
+| `Strict-Transport-Security`    | NPM       | max-age=63072000, preload                              |
+| `X-Frame-Options`              | NPM       | SAMEORIGIN                                             |
+| `X-Content-Type-Options`       | NPM       | nosniff                                                |
+| `Referrer-Policy`              | NPM       | no-referrer-when-downgrade                             |
+| `Permissions-Policy`           | NPM       | camera, mic, geoloc désactivés                         |
+| `Content-Security-Policy`      | SvelteKit | mode nonce via `svelte.config.js` — spécifique à l'app |
+| `X-Robots-Tag`                 | SvelteKit | noindex, nofollow — spécifique à l'app                 |
+| `Cross-Origin-Opener-Policy`   | SvelteKit | same-origin — non géré par NPM                         |
+| `Cross-Origin-Resource-Policy` | SvelteKit | same-origin — non géré par NPM                         |
 
 SvelteKit ne pose **pas** les 5 premiers headers (NPM les gère pour tous les services). Le CSP est géré par SvelteKit avec `mode: "nonce"` : un nonce par requête est injecté dans les balises `<script>` — `script-src` n'a pas de `'unsafe-inline'`. `style-src` conserve `'unsafe-inline'` (styles scoped Svelte, comportement interne attendu).
 
@@ -93,14 +93,14 @@ Woodpecker CI tourne sur le LXC 111 (`192.168.20.88`, VLAN 20). Il déploie **un
 
 Trois steps :
 
-1. **`test`** (image `node:22`) — lance `pnpm -r test`
-2. **`typecheck`** (image `node:22`) — vérifie la compilation avant le deploy :
+1. **`test`** (image `node:24`) — lance `pnpm -r test`
+2. **`typecheck`** (image `node:24`) — vérifie la compilation avant le deploy :
    - `svelte-check` sur `@strapontin/web`
    - `tsc --noEmit` sur `@strapontin/worker`
    - Crée un `.env` stub (dont `PUBLIC_BASE_URL=http://localhost`) pour la génération des types
 3. **`deploy`** (image `alpine`, `depends_on: [typecheck, test]`) — SSH vers le LXC prod, exécute `update.sh`
 
-Images **Debian** (`node:22`, pas Alpine) — Alpine causait des incompatibilités avec le postinstall d'esbuild.
+Images **Debian** (`node:24`, pas Alpine) — Alpine causait des incompatibilités avec le postinstall d'esbuild.
 
 Le deploy ne se déclenche pas si le typecheck ou les tests échouent.
 
