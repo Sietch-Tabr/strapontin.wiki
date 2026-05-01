@@ -13,8 +13,9 @@
 
 ## Ticketmaster Discovery v2
 
-- Clé API dans `.env` : `TICKETMASTER_API_KEY`
-- Classifications utilisées : `music`, `theatre`, `opera`, `musical`
+- Clé API dans `app_config` (configurable depuis `/admin`) : `TICKETMASTER_API_KEY`
+- Classifications envoyées à l'API : `music`, `theatre`, `opera`, `musical`
+- **Normalisation** : avec `locale=fr`, TM retourne les segments en français (`"musique"`, `"arts et théâtre"`, `"opéra"`, `"comédie musicale"`). `normaliserClassification()` dans `ticketmaster.ts` les remapppe vers leurs équivalents anglais avant persistance en base.
 - Fetch par artiste (`attractionId`) et par région (département)
 - Batching : lots de 20 `attractionId` pour `fetch:artistes:batch`
 - Cache Redis des `attractionId` : `strapontin:tm:attraction:{artisteNorm}` — TTL 7 jours
