@@ -99,9 +99,11 @@ Voir `.woodpecker.yaml` pour le YAML complet.
 
 ### Piège pnpm store en CI
 
-`.npmrc` contient `package-import-method=copy` — évite l'erreur `ENOENT: uv_cwd` sur le postinstall d'esbuild (pnpm utiliserait sinon des hardlinks dont la source disparaît pendant le postinstall).
+Les steps CI passent `--store-dir ./.pnpm-store` en flag CLI — le store est dans le workspace, partagé entre les steps du même run. `PNPM_STORE_DIR` (env var) n'est pas fiable sur pnpm@10.
 
-Les steps `test` et `typecheck` définissent `PNPM_STORE_DIR=/tmp/pnpm-store` pour forcer le store dans `/tmp`, éphémère par conteneur. Sans ça, pnpm auto-détecte `/woodpecker/.pnpm-store` — un répertoire sur le mount persistant de Woodpecker partagé entre tous les runs CI, sujet à corruption par écriture concurrente.
+`typecheck` a `depends_on: [test]` : sans cette sérialisation, les deux steps lancent `pnpm install` en parallèle sur le même store, ce qui cause une race condition ENOENT (fichier marqué présent dans l'index du store mais pas encore écrit sur disque).
+
+`package-import-method=copy` est absent du `.npmrc` — il causait la même race condition et n'est plus nécessaire avec un store sur filesystem réel.
 
 ## Workflow Git
 
