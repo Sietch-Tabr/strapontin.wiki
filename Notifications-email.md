@@ -6,7 +6,7 @@
 - **Domaine d'envoi** : `strapontin.kwaite.fr` (validé dans Resend, enregistrements DNS SPF/DKIM/DMARC ajoutés chez OVH)
 - **Expéditeur** : `noreply@strapontin.kwaite.fr`
 - **Reply-to** : `admin@strapontin.kwaite.fr`
-- **Variable d'env** : `RESEND_API_KEY` (si absente, tous les envois sont désactivés silencieusement — aucune erreur fatale)
+- **Clé API** : `RESEND_API_KEY` — stockée dans `app_config` (chiffrée AES-256-GCM), configurable depuis `/admin`. Si absente, tous les envois sont désactivés silencieusement — aucune erreur fatale.
 
 ## Types d'emails
 
@@ -65,11 +65,11 @@ La sélection est une union (OR) : un concert correspondant à l'un ou l'autre d
 - Mode `quotidien` : job BullMQ `notifier:digest` planifié à 8h dans `cron.ts` → `notifierUsersQuotidien()`
 - Filtrage des matches : `envoyerDigestPourUser()` joint `concerts` sur `artiste_norm` (si `notif_artistes`) ou `salle_norm` (si `notif_salles`) pour ne sélectionner que les concerts du type voulu
 
-La colonne `user_matches.notifie_le` (timestamp nullable) trace le dernier envoi par concert. Un match sans `notifie_le` est "non notifié" — seuls ces concerts sont inclus dans le digest.
+La colonne `user_matches.notifie_le` (timestamp nullable) trace le dernier envoi par concert. Un match sans `notifie_le` est "non notifié" — seuls ces concerts sont inclus dans le digest. Le marquage n'est effectué que si au moins un canal (email ou push) a réussi (`emailOk || pushOk`) ; en cas d'échec total, le match reste "non notifié" et sera retentté au prochain cycle.
 
 ## Garde RESEND_API_KEY
 
-Si `RESEND_API_KEY` est absent ou vide, le client Resend n'est pas instancié. Toutes les fonctions d'envoi logguent un warning et retournent silencieusement. L'application fonctionne normalement sans clé (invitation affichée à l'écran, reset MDP sans email).
+`RESEND_API_KEY` est lue en lazy depuis `app_config` (cache mémoire 5 min, comme les clés VAPID). Si absente ou vide, `envoyerDigestConcerts()` logue un warning et retourne `false`. L'application fonctionne normalement sans clé (invitation affichée à l'écran, reset MDP sans email).
 
 **Comportement UI** : `resendDisponible` (booléen exporté depuis `email.ts`) est transmis aux pages `/parametres` et `/aide` via leur `load`. Si absent :
 
@@ -110,10 +110,7 @@ Le job `notifier:digest` est idempotent via jobId fixe journalier.
 1. Créer un compte sur [resend.com](https://resend.com)
 2. Ajouter le domaine `strapontin.kwaite.fr` → Resend génère les enregistrements DNS à ajouter chez OVH
 3. Vérifier le domaine (SPF + DKIM)
-4. Générer une API key → ajouter dans `.env` et sur le LXC prod :
-   ```
-   RESEND_API_KEY=re_...
-   ```
+4. Générer une API key → la saisir dans `/admin` → Configuration → `RESEND_API_KEY` (stockée dans `app_config`, pas dans `.env`)
 
 ## Formulaire de signalement (/aide)
 
