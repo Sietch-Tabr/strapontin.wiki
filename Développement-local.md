@@ -3,7 +3,7 @@
 ## Environnement
 
 Le développement se fait sur un LXC dédié (VMID 114, `192.168.20.78`, VLAN 20).
-Stack : PostgreSQL 18, Redis 8, Node 22, pnpm — même stack que prod.
+Stack : PostgreSQL 18, Redis 8, Node 24, pnpm — même stack que prod.
 
 Le LXC ne démarre pas automatiquement. Le démarrer et l'arrêter selon le besoin depuis le host Proxmox :
 
