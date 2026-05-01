@@ -6,10 +6,10 @@
 | ------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | Ticketmaster Discovery v2 | API officielle (clé `.env`)     | Actif — Core                                                                                            |
 | Eventim France            | API publique reverse-engineered | Actif — Core                                                                                            |
-| Shotgun.live              | Playwright + API interne JSON   | Phase 2                                                                                                 |
-| Dice.fm                   | Scraping Playwright             | Phase 3                                                                                                 |
 | Bandsintown               | API gratuite (app_id `.env`)    | Abandonné — HTTP 401 depuis 2026-04-10. API free tier inaccessible sans contrat partenaire. (issue #65) |
 | Fnac Spectacles           | —                               | Abandonné — Cloudflare JS challenge, timeout même Playwright                                            |
+| Shotgun.live              | —                               | Abandonné — hors scope. Décision #19 : TM + Eventim suffisants, pas de nouvelle source.                 |
+| Dice.fm                   | —                               | Abandonné — hors scope. Décision #19 : TM + Eventim suffisants, pas de nouvelle source.                 |
 
 ## Ticketmaster Discovery v2
 
