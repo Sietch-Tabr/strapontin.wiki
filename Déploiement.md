@@ -40,6 +40,22 @@ Le champ **Custom Nginx Configuration** (onglet Advanced) contient la config de 
   }
 ```
 
+### Responsabilité des headers de sécurité
+
+| Header | Couche | Remarque |
+| --- | --- | --- |
+| `Strict-Transport-Security` | NPM | max-age=63072000, preload |
+| `X-Frame-Options` | NPM | SAMEORIGIN |
+| `X-Content-Type-Options` | NPM | nosniff |
+| `Referrer-Policy` | NPM | no-referrer-when-downgrade |
+| `Permissions-Policy` | NPM | camera, mic, geoloc désactivés |
+| `Content-Security-Policy` | SvelteKit | mode nonce via `svelte.config.js` — spécifique à l'app |
+| `X-Robots-Tag` | SvelteKit | noindex, nofollow — spécifique à l'app |
+| `Cross-Origin-Opener-Policy` | SvelteKit | same-origin — non géré par NPM |
+| `Cross-Origin-Resource-Policy` | SvelteKit | same-origin — non géré par NPM |
+
+SvelteKit ne pose **pas** les 5 premiers headers (NPM les gère pour tous les services). Le CSP est géré par SvelteKit avec `mode: "nonce"` : un nonce par requête est injecté dans les balises `<script>` — `script-src` n'a pas de `'unsafe-inline'`. `style-src` conserve `'unsafe-inline'` (styles scoped Svelte, comportement interne attendu).
+
 > **Piège NPM** : si ce contenu est collé via un outil externe qui encode les sauts de ligne en `\n` littéraux (deux caractères `\` et `n`), nginx échoue au test de config avec `unknown directive "\n\n"`. NPM supprime alors le `.conf` en rollback silencieux — le site devient inaccessible sans message d'erreur visible dans les logs NPM. Toujours coller directement dans le champ Advanced de l'interface NPM.
 
 ### Régénération forcée du conf (en cas de `.conf` manquant)
