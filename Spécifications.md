@@ -28,7 +28,7 @@ L'utilisateur accède à `/decouverte`. Il voit tous les concerts en base pour s
 
 ### UC-05 — Configurer ses préférences
 
-L'utilisateur accède à `/parametres`. Il configure ses départements de prédilection, le rayon géographique, et le filtre "disponibles uniquement". Il peut aussi changer son nom et mot de passe, et basculer le thème clair/sombre.
+L'utilisateur accède à `/parametres`. Il configure ses départements de prédilection, le rayon géographique, et la préférence "Masquer par défaut les concerts indisponibles". Il peut aussi changer son nom et mot de passe, et basculer le thème clair/sombre.
 
 ### UC-06 — Exporter et importer ses données
 

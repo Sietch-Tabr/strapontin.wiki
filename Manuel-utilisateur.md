@@ -39,23 +39,24 @@ Depuis **Mes salles** dans le menu :
 
 ### Filtrer et trier
 
-- **Chips en haut** : basculer entre "Mes artistes" / "Mes salles" / "15 prochains jours" / "Complet" / "Annulé·Reporté"
+- **Chips en haut** : basculer entre "Mes artistes" / "Mes salles" / "15 prochains jours" / "Indisponibles"
 - **Tri** : Par date · Nouveautés (concerts ajoutés récemment en base)
-- **Filtres** : classification (musique, théâtre…), genre (Rock, Jazz…), artiste spécifique, mois, budget
+- **Filtres** : classification (musique, théâtre…), genre (Rock, Jazz…), artiste spécifique, mois, budget — chaque sélecteur applique le filtre immédiatement sans cliquer sur un bouton
+- **Bouton "Rechercher"** : déclenche la recherche textuelle sur le nom de l'artiste
 
-Les chips **Complet** et **Annulé·Reporté** sont actifs ou non par défaut selon la préférence "Masquer les concerts complets et annulés" dans tes paramètres.
+Le chip **Indisponibles** affiche ou masque les concerts complets (`offsale`), annulés (`cancelled`) et reportés sans date (`postponed`). Il est actif ou non par défaut selon la préférence "Masquer par défaut les concerts indisponibles" dans tes paramètres. Les concerts **reportés avec une nouvelle date** (`rescheduled`) sont toujours visibles car la date reste pertinente.
 
 ### Lire un concert
 
 Chaque carte affiche : artiste, date, salle. Si un lien de billetterie est disponible, un bouton **Billets** apparaît.
 
-Un badge coloré indique le statut d'un concert quand il n'est plus en vente :
+Un badge coloré indique le statut d'un concert :
 
-| Badge   | Couleur | Signification                  |
-| ------- | ------- | ------------------------------ |
-| Complet | Orange  | Billetterie fermée (`offsale`) |
-| Annulé  | Rouge   | Concert annulé                 |
-| Reporté | Jaune   | Date déplacée ou à confirmer   |
+| Badge   | Couleur | Signification                                          |
+| ------- | ------- | ------------------------------------------------------ |
+| Complet | Orange  | Billetterie fermée (`offsale`) — caché par défaut      |
+| Annulé  | Rouge   | Concert annulé (`cancelled`) — caché par défaut        |
+| Reporté | Jaune   | Date déplacée (`rescheduled`) ou à confirmer (`postponed`) — `rescheduled` toujours visible, `postponed` caché par défaut |
 
 ### Tournées
 
@@ -80,7 +81,7 @@ Depuis **Paramètres** (`/parametres`) :
 | ------------------------- | ---------------------------------------------------------------------------------- |
 | Départements              | Les départements pour lesquels tu veux voir des concerts (ex. 75, 92, 93)          |
 | Rayon                     | Distance en km autour du centroïde du département                                  |
-| Concerts complets/annulés | Masquer par défaut les concerts complets et annulés (réglage par défaut des chips) |
+| Concerts indisponibles | Masquer par défaut les concerts indisponibles — contrôle le chip "Indisponibles" sur l'accueil et Mes spectacles |
 | Thème                     | Clair ou sombre                                                                    |
 | Nom / Mot de passe        | Modifier tes informations de compte                                                |
 
