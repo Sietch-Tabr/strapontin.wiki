@@ -42,14 +42,14 @@ L'API TM Events (et Venues) retourne les noms de salles en TOUT MAJUSCULE pour l
 
 ### Pagination et taille de page
 
-| Appel                                 | Taille de page | Pagination                                 |
-| ------------------------------------- | -------------- | ------------------------------------------ |
-| `fetchArtiste` (1 artiste)            | 200 (max TM)   | Non (rarement > 200 concerts FR)           |
-| `fetchSalle` (1 salle)                | 200 (max TM)   | Non (rarement > 200 concerts FR)           |
-| `fetchArtistesBatch` (lots de 20 IDs) | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max) |
-| `fetchRegion` (par département)       | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max) |
+| Appel                                 | Taille de page | Pagination                                  |
+| ------------------------------------- | -------------- | ------------------------------------------- |
+| `fetchArtiste` (1 artiste)            | 200 (max TM)   | Non (rarement > 200 concerts FR)            |
+| `fetchSalle` (1 salle)                | 200 (max TM)   | Oui — jusqu'à 7 pages (1 400 concerts max)  |
+| `fetchArtistesBatch` (lots de 20 IDs) | 200 (max TM)   | Oui — jusqu'à 7 pages (1 400 concerts max)  |
+| `fetchRegion` (par département)       | 200 (max TM)   | Oui — jusqu'à 7 pages (1 400 concerts max)  |
 
-La pagination boucle sur les pages suivantes si `total > size`, avec un délai de 250ms entre chaque page pour respecter le rate limit TM (5 req/s).
+La pagination boucle sur les pages suivantes si `total > size`, avec un délai de 250ms entre chaque page pour respecter le rate limit TM (5 req/s). `fetchSalle` ajoute un délai supplémentaire de 200ms après chaque salle pour éviter le burst rate limit lors de l'exécution séquentielle de plusieurs `fetch:salle`.
 
 `fetchArtiste` et `fetchSalle` sont passés de `size=20` à `size=200` pour éviter de rater des concerts lorsqu'un artiste ou une salle a plus de 20 événements à venir en France.
 
@@ -122,6 +122,8 @@ TM retourne parfois des événements sans `_embedded.attractions`. `mapEvenement
 3. Sans attraction ni fallback (fetch:region, fetchArtistesBatch) → `null`. L'heuristique `split(" - ")` a été supprimée car elle produisait des faux artistes en base (mots français, titres de spectacles, noms de compétitions mal classifiés par TM).
 
 Les concerts légitimes sans attractions dans les contextes sans fallback (batch, région) sont capturés par `fetchArtiste` et `fetchArtistesBatch` avec les données correctes.
+
+Les événements dont le nom d'artiste produit un `artiste_norm` vide après normalisation (scripts non-latins comme l'arabe ou le cyrillique, ou séparateurs typographiques comme `– – –`) sont rejetés dans `persisterConcerts` avec un log `warn` — ils ne sont pas insérés en base.
 
 ### Réconciliation inter-jobs (`reconcilierSalles`)
 
