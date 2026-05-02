@@ -183,16 +183,16 @@ Première version publique. Déploiement validé de bout en bout sur LXC Proxmox
 
 ## v1.2.2 — Livré 2026-05-02
 
-| #    | Item                                                                         |
-| ---- | ---------------------------------------------------------------------------- |
-| #229 | TM : correction faux positif quota 429, fenêtre 6 mois fetch région/salle    |
-| #230 | Départements : rayon automatique par bounding box, suppression `rayonKm`     |
-| #237 | Statuts : chip unique « Indisponibles », `rescheduled` toujours visible      |
-| #238 | Filtres : auto-submit des selects + bouton Rechercher                        |
-| #240 | TM : correction 429 burst rate limit sur les fetchSalle séquentiels          |
-| #241 | TM : NB_PAGES_MAX 5 → 7 pages                                                |
-| #242 | Normalisation : rejet propre des `artiste_norm` vides (scripts non-latins)   |
-| #243 | Normalisation : rejet propre des séparateurs `– – –` et `+`                 |
+| #    | Item                                                                       |
+| ---- | -------------------------------------------------------------------------- |
+| #229 | TM : correction faux positif quota 429, fenêtre 6 mois fetch région/salle  |
+| #230 | Départements : rayon automatique par bounding box, suppression `rayonKm`   |
+| #237 | Statuts : chip unique « Indisponibles », `rescheduled` toujours visible    |
+| #238 | Filtres : auto-submit des selects + bouton Rechercher                      |
+| #240 | TM : correction 429 burst rate limit sur les fetchSalle séquentiels        |
+| #241 | TM : NB_PAGES_MAX 5 → 7 pages                                              |
+| #242 | Normalisation : rejet propre des `artiste_norm` vides (scripts non-latins) |
+| #243 | Normalisation : rejet propre des séparateurs `– – –` et `+`                |
 
 ## v1.2.3 — En cours
 
@@ -200,11 +200,12 @@ Bugfixes post-v1.2.2.
 
 ## v1.3.0 — Planifié
 
-| #    | Item                                                                         |
-| ---- | ---------------------------------------------------------------------------- |
-| #110 | Configurer la page de maintenance dans NPM (action manuelle)                 |
-| #170 | Email OVH — domaine `strapontin.kwaite.fr` comme CONTACT_EMAIL               |
-| #245 | Notifications : ne pas notifier pour des concerts hors vente (`offsale`)     |
-| #246 | Notifications push : améliorer la navigation au clic                         |
+| #    | Item                                                                     |
+| ---- | ------------------------------------------------------------------------ |
+| #110 | Configurer la page de maintenance dans NPM (action manuelle)             |
+| #170 | Email OVH — domaine `strapontin.kwaite.fr` comme CONTACT_EMAIL           |
+| #245 | Notifications : ne pas notifier pour des concerts hors vente (`offsale`) |
+| #246 | Notifications push : améliorer la navigation au clic                     |
+| #247 | Déploiement : renforcer la résilience de `update.sh`                     |
 
 ## v1.4.0 — À planifier
