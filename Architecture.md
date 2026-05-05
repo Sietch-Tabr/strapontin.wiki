@@ -67,11 +67,18 @@ Les jobs sont répartis en deux catégories selon leur mode de déclenchement :
 
 **Jobs sans `jobId` fixe** (déclenchés par une action utilisateur) : retry activé — l'utilisateur s'attend à un résultat immédiat.
 
-| Job | Fichier | Tentatives | Backoff |
-| --- | --- | --- | --- |
-| `fetch:artiste` | `artistes/+page.server.ts` | 3 | exponentiel, base 5 s |
-| `fetch:salle` | `salles/+page.server.ts` | 3 | exponentiel, base 5 s |
-| `recalculer:matches` | `salles/+page.server.ts` | 2 | exponentiel, base 2 s |
+| Job                  | Fichier                    | Tentatives | Backoff               |
+| -------------------- | -------------------------- | ---------- | --------------------- |
+| `fetch:artiste`      | `artistes/+page.server.ts` | 3          | exponentiel, base 5 s |
+| `fetch:salle`        | `salles/+page.server.ts`   | 3          | exponentiel, base 5 s |
+| `recalculer:matches` | `salles/+page.server.ts`   | 2          | exponentiel, base 2 s |
+
+### Paramètres du Worker
+
+| Paramètre       | Valeur | Raison                                                                           |
+| --------------- | ------ | -------------------------------------------------------------------------------- |
+| `concurrency`   | 3      | Traitement de 3 jobs en parallèle ; chaque job a ses propres délais internes (200–250 ms entre appels TM), ce qui maintient le taux global sous 5 req/s |
+| `TAILLE_LOT` (persisterConcerts) | 500 | PostgreSQL gère sans problème des transactions de 500 lignes — réduit de 28 à 3 aller-retours DB pour 1 400 concerts |
 
 ### Piège : `removeOnFail` / `removeOnComplete` + `jobId` fixe (BullMQ ≥ 5.76)
 
