@@ -59,6 +59,20 @@ BullMQ v5 interdit les `:` dans les `jobId`. Utiliser `__` comme séparateur :
 
 Les `:` dans le _type de job_ (premier argument de `queue.add`) restent acceptés.
 
+### Retry strategy
+
+Les jobs sont répartis en deux catégories selon leur mode de déclenchement :
+
+**Jobs à `jobId` fixe** (cron, admin, import — `artistes__batch`, `region__all`, `matches__all`, `salle__*`, `region__manuel__*`, `purge__*`, `digest__*`) : **pas de retry configuré**. Ces jobs se re-planifient toutes les 2h de toute façon. Un retry prolongerait inutilement une erreur persistante (quota TM épuisé, API indisponible).
+
+**Jobs sans `jobId` fixe** (déclenchés par une action utilisateur) : retry activé — l'utilisateur s'attend à un résultat immédiat.
+
+| Job | Fichier | Tentatives | Backoff |
+| --- | --- | --- | --- |
+| `fetch:artiste` | `artistes/+page.server.ts` | 3 | exponentiel, base 5 s |
+| `fetch:salle` | `salles/+page.server.ts` | 3 | exponentiel, base 5 s |
+| `recalculer:matches` | `salles/+page.server.ts` | 2 | exponentiel, base 2 s |
+
 ### Piège : `removeOnFail` / `removeOnComplete` + `jobId` fixe (BullMQ ≥ 5.76)
 
 Avec `removeOnFail: { count: N }` ou `removeOnComplete: { count: N }`, le hash Redis du job persiste après complétion ou échec. Depuis BullMQ 5.76, tout appel ultérieur à `queue.add` avec le même `jobId` est ignoré silencieusement — le job ne se relance plus.

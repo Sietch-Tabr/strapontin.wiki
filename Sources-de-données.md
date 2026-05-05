@@ -42,12 +42,12 @@ L'API TM Events (et Venues) retourne les noms de salles en TOUT MAJUSCULE pour l
 
 ### Pagination et taille de page
 
-| Appel                                 | Taille de page | Pagination                                  |
-| ------------------------------------- | -------------- | ------------------------------------------- |
-| `fetchArtiste` (1 artiste)            | 200 (max TM)   | Non (rarement > 200 concerts FR)            |
-| `fetchSalle` (1 salle)                | 200 (max TM)   | Oui — jusqu'à 7 pages (1 400 concerts max)  |
-| `fetchArtistesBatch` (lots de 20 IDs) | 200 (max TM)   | Oui — jusqu'à 7 pages (1 400 concerts max)  |
-| `fetchRegion` (par département)       | 200 (max TM)   | Oui — jusqu'à 7 pages (1 400 concerts max)  |
+| Appel                                 | Taille de page | Pagination                                 |
+| ------------------------------------- | -------------- | ------------------------------------------ |
+| `fetchArtiste` (1 artiste)            | 200 (max TM)   | Non (rarement > 200 concerts FR)           |
+| `fetchSalle` (1 salle)                | 200 (max TM)   | Oui — jusqu'à 7 pages (1 400 concerts max) |
+| `fetchArtistesBatch` (lots de 20 IDs) | 200 (max TM)   | Oui — jusqu'à 7 pages (1 400 concerts max) |
+| `fetchRegion` (par département)       | 200 (max TM)   | Oui — jusqu'à 7 pages (1 400 concerts max) |
 
 La pagination boucle sur les pages suivantes si `total > size`, avec un délai de 250ms entre chaque page pour respecter le rate limit TM (5 req/s). `fetchSalle` ajoute un délai supplémentaire de 200ms après chaque salle pour éviter le burst rate limit lors de l'exécution séquentielle de plusieurs `fetch:salle`.
 
@@ -125,9 +125,13 @@ Les concerts légitimes sans attractions dans les contextes sans fallback (batch
 
 Les événements dont le nom d'artiste produit un `artiste_norm` vide après normalisation (scripts non-latins comme l'arabe ou le cyrillique, ou séparateurs typographiques comme `– – –`) sont rejetés dans `persisterConcerts` avec un log `warn` — ils ne sont pas insérés en base.
 
-### Réconciliation inter-jobs (`reconcilierSalles`)
+### Réconciliation des salles (`reconcilierSalles`)
 
-Avant chaque lot d'upsert, `persisterConcerts()` interroge la base pour tous les concerts ayant le même `(artiste_norm, date)` que les concerts entrants. Si un concert entrant a un `salle_norm` différent mais sémantiquement identique à un existant (similarité ≥ 0.5 **ou** containment — l'un contient l'autre, longueur ≥ 4), son `salle_norm` est réécrit pour correspondre à l'existant. L'upsert frappe alors le conflict attendu et met à jour le row au lieu d'en créer un nouveau.
+`persisterConcerts()` exécute deux passes avant chaque lot d'upsert pour éviter les doublons de salle.
+
+**Passe 1 — intra-lot** : TM peut retourner le même événement avec deux noms de salle légèrement différents dans un même lot (ex. `"salle pleyel"` / `"salle pleyel paris 08"`). Pour chaque groupe `(artiste_norm, date)`, si deux `salle_norm` distincts vérifient `estDoublonSalle` (similarité ≥ 0.5 ou containment ≥ 4 chars), le plus long est retenu comme canonique. Les deux concerts sont alors fusionnés à l'étape d'upsert.
+
+**Passe 2 — contre la base** : interroge la base pour tous les concerts ayant le même `(artiste_norm, date)` que les concerts entrants. Si un concert entrant a un `salle_norm` sémantiquement identique à un existant, son `salle_norm` est réécrit pour correspondre à l'existant. L'upsert frappe alors le conflict attendu et met à jour le row au lieu d'en créer un nouveau.
 
 Exemple : `fetch:artiste` a inséré `salle_norm = "galaxie"` ; `fetch:region` apporte `"le galaxie amne ville"`. Le containment détecte que `"galaxie"` ⊂ `"le galaxie amne ville"` → `salle_norm` réécrit en `"galaxie"` avant l'upsert.
 

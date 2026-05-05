@@ -95,7 +95,7 @@ Le fichier `.env` est dans `.gitignore`. Un `.env.example` versionné liste les 
 
 ## Headers de sécurité HTTP
 
-Appliqués à toutes les réponses via le hook `securiser` dans `hooks.server.ts` (`sequence(securiser, gererAuth)`) :
+Appliqués à toutes les réponses via le hook `securiser` dans `hooks.server.ts`. Ces headers sont aussi posés par Nginx Proxy Manager en production — SvelteKit les pose en fallback (accès direct au LXC, LXC dev, NPM absent) :
 
 | Header                      | Valeur                                                                                                                                                                                                                            | Protection                                            |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
@@ -103,7 +103,7 @@ Appliqués à toutes les réponses via le hook `securiser` dans `hooks.server.ts
 | `X-Frame-Options`           | `DENY`                                                                                                                                                                                                                            | Interdit l'intégration dans une iframe (clickjacking) |
 | `Referrer-Policy`           | `strict-origin-when-cross-origin`                                                                                                                                                                                                 | Limite les informations envoyées dans le Referer      |
 | `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()`                                                                                                                                                                                        | Désactive les APIs sensibles du navigateur            |
-| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`                                                                                                                                                                                             | Force HTTPS pour 1 an                                 |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` (2 ans — non posé en dev)                                                                                                                                                                                             | Force HTTPS pour 1 an                                 |
 | `X-Robots-Tag`              | `noindex, nofollow`                                                                                                                                                                                                               | Aucune indexation par les moteurs de recherche        |
 | `Content-Security-Policy`   | Générée par SvelteKit (`csp.mode: 'nonce'` dans `svelte.config.js`) — `default-src 'self'; script-src 'self' 'nonce-{valeur}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; frame-ancestors 'none'` | Restreint les sources de contenu autorisées (XSS)     |
 

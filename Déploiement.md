@@ -145,7 +145,7 @@ Ne jamais committer directement sur `main`.
 4. `set -a; source .env; set +a && pnpm build`
 5. `drizzle-kit migrate`
 6. `systemctl restart strapontin-web strapontin-worker`
-7. Health check : `curl -f http://localhost:3000/health` (10 retries × 3s)
+7. Health check : `curl -f http://localhost:3000/health` (10 retries × 3s) — vérifie PostgreSQL **et** Redis
 
 Si le health check expire, `update.sh` déclenche un **rollback automatique** :
 
