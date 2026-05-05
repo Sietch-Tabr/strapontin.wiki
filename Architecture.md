@@ -75,10 +75,10 @@ Les jobs sont répartis en deux catégories selon leur mode de déclenchement :
 
 ### Paramètres du Worker
 
-| Paramètre                        | Valeur | Raison                                                                                                                                                  |
-| -------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Paramètre                        | Valeur | Raison                                                                                                                                                                          |
+| -------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `concurrency`                    | 2      | Traitement de 2 jobs en parallèle ; concurrency: 3 provoquait des 429 TM lors de la collision fetch:region + fetch:salle (burst > 5 req/s malgré les délais internes de 250 ms) |
-| `TAILLE_LOT` (persisterConcerts) | 500    | PostgreSQL gère sans problème des transactions de 500 lignes — réduit de 28 à 3 aller-retours DB pour 1 400 concerts                                    |
+| `TAILLE_LOT` (persisterConcerts) | 500    | PostgreSQL gère sans problème des transactions de 500 lignes — réduit de 28 à 3 aller-retours DB pour 1 400 concerts                                                            |
 
 ### Piège : `removeOnFail` / `removeOnComplete` + `jobId` fixe (BullMQ ≥ 5.76)
 
@@ -92,6 +92,20 @@ Avec `removeOnFail: { count: N }` ou `removeOnComplete: { count: N }`, le hash R
 redis-cli DEL bull:concerts:artistes__batch bull:concerts:region__all bull:concerts:matches__all
 systemctl restart strapontin-worker
 ```
+
+### Correlation ID
+
+Chaque flux de jobs partage un `correlationId` (UUID v4) pour faciliter le traçage dans les logs pino.
+
+| Origine                                    | Portée du correlationId                                                |
+| ------------------------------------------ | ---------------------------------------------------------------------- |
+| `planifierJobsUsers()` (cron, toutes les 2h) | Tous les jobs du cycle : `fetch:artistes:batch`, `fetch:region`, `fetch:salle`, `recalculer:matches`, `purger:concerts`, `notifier:digest` |
+| Ajout artiste (route `/artistes`)          | `fetch:artiste` uniquement                                             |
+| Ajout salle (route `/salles`)              | `fetch:salle` **ou** `recalculer:matches` (selon présence tmVenueId)   |
+| Fetch manuel (route `/decouverte`)         | `fetch:region` manuel                                                  |
+| Relance admin (route `/admin`)             | `fetch:artistes:batch` + `fetch:region` du cycle                       |
+
+Le `correlationId` est loggé dans le message de démarrage de chaque job handler (`traiterJob`).
 
 ## Clés Redis
 
