@@ -75,10 +75,10 @@ Les jobs sont répartis en deux catégories selon leur mode de déclenchement :
 
 ### Paramètres du Worker
 
-| Paramètre       | Valeur | Raison                                                                           |
-| --------------- | ------ | -------------------------------------------------------------------------------- |
-| `concurrency`   | 3      | Traitement de 3 jobs en parallèle ; chaque job a ses propres délais internes (200–250 ms entre appels TM), ce qui maintient le taux global sous 5 req/s |
-| `TAILLE_LOT` (persisterConcerts) | 500 | PostgreSQL gère sans problème des transactions de 500 lignes — réduit de 28 à 3 aller-retours DB pour 1 400 concerts |
+| Paramètre                        | Valeur | Raison                                                                                                                                                  |
+| -------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `concurrency`                    | 2      | Traitement de 2 jobs en parallèle ; concurrency: 3 provoquait des 429 TM lors de la collision fetch:region + fetch:salle (burst > 5 req/s malgré les délais internes de 250 ms) |
+| `TAILLE_LOT` (persisterConcerts) | 500    | PostgreSQL gère sans problème des transactions de 500 lignes — réduit de 28 à 3 aller-retours DB pour 1 400 concerts                                    |
 
 ### Piège : `removeOnFail` / `removeOnComplete` + `jobId` fixe (BullMQ ≥ 5.76)
 
