@@ -194,9 +194,24 @@ Première version publique. Déploiement validé de bout en bout sur LXC Proxmox
 | #242 | Normalisation : rejet propre des `artiste_norm` vides (scripts non-latins) |
 | #243 | Normalisation : rejet propre des séparateurs `– – –` et `+`                |
 
-## v1.2.3 — En cours
+## v1.2.3 — Livré 2026-05-05
 
-Bugfixes post-v1.2.2.
+Bugfixes et améliorations post-v1.2.2.
+
+| #    | Item                                                                                     |
+| ---- | ---------------------------------------------------------------------------------------- |
+| #254 | Sécurité : headers de fallback SvelteKit (X-Frame-Options, X-Content-Type-Options…)     |
+| #255 | BullMQ : retry strategy (3 tentatives, backoff exponentiel) sur les jobs utilisateur     |
+| #256 | BullMQ : concurrence réduite à 2 (3 causait des 429 TM en collision fetch:region+salle) |
+| #258 | CI : typecheck sur toutes les branches + `pnpm audit --audit-level=high`                 |
+| #259 | Redis : lectures `lireConfig` parallèles (Promise.all)                                   |
+| #260 | PostgreSQL : pool max 20 connexions                                                      |
+| #261 | Worker : healthcheck Redis au démarrage                                                  |
+| #262 | Tests : déduplication intra-lot + seuil similarité artiste (persister + core)            |
+| #263 | Persistance : TAILLE_LOT 50 → 500 (3 aller-retours DB au lieu de 28)                    |
+| #264 | Sources : `AbortSignal.timeout()` + cache mémoire `lireConfig`                           |
+| #266 | Observabilité : correlation ID UUID v4 pour tracer les flux inter-jobs dans les logs     |
+| #268 | Déduplication intra-lot dans `reconcilierSalles` (doublon salle même batch)              |
 
 ## v1.3.0 — Planifié
 
