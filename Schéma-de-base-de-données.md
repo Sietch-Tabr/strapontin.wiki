@@ -39,8 +39,8 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 | `source`         | `text`         | non      | Source d'origine : `ticketmaster`, `eventim`, `bandsintown`                                                                         |
 | `classification` | `text`         | **oui**  | Segment TM France en français : `musique`, `arts et théâtre`, `sports`, `film`… Non contraint (valeurs libres depuis l'API externe) |
 | `genre`          | `text`         | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (depuis TM uniquement)                                                                            |
-| `disponible`     | `boolean`      | non      | `true` par défaut — `false` si annulé, reporté ou épuisé (legacy, remplacé par `statut`)                                            |
-| `statut`         | `text`         | **oui**  | Statut brut TM : `onsale`, `offsale`, `cancelled`, `postponed`, `rescheduled`. `NULL` pour les concerts Eventim.                    |
+| `disponible`     | `boolean`      | non      | `true` si `onsale` ou source Eventim (`NULL`) — `false` pour `offsale`, `cancelled`, `postponed`, `rescheduled`. Détermine l'affichage dans le chip « Indisponibles » de `/spectacles`. |
+| `statut`         | `text`         | **oui**  | Statut brut TM : `onsale`, `offsale`, `cancelled`, `postponed`, `rescheduled`. `NULL` pour Eventim. Seuls `onsale` et `NULL` déclenchent des notifications.                            |
 | `first_seen`     | `timestamptz`  | non      | Date de première insertion en base                                                                                                  |
 | `updated_at`     | `timestamptz`  | non      | Date de dernière mise à jour                                                                                                        |
 

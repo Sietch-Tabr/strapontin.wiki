@@ -70,7 +70,7 @@ Fichier : `apps/web/src/service-worker.ts` (détecté automatiquement par Svelte
 - `activate` : suppression des anciens caches
 - `fetch` : retour depuis le cache si disponible, sinon réseau
 - `push` : affiche la notification (titre, corps, icône) depuis le payload JSON
-- `notificationclick` : ferme la notification et ouvre `/spectacles` (ou l'URL du payload)
+- `notificationclick` : ferme la notification et ouvre l'URL du payload — `/spectacles?artiste=<nom>` pour une notification à 1 concert, `/spectacles` pour les notifications multi-concerts
 
 ## Envoi (worker)
 
@@ -81,6 +81,7 @@ Fichier : `apps/worker/src/push.ts` → `envoyerPushDigest(userId, concerts[])`
 - Envoie une notification via `web-push` pour chaque abonnement
 - En cas de code 404 ou 410 (abonnement révoqué) → supprime automatiquement l'abonnement de la DB
 - Appelée depuis `persister.ts` → `envoyerDigestPourUser()` en parallèle de l'email
+- Seuls les concerts avec `statut = 'onsale'` ou `NULL` (Eventim) déclenchent une notification — `offsale`, `cancelled`, `postponed`, `rescheduled` sont exclus
 
 ## UI (/parametres)
 
