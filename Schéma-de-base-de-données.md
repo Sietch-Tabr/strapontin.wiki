@@ -22,27 +22,27 @@ pnpm --filter @strapontin/core db:migrate
 
 Source de vérité pour tous les concerts, toutes sources confondues et dédoublonnés.
 
-| Colonne          | Type           | Nullable | Description                                                                                                                         |
-| ---------------- | -------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `id`             | `uuid`         | non      | Clé primaire, générée aléatoirement                                                                                                 |
-| `artiste`        | `text`         | non      | Nom d'artiste tel que fourni par la source                                                                                          |
-| `artiste_norm`   | `text`         | non      | Nom normalisé (minuscules, sans accents) — clé de dédoublonnage                                                                     |
-| `date`           | `date`         | non      | Date du concert                                                                                                                     |
-| `heure`          | `time`         | **oui**  | Heure de début (non fournie par toutes les sources)                                                                                 |
-| `salle`          | `text`         | non      | Nom de la salle tel que fourni par la source                                                                                        |
-| `salle_norm`     | `text`         | non      | Nom de salle normalisé — clé de dédoublonnage                                                                                       |
-| `ville`          | `text`         | **oui**  | Ville                                                                                                                               |
-| `dept`           | `varchar(3)`   | **oui**  | Code département (ex. `"75"`, `"2A"`)                                                                                               |
-| `prix_min`       | `numeric(8,2)` | **oui**  | Prix minimum en euros                                                                                                               |
-| `prix_max`       | `numeric(8,2)` | **oui**  | Prix maximum en euros                                                                                                               |
-| `url`            | `text`         | **oui**  | Lien de billetterie                                                                                                                 |
-| `source`         | `text`         | non      | Source d'origine : `ticketmaster`, `eventim`, `bandsintown`                                                                         |
-| `classification` | `text`         | **oui**  | Segment TM France en français : `musique`, `arts et théâtre`, `sports`, `film`… Non contraint (valeurs libres depuis l'API externe) |
-| `genre`          | `text`         | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (depuis TM uniquement)                                                                            |
+| Colonne          | Type           | Nullable | Description                                                                                                                                                                             |
+| ---------------- | -------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | `uuid`         | non      | Clé primaire, générée aléatoirement                                                                                                                                                     |
+| `artiste`        | `text`         | non      | Nom d'artiste tel que fourni par la source                                                                                                                                              |
+| `artiste_norm`   | `text`         | non      | Nom normalisé (minuscules, sans accents) — clé de dédoublonnage                                                                                                                         |
+| `date`           | `date`         | non      | Date du concert                                                                                                                                                                         |
+| `heure`          | `time`         | **oui**  | Heure de début (non fournie par toutes les sources)                                                                                                                                     |
+| `salle`          | `text`         | non      | Nom de la salle tel que fourni par la source                                                                                                                                            |
+| `salle_norm`     | `text`         | non      | Nom de salle normalisé — clé de dédoublonnage                                                                                                                                           |
+| `ville`          | `text`         | **oui**  | Ville                                                                                                                                                                                   |
+| `dept`           | `varchar(3)`   | **oui**  | Code département (ex. `"75"`, `"2A"`)                                                                                                                                                   |
+| `prix_min`       | `numeric(8,2)` | **oui**  | Prix minimum en euros                                                                                                                                                                   |
+| `prix_max`       | `numeric(8,2)` | **oui**  | Prix maximum en euros                                                                                                                                                                   |
+| `url`            | `text`         | **oui**  | Lien de billetterie                                                                                                                                                                     |
+| `source`         | `text`         | non      | Source d'origine : `ticketmaster`, `eventim`, `bandsintown`                                                                                                                             |
+| `classification` | `text`         | **oui**  | Segment TM France en français : `musique`, `arts et théâtre`, `sports`, `film`… Non contraint (valeurs libres depuis l'API externe)                                                     |
+| `genre`          | `text`         | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (depuis TM uniquement)                                                                                                                                |
 | `disponible`     | `boolean`      | non      | `true` si `onsale` ou source Eventim (`NULL`) — `false` pour `offsale`, `cancelled`, `postponed`, `rescheduled`. Détermine l'affichage dans le chip « Indisponibles » de `/spectacles`. |
-| `statut`         | `text`         | **oui**  | Statut brut TM : `onsale`, `offsale`, `cancelled`, `postponed`, `rescheduled`. `NULL` pour Eventim. Seuls `onsale` et `NULL` déclenchent des notifications.                            |
-| `first_seen`     | `timestamptz`  | non      | Date de première insertion en base                                                                                                  |
-| `updated_at`     | `timestamptz`  | non      | Date de dernière mise à jour                                                                                                        |
+| `statut`         | `text`         | **oui**  | Statut brut TM : `onsale`, `offsale`, `cancelled`, `postponed`, `rescheduled`. `NULL` pour Eventim. Seuls `onsale` et `NULL` déclenchent des notifications.                             |
+| `first_seen`     | `timestamptz`  | non      | Date de première insertion en base                                                                                                                                                      |
+| `updated_at`     | `timestamptz`  | non      | Date de dernière mise à jour                                                                                                                                                            |
 
 **Contrainte unique** : `(artiste_norm, date, salle_norm)` — empêche les doublons inter-sources.
 
@@ -108,8 +108,8 @@ Index de matching concerts ↔ utilisateurs. Calculé par le worker, jamais écr
 | ------------ | ------------- | -------- | ------------------------------------------------------------------------------------- |
 | `user_id`    | `text`        | non      | FK → `users.id` (cascade delete)                                                      |
 | `concert_id` | `uuid`        | non      | FK → `concerts.id` (cascade delete)                                                   |
-| `notifie_le` | `timestamptz` | **oui**  | Date à laquelle la notification email a été envoyée                                   |
-| `vu_le`      | `timestamptz` | **oui**  | Date à laquelle l'utilisateur a consulté ce concert                                   |
+| `notifie_le` | `timestamptz` | **oui**  | Date à laquelle la notification a été envoyée. `NULL` = non encore notifié → badge "Nouveau" affiché sur l'Accueil. Posé immédiatement pour les concerts `disponible=false` (pas de notification, mais badge supprimé). |
+| `vu_le`      | `timestamptz` | **oui**  | Date à laquelle l'utilisateur a consulté ce concert (réservé pour usage futur)        |
 | `masque_le`  | `timestamptz` | **oui**  | Date à laquelle l'utilisateur a masqué ce concert depuis l'Accueil (`NULL` = visible) |
 
 **Contrainte unique** : `(user_id, concert_id)`.
