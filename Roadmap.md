@@ -198,29 +198,36 @@ Première version publique. Déploiement validé de bout en bout sur LXC Proxmox
 
 Bugfixes et améliorations post-v1.2.2.
 
-| #    | Item                                                                                     |
-| ---- | ---------------------------------------------------------------------------------------- |
+| #    | Item                                                                                    |
+| ---- | --------------------------------------------------------------------------------------- |
 | #254 | Sécurité : headers de fallback SvelteKit (X-Frame-Options, X-Content-Type-Options…)     |
-| #255 | BullMQ : retry strategy (3 tentatives, backoff exponentiel) sur les jobs utilisateur     |
+| #255 | BullMQ : retry strategy (3 tentatives, backoff exponentiel) sur les jobs utilisateur    |
 | #256 | BullMQ : concurrence réduite à 2 (3 causait des 429 TM en collision fetch:region+salle) |
-| #258 | CI : typecheck sur toutes les branches + `pnpm audit --audit-level=high`                 |
-| #259 | Redis : lectures `lireConfig` parallèles (Promise.all)                                   |
-| #260 | PostgreSQL : pool max 20 connexions                                                      |
-| #261 | Worker : healthcheck Redis au démarrage                                                  |
-| #262 | Tests : déduplication intra-lot + seuil similarité artiste (persister + core)            |
+| #258 | CI : typecheck sur toutes les branches + `pnpm audit --audit-level=high`                |
+| #259 | Redis : lectures `lireConfig` parallèles (Promise.all)                                  |
+| #260 | PostgreSQL : pool max 20 connexions                                                     |
+| #261 | Worker : healthcheck Redis au démarrage                                                 |
+| #262 | Tests : déduplication intra-lot + seuil similarité artiste (persister + core)           |
 | #263 | Persistance : TAILLE_LOT 50 → 500 (3 aller-retours DB au lieu de 28)                    |
-| #264 | Sources : `AbortSignal.timeout()` + cache mémoire `lireConfig`                           |
-| #266 | Observabilité : correlation ID UUID v4 pour tracer les flux inter-jobs dans les logs     |
-| #268 | Déduplication intra-lot dans `reconcilierSalles` (doublon salle même batch)              |
+| #264 | Sources : `AbortSignal.timeout()` + cache mémoire `lireConfig`                          |
+| #266 | Observabilité : correlation ID UUID v4 pour tracer les flux inter-jobs dans les logs    |
+| #268 | Déduplication intra-lot dans `reconcilierSalles` (doublon salle même batch)             |
 
-## v1.3.0 — Planifié
+## v1.3.0 — En cours
 
-| #    | Item                                                                     |
-| ---- | ------------------------------------------------------------------------ |
-| #110 | Configurer la page de maintenance dans NPM (action manuelle)             |
-| #170 | Email OVH — domaine `strapontin.kwaite.fr` comme CONTACT_EMAIL           |
-| #245 | Notifications : ne pas notifier pour des concerts hors vente (`offsale`) |
-| #246 | Notifications push : améliorer la navigation au clic                     |
-| #247 | Déploiement : renforcer la résilience de `update.sh`                     |
+| #    | Statut | Item                                                                     |
+| ---- | ------ | ------------------------------------------------------------------------ |
+| #110 | —      | Configurer la page de maintenance dans NPM (action manuelle)             |
+| #170 | —      | Email OVH — domaine `strapontin.kwaite.fr` comme CONTACT_EMAIL           |
+| #245 | ✓      | Notifications : ne pas notifier pour des concerts hors vente (`offsale`) |
+| #246 | ✓      | Notifications push : améliorer la navigation au clic                     |
+| #247 | ✓      | Déploiement : renforcer la résilience de `update.sh`                     |
+| #248 | ✓      | Refonte page d'aide en cards compactes                                   |
+| #249 | ✓      | Ouverture du dépôt public sur Codeberg                                   |
+| #250 | —      | Double authentification TOTP                                             |
+| #251 | ✓      | Compatibilité IPv6                                                       |
+| #252 | —      | Admin : logs système Redis                                               |
+| #253 | —      | Admin : refonte en onglets + activité utilisateur                        |
+| #267 | ✓      | Worker : priorisation quota Ticketmaster                                 |
 
 ## v1.4.0 — À planifier

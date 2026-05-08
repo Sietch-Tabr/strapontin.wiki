@@ -52,10 +52,10 @@ Chaque carte affiche : artiste, date, salle. Si un lien de billetterie est dispo
 
 Un badge coloré indique le statut d'un concert :
 
-| Badge   | Couleur | Signification                                          |
-| ------- | ------- | ------------------------------------------------------ |
-| Complet | Orange  | Billetterie fermée (`offsale`) — caché par défaut      |
-| Annulé  | Rouge   | Concert annulé (`cancelled`) — caché par défaut        |
+| Badge   | Couleur | Signification                                                                                                             |
+| ------- | ------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Complet | Orange  | Billetterie fermée (`offsale`) — caché par défaut                                                                         |
+| Annulé  | Rouge   | Concert annulé (`cancelled`) — caché par défaut                                                                           |
 | Reporté | Jaune   | Date déplacée (`rescheduled`) ou à confirmer (`postponed`) — `rescheduled` toujours visible, `postponed` caché par défaut |
 
 ### Tournées
@@ -77,13 +77,13 @@ Sur la page d'accueil (`/`), si un artiste que tu suis est en tournée (≥ 2 da
 
 Depuis **Paramètres** (`/parametres`) :
 
-| Préférence                | Description                                                                        |
-| ------------------------- | ---------------------------------------------------------------------------------- |
-| Départements              | Les départements pour lesquels tu veux voir des concerts (ex. 75, 92, 93)          |
-| Rayon                     | Distance en km autour du centroïde du département                                  |
+| Préférence             | Description                                                                                                      |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Départements           | Les départements pour lesquels tu veux voir des concerts (ex. 75, 92, 93)                                        |
+| Rayon                  | Distance en km autour du centroïde du département                                                                |
 | Concerts indisponibles | Masquer par défaut les concerts indisponibles — contrôle le chip "Indisponibles" sur l'accueil et Mes spectacles |
-| Thème                     | Clair ou sombre                                                                    |
-| Nom / Mot de passe        | Modifier tes informations de compte                                                |
+| Thème                  | Clair ou sombre                                                                                                  |
+| Nom / Mot de passe     | Modifier tes informations de compte                                                                              |
 
 ---
 
@@ -108,9 +108,11 @@ Dans `/parametres`, clique sur **Exporter** → télécharge un fichier `strapon
 
 Depuis **Paramètres** (`/parametres`), un lien en bas de page ouvre `/aide` qui contient :
 
-- **Guide d'utilisation** : prise en main rapide de l'application (artistes, salles, spectacles, découverte, paramètres)
-- **RGPD** — Règlement Général sur la Protection des Données : données collectées, finalité, hébergement, droits (export via `/api/preferences`, suppression via l'admin)
-- **Licence** : texte complet de la licence MIT
+- **Usage courant** : guide de prise en main (artistes, salles, spectacles, découverte, notifications, paramètres)
+- **Données personnelles** : données collectées, finalité, hébergement, droits (export via Paramètres, suppression via l'admin)
+- **Licence** : licence MIT condensée
+- **Code source** : lien vers le dépôt Codeberg
+- **Signaler un problème** : formulaire intégré (bug, suggestion, question)
 
 ---
 
