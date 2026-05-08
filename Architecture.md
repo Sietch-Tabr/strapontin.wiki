@@ -97,13 +97,13 @@ systemctl restart strapontin-worker
 
 Chaque flux de jobs partage un `correlationId` (UUID v4) pour faciliter le traçage dans les logs pino.
 
-| Origine                                    | Portée du correlationId                                                |
-| ------------------------------------------ | ---------------------------------------------------------------------- |
+| Origine                                      | Portée du correlationId                                                                                                                    |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `planifierJobsUsers()` (cron, toutes les 2h) | Tous les jobs du cycle : `fetch:artistes:batch`, `fetch:region`, `fetch:salle`, `recalculer:matches`, `purger:concerts`, `notifier:digest` |
-| Ajout artiste (route `/artistes`)          | `fetch:artiste` uniquement                                             |
-| Ajout salle (route `/salles`)              | `fetch:salle` **ou** `recalculer:matches` (selon présence tmVenueId)   |
-| Fetch manuel (route `/decouverte`)         | `fetch:region` manuel                                                  |
-| Relance admin (route `/admin`)             | `fetch:artistes:batch` + `fetch:region` du cycle                       |
+| Ajout artiste (route `/artistes`)            | `fetch:artiste` uniquement                                                                                                                 |
+| Ajout salle (route `/salles`)                | `fetch:salle` **ou** `recalculer:matches` (selon présence tmVenueId)                                                                       |
+| Fetch manuel (route `/decouverte`)           | `fetch:region` manuel                                                                                                                      |
+| Relance admin (route `/admin`)               | `fetch:artistes:batch` + `fetch:region` du cycle                                                                                           |
 
 Le `correlationId` est loggé dans le message de démarrage de chaque job handler (`traiterJob`).
 

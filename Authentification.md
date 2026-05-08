@@ -102,3 +102,45 @@ Plugin `username` activé dans `apps/web/src/lib/auth.ts` (min 3, max 30 caract�
 Champ additionnel `must_change_credentials` déclaré dans `additionalFields` de `auth.ts` pour exposition via le session user.
 
 `sendResetPassword` configuré dans `emailAndPassword` — délègue à `envoyerResetMotDePasse()` dans `apps/web/src/lib/server/email.ts`.
+
+## Double authentification TOTP (2FA)
+
+Plugin `twoFactor` activé dans `auth.ts` avec `issuer: "Strapontin"`.
+
+### Activation
+
+1. L'utilisateur va dans Paramètres → Double authentification
+2. Il saisit son mot de passe pour confirmer
+3. L'application génère un secret TOTP et renvoie un QR code + codes de secours (10 codes à usage unique)
+4. L'utilisateur scanne le QR code dans son application (Google Authenticator, Authy, 1Password…)
+5. La 2FA est immédiatement active
+
+### Flux de connexion avec 2FA
+
+1. L'utilisateur saisit identifiant + mot de passe sur `/login`
+2. Better Auth retourne `{ twoFactorRedirect: true }` — Better Auth crée une session partielle
+3. La page affiche un formulaire de code TOTP (6 chiffres)
+4. L'utilisateur saisit le code de son application
+5. Appel à `authClient.twoFactor.verifyTotp({ code })` → session complète créée
+6. Redirection vers `/`
+
+### Désactivation
+
+Dans Paramètres → Double authentification → confirmer avec le mot de passe → 2FA désactivée.
+
+### Admin obligatoire
+
+Le guard dans `hooks.server.ts` redirige tout administrateur sans 2FA activée vers `/parametres#deux-facteurs`, sur toutes les routes sauf `/parametres`, `/first-login` et `/api/*`.
+
+### Codes de secours
+
+10 codes générés à l'activation. Chaque code est à usage unique. Si perdu, l'admin peut supprimer et recréer le compte.
+
+### Schéma
+
+- Colonne `two_factor_enabled` (boolean) sur la table `users`
+- Table `two_factor` : `id`, `user_id`, `secret` (chiffré par Better Auth), `backup_codes`, `verified`
+
+### Rate limiting
+
+`/two-factor/verify-totp` : 5 tentatives max / 15 min (même règle que `/sign-in/username`).

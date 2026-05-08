@@ -104,13 +104,13 @@ Préférences par utilisateur. Clé primaire = `user_id` (une ligne par user).
 
 Index de matching concerts ↔ utilisateurs. Calculé par le worker, jamais écrit manuellement.
 
-| Colonne      | Type          | Nullable | Description                                                                           |
-| ------------ | ------------- | -------- | ------------------------------------------------------------------------------------- |
-| `user_id`    | `text`        | non      | FK → `users.id` (cascade delete)                                                      |
-| `concert_id` | `uuid`        | non      | FK → `concerts.id` (cascade delete)                                                   |
+| Colonne      | Type          | Nullable | Description                                                                                                                                                                                                             |
+| ------------ | ------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `user_id`    | `text`        | non      | FK → `users.id` (cascade delete)                                                                                                                                                                                        |
+| `concert_id` | `uuid`        | non      | FK → `concerts.id` (cascade delete)                                                                                                                                                                                     |
 | `notifie_le` | `timestamptz` | **oui**  | Date à laquelle la notification a été envoyée. `NULL` = non encore notifié → badge "Nouveau" affiché sur l'Accueil. Posé immédiatement pour les concerts `disponible=false` (pas de notification, mais badge supprimé). |
-| `vu_le`      | `timestamptz` | **oui**  | Date à laquelle l'utilisateur a consulté ce concert (réservé pour usage futur)        |
-| `masque_le`  | `timestamptz` | **oui**  | Date à laquelle l'utilisateur a masqué ce concert depuis l'Accueil (`NULL` = visible) |
+| `vu_le`      | `timestamptz` | **oui**  | Date à laquelle l'utilisateur a consulté ce concert (réservé pour usage futur)                                                                                                                                          |
+| `masque_le`  | `timestamptz` | **oui**  | Date à laquelle l'utilisateur a masqué ce concert depuis l'Accueil (`NULL` = visible)                                                                                                                                   |
 
 **Contrainte unique** : `(user_id, concert_id)`.
 
