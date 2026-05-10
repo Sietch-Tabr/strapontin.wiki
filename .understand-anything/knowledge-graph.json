@@ -1,0 +1,1736 @@
+{
+  "version": "1.0.0",
+  "kind": "knowledge",
+  "project": {
+    "name": "strapontin-wiki",
+    "languages": [
+      "markdown"
+    ],
+    "frameworks": [
+      "karpathy-wiki"
+    ],
+    "description": "Knowledge graph for strapontin-wiki",
+    "analyzedAt": "2026-05-10T07:58:15.526816+00:00",
+    "gitCommitHash": "3f505a482fd7336777faa1fa40c06a188b441bd5"
+  },
+  "nodes": [
+    {
+      "id": "article:ADR",
+      "type": "article",
+      "name": "D\u00e9cisions d'architecture (ADR)",
+      "filePath": "ADR.md",
+      "summary": "Format : contexte \u2192 d\u00e9cision \u2192 alternatives consid\u00e9r\u00e9es \u2192 cons\u00e9quences.",
+      "tags": [
+        "d\u00e9cisions et historique"
+      ],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [],
+        "category": "D\u00e9cisions et historique",
+        "content": "# D\u00e9cisions d'architecture (ADR)\n\nFormat : contexte \u2192 d\u00e9cision \u2192 alternatives consid\u00e9r\u00e9es \u2192 cons\u00e9quences.\n\n---\n\n## ADR-001 \u2014 SvelteKit comme framework full-stack\n\n**Contexte**\nBesoin d'un frontend SSR (pas de FOUC sur le th\u00e8me, donn\u00e9es pr\u00e9-rendues) et d'une API backend dans le m\u00eame projet.\n\n**D\u00e9cision**\nSvelteKit unifie le frontend (composants Svelte), le SSR (`+page.server.ts`), et les API routes (`+server.ts`) dans un seul process Node.js.\n\n**Alternatives consid\u00e9r\u00e9es**\n\n- React + Next.js : plus lourd, ecosyst\u00e8me plus verbeux\n- Svelte + Express s\u00e9par\u00e9 : deux processes \u00e0 maintenir, pas de partage de types natif\n- Vue + Nuxt : viable mais moins familier\n\n**Cons\u00e9quences**\nLe frontend et le backend partagent les types TypeScript. Un seul service systemd pour le web (`strapontin-web`). Contrainte : le langage du serveur est impos\u00e9 par le framework frontend (TypeScript/Node.js).\n\n---\n\n## ADR-002 \u2014 BullMQ + Redis pour les jobs background\n\n**Contexte**\nLes appels API externes (Ticketmaster, Bandsintown, Eventim) ne doivent jamais bloquer le frontend. Ils doivent s'ex\u00e9cuter en arri\u00e8re-plan, de mani\u00e8re fiable, avec retry en cas d'\u00e9chec.\n\n**D\u00e9cision**\nBullMQ (queue persist\u00e9e dans Redis) + un worker Node.js s\u00e9par\u00e9 (`apps/worker/`). Les jobs survivent aux red\u00e9marrages, les retries sont configurables, la queue est observable.\n\n**Alternatives consid\u00e9r\u00e9es**\n\n- Cron systemd simple : pas de retry, pas d'observabilit\u00e9, pas de d\u00e9duplication de jobs\n- `node-cron` dans le process web : m\u00e9lange responsabilit\u00e9s, risque de surcharge m\u00e9moire\n- Inngest / Trigger.dev : d\u00e9pendance cloud, non justifi\u00e9e pour un usage personnel\n\n**Cons\u00e9quences**\nDeux processes s\u00e9par\u00e9s \u00e0 g\u00e9rer (`strapontin-web` + `strapontin-worker`). Redis requis en production. D\u00e9pendance \u00e0 BullMQ v5 (contrainte sur le format des `jobId` : pas de `:`).\n\n---\n\n## ADR-003 \u2014 Monorepo pnpm workspaces\n\n**Contexte**\nLa logique m\u00e9tier (d\u00e9doublonnage, normalisation) et les clients API (sources) doivent \u00eatre partag\u00e9s entre le worker et le serveur web sans duplication.\n\n**D\u00e9cision**\npnpm workspaces avec trois packages : `apps/web`, `apps/worker`, `packages/core`, `packages/sources`. Les imports cross-packages sont r\u00e9solus nativement par pnpm.\n\n**Alternatives consid\u00e9r\u00e9es**\n\n- Turborepo : ajoute de la complexit\u00e9 (cache, pipelines) non justifi\u00e9e pour 2 apps\n- D\u00e9p\u00f4ts s\u00e9par\u00e9s : duplication de code, synchronisation difficile\n- Tout dans `apps/web` : m\u00e9lange des responsabilit\u00e9s, worker ne peut pas importer proprement\n\n**Cons\u00e9quences**\nUn seul `pnpm install` \u00e0 la racine. Les migrations Drizzle sont dans `packages/core` (source de v\u00e9rit\u00e9 du sch\u00e9ma). L\u00e9g\u00e8re complexit\u00e9 de configuration TypeScript (`tsconfig` par package).\n\n---\n\n## ADR-004 \u2014 PostgreSQL plut\u00f4t que SQLite\n\n**Contexte**\nChoix de la base de donn\u00e9es pour un projet personnel \u00e0 faible trafic.\n\n**D\u00e9cision**\nPostgreSQL 18. Les requ\u00eates impliquent des JOINs multi-tables (`user_matches` \u00d7 `concerts` \u00d7 `user_artistes`), des index composites, et des op\u00e9rations de d\u00e9doublonnage. ",
+        "backlinks": [
+          "article:Home"
+        ]
+      }
+    },
+    {
+      "id": "article:Architecture",
+      "type": "article",
+      "name": "Architecture",
+      "filePath": "Architecture.md",
+      "summary": "``` strapontin/ \u251c\u2500\u2500 apps/ \u2502   \u251c\u2500\u2500 web/              \u2190 SvelteKit (UI + API routes, port 3000) \u2502   \u2514\u2500\u2500 worker/           \u2190 BullMQ worker (fetch + normalisation) \u251c\u2500\u2500 packages/ \u2502   \u251c\u2500\u2500 core/           ...",
+      "tags": [
+        "technique"
+      ],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [],
+        "category": "Technique",
+        "content": "# Architecture\n\n## Structure du monorepo\n\n```\nstrapontin/\n\u251c\u2500\u2500 apps/\n\u2502   \u251c\u2500\u2500 web/              \u2190 SvelteKit (UI + API routes, port 3000)\n\u2502   \u2514\u2500\u2500 worker/           \u2190 BullMQ worker (fetch + normalisation)\n\u251c\u2500\u2500 packages/\n\u2502   \u251c\u2500\u2500 core/             \u2190 D\u00e9doublonnage, normalisation, filtres (logique pure)\n\u2502   \u2502   \u2514\u2500\u2500 migrations/   \u2190 Migrations Drizzle\n\u2502   \u2514\u2500\u2500 sources/          \u2190 Clients API : Ticketmaster, Bandsintown, Eventim\n\u251c\u2500\u2500 scripts/\n\u2502   \u251c\u2500\u2500 provision-lxc.sh  \u2190 Cr\u00e9ation + provisioning LXC depuis host Proxmox\n\u2502   \u251c\u2500\u2500 deploy.sh         \u2190 Premier d\u00e9ploiement\n\u2502   \u251c\u2500\u2500 backup.sh         \u2190 pg_dump + .env vers NAS\n\u2502   \u2514\u2500\u2500 update.sh         \u2190 Pipeline de mise \u00e0 jour compl\u00e8te\n\u2514\u2500\u2500 archive/\n    \u2514\u2500\u2500 concert-finder-cli/  \u2190 App Python CLI d'origine (r\u00e9f\u00e9rence)\n```\n\n## Flux de donn\u00e9es\n\n```\nSources externes                  Worker (BullMQ)              Frontend (SvelteKit)\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500                 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500              \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nTicketmaster API    \u2500\u2500fetch:artiste\u2500\u2500\u25ba\nBandsintown API     \u2500\u2500fetch:region\u2500\u2500\u25ba  normalisation      DB PostgreSQL \u2500\u2500\u25ba routes +page.server.ts\nEventim France      \u2500\u2500fetch:salle\u2500\u2500\u25ba   d\u00e9doublonnage  \u25c4\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500  jamais d'appel API direct\n                                       recalcul matches\n```\n\n**Principe fondamental** : pr\u00e9-fetch en arri\u00e8re-plan, jamais d'appel API depuis le browser. Le frontend lit uniquement la base de donn\u00e9es.\n\n## Jobs BullMQ\n\n| Job                    | D\u00e9clenchement             | Description                                                     |\n| ---------------------- | ------------------------- | --------------------------------------------------------------- |\n| `fetch:artiste`        | Ajout artiste + cron 2h   | Fetch TM + Bandsintown + Eventim par nom                        |\n| `fetch:artistes:batch` | Cron 2h                   | Fetch TM en lots de 20 attractionIds (200 concerts/lot, pagin\u00e9) |\n| `fetch:region`         | Cron 2h + action manuelle | Fetch TM + Eventim par d\u00e9partement                              |\n| `fetch:salle`          | Ajout salle + cron 2h     | Fetch TM par venueId                                            |\n| `recalculer:matches`   | Apr\u00e8s chaque fetch        | Recalcule `user_matches` pour tous les users                    |\n| `purger:concerts`      | Cron quotidien (minuit)   | Supprime les concerts pass\u00e9s depuis > 7 jours                   |\n\n### R\u00e8gle de nommage des jobId\n\nBullMQ v5 interdit les `:` dans les `jobId`. Utiliser `__` comme s\u00e9parateur :\n\n| jobId               | Description          |\n| ------------------- | -------------------- |\n| `artiste__norm`     | Fetch d'un artiste   |\n| `artistes__batch`   | Batch fetch artistes |\n| `region__all`       | Fetch r\u00e9gion         |\n| `salle__venueId`    | Fetch d'une salle    |\n| `matches__all`      | Recalcul matches     |\n| `purge__YYYY-MM-DD` | Purge quotidienne    |\n\nLes `:` dans le _type de job_ (premier argument de `queue.add`) restent accept\u00e9s.\n\n### Retry strategy\n\nLes jobs sont r\u00e9partis en deux cat\u00e9g",
+        "backlinks": [
+          "article:Home"
+        ]
+      }
+    },
+    {
+      "id": "article:Authentification",
+      "type": "article",
+      "name": "Authentification",
+      "filePath": "Authentification.md",
+      "summary": "- **Username / password** \u2014 login par identifiant (insensible \u00e0 la casse), pas par email - **Pas de OAuth, pas de magic link** - **Invite-only** \u2014 pas de page d'inscription publique - **R\u00f4les** : `...",
+      "tags": [
+        "technique"
+      ],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [],
+        "category": "Technique",
+        "content": "# Authentification\n\n## Mod\u00e8le\n\n- **Username / password** \u2014 login par identifiant (insensible \u00e0 la casse), pas par email\n- **Pas de OAuth, pas de magic link**\n- **Invite-only** \u2014 pas de page d'inscription publique\n- **R\u00f4les** : `user` | `admin`\n\nL'email est la donn\u00e9e de contact : il sert au reset de mot de passe et aux notifications, mais pas comme identifiant de connexion.\n\n## Identifiant (username)\n\n- 3 \u00e0 30 caract\u00e8res, lettres, chiffres et `_` uniquement\n- Normalis\u00e9 en minuscules \u00e0 la saisie \u2014 `Kwaite`, `kwaite`, `KWAITE` \u2192 m\u00eame compte\n- Stock\u00e9 dans `users.username` (unique) et `users.display_username`\n- Modifiable dans `/parametres` (section \"Identifiant de connexion\")\n\n## Politique de mot de passe\n\n**12 caract\u00e8res minimum, pas de contrainte de complexit\u00e9** (recommandation NIST SP 800-63B).\nS'applique \u00e0 :\n\n- `/setup` (cr\u00e9ation premier admin)\n- `/parametres` \u2192 changement de mot de passe\n- `/first-login` (premi\u00e8re connexion utilisateur invit\u00e9)\n\nLe mot de passe temporaire g\u00e9n\u00e9r\u00e9 par l'admin fait 16 chars base64url \u2014 d\u00e9j\u00e0 conforme.\n\n## Flux \u2014 premier compte\n\nAccessible uniquement si aucun utilisateur n'existe en base :\n\n1. Acc\u00e9der \u00e0 `/setup`\n2. Renseigner nom d'affichage, identifiant, email et mot de passe (12 chars min)\n3. Le compte est cr\u00e9\u00e9 avec `role=admin`\n4. `/setup` redirige vers `/login` si un utilisateur existe d\u00e9j\u00e0\n\n## Flux \u2014 invitation par l'admin\n\n1. L'admin acc\u00e8de \u00e0 `/admin`\n2. Il saisit uniquement l'**email** du nouvel utilisateur\n3. Le syst\u00e8me g\u00e9n\u00e8re automatiquement :\n   - Un username temporaire (`u_` + 8 chars hex, ex. `u_3f9a1c4e`)\n   - Un mot de passe temporaire (16 chars base64url)\n   - Le flag `must_change_credentials = true`\n4. Un email d'invitation est envoy\u00e9 via Resend avec les identifiants temporaires et un lien vers `/login`\n5. L'affichage \u00e0 l'\u00e9cran conserve les identifiants (filet de s\u00e9curit\u00e9 si l'email n'arrive pas)\n6. L'utilisateur se connecte \u2192 redirig\u00e9 automatiquement vers `/first-login`\n\n## Flux \u2014 premi\u00e8re connexion (/first-login)\n\nD\u00e9clench\u00e9 automatiquement si `must_change_credentials = true` (guard dans `hooks.server.ts`).\n\n1. L'utilisateur saisit son nom d'affichage, son nouvel identifiant, son mot de passe temporaire et son nouveau mot de passe (12 chars min)\n2. Better-Auth change le mot de passe (`changePassword`)\n3. Le profil est mis \u00e0 jour (nom, username) et le flag `must_change_credentials` passe \u00e0 `false`\n4. Redirection vers `/`\n\nLe badge \"premier login en attente\" est visible dans la liste des utilisateurs sur `/admin`.\n\n## Gestion du compte par l'utilisateur\n\nAccessible depuis `/parametres \u2192 Mon compte` :\n\n- **Nom d'affichage** \u2014 modifiable \u00e0 tout moment\n- **Adresse email** \u2014 modifiable (unicit\u00e9 v\u00e9rifi\u00e9e). Utilis\u00e9e pour les notifications et le reset MDP\n- **Identifiant (username)** \u2014 modifiable (format `[a-z0-9_]+`, 3-30 chars)\n- **Mot de passe** \u2014 changeable avec confirmation du mot de passe actuel (r\u00e9vocation des autres sessions)\n\n**Suppression du compte (RGPD art. 17)** \u2014 accessible depuis `/parametres \u2192 ",
+        "backlinks": [
+          "article:Home"
+        ]
+      }
+    },
+    {
+      "id": "article:Design-et-navigation",
+      "type": "article",
+      "name": "Design et navigation",
+      "filePath": "Design-et-navigation.md",
+      "summary": "- **shadcn-svelte** (Svelte 5 + Tailwind v4) \u2014 les composants sont g\u00e9n\u00e9r\u00e9s dans le repo via CLI, pas une d\u00e9pendance externe \u00e0 mettre \u00e0 jour - Bas\u00e9 sur **Bits UI** (headless, accessible WCAG 2.1 AA ...",
+      "tags": [
+        "technique"
+      ],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [],
+        "category": "Technique",
+        "content": "# Design et navigation\n\n## Design system\n\n- **shadcn-svelte** (Svelte 5 + Tailwind v4) \u2014 les composants sont g\u00e9n\u00e9r\u00e9s dans le repo via CLI, pas une d\u00e9pendance externe \u00e0 mettre \u00e0 jour\n- Bas\u00e9 sur **Bits UI** (headless, accessible WCAG 2.1 AA nativement)\n- **Tailwind CSS v4** \u2014 configuration via `@theme` dans le CSS (plus de `tailwind.config.js`)\n- **Typographie** : Geist ou Inter\n\n## Logo et favicon\n\nDeux fichiers statiques dans `apps/web/static/` :\n\n| Fichier        | Usage                                                                                                               |\n| -------------- | ------------------------------------------------------------------------------------------------------------------- |\n| `logo.png`     | Pages hors-app (login, setup, first-login, forgot-password, reset-password) \u2014 96\u00d796, coins arrondis (`rounded-2xl`) |\n| `favicon.png`  | Onglet navigateur (`<link rel=\"icon\">`) + apple-touch-icon iOS                                                      |\n| `icon-192.png` | Ic\u00f4ne PWA 192\u00d7192 (g\u00e9n\u00e9r\u00e9e depuis `favicon.png` via `sips`)                                                         |\n| `icon-512.png` | Ic\u00f4ne PWA 512\u00d7512 (g\u00e9n\u00e9r\u00e9e depuis `favicon.png` via `sips`) \u2014 aussi `maskable`                                      |\n\n## PWA (Web App Manifest)\n\n`apps/web/static/manifest.json` \u2014 permet l'installation de l'application sur Android, iOS et desktop.\n\n- `display: standalone` \u2014 s'ouvre sans barre d'adresse\n- `theme_color: #ffffff` \u2014 couleur de la barre de statut (coh\u00e9rente avec le th\u00e8me clair)\n- Ic\u00f4nes : `icon-192.png` et `icon-512.png`\n- D\u00e9clar\u00e9 dans `app.html` via `<link rel=\"manifest\">` et `<meta name=\"theme-color\">`\n\nLe volet 2 (Service Worker + notifications push VAPID) est pr\u00e9vu en Phase 7.\n\n## Th\u00e8me\n\nTrois options : `auto` (suit les pr\u00e9f\u00e9rences syst\u00e8me), `clair`, `sombre`.\n\n- Bascule via CSS custom properties + classe `dark` sur `<html>`\n- **Persist\u00e9 en DB** (`user_config.theme`) + **cookie** (dur\u00e9e 1 an) \u2192 synchronis\u00e9 entre appareils, pas de FOUC\n- R\u00e9solution au chargement : cookie en priorit\u00e9 ; si absent (nouvel appareil), lecture de `user_config.theme` + pose du cookie automatique\n- `auto` : le serveur ne pose pas `class=\"dark\"` ; un script inline dans `<head>` d\u00e9tecte `prefers-color-scheme` c\u00f4t\u00e9 client avant le premier rendu\n- Le choix est modifiable dans `/parametres` (3 boutons : Automatique / Clair / Sombre)\n\n## Navigation desktop (\u2265 1024px)\n\nSidebar fixe sur la gauche :\n\n```\nAccueil\nMes spectacles\nD\u00e9couverte\nMes artistes\nMes salles\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n[Admin]         \u2190 si role=admin\nNouveaut\u00e9s\nAide\nParam\u00e8tres      \u2190 en bas\n```\n\n## Navigation mobile (< 1024px)\n\nBottom navigation bar avec 3 items fixes :\n\n```\nAccueil | Mes spectacles | D\u00e9couverte\n```\n\nLe bouton `\u00b7\u00b7\u00b7` ouvre un **drawer** donnant acc\u00e8s \u00e0 : Artistes, Salles, Nouveaut\u00e9s, Aide, Param\u00e8tres.\nLe bouton `\u00b7\u00b7\u00b7` se surligne (`text-foreground`) quand la page courante est l'une des pages du drawer.\n\n## Conventions boutons\n\nTous les `<button>` hors contexte",
+        "backlinks": [
+          "article:Home"
+        ]
+      }
+    },
+    {
+      "id": "article:D\u00e9ploiement",
+      "type": "article",
+      "name": "D\u00e9ploiement",
+      "filePath": "D\u00e9ploiement.md",
+      "summary": "| \u00c9l\u00e9ment       | Valeur                                                                        | | ------------- | ----------------------------------------------------------------------------- | |...",
+      "tags": [
+        "op\u00e9rations"
+      ],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [],
+        "category": "Op\u00e9rations",
+        "content": "# D\u00e9ploiement\n\n## Infrastructure\n\n| \u00c9l\u00e9ment       | Valeur                                                                        |\n| ------------- | ----------------------------------------------------------------------------- |\n| LXC           | VMID 113, `strapontin`, Debian 13, non-privil\u00e9gi\u00e9, `nesting=1`                |\n| IP            | `192.168.20.79` (VLAN 20)                                                     |\n| Ressources    | 2 vCPU, 2 Go RAM, 20 Go disque                                                |\n| Services      | `postgresql` (18), `redis` (8), `strapontin-web`, `strapontin-worker`         |\n| Reverse proxy | Nginx Proxy Manager (LXC 100) \u2192 `strapontin.kwaite.fr` \u2192 `192.168.20.79:3000` |\n\n## Configuration NPM (proxy host 26)\n\nParam\u00e8tres du proxy host Strapontin dans NPM :\n\n| Option                | Valeur  | Raison                                           |\n| --------------------- | ------- | ------------------------------------------------ |\n| WebSocket Support     | **off** | Strapontin utilise SSE (`keep-alive`), pas de WS |\n| Block Common Exploits | **off** | Redondant avec le contenu du `advanced_config`   |\n| SSL forc\u00e9             | on      | Redirect 80 \u2192 443                                |\n| HTTP/2                | on      |                                                  |\n| Trust Forwarded Proto | off     | NPM n'est pas derri\u00e8re un autre proxy            |\n\nLe champ **Custom Nginx Configuration** (onglet Advanced) contient la config de s\u00e9curit\u00e9 commune \u00e0 tous les services :\n\n```nginx\n  location ~ /\\.(git|env|htaccess|svn) { deny all; return 404; }\n\n  location / {\n    add_header Strict-Transport-Security \"max-age=63072000; includeSubDomains; preload\" always;\n    add_header X-Frame-Options \"SAMEORIGIN\" always;\n    add_header X-Content-Type-Options \"nosniff\" always;\n    add_header Referrer-Policy \"no-referrer-when-downgrade\" always;\n    add_header Permissions-Policy \"geolocation=(), microphone=(), camera=()\" always;\n    limit_req zone=perip burst=300 nodelay;\n    limit_req_status 429;\n    proxy_http_version 1.1;\n    include /etc/nginx/conf.d/include/proxy.conf;\n  }\n```\n\n### Responsabilit\u00e9 des headers de s\u00e9curit\u00e9\n\n| Header                         | Couche    | Remarque                                               |\n| ------------------------------ | --------- | ------------------------------------------------------ |\n| `Strict-Transport-Security`    | NPM       | max-age=63072000, preload                              |\n| `X-Frame-Options`              | NPM       | SAMEORIGIN                                             |\n| `X-Content-Type-Options`       | NPM       | nosniff                                                |\n| `Referrer-Policy`              | NPM       | no-referrer-when-downgrade                             |\n| `Permissions-Policy`           | NPM       | camera, mic, geoloc d\u00e9sactiv\u00e9s                         |\n| `Content-Security-Policy`      | SvelteKit | mode nonce via `svelte.config.js` \u2014 sp\u00e9c",
+        "backlinks": [
+          "article:Home"
+        ]
+      }
+    },
+    {
+      "id": "article:D\u00e9veloppement-local",
+      "type": "article",
+      "name": "D\u00e9veloppement local",
+      "filePath": "D\u00e9veloppement-local.md",
+      "summary": "Le d\u00e9veloppement se fait sur un LXC d\u00e9di\u00e9 (VMID 114, `192.168.20.78`, VLAN 20). Stack : PostgreSQL 18, Redis 8, Node 24, pnpm \u2014 m\u00eame stack que prod.",
+      "tags": [
+        "op\u00e9rations"
+      ],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [],
+        "category": "Op\u00e9rations",
+        "content": "# D\u00e9veloppement local\n\n## Environnement\n\nLe d\u00e9veloppement se fait sur un LXC d\u00e9di\u00e9 (VMID 114, `192.168.20.78`, VLAN 20).\nStack : PostgreSQL 18, Redis 8, Node 24, pnpm \u2014 m\u00eame stack que prod.\n\nLe LXC ne d\u00e9marre pas automatiquement. Le d\u00e9marrer et l'arr\u00eater selon le besoin depuis le host Proxmox :\n\n```bash\n# Depuis le host Proxmox (192.168.1.99)\npct start 114\npct stop 114\n```\n\n## Acc\u00e8s\n\n```bash\nssh root@192.168.20.78\n```\n\nApplication : `http://192.168.20.78:3000`\n\n## D\u00e9marrage automatique\n\nLes services `strapontin-dev-web` (`pnpm dev`, port 3000) et `strapontin-dev-worker` (`pnpm worker:dev`) d\u00e9marrent automatiquement au lancement du LXC. Aucune action manuelle requise.\n\n```bash\n# Logs en direct\njournalctl -fu strapontin-dev-web\njournalctl -fu strapontin-dev-worker\n\n# Red\u00e9marrer apr\u00e8s git pull + pnpm install\nsystemctl restart strapontin-dev-web strapontin-dev-worker\n\n# \u00c9tat des services\nsystemctl status strapontin-dev-web strapontin-dev-worker\n```\n\n## Variables d'environnement\n\nLe fichier `.env` sur le LXC contient uniquement les variables d'infrastructure :\n\n| Variable             | Description                                                  |\n| -------------------- | ------------------------------------------------------------ |\n| `DATABASE_URL`       | `postgresql://strapontin:password@localhost:5432/strapontin` |\n| `REDIS_URL`          | `redis://localhost:6379`                                     |\n| `BETTER_AUTH_SECRET` | Secret g\u00e9n\u00e9r\u00e9 lors du provisioning                           |\n| `PUBLIC_BASE_URL`    | `http://192.168.20.78:3000`                                  |\n\nLes cl\u00e9s applicatives (Ticketmaster, Resend, VAPID) se configurent depuis `/admin` \u2192 Configuration apr\u00e8s le premier `/setup`.\n\n## Provisioning (premi\u00e8re fois)\n\n```bash\n# Depuis le Mac \u2014 pousser le script vers Proxmox puis l'ex\u00e9cuter\nscp scripts/provision.sh root@192.168.1.99:/opt/strapontin/scripts/\nssh root@192.168.1.99 \"bash /opt/strapontin/scripts/provision.sh --env dev\"\n```\n\nLe script demande interactivement :\n\n1. La cl\u00e9 SSH publique du Mac (contenu de `~/.ssh/id_*.pub`)\n2. La cl\u00e9 deploy Codeberg (g\u00e9n\u00e9r\u00e9e par le script, \u00e0 ajouter dans Codeberg \u2192 Settings \u2192 Deploy Keys)\n\n\u00c0 la fin, l'application est op\u00e9rationnelle et accessible sur `http://192.168.20.78:3000`.\n\n## Mettre \u00e0 jour le code\n\nLe script `scripts/update-dev.sh` d\u00e9ploie la branche courante du d\u00e9p\u00f4t local sur le LXC dev. \u00c0 ex\u00e9cuter depuis la racine du d\u00e9p\u00f4t sur le Mac :\n\n```bash\nbash scripts/update-dev.sh\n```\n\nLe script fetch origin, checkout la branche locale, installe les d\u00e9pendances, red\u00e9marre les services et v\u00e9rifie le healthcheck.\n\n## Migrations\n\n```bash\n# G\u00e9n\u00e9rer une migration apr\u00e8s modification du sch\u00e9ma\npnpm --filter @strapontin/core db:generate\n\n# Appliquer les migrations en attente\npnpm --filter @strapontin/core db:migrate\n```\n\n## Tests\n\n### Tests unitaires (Vitest \u2014 aucune d\u00e9pendance externe)\n\n```bash\n# Tous les packages (core + sources + worker)\npnpm -r test\n\n# Par package\npnpm --filter @strapontin/core t",
+        "backlinks": [
+          "article:Home"
+        ]
+      }
+    },
+    {
+      "id": "article:Exploitation",
+      "type": "article",
+      "name": "Exploitation",
+      "filePath": "Exploitation.md",
+      "summary": "`unattended-upgrades` est configur\u00e9 dans `provision-lxc.sh` pour appliquer automatiquement les patches de s\u00e9curit\u00e9 Debian chaque nuit. Seule l'origine `*-security` est autoris\u00e9e.",
+      "tags": [
+        "op\u00e9rations"
+      ],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [],
+        "category": "Op\u00e9rations",
+        "content": "# Exploitation\n\n## Mises \u00e0 jour syst\u00e8me\n\n### Patches de s\u00e9curit\u00e9 (automatiques)\n\n`unattended-upgrades` est configur\u00e9 dans `provision-lxc.sh` pour appliquer automatiquement les patches de s\u00e9curit\u00e9 Debian chaque nuit. Seule l'origine `*-security` est autoris\u00e9e.\n\n**Paquets exclus des mises \u00e0 jour automatiques** (mont\u00e9es de version g\u00e9r\u00e9es manuellement) :\n\n- `postgresql-*` \u2014 mont\u00e9e de version majeure avec migration de donn\u00e9es\n- `redis` / `redis-server` \u2014 risque de changement de format de persistence\n- `nodejs` \u2014 install\u00e9 via NodeSource, g\u00e9r\u00e9 s\u00e9par\u00e9ment\n\nPour v\u00e9rifier ce qui serait mis \u00e0 jour :\n\n```bash\nssh root@192.168.20.79 \"apt list --upgradable 2>/dev/null\"\n```\n\n### Mise \u00e0 jour OS compl\u00e8te (manuelle)\n\nScript `scripts/system-update.sh` \u00e0 ex\u00e9cuter depuis le **host Proxmox** :\n\n```bash\n# Depuis le host Proxmox (192.168.1.99)\nbash /tmp/system-update.sh  # ou copier depuis le repo\n```\n\nOrdre d'ex\u00e9cution :\n\n1. **Snapshot Proxmox** `pre-sysupdate-YYYYMMDD` \u2014 rollback en quelques secondes si probl\u00e8me\n2. `apt-get update && apt-get upgrade -y && autoremove`\n3. V\u00e9rification de l'\u00e9tat des 4 services (red\u00e9marrage automatique si inactif)\n4. Healthcheck `GET /health` \u2014 rollback si \u00e9chec\n\nEn cas d'\u00e9chec :\n\n```bash\npct rollback 113 pre-sysupdate-YYYYMMDD\n```\n\nSupprimer le snapshot apr\u00e8s 48h de stabilit\u00e9 :\n\n```bash\npct delsnapshot 113 pre-sysupdate-YYYYMMDD\n```\n\n### Suivi des versions de d\u00e9pendances\n\n#### Packages npm/pnpm\n\n```bash\n# Lister toutes les d\u00e9pendances obsol\u00e8tes (tous workspaces)\npnpm outdated -r\n\n# Mettre \u00e0 jour de fa\u00e7on interactive\npnpm update -r --interactive\n```\n\nStrat\u00e9gie par type de mise \u00e0 jour :\n\n| Type             | Risque | Proc\u00e9dure                                                |\n| ---------------- | ------ | -------------------------------------------------------- |\n| Patch (`x.y.Z`)  | Faible | PR directe + CI typecheck                                |\n| Mineur (`x.Y.z`) | Moyen  | Branche feature, tester sur LXC dev, PR                  |\n| Majeur (`X.y.z`) | \u00c9lev\u00e9  | Branche d\u00e9di\u00e9e, lire changelog, tester toutes les routes |\n\nPackages critiques \u00e0 surveiller : `sveltekit`, `drizzle-orm`, `bullmq`, `better-auth`.\n\n#### PostgreSQL et Redis (system packages)\n\nCes paquets proviennent de d\u00e9p\u00f4ts officiels tiers (PGDG, Redis). Ils ne sont **pas** mis \u00e0 jour automatiquement.\n\n```bash\nssh root@192.168.20.79 \"apt list --upgradable 2>/dev/null | grep -E 'postgresql|redis'\"\n```\n\nUne mont\u00e9e de version majeure (ex. PostgreSQL 18 \u2192 19) n\u00e9cessite :\n\n1. Snapshot Proxmox\n2. `pg_dumpall` avant l'upgrade\n3. Upgrade du paquet\n4. `pg_upgrade` ou restore du dump\n5. Validation + suppression du snapshot\n\n#### Node.js\n\nInstall\u00e9 via NodeSource (d\u00e9p\u00f4t `setup_22.x`). Une mise \u00e0 jour majeure (22 \u2192 24) n\u00e9cessite :\n\n1. Mettre \u00e0 jour `NODE_VERSION` dans `provision.sh`\n2. Tester le build sur le LXC dev\n3. Reconstruire via `update.sh` (le nouveau Node sera install\u00e9 lors d'une reconstruction du LXC)\n\nPour forcer une mise \u00e0 jour Node sur le LXC existant :\n\n```bash\nssh root@192.",
+        "backlinks": [
+          "article:Home"
+        ]
+      }
+    },
+    {
+      "id": "article:Glossaire",
+      "type": "article",
+      "name": "Glossaire",
+      "filePath": "Glossaire.md",
+      "summary": "Termes utilis\u00e9s dans le projet avec leur sens pr\u00e9cis.",
+      "tags": [
+        "fonctionnel"
+      ],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [
+          "Sources-de-donn\u00e9es"
+        ],
+        "category": "Fonctionnel",
+        "content": "# Glossaire\n\nTermes utilis\u00e9s dans le projet avec leur sens pr\u00e9cis.\n\n---\n\n**Artiste normalis\u00e9**\nForme canonique du nom d'un artiste, obtenue par mise en minuscules + suppression des accents + normalisation des espaces. Utilis\u00e9e comme cl\u00e9 de d\u00e9doublonnage et de cache. Ex. : `\"Bj\u00f6rk\"` \u2192 `\"bjork\"`.\n\n**Classification**\nCat\u00e9gorie de haut niveau d'un \u00e9v\u00e9nement, issue de Ticketmaster : `music`, `theatre`, `opera`, `musical`. Utilis\u00e9e pour filtrer les fetches r\u00e9gion et les affichages.\n\n**D\u00e9couverte**\nPage `/decouverte` \u2014 affiche tous les concerts en base, pas seulement ceux des artistes/salles suivis. Permet d'explorer l'offre locale par d\u00e9partement sans avoir pr\u00e9alablement suivi un artiste.\n\n**D\u00e9doublonnage**\nProcessus de fusion des concerts issus de sources diff\u00e9rentes (TM, Bandsintown, Eventim) qui repr\u00e9sentent le m\u00eame \u00e9v\u00e9nement. Deux passes : exacte puis fuzzy. Voir [[Sources-de-donn\u00e9es]].\n\n**D\u00e9partement pr\u00e9f\u00e9r\u00e9**\nD\u00e9partement(s) configur\u00e9s dans `user_config.departements`. Utilis\u00e9s pour filtrer les concerts dans `/spectacles` (si `filtreGeo` actif) et comme p\u00e9rim\u00e8tre par d\u00e9faut dans `/decouverte`.\n\n**Fetch**\nJob BullMQ qui interroge une ou plusieurs sources externes et \u00e9crit les concerts en base. Ne retourne rien directement au frontend \u2014 le frontend lit ensuite la DB.\n\n**filtreDisponibles**\nPr\u00e9f\u00e9rence `user_config` \u2014 si activ\u00e9e, masque les concerts dont tous les billets sont \u00e9puis\u00e9s (quand l'information est disponible dans la source).\n\n**Genre**\nSous-cat\u00e9gorie musicale ou artistique issue de Ticketmaster (ex. : Rock, Pop, Jazz, Com\u00e9die musicale). Stock\u00e9 dans `concerts.genre`, utilis\u00e9 comme filtre dans `/spectacles` et `/decouverte`.\n\n**Match**\nEntr\u00e9e dans `user_matches` \u2014 association entre un concert et un utilisateur. Un concert est un match pour un user si : l'artiste du concert est dans ses `user_artistes`, OU la salle du concert est dans ses `user_salles`, ET (optionnel) le d\u00e9partement du concert correspond \u00e0 ses pr\u00e9f\u00e9rences g\u00e9o.\n\n**Normalisation**\nTransformation d'une cha\u00eene (nom d'artiste, ville, salle) pour la rendre comparable ind\u00e9pendamment de la casse, des accents et des variations orthographiques. Base du d\u00e9doublonnage.\n\n**Rayon**\nDistance en km autour du centro\u00efde d'un d\u00e9partement, utilis\u00e9e pour le filtrage g\u00e9ographique des concerts dans `user_config.rayon`.\n\n**Salle libre**\nSalle ajout\u00e9e manuellement sans `tmVenueId` (ID Ticketmaster). Elle est suivie mais aucun `fetch:salle` ne peut \u00eatre d\u00e9clench\u00e9 pour elle \u2014 les concerts de cette salle n'arrivent en base que via `fetch:region` ou `fetch:artiste`.\n\n**Source**\nClient API dans `packages/sources` qui impl\u00e9mente l'interface `SourceConcerts` : Ticketmaster, Bandsintown, Eventim. Chaque source retourne des `ConcertBrut[]` qui sont ensuite normalis\u00e9s et d\u00e9doublonn\u00e9s.\n\n**Tourn\u00e9e**\nRegroupement UI sur la page d'accueil : si un artiste suivi a \u2265 2 concerts \u00e0 venir, ses dates sont affich\u00e9es sous un badge \"Tourn\u00e9e \u00b7 N dates\". Logique purement frontend \u2014 pas de table d\u00e9di\u00e9e en base.\n\n**Worker**\nProce",
+        "backlinks": [
+          "article:Home"
+        ]
+      }
+    },
+    {
+      "id": "article:Home",
+      "type": "article",
+      "name": "Strapontin",
+      "filePath": "Home.md",
+      "summary": "Application web personnelle pour suivre les concerts, spectacles et \u00e9v\u00e9nements culturels en France. Agr\u00e8ge Ticketmaster et Eventim dans une interface unifi\u00e9e, filtr\u00e9e selon les artistes et salles q...",
+      "tags": [],
+      "complexity": "complex",
+      "knowledgeMeta": {
+        "wikilinks": [
+          "Glossaire",
+          "Sp\u00e9cifications",
+          "Manuel-utilisateur",
+          "Pr\u00e9f\u00e9rences-export-import",
+          "Roadmap",
+          "Architecture",
+          "Routes",
+          "Sources-de-donn\u00e9es",
+          "Sch\u00e9ma-de-base-de-donn\u00e9es",
+          "Authentification",
+          "S\u00e9curit\u00e9",
+          "Design-et-navigation",
+          "D\u00e9ploiement",
+          "Exploitation",
+          "D\u00e9veloppement-local",
+          "ADR",
+          "Limitations"
+        ],
+        "category": null,
+        "content": "# Strapontin\n\nApplication web personnelle pour suivre les concerts, spectacles et \u00e9v\u00e9nements culturels en France. Agr\u00e8ge Ticketmaster et Eventim dans une interface unifi\u00e9e, filtr\u00e9e selon les artistes et salles que tu suis.\n\n- **Production** : https://strapontin.kwaite.fr\n- **Acc\u00e8s** : invite-only (pas d'inscription publique)\n\n---\n\n## Fonctionnel\n\n| Page                          | Contenu                                                              |\n| ----------------------------- | -------------------------------------------------------------------- |\n| [[Glossaire]]                 | Termes du projet : match, tourn\u00e9e, normalisation, salle libre\u2026       |\n| [[Sp\u00e9cifications]]            | Cas d'utilisation, r\u00e8gles m\u00e9tier, contraintes non-fonctionnelles     |\n| [[Manuel-utilisateur]]        | Guide d'utilisation : artistes, salles, concerts, pr\u00e9f\u00e9rences, admin |\n| [[Pr\u00e9f\u00e9rences-export-import]] | Format JSON, modes fusionner/\u00e9craser, seed-artistes.ts               |\n| [[Roadmap]]                   | Fonctionnalit\u00e9s impl\u00e9ment\u00e9es, phases 2 et 3, points ouverts          |\n\n## Technique\n\n| Page                          | Contenu                                                               |\n| ----------------------------- | --------------------------------------------------------------------- |\n| [[Architecture]]              | Monorepo, flux de donn\u00e9es, jobs BullMQ, cl\u00e9s Redis, interface sources |\n| [[Routes]]                    | Toutes les routes applicatives, affichage tourn\u00e9es, densit\u00e9           |\n| [[Sources-de-donn\u00e9es]]        | Ticketmaster, Bandsintown, Eventim, d\u00e9doublonnage inter-sources       |\n| [[Sch\u00e9ma-de-base-de-donn\u00e9es]] | Tables Better Auth et applicatives, migrations Drizzle                |\n| [[Authentification]]          | Mod\u00e8le invite-only, r\u00f4les, flux premier compte et cr\u00e9ation admin      |\n| [[S\u00e9curit\u00e9]]                  | Donn\u00e9es stock\u00e9es, sessions, CSRF, secrets, logs, mod\u00e8le de menace     |\n| [[Design-et-navigation]]      | Design system, th\u00e8me clair/sombre, sidebar desktop, bottom nav mobile |\n\n## Op\u00e9rations\n\n| Page                    | Contenu                                                          |\n| ----------------------- | ---------------------------------------------------------------- |\n| [[D\u00e9ploiement]]         | Infrastructure LXC, pipeline Woodpecker, update.sh, config CI/CD |\n| [[Exploitation]]        | Backups, health check, logs pino, quota TM, services systemd     |\n| [[D\u00e9veloppement-local]] | Pr\u00e9requis, variables d'environnement, commandes dev, migrations  |\n\n## D\u00e9cisions et historique\n\n| Page            | Contenu                                                                     |\n| --------------- | --------------------------------------------------------------------------- |\n| [[ADR]]         | D\u00e9cisions d'architecture : SvelteKit, BullMQ, PostgreSQL, monorepo\u2026         |\n| [[Limitations]] | Comportements connus par conception : quota TM, d\u00e9doublonnage, worker, auth |\n",
+        "backlinks": []
+      }
+    },
+    {
+      "id": "article:Limitations",
+      "type": "article",
+      "name": "Limitations et comportements connus",
+      "filePath": "Limitations.md",
+      "summary": "Comportements qui ne sont pas des bugs mais des contraintes document\u00e9es du syst\u00e8me.",
+      "tags": [
+        "d\u00e9cisions et historique"
+      ],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [
+          "Glossaire#Salle libre"
+        ],
+        "category": "D\u00e9cisions et historique",
+        "content": "# Limitations et comportements connus\n\nComportements qui ne sont pas des bugs mais des contraintes document\u00e9es du syst\u00e8me.\n\n---\n\n## Sources de donn\u00e9es\n\n### Quota Ticketmaster \u00e9puis\u00e9\n\nQuand le quota API Ticketmaster est \u00e9puis\u00e9, les jobs `fetch:artiste`, `fetch:artistes:batch`, `fetch:region` et `fetch:salle` \u00e9chouent silencieusement (ou avec retry). Les donn\u00e9es en base ne sont plus mises \u00e0 jour jusqu'au reset du quota. Le quota courant est visible dans `/admin`.\n\n### Bandsintown \u2014 pas de fetch r\u00e9gion\n\nBandsintown ne supporte pas la recherche par zone g\u00e9ographique. Seul `fetch:artiste` est impl\u00e9ment\u00e9. Les concerts Bandsintown n'apparaissent dans `/decouverte` que s'ils ont \u00e9t\u00e9 fetch\u00e9s via un artiste suivi.\n\n### Eventim \u2014 pas de fetch salle\n\nL'API Eventim ne supporte pas la recherche par `venueId`. Les concerts Eventim d'une salle suivie n'arrivent en base que via `fetch:artiste` (si l'artiste est suivi) ou `fetch:region` (si la salle est dans le bon d\u00e9partement).\n\n### Fnac Spectacles \u2014 abandonn\u00e9\n\nFnac Spectacles est prot\u00e9g\u00e9 par Cloudflare JS challenge. Playwright timeout syst\u00e9matiquement. Source non impl\u00e9ment\u00e9e.\n\n### Concerts sans URL de billetterie\n\nLa colonne `concerts.url` est nullable. Quand une source ne fournit pas de lien de billetterie, le bouton \"Billets\" n'est pas affich\u00e9. Aucun workaround \u2014 l'information n'est simplement pas disponible.\n\n---\n\n## D\u00e9doublonnage\n\n### Doublons r\u00e9siduels\n\nLe d\u00e9doublonnage fuzzy avec un seuil de similarit\u00e9 \u00e0 0.85 peut laisser passer des doublons si les noms d'artistes divergent fortement entre les sources (ex. : variations de caract\u00e8res sp\u00e9ciaux, parenth\u00e8ses, feat.). \u00c0 l'inverse, un seuil trop bas g\u00e9n\u00e8rerait de faux positifs.\n\n### Salles multi-villes\n\nCertaines grandes salles (Stade de France, Arkea Arena, LDLC Arena) sont r\u00e9f\u00e9renc\u00e9es avec des villes diff\u00e9rentes selon les sources. L'index secondaire sur `(date, salle_normalis\u00e9e)` corrige la plupart des cas mais pas tous.\n\n---\n\n## Worker et synchronisation\n\n### Worker arr\u00eat\u00e9\n\nSi `strapontin-worker` est arr\u00eat\u00e9, les jobs en attente dans la queue Redis sont pr\u00e9serv\u00e9s (BullMQ les conserve). Ils seront trait\u00e9s au red\u00e9marrage du worker. En revanche, aucune alerte n'est envoy\u00e9e pendant l'indisponibilit\u00e9.\n\n### D\u00e9lai de propagation\n\nApr\u00e8s l'ajout d'un artiste ou d'une salle, le fetch est d\u00e9clench\u00e9 imm\u00e9diatement mais s'ex\u00e9cute de mani\u00e8re asynchrone. Les concerts peuvent prendre quelques secondes \u00e0 quelques minutes \u00e0 appara\u00eetre selon la charge de la queue.\n\n### Cron et red\u00e9marrage\n\nSi le LXC red\u00e9marre, les crons BullMQ ne sont r\u00e9enregistr\u00e9s qu'au d\u00e9marrage du worker. Il n'y a pas de m\u00e9canisme de rattrapage des crons manqu\u00e9s \u2014 le prochain cycle normal s'ex\u00e9cutera au d\u00e9lai configur\u00e9 (2h) apr\u00e8s le d\u00e9marrage.\n\n---\n\n## Salles sans tmVenueId\n\nUne salle saisie librement (sans identifiant Ticketmaster) ne d\u00e9clenche aucun `fetch:salle`. Ses concerts n'arrivent en base que via `fetch:region` (si dans le bon d\u00e9partement) ou `fetch:artiste` (si l'artiste est suivi). Ce comportement e",
+        "backlinks": [
+          "article:Home"
+        ]
+      }
+    },
+    {
+      "id": "article:Manuel-utilisateur",
+      "type": "article",
+      "name": "Manuel utilisateur",
+      "filePath": "Manuel-utilisateur.md",
+      "summary": "Strapontin est invite-only. Pour acc\u00e9der \u00e0 l'application :",
+      "tags": [
+        "fonctionnel"
+      ],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [],
+        "category": "Fonctionnel",
+        "content": "# Manuel utilisateur\n\n## Premi\u00e8re connexion\n\nStrapontin est invite-only. Pour acc\u00e9der \u00e0 l'application :\n\n1. L'administrateur cr\u00e9e ton compte depuis `/admin` et te transmet un identifiant + mot de passe temporaire\n2. Connecte-toi sur `/login`\n3. La page `/first-login` s'affiche automatiquement \u2014 choisis ton nom, identifiant et un nouveau mot de passe (12 caract\u00e8res minimum)\n4. Tu arrives sur l'accueil : un message de bienvenue t'invite \u00e0 ajouter des **artistes** et des **salles** pour voir tes premiers concerts\n\n---\n\n## Suivre des artistes\n\nDepuis **Mes artistes** dans le menu :\n\n1. Tape le nom de l'artiste dans le champ de recherche\n2. L'application interroge MusicBrainz et la base locale \u2192 une liste de suggestions appara\u00eet avec le nom canonique de chaque artiste\n3. Clique sur **Suivre** \u2014 les concerts de cet artiste apparaissent dans **Mes spectacles** sous quelques secondes (fetch d\u00e9clench\u00e9 imm\u00e9diatement)\n4. Pour ne plus suivre un artiste, clique sur **Supprimer** dans la liste\n\n---\n\n## Suivre des salles\n\nDepuis **Mes salles** dans le menu :\n\n1. Tape le nom de la salle \u2014 l'application propose des correspondances depuis Ticketmaster et la base locale\n2. Si ta salle n'appara\u00eet pas, utilise la **saisie libre** pour l'ajouter sans identifiant Ticketmaster (les concerts de cette salle remonteront via les fetches r\u00e9gion, pas via un fetch d\u00e9di\u00e9)\n3. Clique sur **Suivre**\n4. Pour retirer une salle, clique sur **Supprimer**\n\n---\n\n## Consulter ses concerts\n\n**Mes spectacles** (`/spectacles`) regroupe tous les concerts qui correspondent \u00e0 tes artistes ou salles suivis.\n\n### Filtrer et trier\n\n- **Chips en haut** : basculer entre \"Mes artistes\" / \"Mes salles\" / \"15 prochains jours\" / \"Indisponibles\"\n- **Tri** : Par date \u00b7 Nouveaut\u00e9s (concerts ajout\u00e9s r\u00e9cemment en base)\n- **Filtres** : classification (musique, th\u00e9\u00e2tre\u2026), genre (Rock, Jazz\u2026), artiste sp\u00e9cifique, mois, budget \u2014 chaque s\u00e9lecteur applique le filtre imm\u00e9diatement sans cliquer sur un bouton\n- **Bouton \"Rechercher\"** : d\u00e9clenche la recherche textuelle sur le nom de l'artiste\n\nLe chip **Indisponibles** affiche ou masque les concerts complets (`offsale`), annul\u00e9s (`cancelled`) et report\u00e9s sans date (`postponed`). Il est actif ou non par d\u00e9faut selon la pr\u00e9f\u00e9rence \"Masquer par d\u00e9faut les concerts indisponibles\" dans tes param\u00e8tres. Les concerts **report\u00e9s avec une nouvelle date** (`rescheduled`) sont toujours visibles car la date reste pertinente.\n\n### Lire un concert\n\nChaque carte affiche : artiste, date, salle. Si un lien de billetterie est disponible, un bouton **Billets** appara\u00eet.\n\nUn badge color\u00e9 indique le statut d'un concert :\n\n| Badge   | Couleur | Signification                                                                                                             |\n| ------- | ------- | ------------------------------------------------------------------------------------------------------------------------- |\n| Complet | Orange  | Billetterie ferm\u00e9e (`offsale`) \u2014 cach\u00e9 par d\u00e9faut          ",
+        "backlinks": [
+          "article:Home"
+        ]
+      }
+    },
+    {
+      "id": "article:Notifications-email",
+      "type": "article",
+      "name": "Notifications email",
+      "filePath": "Notifications-email.md",
+      "summary": "- **Service** : [Resend](https://resend.com) \u2014 API REST, SDK TypeScript officiel - **Domaine d'envoi** : `strapontin.kwaite.fr` (valid\u00e9 dans Resend, enregistrements DNS SPF/DKIM/DMARC ajout\u00e9s chez ...",
+      "tags": [],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [],
+        "category": null,
+        "content": "# Notifications email\n\n## Stack\n\n- **Service** : [Resend](https://resend.com) \u2014 API REST, SDK TypeScript officiel\n- **Domaine d'envoi** : `strapontin.kwaite.fr` (valid\u00e9 dans Resend, enregistrements DNS SPF/DKIM/DMARC ajout\u00e9s chez OVH)\n- **Exp\u00e9diteur** : `noreply@strapontin.kwaite.fr`\n- **Reply-to** : `admin@strapontin.kwaite.fr`\n- **Cl\u00e9 API** : `RESEND_API_KEY` \u2014 stock\u00e9e dans `app_config` (chiffr\u00e9e AES-256-GCM), configurable depuis `/admin`. Si absente, tous les envois sont d\u00e9sactiv\u00e9s silencieusement \u2014 aucune erreur fatale.\n\n## Types d'emails\n\n### 1. Email d'invitation (admin \u2192 nouvel utilisateur)\n\nD\u00e9clench\u00e9 automatiquement lors de la cr\u00e9ation d'un compte depuis `/admin`.\n\nContenu :\n\n- Identifiant temporaire et mot de passe temporaire\n- Lien vers `/login`\n- Rappel de changement d'identifiants \u00e0 la premi\u00e8re connexion\n\nL'affichage des identifiants \u00e0 l'\u00e9cran est conserv\u00e9 en filet de s\u00e9curit\u00e9.\n\n**Fichier** : `apps/web/src/lib/server/email.ts` \u2192 `envoyerInvitation()`\n\n### 2. Reset de mot de passe\n\nD\u00e9clench\u00e9 par Better-Auth lors d'une demande sur `/forgot-password`.\n\nContenu :\n\n- Lien tokenis\u00e9 vers `/reset-password?token=...` (valable 1 heure)\n\n**Fichier** : `apps/web/src/lib/server/email.ts` \u2192 `envoyerResetMotDePasse()`  \nConfigur\u00e9 dans `auth.ts` via `emailAndPassword.sendResetPassword`.\n\n### 3. Digest concerts (nouveaux matches)\n\nNotifie l'utilisateur quand de nouveaux concerts correspondent \u00e0 ses pr\u00e9f\u00e9rences (artistes ou salles suivis). Opt-in \u2014 d\u00e9sactiv\u00e9 par d\u00e9faut.\n\n**Fr\u00e9quence choisie par l'utilisateur** dans Param\u00e8tres \u2192 Notifications :\n\n| Valeur `frequence_notifications` | Comportement                                                |\n| -------------------------------- | ----------------------------------------------------------- |\n| `jamais` (d\u00e9faut)                | Aucun email                                                 |\n| `temps_reel`                     | Envoi apr\u00e8s chaque recalcul des matches (toutes les 2h max) |\n| `quotidien`                      | Digest regroup\u00e9, envoy\u00e9 chaque matin \u00e0 8h                   |\n\nContenu du digest : liste des concerts (artiste, date, salle, lien billets si disponible).\n\n**Types inclus** (choix dans Param\u00e8tres \u2192 Notifications, visibles uniquement si fr\u00e9quence \u2260 `jamais`) :\n\n| Colonne `user_config` | D\u00e9faut  | Description                                  |\n| --------------------- | ------- | -------------------------------------------- |\n| `notif_artistes`      | `true`  | Inclure les concerts des artistes suivis     |\n| `notif_salles`        | `false` | Inclure les concerts dans les salles suivies |\n\nLa s\u00e9lection est une union (OR) : un concert correspondant \u00e0 l'un ou l'autre des crit\u00e8res activ\u00e9s est inclus. Si les deux sont d\u00e9coch\u00e9s, aucun email n'est envoy\u00e9 m\u00eame si la fr\u00e9quence est activ\u00e9e.\n\n**Fichier** : `apps/worker/src/email.ts` \u2192 `envoyerDigestConcerts()`  \n**Orchestration** :\n\n- Mode `temps_reel` : `apps/worker/src/persister.ts` \u2192 `notifierUsersTempsReel()` appel\u00e9e apr\u00e8s `recalculerMatches()`\n- ",
+        "backlinks": []
+      }
+    },
+    {
+      "id": "article:Notifications-push",
+      "type": "article",
+      "name": "Notifications push (Web Push)",
+      "filePath": "Notifications-push.md",
+      "summary": "Notifications push natives via l'API Web Push. Compl\u00e9ment opt-in aux notifications email \u2014 l'utilisateur re\u00e7oit une alerte sur son appareil en m\u00eame temps que le digest email.",
+      "tags": [],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [],
+        "category": null,
+        "content": "# Notifications push (Web Push)\n\n## Vue d'ensemble\n\nNotifications push natives via l'API Web Push. Compl\u00e9ment opt-in aux notifications email \u2014 l'utilisateur re\u00e7oit une alerte sur son appareil en m\u00eame temps que le digest email.\n\nRequiert HTTPS en production. Ne fonctionne pas en d\u00e9veloppement local (sauf HTTPS local ou Chrome avec flag).\n\n## Architecture\n\n```\nNavigateur                      Serveur                        Push Service\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500                       \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500                       \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n/parametres                     /api/push (POST)\n  \u2192 subscribe()           \u2192     \u2192 push_abonnements (DB)\n  \u2192 envoie endpoint/keys\n\nWorker (notifier:digest)\n  \u2192 envoyerPushDigest()   \u2192     web-push                \u2192      Chrome/Firefox Push Service\n                                (VAPID auth)                   \u2192 notification appareil\n```\n\n## Cl\u00e9s VAPID\n\nG\u00e9n\u00e9r\u00e9es depuis l'IHM admin : `/admin` \u2192 section Configuration \u2192 bouton **G\u00e9n\u00e9rer** sur la ligne `VAPID_PUBLIC_KEY`. Les deux cl\u00e9s (publique + priv\u00e9e) sont cr\u00e9\u00e9es et enregistr\u00e9es en un clic.\n\nAlternative (ligne de commande) :\n\n```bash\nnode scripts/generer-vapid.mjs\n# \u2192 VAPID_PUBLIC_KEY  = ...\n# \u2192 VAPID_PRIVATE_KEY = ...\n# Coller les valeurs dans /admin \u2192 Configuration\n```\n\nLes deux cl\u00e9s sont stock\u00e9es dans `app_config` (chiffr\u00e9es AES-256-GCM).\n\n**Ne jamais changer les cl\u00e9s VAPID sans supprimer tous les abonnements existants** \u2014 les anciennes cl\u00e9s sont int\u00e9gr\u00e9es dans les endpoints des push services et les anciens abonnements deviendront invalides (codes 404/410 retourn\u00e9s par le push service, nettoy\u00e9s automatiquement lors du prochain envoi).\n\n## Sch\u00e9ma DB\n\nTable `push_abonnements` (migration `0005_rainy_christian_walker.sql`) :\n\n| Colonne    | Type          | Description                               |\n| ---------- | ------------- | ----------------------------------------- |\n| `id`       | `uuid`        | Cl\u00e9 primaire                              |\n| `user_id`  | `text`        | FK \u2192 `users.id` (cascade delete)          |\n| `endpoint` | `text`        | URL du push service (propre \u00e0 l'appareil) |\n| `p256dh`   | `text`        | Cl\u00e9 publique ECDH de l'abonnement         |\n| `auth`     | `text`        | Secret d'authentification de l'abonnement |\n| `cree_le`  | `timestamptz` | Date d'abonnement                         |\n\n**Contrainte unique** : `(user_id, endpoint)` \u2014 un seul abonnement par couple user/appareil.\n\n## Routes API\n\n| Route       | M\u00e9thode  | Auth requise | Description                                                                                                                                                                                                |\n| ----------- | -------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `/api/push` | `GET`    | Non          | Retourne `{ disponible, clePublique }` \u2014 si VAPI",
+        "backlinks": []
+      }
+    },
+    {
+      "id": "article:Pr\u00e9f\u00e9rences-export-import",
+      "type": "article",
+      "name": "Export / Import des pr\u00e9f\u00e9rences",
+      "filePath": "Pr\u00e9f\u00e9rences-export-import.md",
+      "summary": "```json { \"version\": 1, \"exportedAt\": \"2026-01-15T10:30:00.000Z\", \"artistes\": [{ \"nom\": \"Radiohead\", \"nomNormalise\": \"radiohead\" }], \"salles\": [{ \"nom\": \"Salle Pleyel\", \"tmVenueId\": \"KovZpZAEAJeA\" ...",
+      "tags": [
+        "fonctionnel"
+      ],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [],
+        "category": "Fonctionnel",
+        "content": "# Export / Import des pr\u00e9f\u00e9rences\n\n## Format JSON\n\n```json\n{\n  \"version\": 1,\n  \"exportedAt\": \"2026-01-15T10:30:00.000Z\",\n  \"artistes\": [{ \"nom\": \"Radiohead\", \"nomNormalise\": \"radiohead\" }],\n  \"salles\": [{ \"nom\": \"Salle Pleyel\", \"tmVenueId\": \"KovZpZAEAJeA\" }],\n  \"config\": {\n    \"departements\": [\"75\", \"92\", \"93\", \"94\"],\n    \"rayonKm\": 50,\n    \"filtreDisponibles\": false,\n    \"notificationsEmail\": false,\n    \"theme\": \"auto\"\n  }\n}\n```\n\n## Export\n\n```\nGET /api/preferences\n```\n\nD\u00e9clenche le t\u00e9l\u00e9chargement du fichier `strapontin-preferences-YYYY-MM-DD.json`. Accessible depuis `/parametres` ou directement via l'URL. Prot\u00e9g\u00e9 par session.\n\n## Import (depuis `/parametres`)\n\n### Mode Fusionner\n\n- Union des artistes (les artistes existants sont conserv\u00e9s)\n- Union des salles (les salles existantes sont conserv\u00e9es)\n- Union des d\u00e9partements dans `user_config`\n- Ne supprime rien\n\n### Mode \u00c9craser\n\n- Remplace int\u00e9gralement les artistes\n- Remplace int\u00e9gralement les salles\n- Remplace la config **si la checkbox \"Importer la configuration\" est coch\u00e9e**\n\n### Checkbox \"Importer la configuration\"\n\nOpt-in dans les deux modes. Si d\u00e9coch\u00e9e, `departements`, `rayon`, `filtreDisponibles` et `theme` ne sont pas touch\u00e9s, m\u00eame en mode \u00c9craser. Si le champ `theme` est absent du fichier (export ancien), le th\u00e8me actuel est conserv\u00e9.\n\n### Garanties transactionnelles\n\nToutes les op\u00e9rations DB s'ex\u00e9cutent dans une transaction unique \u2192 rollback complet en cas d'erreur. Soit tout est import\u00e9, soit rien ne change.\n\n### Fetches d\u00e9clench\u00e9s post-import\n\nApr\u00e8s un import r\u00e9ussi :\n\n- `fetch:artistes:batch` \u2014 mise \u00e0 jour de tous les artistes import\u00e9s\n- `fetch:salle` \u2014 d\u00e9clench\u00e9 pour chaque salle avec `tmVenueId`\n- `fetch:region` \u2014 d\u00e9clench\u00e9 pour chaque d\u00e9partement nouvellement ajout\u00e9\n\n## seed-artistes.ts (script LXC)\n\nScript d'import en masse d'artistes pour un utilisateur, \u00e0 utiliser sur le LXC en production.\n\n```bash\n# Usage standard\nDATABASE_URL=... USER_EMAIL=kwaite@example.com tsx scripts/seed-artistes.ts\n\n# Avec un fichier custom\nDATABASE_URL=... USER_EMAIL=... tsx scripts/seed-artistes.ts /chemin/vers/artistes.txt\n```\n\nFormat du fichier texte (d\u00e9faut : `scripts/artistes-seed.txt`) :\n\n```\n# Commentaire ignor\u00e9\nRadiohead\nPortishead\nThe National\n```\n\nUn artiste par ligne. Les lignes commen\u00e7ant par `#` sont ignor\u00e9es.\n",
+        "backlinks": [
+          "article:Home"
+        ]
+      }
+    },
+    {
+      "id": "article:Roadmap",
+      "type": "article",
+      "name": "Roadmap",
+      "filePath": "Roadmap.md",
+      "summary": "- Ticketmaster Discovery v2 (artiste + r\u00e9gion + salle) - Eventim France (artiste + r\u00e9gion) - D\u00e9doublonnage inter-sources (passe exacte + fuzzy + index salle) - Resolver noms canoniques (MusicBrainz...",
+      "tags": [
+        "fonctionnel"
+      ],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [],
+        "category": "Fonctionnel",
+        "content": "# Roadmap\n\n## Fonctionnalit\u00e9s impl\u00e9ment\u00e9es\n\n### Sources de donn\u00e9es\n\n- Ticketmaster Discovery v2 (artiste + r\u00e9gion + salle)\n- Eventim France (artiste + r\u00e9gion)\n- D\u00e9doublonnage inter-sources (passe exacte + fuzzy + index salle)\n- Resolver noms canoniques (MusicBrainz + Deezer, cache Redis 7j)\n- Bandsintown \u2014 abandonn\u00e9 (HTTP 401 depuis avril 2026, free tier inaccessible)\n- Shotgun.live, Dice.fm \u2014 abandonn\u00e9s (hors scope, d\u00e9cision #19)\n\n### Gestion du catalogue\n\n- Suivi d'artistes (recherche MusicBrainz + DB)\n- Suivi de salles (recherche Ticketmaster + saisie libre)\n- Fetch automatique au suivi + cron toutes les 2h\n- Purge quotidienne des concerts pass\u00e9s (> 7 jours)\n- Bouton \"Masquer\" sur l'accueil (concert exclu de `/`, visible dans chip Masqu\u00e9s)\n- Statuts concerts \u2014 badges Complet / Annul\u00e9 / Report\u00e9, filtres par statut\n- Bouton \"Relancer les fetches\" dans /admin (force un fetch imm\u00e9diat)\n\n### Interface\n\n- `/` \u2014 Accueil, concerts des artistes suivis, regroupement en tourn\u00e9es, bouton Masquer\n- `/spectacles` \u2014 Mes concerts (artistes + salles suivis), filtres multiples, chip Masqu\u00e9s/R\u00e9afficher\n- `/decouverte` \u2014 Tous les concerts en base, filtres par d\u00e9partement, banni\u00e8re fetch\n- `/artistes`, `/salles` \u2014 Gestion du catalogue suivi\n- `/parametres` \u2014 5 sections : Mon compte, Recherche de concerts, Notifications, Apparence, Export/Import JSON\n- `/admin` \u2014 Invitation utilisateurs, modification/suppression, r\u00e9init MDP, quota API TM, stats, configuration cl\u00e9s, bouton Relancer\n- `/aide` \u2014 Guide d'utilisation, RGPD, licence MIT\n- `/changelog` \u2014 Nouveaut\u00e9s par version\n- Vue cartes (d\u00e9faut) + vue tableau (desktop)\n- Th\u00e8me clair/sombre/auto sans FOUC (cookie + DB)\n- Logo + favicon (S blanc sur fond sombre)\n\n### Authentification et s\u00e9curit\u00e9\n\n- Auth invite-only (Better-Auth, username/password)\n- First-login flow (changement identifiants obligatoire)\n- Rate limiting login (5 tentatives / 15 min)\n- ORIGIN check + proxy de confiance + CSRF + headers s\u00e9curit\u00e9 HTTP\n- CSP via nonce (svelte.config.js), COOP/CORP (SvelteKit), headers communs (NPM)\n- Suppression de compte RGPD (art. 17, cascade FK)\n\n### Notifications\n\n- Email invitation (Resend)\n- Reset de mot de passe par email\n- Digest concerts (jamais / temps_r\u00e9el / quotidien, filtre artistes/salles)\n- Web Push (opt-in `/parametres`, cl\u00e9s VAPID dans `app_config`)\n\n### Observabilit\u00e9\n\n- Logs auth : connexions r\u00e9ussies/\u00e9chou\u00e9es via hook Better Auth\n- Logs worker : dur\u00e9e jobs, inserts vs updates, pages max, cache MB/Deezer, erreurs Eventim\n- Quota TM : log sur 429, historique Redis (100 entr\u00e9es)\n- Concurrence BullMQ \u00e0 1 \u2014 \u00e9vite les pics >5 req/s sur TM\n\n### Infrastructure\n\n- Monorepo pnpm workspaces (web + worker + core + sources)\n- Pipeline Woodpecker CI/CD (test \u2192 typecheck \u2192 deploy sur push main)\n- Backups automatiques quotidiens (pg_dump + NAS bind mount)\n- Rollback automatique sur \u00e9chec de d\u00e9ploiement\n- Page de maintenance statique (502/503/504 via NPM)\n- Cl\u00e9s API configurables depuis `/admin` (table `app_config`, chiffre",
+        "backlinks": [
+          "article:Home"
+        ]
+      }
+    },
+    {
+      "id": "article:Routes",
+      "type": "article",
+      "name": "Routes applicatives",
+      "filePath": "Routes.md",
+      "summary": "Toutes les routes sont sous `apps/web/src/routes/(app)/` (layout avec sidebar + bottom nav). Les routes publiques (hors garde d'auth) sont `/login`, `/setup` et `/health`. La route `/first-login` r...",
+      "tags": [
+        "technique"
+      ],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [],
+        "category": "Technique",
+        "content": "# Routes applicatives\n\nToutes les routes sont sous `apps/web/src/routes/(app)/` (layout avec sidebar + bottom nav).\nLes routes publiques (hors garde d'auth) sont `/login`, `/setup` et `/health`. La route `/first-login` requiert une session mais est accessible m\u00eame si `must_change_credentials = true`.\n\n## Routes principales\n\n| Route          | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |\n| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |\n| `/`            | **Accueil** \u2014 prochains concerts des artistes suivis (JOIN `user_artistes`), group\u00e9s en tourn\u00e9es. Badge \"Tourn\u00e9e \u00b7 N dates\" si \u2265 2 concerts \u00e0 venir pour un artiste. Bouton \"Masquer\" sur chaque concert : pose `masque_le` dans `user_matches`, le concert dispara\u00eet de l'Accueil mais reste visible dans `/spectacles`. \u00c9tat vide contextuel : si aucun artiste ni salle n'est suivi, message de bienvenue + boutons vers `/artistes` et `/salles` ; sinon message indiquant le prochain rafra\u00eechissement.                                                                                                                                                                                                                                                                                                       |\n| `/spectacles`  | **Mes spectacles** \u2014 concerts issus de `user_matches` (artistes + salles suivis). Chips : Mes artistes / Mes salles / 15 prochains jours / **Masqu\u00e9s** / tri. Filtres : classification, genre, artiste, mois, budget. Chip \"Masqu\u00e9s\" (`",
+        "backlinks": [
+          "article:Home"
+        ]
+      }
+    },
+    {
+      "id": "article:Sch\u00e9ma-de-base-de-donn\u00e9es",
+      "type": "article",
+      "name": "Sch\u00e9ma de base de donn\u00e9es",
+      "filePath": "Sch\u00e9ma-de-base-de-donn\u00e9es.md",
+      "summary": "Sch\u00e9ma d\u00e9fini dans `packages/core/src/schema.ts` via Drizzle ORM. Migration initiale unique dans `packages/core/migrations/0000_initial.sql` \u2014 refl\u00e8te le sch\u00e9ma complet de la v1 (toutes les tables ...",
+      "tags": [
+        "technique"
+      ],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [],
+        "category": "Technique",
+        "content": "# Sch\u00e9ma de base de donn\u00e9es\n\nSch\u00e9ma d\u00e9fini dans `packages/core/src/schema.ts` via Drizzle ORM.\nMigration initiale unique dans `packages/core/migrations/0000_initial.sql` \u2014 refl\u00e8te le sch\u00e9ma complet de la v1 (toutes les tables + colonne `theme`).\nLes nouvelles migrations (post-v1) seront num\u00e9rot\u00e9es \u00e0 partir de `0001`.\n\n\u26a0\ufe0f **Convention** : toujours cr\u00e9er les migrations via `pnpm --filter @strapontin/core db:generate` \u2014 jamais \u00e0 la main. Le fichier `_journal.json` doit \u00eatre \u00e0 jour, sinon `drizzle-kit migrate` ignore la migration (exit 0 silencieux).\n\n```bash\n# G\u00e9n\u00e9rer une migration apr\u00e8s modification du sch\u00e9ma\npnpm --filter @strapontin/core db:generate\n\n# Appliquer les migrations en attente\npnpm --filter @strapontin/core db:migrate\n```\n\n---\n\n## Tables applicatives\n\n### `concerts`\n\nSource de v\u00e9rit\u00e9 pour tous les concerts, toutes sources confondues et d\u00e9doublonn\u00e9s.\n\n| Colonne          | Type           | Nullable | Description                                                                                                                                                                             |\n| ---------------- | -------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `id`             | `uuid`         | non      | Cl\u00e9 primaire, g\u00e9n\u00e9r\u00e9e al\u00e9atoirement                                                                                                                                                     |\n| `artiste`        | `text`         | non      | Nom d'artiste tel que fourni par la source                                                                                                                                              |\n| `artiste_norm`   | `text`         | non      | Nom normalis\u00e9 (minuscules, sans accents) \u2014 cl\u00e9 de d\u00e9doublonnage                                                                                                                         |\n| `date`           | `date`         | non      | Date du concert                                                                                                                                                                         |\n| `heure`          | `time`         | **oui**  | Heure de d\u00e9but (non fournie par toutes les sources)                                                                                                                                     |\n| `salle`          | `text`         | non      | Nom de la salle tel que fourni par la source                                                                                                                                            |\n| `salle_norm`     | `text`         | non      | Nom de salle normalis\u00e9 \u2014 cl\u00e9 de d\u00e9doublonnage                                                                                                                                           |\n| `ville`  ",
+        "backlinks": [
+          "article:Home"
+        ]
+      }
+    },
+    {
+      "id": "article:Sources-de-donn\u00e9es",
+      "type": "article",
+      "name": "Sources de donn\u00e9es",
+      "filePath": "Sources-de-donn\u00e9es.md",
+      "summary": "| Source                    | M\u00e9thode                         | Statut                                                                                                  | | -------------------------...",
+      "tags": [
+        "technique"
+      ],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [],
+        "category": "Technique",
+        "content": "# Sources de donn\u00e9es\n\n## Tableau des sources\n\n| Source                    | M\u00e9thode                         | Statut                                                                                                  |\n| ------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------- |\n| Ticketmaster Discovery v2 | API officielle (cl\u00e9 `.env`)     | Actif \u2014 Core                                                                                            |\n| Eventim France            | API publique reverse-engineered | Actif \u2014 Core                                                                                            |\n| Bandsintown               | API gratuite (app_id `.env`)    | Abandonn\u00e9 \u2014 HTTP 401 depuis 2026-04-10. API free tier inaccessible sans contrat partenaire. (issue #65) |\n| Fnac Spectacles           | \u2014                               | Abandonn\u00e9 \u2014 Cloudflare JS challenge, timeout m\u00eame Playwright                                            |\n| Shotgun.live              | \u2014                               | Abandonn\u00e9 \u2014 hors scope. D\u00e9cision #19 : TM + Eventim suffisants, pas de nouvelle source.                 |\n| Dice.fm                   | \u2014                               | Abandonn\u00e9 \u2014 hors scope. D\u00e9cision #19 : TM + Eventim suffisants, pas de nouvelle source.                 |\n\n## Ticketmaster Discovery v2\n\n- Cl\u00e9 API dans `app_config` (configurable depuis `/admin`) : `TICKETMASTER_API_KEY`\n- Classifications envoy\u00e9es \u00e0 l'API : `music`, `opera`, `musical` \u2014 `theatre` exclu (spectacles sans artiste TM, inflatent les totaux de `fetchRegion` sans produire de concerts utilisables)\n- **Normalisation** : avec `locale=fr`, TM retourne les segments en fran\u00e7ais (`\"musique\"`, `\"arts et th\u00e9\u00e2tre\"`, `\"op\u00e9ra\"`, `\"com\u00e9die musicale\"`). `normaliserClassification()` dans `ticketmaster.ts` les remapppe vers leurs \u00e9quivalents anglais avant persistance en base.\n- Fetch par artiste (`attractionId`) et par r\u00e9gion (d\u00e9partement)\n- Batching : lots de 20 `attractionId` pour `fetch:artistes:batch`\n- Cache Redis des `attractionId` : `strapontin:tm:attraction:{artisteNorm}` \u2014 TTL 7 jours\n\n### Centro\u00efdes et rayons des d\u00e9partements (CENTRES_DEPT)\n\nLa table `CENTRES_DEPT` dans `packages/sources/src/ticketmaster.ts` contient la latitude/longitude du centro\u00efde **et le rayon de recherche** de chacun des 95 d\u00e9partements m\u00e9tropolitains (01\u201395, y compris `\"20\"` pour la Corse). Ces donn\u00e9es servent de param\u00e8tre `geoPoint` + `radius` pour les appels `fetchRegion`.\n\n**G\u00e9n\u00e9ration** : script one-shot `scripts/fetch-bboxes-depts.mjs` \u2014 interroge Nominatim (`nominatim.openstreetmap.org`) pour obtenir la bounding box OSM de chaque d\u00e9partement (`class=boundary && type=administrative`). Le centro\u00efde est le centre du bbox ; le rayon est la demi-diagonale (`Math.ceil(\u221a(dLat\u00b2 + dLng\u00b2) / 2)` en km), ce qui garantit que les coins du d\u00e9partement restent dans le rayon.\n\nLe code `\"20\"` repr\u00e9sente la",
+        "backlinks": [
+          "article:Glossaire",
+          "article:Home"
+        ]
+      }
+    },
+    {
+      "id": "article:Sp\u00e9cifications",
+      "type": "article",
+      "name": "Sp\u00e9cifications fonctionnelles",
+      "filePath": "Sp\u00e9cifications.md",
+      "summary": "Strapontin est une application web personnelle d'agr\u00e9gation et de suivi d'\u00e9v\u00e9nements culturels en France. Elle permet \u00e0 un utilisateur de suivre des artistes et des salles, de recevoir automatiquem...",
+      "tags": [
+        "fonctionnel"
+      ],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [
+          "Sources-de-donn\u00e9es#D\u00e9doublonnage inter-sources"
+        ],
+        "category": "Fonctionnel",
+        "content": "# Sp\u00e9cifications fonctionnelles\n\n## Vue d'ensemble\n\nStrapontin est une application web personnelle d'agr\u00e9gation et de suivi d'\u00e9v\u00e9nements culturels en France. Elle permet \u00e0 un utilisateur de suivre des artistes et des salles, de recevoir automatiquement les concerts correspondants sans d\u00e9marche active, et de d\u00e9couvrir l'offre locale par d\u00e9partement.\n\nL'application est **invite-only** \u2014 con\u00e7ue pour un usage personnel ou restreint, sans inscription publique.\n\n---\n\n## Cas d'utilisation\n\n### UC-01 \u2014 Suivre un artiste\n\nL'utilisateur recherche un artiste par nom. L'application sugg\u00e8re des correspondances depuis MusicBrainz et la base locale. L'utilisateur s\u00e9lectionne l'artiste \u2192 un fetch est d\u00e9clench\u00e9 imm\u00e9diatement \u2192 les concerts de cet artiste apparaissent dans `/spectacles`.\n\n### UC-02 \u2014 Suivre une salle\n\nL'utilisateur recherche une salle par nom (DB + Ticketmaster Venues) ou la saisit librement. Si la salle a un `tmVenueId`, un fetch est d\u00e9clench\u00e9 imm\u00e9diatement. Les concerts dans cette salle apparaissent dans `/spectacles`.\n\n### UC-03 \u2014 Consulter ses concerts\n\nL'utilisateur acc\u00e8de \u00e0 `/spectacles`. Il voit tous les concerts qui matchent ses artistes ou salles suivis. Il peut filtrer par classification, genre, artiste, mois, budget, et trier par date ou nouveaut\u00e9s.\n\n### UC-04 \u2014 D\u00e9couvrir des concerts\n\nL'utilisateur acc\u00e8de \u00e0 `/decouverte`. Il voit tous les concerts en base pour son ou ses d\u00e9partements. Il peut filtrer et trier. Si un d\u00e9partement demand\u00e9 n'a pas \u00e9t\u00e9 fetch\u00e9e r\u00e9cemment, une banni\u00e8re l'invite \u00e0 lancer un fetch ou \u00e0 ajouter le d\u00e9partement \u00e0 ses pr\u00e9f\u00e9rences.\n\n### UC-05 \u2014 Configurer ses pr\u00e9f\u00e9rences\n\nL'utilisateur acc\u00e8de \u00e0 `/parametres`. Il configure ses d\u00e9partements de pr\u00e9dilection, le rayon g\u00e9ographique, et la pr\u00e9f\u00e9rence \"Masquer par d\u00e9faut les concerts indisponibles\". Il peut aussi changer son nom et mot de passe, et basculer le th\u00e8me clair/sombre.\n\n### UC-06 \u2014 Exporter et importer ses donn\u00e9es\n\nL'utilisateur exporte ses artistes, salles et configuration au format JSON depuis `/parametres`. Il peut r\u00e9importer ce fichier sur une autre instance ou apr\u00e8s une r\u00e9initialisation, en mode fusionner ou \u00e9craser.\n\n### UC-07 \u2014 G\u00e9rer les comptes (admin)\n\nL'administrateur acc\u00e8de \u00e0 `/admin`. Il peut cr\u00e9er un nouveau compte utilisateur (un mot de passe temporaire est g\u00e9n\u00e9r\u00e9), lister les comptes existants, et supprimer un compte. Il voit \u00e9galement l'\u00e9tat du quota Ticketmaster.\n\n---\n\n## R\u00e8gles m\u00e9tier\n\n### Calcul des matches\n\nUn concert C est un **match** pour un utilisateur U si :\n\n1. L'artiste de C est dans `user_artistes` de U, **OU** la salle de C est dans `user_salles` de U\n2. **ET** si `user_config.departements` est non vide : le d\u00e9partement du concert correspond \u00e0 l'un des d\u00e9partements configur\u00e9s (ou est dans le rayon)\n\nLe calcul est effectu\u00e9 par le job `recalculer:matches` apr\u00e8s chaque fetch. La table `user_matches` est l'index r\u00e9sultant \u2014 elle ne doit pas \u00eatre modifi\u00e9e manuellement.\n\n### D\u00e9tection de tourn\u00e9e\n\nSur `/`, si un artiste suivi a **\u2265 2 concer",
+        "backlinks": [
+          "article:Home"
+        ]
+      }
+    },
+    {
+      "id": "article:S\u00e9curit\u00e9",
+      "type": "article",
+      "name": "S\u00e9curit\u00e9",
+      "filePath": "S\u00e9curit\u00e9.md",
+      "summary": "| Donn\u00e9e               | Table               | Pourquoi                                             | | -------------------- | ------------------- | ------------------------------------------------...",
+      "tags": [
+        "technique"
+      ],
+      "complexity": "simple",
+      "knowledgeMeta": {
+        "wikilinks": [],
+        "category": "Technique",
+        "content": "# S\u00e9curit\u00e9\n\n## Donn\u00e9es personnelles stock\u00e9es\n\n| Donn\u00e9e               | Table               | Pourquoi                                             |\n| -------------------- | ------------------- | ---------------------------------------------------- |\n| Email                | `users`             | Identifiant de connexion unique                      |\n| Nom affich\u00e9          | `users`             | Affich\u00e9 dans l'interface                             |\n| Hash du mot de passe | `accounts.password` | G\u00e9r\u00e9 par Better-Auth (bcrypt) \u2014 jamais en clair      |\n| IP + User-Agent      | `sessions`          | Stock\u00e9s par Better-Auth pour la gestion des sessions |\n| Artistes suivis      | `user_artistes`     | Donn\u00e9es de pr\u00e9f\u00e9rences culturelles                   |\n| Salles suivies       | `user_salles`       | Donn\u00e9es de pr\u00e9f\u00e9rences culturelles                   |\n| Configuration        | `user_config`       | D\u00e9partements, rayon, filtres                         |\n\n**Aucune donn\u00e9e de paiement** n'est stock\u00e9e. L'application redirige vers les sites de billetterie externes.\n\nLes donn\u00e9es de pr\u00e9f\u00e9rences (artistes, salles, d\u00e9partements) constituent des **donn\u00e9es comportementales** \u2014 elles ne sont pas chiffr\u00e9es au repos car elles ne sont pas consid\u00e9r\u00e9es comme sensibles dans le contexte d'un usage personnel.\n\n---\n\n## Authentification et sessions\n\n- **Better-Auth** g\u00e8re l'int\u00e9gralit\u00e9 du cycle d'authentification \u2014 cr\u00e9ation de session, rotation de token, expiration\n- Les mots de passe sont hash\u00e9s par Better-Auth avant stockage (bcrypt)\n- Les sessions sont valid\u00e9es c\u00f4t\u00e9 serveur \u00e0 chaque requ\u00eate via le layout SvelteKit\n- `BETTER_AUTH_SECRET` doit \u00eatre un secret al\u00e9atoire fort (\u2265 32 caract\u00e8res) \u2014 utilis\u00e9 pour signer les tokens de session et d\u00e9river la cl\u00e9 de chiffrement de `app_config`. **Fail-fast** : le serveur refuse de d\u00e9marrer si cette variable est absente.\n- Les tokens de session sont transmis via cookie HTTP-only\n\n### Rate limiting login\n\nActiv\u00e9 via l'option `rateLimit` native de Better-Auth (`apps/web/src/lib/auth.ts`) :\n\n| Route                  | Fen\u00eatre | Tentatives max | Comportement en cas de d\u00e9passement |\n| ---------------------- | ------- | -------------- | ---------------------------------- |\n| `/sign-in/username`    | 15 min  | 5              | HTTP 429                           |\n| Toutes les routes auth | 10 s    | 100            | HTTP 429 (limite souple globale)   |\n\nStorage en m\u00e9moire (suffisant pour une instance unique).\n\n---\n\n## Protection CSRF\n\nSvelteKit applique une protection CSRF native sur toutes les `form actions` : il v\u00e9rifie que l'en-t\u00eate `Origin` correspond au domaine de l'application. Ce comportement est actif par d\u00e9faut \u2014 aucune configuration manuelle requise.\n\n## Blocage acc\u00e8s direct IP\n\nLe hook `bloquerAccesDirectIP` (premier dans la cha\u00eene `sequence`) v\u00e9rifie le header `Host` de chaque requ\u00eate. En production, si l'h\u00f4te ne correspond pas au domaine attendu (d\u00e9riv\u00e9 de `PUBLIC_BASE_URL`), la requ\u00eate est rejet\u00e9e avec un `403`. Ce m\u00e9canisme e",
+        "backlinks": [
+          "article:Home"
+        ]
+      }
+    },
+    {
+      "id": "topic:fonctionnel",
+      "type": "topic",
+      "name": "Fonctionnel",
+      "summary": "Category from index: Fonctionnel (5 articles)",
+      "tags": [
+        "category"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "topic:technique",
+      "type": "topic",
+      "name": "Technique",
+      "summary": "Category from index: Technique (7 articles)",
+      "tags": [
+        "category"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "topic:op\u00e9rations",
+      "type": "topic",
+      "name": "Op\u00e9rations",
+      "summary": "Category from index: Op\u00e9rations (3 articles)",
+      "tags": [
+        "category"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "topic:d\u00e9cisions-et-historique",
+      "type": "topic",
+      "name": "D\u00e9cisions et historique",
+      "summary": "Category from index: D\u00e9cisions et historique (2 articles)",
+      "tags": [
+        "category"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:ticketmaster-discovery-v2",
+      "type": "entity",
+      "name": "Ticketmaster Discovery v2",
+      "summary": "External REST API used as the primary concert data source for Strapontin, supporting search by artist, region (department), and venue.",
+      "tags": [
+        "entity",
+        "api",
+        "source"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:eventim-france",
+      "type": "entity",
+      "name": "Eventim France",
+      "summary": "Secondary concert data source API supporting search by artist and region, but not by venue ID.",
+      "tags": [
+        "entity",
+        "api",
+        "source"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:bandsintown",
+      "type": "entity",
+      "name": "Bandsintown",
+      "summary": "Abandoned concert data source (HTTP 401 since April 2026, free tier inaccessible). Only artist-level fetch was implemented \u2014 no region search support.",
+      "tags": [
+        "entity",
+        "api",
+        "source",
+        "abandonn\u00e9"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:musicbrainz",
+      "type": "entity",
+      "name": "MusicBrainz",
+      "summary": "Open music encyclopedia used as primary resolver for canonical artist names (score \u2265 90 and Levenshtein similarity \u2265 0.6), with a 7-day Redis cache and 1.1s inter-request delay.",
+      "tags": [
+        "entity",
+        "api",
+        "metadata"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:deezer",
+      "type": "entity",
+      "name": "Deezer",
+      "summary": "Fallback music metadata API used for canonical artist name resolution when MusicBrainz returns no match.",
+      "tags": [
+        "entity",
+        "api",
+        "metadata"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:resend",
+      "type": "entity",
+      "name": "Resend",
+      "summary": "Transactional email service (REST API + TypeScript SDK) used for invitation emails, password resets, and concert digest notifications. Free tier: 3,000 emails/month.",
+      "tags": [
+        "entity",
+        "service",
+        "email"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:bullmq",
+      "type": "entity",
+      "name": "BullMQ",
+      "summary": "Redis-backed job queue library (v5) used to run background fetch and notification jobs reliably with retry support. Chosen over cron systemd and node-cron for observability and retry semantics.",
+      "tags": [
+        "entity",
+        "library",
+        "queue"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:better-auth",
+      "type": "entity",
+      "name": "Better-Auth",
+      "summary": "Authentication library providing invite-only username/password auth, TOTP 2FA, password reset flow, and auth hooks for logging.",
+      "tags": [
+        "entity",
+        "library",
+        "auth"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:drizzle-orm",
+      "type": "entity",
+      "name": "Drizzle ORM",
+      "summary": "TypeScript ORM used for PostgreSQL access and schema migrations in Strapontin. Migrations live in packages/core/migrations/.",
+      "tags": [
+        "entity",
+        "library",
+        "database"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:woodpecker-ci",
+      "type": "entity",
+      "name": "Woodpecker CI",
+      "summary": "CI/CD pipeline tool used for automated test, typecheck, and deployment steps on push to main branch.",
+      "tags": [
+        "entity",
+        "tool",
+        "ci-cd"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:web-push-vapid",
+      "type": "entity",
+      "name": "Web Push / VAPID",
+      "summary": "Browser push notification standard (RFC 8292) used for opt-in concert alerts. Requires HTTPS in production; VAPID keys stored encrypted in app_config.",
+      "tags": [
+        "entity",
+        "standard",
+        "notifications"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:pnpm-workspaces",
+      "type": "entity",
+      "name": "pnpm workspaces",
+      "summary": "Monorepo tooling used to manage four packages (web, worker, core, sources) with shared dependencies and native cross-package imports. Chosen over Turborepo for simplicity.",
+      "tags": [
+        "entity",
+        "tool",
+        "monorepo"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "claim:adr:sveltekit-unified-fullstack",
+      "type": "claim",
+      "name": "SvelteKit unifies SSR and API in one process",
+      "summary": "ADR-001: SvelteKit was chosen over React+Next.js, Svelte+Express, and Vue+Nuxt because it unifies SSR, API routes, and TypeScript type-sharing in a single Node.js process under one systemd service.",
+      "tags": [
+        "claim",
+        "architecture",
+        "decision"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "claim:adr:bullmq-over-cron",
+      "type": "claim",
+      "name": "BullMQ preferred over systemd cron for background jobs",
+      "summary": "ADR-002: BullMQ+Redis was chosen over systemd cron, node-cron, and cloud services (Inngest/Trigger.dev) because it provides retry semantics, job persistence across restarts, and observable queues without external cloud dependencies.",
+      "tags": [
+        "claim",
+        "architecture",
+        "decision"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "claim:adr:pnpm-over-turborepo",
+      "type": "claim",
+      "name": "pnpm workspaces chosen over Turborepo for monorepo",
+      "summary": "ADR-003: pnpm workspaces was chosen over Turborepo (too complex for 2 apps) and separate repos (code duplication) to share core logic and sources packages between web and worker without overhead.",
+      "tags": [
+        "claim",
+        "architecture",
+        "decision"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "claim:adr:postgresql-over-sqlite",
+      "type": "claim",
+      "name": "PostgreSQL chosen over SQLite for multi-table JOIN workloads",
+      "summary": "ADR-004: PostgreSQL was chosen over SQLite for a personal low-traffic project because the deduplication logic requires multi-table JOINs, composite indexes, and upsert operations that benefit from PostgreSQL's query planner.",
+      "tags": [
+        "claim",
+        "architecture",
+        "decision"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "claim:limitations:fuzzy-dedup-threshold",
+      "type": "claim",
+      "name": "Fuzzy dedup threshold at 0.85 is a deliberate trade-off",
+      "summary": "The 0.85 similarity threshold for fuzzy artist deduplication deliberately accepts some residual duplicates to avoid false positives \u2014 lowering it would merge distinct artists incorrectly.",
+      "tags": [
+        "claim",
+        "deduplication",
+        "limitation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "claim:notifications-push:https-required",
+      "type": "claim",
+      "name": "Web Push requires HTTPS and cannot work in standard local dev",
+      "summary": "Push notifications via the Web Push API require HTTPS in production. They cannot function in standard local development without a local HTTPS setup or Chrome experimental flags.",
+      "tags": [
+        "claim",
+        "notifications",
+        "constraint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "claim:preferences-import:transactional-atomicity",
+      "type": "claim",
+      "name": "Preferences import is fully atomic via a single DB transaction",
+      "summary": "All import operations (artists, venues, config) execute in a single PostgreSQL transaction \u2014 either everything is imported or nothing changes, preventing partial state.",
+      "tags": [
+        "claim",
+        "import",
+        "reliability"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:shadcn-svelte",
+      "type": "entity",
+      "name": "shadcn-svelte",
+      "summary": "Component library for Svelte 5 + Tailwind v4; components are generated into the repo via CLI and are not an external dependency to update.",
+      "tags": [
+        "entity",
+        "library",
+        "technique"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:bits-ui",
+      "type": "entity",
+      "name": "Bits UI",
+      "summary": "Headless component primitives underlying shadcn-svelte; provides WCAG 2.1 AA accessibility natively.",
+      "tags": [
+        "entity",
+        "library",
+        "technique"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:nginx-proxy-manager",
+      "type": "entity",
+      "name": "Nginx Proxy Manager",
+      "summary": "Reverse proxy running on LXC 100 that terminates TLS and routes traffic to the Strapontin app at 192.168.20.79:3000.",
+      "tags": [
+        "entity",
+        "infrastructure",
+        "operations"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:proxmox",
+      "type": "entity",
+      "name": "Proxmox VE",
+      "summary": "Hypervisor host (192.168.1.99) running LXC containers for prod (VMID 113) and dev (VMID 114); used for provisioning and snapshot-based rollbacks.",
+      "tags": [
+        "entity",
+        "infrastructure",
+        "operations"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:nominatim",
+      "type": "entity",
+      "name": "Nominatim (OpenStreetMap)",
+      "summary": "Geocoding service used by the one-shot script fetch-bboxes-depts.mjs to obtain bounding boxes for each French department, computing centroid and search radius for Ticketmaster geo queries.",
+      "tags": [
+        "entity",
+        "service",
+        "technique"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:nist-sp-800-63b",
+      "type": "entity",
+      "name": "NIST SP 800-63B",
+      "summary": "Digital identity guidelines standard cited as the basis for Strapontin's password policy: 12 characters minimum, no complexity constraint.",
+      "tags": [
+        "entity",
+        "standard",
+        "technique"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:concert-finder-cli",
+      "type": "entity",
+      "name": "concert-finder-cli",
+      "summary": "Original Python CLI application that preceded Strapontin; kept in archive/ as a reference implementation.",
+      "tags": [
+        "entity",
+        "archive",
+        "technique"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "entity:nodesource",
+      "type": "entity",
+      "name": "NodeSource",
+      "summary": "Third-party Debian repository used to install and manage Node.js on LXC containers; managed separately from OS packages.",
+      "tags": [
+        "entity",
+        "infrastructure",
+        "operations"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "claim:architecture:prefetch-no-browser-api",
+      "type": "claim",
+      "name": "No browser API calls",
+      "summary": "The frontend never calls external APIs directly. All data is pre-fetched by the BullMQ worker and stored in PostgreSQL; the browser reads only the database via SvelteKit server routes.",
+      "tags": [
+        "claim",
+        "technique",
+        "architecture"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "claim:authentification:no-oauth-no-magic-link",
+      "type": "claim",
+      "name": "No OAuth, no magic link",
+      "summary": "Strapontin deliberately uses username/password login only with no OAuth providers and no magic links; login is by username (case-insensitive), not by email.",
+      "tags": [
+        "claim",
+        "technique",
+        "authentification"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "claim:authentification:invite-only",
+      "type": "claim",
+      "name": "Invite-only registration",
+      "summary": "There is no public sign-up page. Only an admin can create accounts by entering an email; the system generates temporary credentials and sends an invitation email.",
+      "tags": [
+        "claim",
+        "technique",
+        "authentification"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "claim:sources-de-donnees:eventim-reverse-engineered",
+      "type": "claim",
+      "name": "Eventim API is reverse-engineered",
+      "summary": "The Eventim France integration uses a public but undocumented API accessed via reverse engineering, not an official partner API.",
+      "tags": [
+        "claim",
+        "technique",
+        "sources"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "claim:sources-de-donnees:bandsintown-abandoned",
+      "type": "claim",
+      "name": "Bandsintown abandoned due to HTTP 401",
+      "summary": "Bandsintown was dropped as a data source on 2026-04-10 when its free tier API began returning HTTP 401; access now requires a partner contract (issue #65).",
+      "tags": [
+        "claim",
+        "technique",
+        "sources"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "claim:design:shadcn-in-repo",
+      "type": "claim",
+      "name": "shadcn-svelte components are repo-owned",
+      "summary": "shadcn-svelte components are generated into the repository via CLI and treated as owned source code, not an external dependency to update.",
+      "tags": [
+        "claim",
+        "technique",
+        "design"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "claim:securite:no-payment-data",
+      "type": "claim",
+      "name": "No payment data stored",
+      "summary": "Strapontin stores no payment information; users are redirected to external ticketing sites for purchases.",
+      "tags": [
+        "claim",
+        "technique",
+        "securite"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "claim:deploiement:sse-not-websocket",
+      "type": "claim",
+      "name": "SSE used instead of WebSocket",
+      "summary": "Strapontin uses Server-Sent Events (SSE) with keep-alive for real-time updates; WebSocket support is explicitly disabled in Nginx Proxy Manager.",
+      "tags": [
+        "claim",
+        "technique",
+        "deploiement"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "article:Glossaire",
+      "target": "article:Sources-de-donn\u00e9es",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Home",
+      "target": "article:Glossaire",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Home",
+      "target": "article:Sp\u00e9cifications",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Home",
+      "target": "article:Manuel-utilisateur",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Home",
+      "target": "article:Pr\u00e9f\u00e9rences-export-import",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Home",
+      "target": "article:Roadmap",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Home",
+      "target": "article:Architecture",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Home",
+      "target": "article:Routes",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Home",
+      "target": "article:Sources-de-donn\u00e9es",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Home",
+      "target": "article:Sch\u00e9ma-de-base-de-donn\u00e9es",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Home",
+      "target": "article:Authentification",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Home",
+      "target": "article:S\u00e9curit\u00e9",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Home",
+      "target": "article:Design-et-navigation",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Home",
+      "target": "article:D\u00e9ploiement",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Home",
+      "target": "article:Exploitation",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Home",
+      "target": "article:D\u00e9veloppement-local",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Home",
+      "target": "article:ADR",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Home",
+      "target": "article:Limitations",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "article:Glossaire",
+      "target": "topic:fonctionnel",
+      "type": "categorized_under",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "article:Sp\u00e9cifications",
+      "target": "topic:fonctionnel",
+      "type": "categorized_under",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "article:Manuel-utilisateur",
+      "target": "topic:fonctionnel",
+      "type": "categorized_under",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "article:Pr\u00e9f\u00e9rences-export-import",
+      "target": "topic:fonctionnel",
+      "type": "categorized_under",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "article:Roadmap",
+      "target": "topic:fonctionnel",
+      "type": "categorized_under",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "article:Architecture",
+      "target": "topic:technique",
+      "type": "categorized_under",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "article:Routes",
+      "target": "topic:technique",
+      "type": "categorized_under",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "article:Sources-de-donn\u00e9es",
+      "target": "topic:technique",
+      "type": "categorized_under",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "article:Sch\u00e9ma-de-base-de-donn\u00e9es",
+      "target": "topic:technique",
+      "type": "categorized_under",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "article:Authentification",
+      "target": "topic:technique",
+      "type": "categorized_under",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "article:S\u00e9curit\u00e9",
+      "target": "topic:technique",
+      "type": "categorized_under",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "article:Design-et-navigation",
+      "target": "topic:technique",
+      "type": "categorized_under",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "article:D\u00e9ploiement",
+      "target": "topic:op\u00e9rations",
+      "type": "categorized_under",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "article:Exploitation",
+      "target": "topic:op\u00e9rations",
+      "type": "categorized_under",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "article:D\u00e9veloppement-local",
+      "target": "topic:op\u00e9rations",
+      "type": "categorized_under",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "article:ADR",
+      "target": "topic:d\u00e9cisions-et-historique",
+      "type": "categorized_under",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "article:Limitations",
+      "target": "topic:d\u00e9cisions-et-historique",
+      "type": "categorized_under",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "article:ADR",
+      "target": "article:Architecture",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.8,
+      "description": "ADR documents the rationale behind architectural choices described in the Architecture article (SvelteKit, BullMQ, monorepo structure)"
+    },
+    {
+      "source": "article:ADR",
+      "target": "claim:adr:sveltekit-unified-fullstack",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "ADR-001 is the source of the SvelteKit unification claim"
+    },
+    {
+      "source": "article:ADR",
+      "target": "claim:adr:bullmq-over-cron",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "ADR-002 is the source of the BullMQ preference claim"
+    },
+    {
+      "source": "article:ADR",
+      "target": "claim:adr:pnpm-over-turborepo",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "ADR-003 is the source of the pnpm workspaces decision claim"
+    },
+    {
+      "source": "article:ADR",
+      "target": "claim:adr:postgresql-over-sqlite",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "ADR-004 is the source of the PostgreSQL vs SQLite decision claim"
+    },
+    {
+      "source": "article:Limitations",
+      "target": "article:Sources-de-donn\u00e9es",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.8,
+      "description": "Limitations documents known constraints of the data sources described in Sources-de-donn\u00e9es (Ticketmaster quota, Eventim venue gap, Bandsintown region gap)"
+    },
+    {
+      "source": "article:Limitations",
+      "target": "claim:limitations:fuzzy-dedup-threshold",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Limitations article documents the intentional 0.85 fuzzy dedup threshold trade-off"
+    },
+    {
+      "source": "article:Notifications-email",
+      "target": "article:Authentification",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.8,
+      "description": "Email notifications article describes invitation and password-reset flows that depend on the auth system (Better-Auth) documented in Authentification"
+    },
+    {
+      "source": "article:Notifications-push",
+      "target": "article:Notifications-email",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.8,
+      "description": "Push notifications complement email notifications \u2014 both are triggered by the same digest worker job and share opt-in settings in user_config"
+    },
+    {
+      "source": "article:Notifications-push",
+      "target": "article:Sch\u00e9ma-de-base-de-donn\u00e9es",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Push notifications article defines the push_abonnements table schema (migration 0005) which is part of the database schema"
+    },
+    {
+      "source": "article:Notifications-push",
+      "target": "claim:notifications-push:https-required",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Push notifications article explicitly states HTTPS requirement as a documented constraint"
+    },
+    {
+      "source": "article:Pr\u00e9f\u00e9rences-export-import",
+      "target": "article:Sch\u00e9ma-de-base-de-donn\u00e9es",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Export/import format directly reflects the database schema for user_artistes, user_salles, and user_config tables"
+    },
+    {
+      "source": "article:Pr\u00e9f\u00e9rences-export-import",
+      "target": "claim:preferences-import:transactional-atomicity",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Preferences import article documents the single-transaction guarantee for all import operations"
+    },
+    {
+      "source": "article:Sp\u00e9cifications",
+      "target": "article:Manuel-utilisateur",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.8,
+      "description": "Sp\u00e9cifications defines the formal use cases (UC-01 through UC-07) that the Manuel utilisateur translates into end-user instructions"
+    },
+    {
+      "source": "article:Roadmap",
+      "target": "article:ADR",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Roadmap lists implemented features and abandoned sources (Bandsintown, Shotgun, Dice) which reflect decisions documented in ADR and the Limitations article"
+    },
+    {
+      "source": "article:Roadmap",
+      "target": "article:Limitations",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Roadmap abandoned entries (Bandsintown HTTP 401, Shotgun/Dice hors scope) correspond to limitations documented in the Limitations article"
+    },
+    {
+      "source": "article:Glossaire",
+      "target": "article:Sp\u00e9cifications",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Glossaire defines domain terms (match, tourn\u00e9e, fetch, salle libre) that are used precisely in the Sp\u00e9cifications use cases and business rules"
+    },
+    {
+      "source": "article:Manuel-utilisateur",
+      "target": "article:Pr\u00e9f\u00e9rences-export-import",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Manuel utilisateur references the export/import feature documented in Pr\u00e9f\u00e9rences-export-import as part of the /parametres section"
+    },
+    {
+      "source": "article:Notifications-email",
+      "target": "entity:resend",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Notifications email article fully depends on Resend as the transactional email provider"
+    },
+    {
+      "source": "article:Sources-de-donn\u00e9es",
+      "target": "entity:ticketmaster-discovery-v2",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Sources-de-donn\u00e9es article describes Ticketmaster Discovery v2 as the primary data source"
+    },
+    {
+      "source": "article:Sources-de-donn\u00e9es",
+      "target": "entity:eventim-france",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Sources-de-donn\u00e9es article describes Eventim France as a secondary data source"
+    },
+    {
+      "source": "article:Sources-de-donn\u00e9es",
+      "target": "entity:musicbrainz",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Sources-de-donn\u00e9es article describes MusicBrainz as the primary resolver for canonical artist names"
+    },
+    {
+      "source": "article:Limitations",
+      "target": "entity:bandsintown",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Limitations article documents the Bandsintown region-search gap and the eventual HTTP 401 abandonment"
+    },
+    {
+      "source": "article:Architecture",
+      "target": "entity:bullmq",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Architecture article describes BullMQ as the job queue backbone for all background fetches"
+    },
+    {
+      "source": "article:Authentification",
+      "target": "entity:better-auth",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Authentification article is built entirely around the Better-Auth library"
+    },
+    {
+      "source": "article:Sch\u00e9ma-de-base-de-donn\u00e9es",
+      "target": "entity:drizzle-orm",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Schema article describes migrations managed by Drizzle ORM in packages/core/migrations/"
+    },
+    {
+      "source": "article:D\u00e9ploiement",
+      "target": "entity:woodpecker-ci",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "D\u00e9ploiement article describes the Woodpecker CI pipeline as the automated test/deploy mechanism"
+    },
+    {
+      "source": "article:Architecture",
+      "target": "claim:architecture:prefetch-no-browser-api",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.9,
+      "description": "Architecture article explicitly states 'pr\u00e9-fetch en arri\u00e8re-plan, jamais d'appel API depuis le browser' as the fundamental principle"
+    },
+    {
+      "source": "article:Architecture",
+      "target": "entity:bullmq",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.9,
+      "description": "Architecture article describes the full BullMQ job system including job types, naming rules, and retry strategies"
+    },
+    {
+      "source": "article:Architecture",
+      "target": "entity:concert-finder-cli",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.6,
+      "description": "The Python CLI is listed in archive/ as the origin application that Strapontin evolved from"
+    },
+    {
+      "source": "article:Authentification",
+      "target": "entity:better-auth",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.9,
+      "description": "Better-Auth is the library implementing the entire authentication lifecycle described in the article"
+    },
+    {
+      "source": "article:Authentification",
+      "target": "entity:resend",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.8,
+      "description": "Resend is used to send invitation emails with temporary credentials during the admin invite flow"
+    },
+    {
+      "source": "article:Authentification",
+      "target": "entity:nist-sp-800-63b",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.8,
+      "description": "The password policy (12 chars min, no complexity constraint) is explicitly based on NIST SP 800-63B recommendations"
+    },
+    {
+      "source": "article:Authentification",
+      "target": "claim:authentification:no-oauth-no-magic-link",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.9,
+      "description": "The article explicitly states 'Pas de OAuth, pas de magic link' as a design choice"
+    },
+    {
+      "source": "article:Authentification",
+      "target": "claim:authentification:invite-only",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.9,
+      "description": "The article describes the invite-only registration flow as an explicit design decision"
+    },
+    {
+      "source": "article:S\u00e9curit\u00e9",
+      "target": "entity:better-auth",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.8,
+      "description": "S\u00e9curit\u00e9 article describes how Better-Auth handles session management, bcrypt hashing, and rate limiting"
+    },
+    {
+      "source": "article:S\u00e9curit\u00e9",
+      "target": "claim:securite:no-payment-data",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.9,
+      "description": "Article explicitly states no payment data is stored and users are redirected to external ticketing sites"
+    },
+    {
+      "source": "article:S\u00e9curit\u00e9",
+      "target": "article:Authentification",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.8,
+      "description": "S\u00e9curit\u00e9 article extends authentication concepts with security-specific details: rate limiting, CSRF protection, IP blocking, cookie security"
+    },
+    {
+      "source": "article:Sources-de-donn\u00e9es",
+      "target": "entity:ticketmaster-discovery-v2",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.9,
+      "description": "Sources article describes TM v2 API in detail including auth, classifications, batching, and the CENTRES_DEPT geo table"
+    },
+    {
+      "source": "article:Sources-de-donn\u00e9es",
+      "target": "entity:eventim-france",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.9,
+      "description": "Sources article lists Eventim France as an active core source accessed via reverse-engineered public API"
+    },
+    {
+      "source": "article:Sources-de-donn\u00e9es",
+      "target": "entity:bandsintown",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.8,
+      "description": "Sources article documents Bandsintown's abandonment with the specific date and reason (HTTP 401, free tier requires partner contract)"
+    },
+    {
+      "source": "article:Sources-de-donn\u00e9es",
+      "target": "entity:nominatim",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Nominatim is used by fetch-bboxes-depts.mjs to generate the CENTRES_DEPT table of department centroids and search radii"
+    },
+    {
+      "source": "article:Sources-de-donn\u00e9es",
+      "target": "claim:sources-de-donnees:eventim-reverse-engineered",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.9,
+      "description": "Sources table explicitly marks Eventim as 'API publique reverse-engineered'"
+    },
+    {
+      "source": "article:Sources-de-donn\u00e9es",
+      "target": "claim:sources-de-donnees:bandsintown-abandoned",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.9,
+      "description": "Sources table documents Bandsintown as abandoned with HTTP 401 since 2026-04-10 (issue #65)"
+    },
+    {
+      "source": "article:Design-et-navigation",
+      "target": "entity:shadcn-svelte",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.9,
+      "description": "Design article describes the shadcn-svelte component system and its in-repo ownership model"
+    },
+    {
+      "source": "article:Design-et-navigation",
+      "target": "entity:bits-ui",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.8,
+      "description": "Design article notes Bits UI as the headless accessible primitive underlying shadcn-svelte"
+    },
+    {
+      "source": "article:Design-et-navigation",
+      "target": "claim:design:shadcn-in-repo",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.9,
+      "description": "Design article explicitly states components are generated into the repo via CLI and not an external dependency"
+    },
+    {
+      "source": "article:Sch\u00e9ma-de-base-de-donn\u00e9es",
+      "target": "entity:drizzle-orm",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.9,
+      "description": "Schema article is entirely built around Drizzle ORM for schema definition and drizzle-kit for migration generation"
+    },
+    {
+      "source": "article:D\u00e9ploiement",
+      "target": "entity:nginx-proxy-manager",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.9,
+      "description": "Deployment article documents NPM proxy host configuration, headers, and security rules in detail"
+    },
+    {
+      "source": "article:D\u00e9ploiement",
+      "target": "entity:proxmox",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.8,
+      "description": "Deployment article describes the Proxmox LXC infrastructure for the prod container (VMID 113)"
+    },
+    {
+      "source": "article:D\u00e9ploiement",
+      "target": "claim:deploiement:sse-not-websocket",
+      "type": "exemplifies",
+      "direction": "forward",
+      "weight": 0.9,
+      "description": "Deployment article explicitly states WebSocket Support is off because Strapontin uses SSE (keep-alive)"
+    },
+    {
+      "source": "article:D\u00e9ploiement",
+      "target": "article:S\u00e9curit\u00e9",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.8,
+      "description": "Deployment article documents the concrete HTTP security headers (HSTS, X-Frame-Options, CSP nonce) that implement the security posture described in S\u00e9curit\u00e9"
+    },
+    {
+      "source": "article:D\u00e9veloppement-local",
+      "target": "entity:proxmox",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Dev article describes the LXC dev container (VMID 114) managed on the same Proxmox host"
+    },
+    {
+      "source": "article:D\u00e9veloppement-local",
+      "target": "entity:nodesource",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.6,
+      "description": "Dev article references NodeSource as the Node.js installation source for the dev LXC"
+    },
+    {
+      "source": "article:D\u00e9veloppement-local",
+      "target": "article:D\u00e9ploiement",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Dev environment mirrors prod stack (PG 18, Redis 8, Node 24, pnpm) as described in the D\u00e9ploiement article; update-dev.sh follows the same update.sh pattern"
+    },
+    {
+      "source": "article:Exploitation",
+      "target": "entity:proxmox",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.8,
+      "description": "Exploitation article relies on Proxmox snapshot mechanism (pct snapshot/rollback) as the primary safety net for OS updates"
+    },
+    {
+      "source": "article:Exploitation",
+      "target": "entity:nodesource",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.6,
+      "description": "Exploitation article documents Node.js version management via NodeSource repository and the major version upgrade procedure"
+    },
+    {
+      "source": "article:Exploitation",
+      "target": "article:D\u00e9ploiement",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Exploitation article extends deployment knowledge with ongoing operational procedures: patch management, dependency updates, and rollback strategies"
+    },
+    {
+      "source": "article:Routes",
+      "target": "article:Sch\u00e9ma-de-base-de-donn\u00e9es",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.7,
+      "description": "Routes article references DB tables (user_matches, user_artistes, user_salles) directly in route descriptions, showing routes are thin views over the schema"
+    },
+    {
+      "source": "article:Routes",
+      "target": "article:Authentification",
+      "type": "builds_on",
+      "direction": "forward",
+      "weight": 0.8,
+      "description": "Routes article defines which routes are auth-guarded (/login, /setup, /health public; /first-login session-required) based on authentication logic"
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:fonctionnel",
+      "name": "Fonctionnel",
+      "description": "Fonctionnel (8 nodes)",
+      "nodeIds": [
+        "article:Glossaire",
+        "article:Sp\u00e9cifications",
+        "article:Manuel-utilisateur",
+        "article:Pr\u00e9f\u00e9rences-export-import",
+        "article:Roadmap",
+        "topic:fonctionnel",
+        "claim:preferences-import:transactional-atomicity",
+        "entity:deezer"
+      ]
+    },
+    {
+      "id": "layer:technique",
+      "name": "Technique",
+      "description": "Technique (26 nodes)",
+      "nodeIds": [
+        "article:Architecture",
+        "article:Routes",
+        "article:Sources-de-donn\u00e9es",
+        "article:Sch\u00e9ma-de-base-de-donn\u00e9es",
+        "article:Authentification",
+        "article:S\u00e9curit\u00e9",
+        "article:Design-et-navigation",
+        "topic:technique",
+        "entity:ticketmaster-discovery-v2",
+        "entity:eventim-france",
+        "entity:musicbrainz",
+        "entity:bullmq",
+        "entity:better-auth",
+        "entity:drizzle-orm",
+        "claim:architecture:prefetch-no-browser-api",
+        "entity:concert-finder-cli",
+        "entity:nist-sp-800-63b",
+        "claim:authentification:no-oauth-no-magic-link",
+        "claim:authentification:invite-only",
+        "claim:securite:no-payment-data",
+        "entity:nominatim",
+        "claim:sources-de-donnees:eventim-reverse-engineered",
+        "claim:sources-de-donnees:bandsintown-abandoned",
+        "entity:shadcn-svelte",
+        "entity:bits-ui",
+        "claim:design:shadcn-in-repo"
+      ]
+    },
+    {
+      "id": "layer:op\u00e9rations",
+      "name": "Op\u00e9rations",
+      "description": "Op\u00e9rations (9 nodes)",
+      "nodeIds": [
+        "article:D\u00e9ploiement",
+        "article:Exploitation",
+        "article:D\u00e9veloppement-local",
+        "topic:op\u00e9rations",
+        "entity:woodpecker-ci",
+        "entity:nginx-proxy-manager",
+        "entity:proxmox",
+        "claim:deploiement:sse-not-websocket",
+        "entity:nodesource"
+      ]
+    },
+    {
+      "id": "layer:d\u00e9cisions-et-historique",
+      "name": "D\u00e9cisions et historique",
+      "description": "D\u00e9cisions et historique (10 nodes)",
+      "nodeIds": [
+        "article:ADR",
+        "article:Limitations",
+        "topic:d\u00e9cisions-et-historique",
+        "claim:adr:sveltekit-unified-fullstack",
+        "claim:adr:bullmq-over-cron",
+        "claim:adr:pnpm-over-turborepo",
+        "claim:adr:postgresql-over-sqlite",
+        "claim:limitations:fuzzy-dedup-threshold",
+        "entity:bandsintown",
+        "entity:pnpm-workspaces"
+      ]
+    },
+    {
+      "id": "layer:other",
+      "name": "Other",
+      "description": "Uncategorized nodes (6)",
+      "nodeIds": [
+        "article:Home",
+        "article:Notifications-email",
+        "article:Notifications-push",
+        "entity:resend",
+        "entity:web-push-vapid",
+        "claim:notifications-push:https-required"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "Fonctionnel",
+      "description": "Explore the Fonctionnel section (5 articles)",
+      "nodeIds": [
+        "article:Glossaire",
+        "article:Sp\u00e9cifications",
+        "article:Manuel-utilisateur"
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Technique",
+      "description": "Explore the Technique section (7 articles)",
+      "nodeIds": [
+        "article:Architecture",
+        "article:Routes",
+        "article:Sources-de-donn\u00e9es"
+      ]
+    },
+    {
+      "order": 3,
+      "title": "Op\u00e9rations",
+      "description": "Explore the Op\u00e9rations section (3 articles)",
+      "nodeIds": [
+        "article:D\u00e9ploiement",
+        "article:Exploitation",
+        "article:D\u00e9veloppement-local"
+      ]
+    },
+    {
+      "order": 4,
+      "title": "D\u00e9cisions et historique",
+      "description": "Explore the D\u00e9cisions et historique section (2 articles)",
+      "nodeIds": [
+        "article:ADR",
+        "article:Limitations"
+      ]
+    }
+  ]
+}
