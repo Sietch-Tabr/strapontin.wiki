@@ -6,6 +6,8 @@
 | ------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | Ticketmaster Discovery v2 | API officielle (clé `.env`)     | Actif — Core                                                                                            |
 | Eventim France            | API publique reverse-engineered | Actif — Core                                                                                            |
+| Deezer Search API         | API publique, sans clé          | Actif — autocomplete artiste (`/artistes`), classement par `nb_fan`                                     |
+| MusicBrainz               | API officielle                  | Bloqué — IP SFR (`109.7.245.24`) blacklistée par Cloudflare depuis avril 2026 (dommage collatéral bots IA). Utilisé dans le resolver worker mais inopérant. |
 | Bandsintown               | API gratuite (app_id `.env`)    | Abandonné — HTTP 401 depuis 2026-04-10. API free tier inaccessible sans contrat partenaire. (issue #65) |
 | Fnac Spectacles           | —                               | Abandonné — Cloudflare JS challenge, timeout même Playwright                                            |
 | Shotgun.live              | —                               | Abandonné — hors scope. Décision #19 : TM + Eventim suffisants, pas de nouvelle source.                 |
@@ -86,6 +88,20 @@ L'API TM accepte deux paramètres pour les recherches géographiques :
   1. `/attractions?search_term=nom` → récupère l'`attractionId` — correspondance exacte via `normaliserTexte()` (accent-insensible), fallback sur le premier résultat
   2. `/products?attraction_ids=id` → récupère les événements
 - Fetch région également supporté
+
+## Deezer Search API — autocomplete artiste
+
+Utilisé exclusivement dans la page `/artistes` pour proposer des suggestions lors de la saisie (≥ 2 caractères).
+
+- API publique, sans clé, sans auth : `https://api.deezer.com/search/artist?q={terme}&limit=6`
+- Résultats triés par `nb_fan` décroissant — les artistes les plus populaires apparaissent en premier
+- Déduplication via `normaliserTexte()` — évite les doublons accent/sans-accent dans les suggestions
+- Timeout 5 s, erreurs loggées (pino `warn`) — dégradation gracieuse si Deezer est indisponible
+- Complémente la recherche en base : si la base retourne moins de 3 résultats, Deezer est interrogé pour compléter
+
+### Recherche en base accent-insensible
+
+La recherche en base utilise `concerts.artiste_norm` (colonne pré-normalisée) avec `like('%terme_normalisé%')` — `normaliserTexte()` est appliquée sur le terme de recherche avant la requête. Cela garantit que « Etienne Daho » trouve « Étienne Daho » et vice-versa.
 
 ## Dédoublonnage inter-sources (`packages/core`)
 

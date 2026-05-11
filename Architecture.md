@@ -115,7 +115,9 @@ Le `correlationId` est loggé dans le message de démarrage de chaque job handle
 | `strapontin:tm:attraction:{artisteNorm}` | attractionId TM                        | 7 jours | Cache batching             |
 | `strapontin:region:fetched:{dept}`       | ISO timestamp                          | 8 jours | Last fetch par département |
 
-## Interface sources (`packages/sources`)
+## Interface sources (`packages/core`)
+
+`ConcertBrut` et `SourceConcerts` sont définis dans `packages/core/src/types.ts` — ils appartiennent au domaine partagé et non aux sources. `packages/sources` ré-exporte ces types depuis `core` pour rétrocompatibilité.
 
 ```typescript
 interface SourceConcerts {
