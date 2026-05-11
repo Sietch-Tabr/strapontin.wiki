@@ -83,7 +83,7 @@ L'API TM accepte deux paramètres pour les recherches géographiques :
 
 - API publique, aucune clé nécessaire
 - Recherche artiste en 2 étapes :
-  1. `/attractions?search_term=nom` → récupère l'`attractionId`
+  1. `/attractions?search_term=nom` → récupère l'`attractionId` — correspondance exacte via `normaliserTexte()` (accent-insensible), fallback sur le premier résultat
   2. `/products?attraction_ids=id` → récupère les événements
 - Fetch région également supporté
 
