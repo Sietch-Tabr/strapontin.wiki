@@ -44,9 +44,9 @@ L'API TM Events (et Venues) retourne les noms de salles en TOUT MAJUSCULE pour l
 
 ### Pagination et taille de page
 
-| Appel                                 | Taille de page | Pagination                                                     |
-| ------------------------------------- | -------------- | -------------------------------------------------------------- |
-| `fetchArtiste` (1 artiste)            | 200 (max TM)   | Non (rarement > 200 concerts FR)                               |
+| Appel                                 | Taille de page | Pagination                                                    |
+| ------------------------------------- | -------------- | ------------------------------------------------------------- |
+| `fetchArtiste` (1 artiste)            | 200 (max TM)   | Non (rarement > 200 concerts FR)                              |
 | `fetchSalle` (1 salle)                | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max) — limite TM offset |
 | `fetchArtistesBatch` (lots de 20 IDs) | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max) — limite TM offset |
 | `fetchRegion` (par département)       | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max) — limite TM offset |
@@ -97,7 +97,7 @@ L'API TM accepte deux paramètres pour les recherches géographiques :
 Le champ `produit["name"]` retourné par l'API Eventim est le **titre de l'événement** (ex : `"Coldplay - Music Of The Spheres World Tour"`), pas le nom de l'artiste. Dans `mapProduit()` :
 
 - Pour `fetchArtiste` : `artisteFallback = nom` (le nom recherché) est passé par l'appelant — utilisé directement comme nom d'artiste.
-- Pour `fetchRegion` : pas de fallback disponible — `extraireNomArtiste(titre)` tronque le titre avant le premier séparateur ` - ` ou ` : `. Si aucun séparateur n'est trouvé, le titre entier est utilisé (heuristique de dernier recours).
+- Pour `fetchRegion` : pas de fallback disponible — `extraireNomArtiste(titre)` tronque le titre avant le premier séparateur `-` ou `:`. Si aucun séparateur n'est trouvé, le titre entier est utilisé (heuristique de dernier recours).
 
 Cette approche réduit les doublons inter-sources lors de la fusion TM/Eventim : l'artiste Eventim correspond désormais mieux à l'`artiste_norm` TM.
 

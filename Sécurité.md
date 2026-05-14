@@ -124,17 +124,17 @@ L'application est invite-only — aucune indexation n'est souhaitée.
 
 ## Validation des entrées utilisateur
 
-| Entrée                                   | Limite                      | Route(s)                                             |
-| ---------------------------------------- | --------------------------- | ---------------------------------------------------- |
-| Paramètre de recherche `q`               | 100 chars (`.slice`)        | `/spectacles`, `/decouverte`, `/salles`, `/artistes` |
-| Filtre `genre`                           | 50 chars                    | `/spectacles`                                        |
-| Tableaux `genres[]`, `classifications[]` | 20 valeurs max              | `/decouverte`                                        |
-| Nom d'artiste (import)                   | 200 chars                   | `/parametres` import                                 |
-| Nom normalisé artiste (import)           | 200 chars, non vide, re-normalisé depuis le nom | `/parametres` import                    |
-| Identifiant de salle (import)            | 200 chars                   | `/parametres` import                                 |
-| `tmVenueId` (import)                     | regex `^[A-Za-z0-9]{1,30}$` | `/parametres` import                                 |
-| Endpoint push                            | 2 048 chars                 | `/api/push` POST                                     |
-| Clés push (`p256dh`, `auth`)             | 256 chars chacune           | `/api/push` POST                                     |
+| Entrée                                   | Limite                                          | Route(s)                                             |
+| ---------------------------------------- | ----------------------------------------------- | ---------------------------------------------------- |
+| Paramètre de recherche `q`               | 100 chars (`.slice`)                            | `/spectacles`, `/decouverte`, `/salles`, `/artistes` |
+| Filtre `genre`                           | 50 chars                                        | `/spectacles`                                        |
+| Tableaux `genres[]`, `classifications[]` | 20 valeurs max                                  | `/decouverte`                                        |
+| Nom d'artiste (import)                   | 200 chars                                       | `/parametres` import                                 |
+| Nom normalisé artiste (import)           | 200 chars, non vide, re-normalisé depuis le nom | `/parametres` import                                 |
+| Identifiant de salle (import)            | 200 chars                                       | `/parametres` import                                 |
+| `tmVenueId` (import)                     | regex `^[A-Za-z0-9]{1,30}$`                     | `/parametres` import                                 |
+| Endpoint push                            | 2 048 chars                                     | `/api/push` POST                                     |
+| Clés push (`p256dh`, `auth`)             | 256 chars chacune                               | `/api/push` POST                                     |
 
 ### Cap par utilisateur
 
@@ -169,7 +169,7 @@ L'application tourne dans un LXC privé, derrière Nginx Proxy Manager, sur un r
 | Admin sans 2FA sur `/api/*`  | Guard `hooks.server.ts` sans exclusion — redirige vers `/parametres#deux-facteurs`        |
 | Account takeover via admin   | `modifierCompte` : interdit l'auto-modification + vérification unicité email              |
 | Import artiste fantôme       | `normalise` re-calculé depuis le nom à l'import — valeur importée ignorée                 |
-| IDOR SSE jobId               | `/api/fetch-region-status` : allowlist jobIds globaux + validation pattern dynamique       |
+| IDOR SSE jobId               | `/api/fetch-region-status` : allowlist jobIds globaux + validation pattern dynamique      |
 
 ---
 
