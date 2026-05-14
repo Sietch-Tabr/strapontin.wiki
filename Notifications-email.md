@@ -16,11 +16,15 @@ Déclenché automatiquement lors de la création d'un compte depuis `/admin`.
 
 Contenu :
 
-- Identifiant temporaire et mot de passe temporaire
-- Lien vers `/login`
-- Rappel de changement d'identifiants à la première connexion
+- Lien de création de mot de passe (token Better-Auth, valable 1 heure)
+- Identifiant temporaire mentionné pour la connexion post-reset
+- Rappel de changement d'identifiant à la première connexion
 
-L'affichage des identifiants à l'écran est conservé en filet de sécurité.
+L'affichage des identifiants à l'écran est conservé en filet de sécurité. Si `PUBLIC_BASE_URL` est absent, l'email n'est pas envoyé mais le compte est créé.
+
+Tous les emails incluent un champ `text:` (version texte brut) pour la délivrabilité.
+
+**Fonctionnement** : `admin/+page.server.ts:creerCompte` appelle `auth.api.requestPasswordReset` → `sendResetPassword` dans `auth.ts` détecte `must_change_credentials=true` → appelle `envoyerInvitation` avec le lien plutôt que `envoyerResetMotDePasse`.
 
 **Fichier** : `apps/web/src/lib/server/email.ts` → `envoyerInvitation()`
 
@@ -31,9 +35,10 @@ Déclenché par Better-Auth lors d'une demande sur `/forgot-password`.
 Contenu :
 
 - Lien tokenisé vers `/reset-password?token=...` (valable 1 heure)
+- Version texte brut incluse
 
 **Fichier** : `apps/web/src/lib/server/email.ts` → `envoyerResetMotDePasse()`  
-Configuré dans `auth.ts` via `emailAndPassword.sendResetPassword`.
+Configuré dans `auth.ts` via `emailAndPassword.sendResetPassword` (détecte `must_change_credentials` pour router vers invitation ou reset classique).
 
 ### 3. Digest concerts (nouveaux matches)
 

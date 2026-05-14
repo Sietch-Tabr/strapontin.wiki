@@ -44,7 +44,7 @@ Accessible uniquement si aucun utilisateur n'existe en base :
    - Un username temporaire (`u_` + 8 chars hex, ex. `u_3f9a1c4e`)
    - Un mot de passe temporaire (16 chars base64url)
    - Le flag `must_change_credentials = true`
-4. Un email d'invitation est envoyé via Resend avec les identifiants temporaires et un lien vers `/login`
+4. Un email d'invitation est envoyé via Resend avec un lien de création de mot de passe (`/reset-password?token=…`, valable 1 heure) et l'identifiant temporaire
 5. L'affichage à l'écran conserve les identifiants (filet de sécurité si l'email n'arrive pas)
 6. L'utilisateur se connecte → redirigé automatiquement vers `/first-login`
 
@@ -61,7 +61,7 @@ Le badge "premier login en attente" est visible dans la liste des utilisateurs s
 
 ## Gestion du compte par l'utilisateur
 
-Accessible depuis `/parametres → Mon compte` :
+Accessible depuis `/parametres` (onglet **Compte**) :
 
 - **Nom d'affichage** — modifiable à tout moment
 - **Adresse email** — modifiable (unicité vérifiée). Utilisée pour les notifications et le reset MDP
