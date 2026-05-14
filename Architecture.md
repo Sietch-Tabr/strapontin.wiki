@@ -116,7 +116,7 @@ Chaque flux de jobs partage un `correlationId` (UUID v4) pour faciliter le traç
 | Fetch manuel (route `/decouverte`)           | `fetch:region` manuel                                                                                                                      |
 | Relance admin (route `/admin`)               | `fetch:artistes:batch` + `fetch:region` du cycle                                                                                           |
 
-Le `correlationId` est loggé dans le message de démarrage de chaque job handler (`traiterJob`).
+Le `correlationId` est loggé dans le message de démarrage de chaque handler (`traiterFetchArtiste`, `traiterFetchRegion`, etc.).
 
 ## Clés Redis
 
@@ -125,6 +125,20 @@ Le `correlationId` est loggé dans le message de démarrage de chaque job handle
 | `strapontin:tm:quota`                    | JSON `{dispo, total, reset, misAJour}` | —       | Quota TM affiché en /admin |
 | `strapontin:tm:attraction:{artisteNorm}` | attractionId TM                        | 7 jours | Cache batching             |
 | `strapontin:region:fetched:{dept}`       | ISO timestamp                          | 8 jours | Last fetch par département |
+
+## Tests
+
+| Suite                       | Commande                                                    | Couverture                                         |
+| --------------------------- | ----------------------------------------------------------- | -------------------------------------------------- |
+| Unitaires worker            | `pnpm --filter @strapontin/worker test`                     | Jobs handlers (fetch:artiste, recalcul, purge…)    |
+| Fonctionnels web            | `pnpm --filter @strapontin/web test:fonctionnel`            | Actions pages + hooks auth (guard session, 2FA)    |
+| Unitaires sources           | `pnpm --filter @strapontin/sources test`                    | TM pagination, Eventim extraireNomArtiste           |
+| Intégration (tunnel SSH)    | `pnpm --filter @strapontin/web test:integration`            | DB + Redis réels (LXC dev requis)                  |
+| E2E Playwright (LXC dev)    | `pnpm --filter @strapontin/web test:e2e`                    | Parcours utilisateur complets                      |
+
+```bash
+pnpm -r test   # unitaires + fonctionnels (sans tunnel)
+```
 
 ## Interface sources (`packages/core`)
 
