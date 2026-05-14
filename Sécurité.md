@@ -130,7 +130,7 @@ L'application est invite-only — aucune indexation n'est souhaitée.
 | Filtre `genre`                           | 50 chars                    | `/spectacles`                                        |
 | Tableaux `genres[]`, `classifications[]` | 20 valeurs max              | `/decouverte`                                        |
 | Nom d'artiste (import)                   | 200 chars                   | `/parametres` import                                 |
-| Nom normalisé artiste (import)           | 200 chars                   | `/parametres` import                                 |
+| Nom normalisé artiste (import)           | 200 chars, non vide, re-normalisé depuis le nom | `/parametres` import                    |
 | Identifiant de salle (import)            | 200 chars                   | `/parametres` import                                 |
 | `tmVenueId` (import)                     | regex `^[A-Za-z0-9]{1,30}$` | `/parametres` import                                 |
 | Endpoint push                            | 2 048 chars                 | `/api/push` POST                                     |
@@ -166,6 +166,10 @@ L'application tourne dans un LXC privé, derrière Nginx Proxy Manager, sur un r
 | Clickjacking / MIME          | Headers de sécurité HTTP sur toutes les réponses                                          |
 | Contournement proxy (IP LXC) | Hook `bloquerAccesDirectIP` — vérifie le header `Host`, rejette si ≠ `PUBLIC_BASE_URL`    |
 | IP cliente falsifiée         | `ADDRESS_HEADER=X-Forwarded-For` + `XFF_DEPTH=1` — SvelteKit lit l'IP depuis le bon proxy |
+| Admin sans 2FA sur `/api/*`  | Guard `hooks.server.ts` sans exclusion — redirige vers `/parametres#deux-facteurs`        |
+| Account takeover via admin   | `modifierCompte` : interdit l'auto-modification + vérification unicité email              |
+| Import artiste fantôme       | `normalise` re-calculé depuis le nom à l'import — valeur importée ignorée                 |
+| IDOR SSE jobId               | `/api/fetch-region-status` : allowlist jobIds globaux + validation pattern dynamique       |
 
 ---
 

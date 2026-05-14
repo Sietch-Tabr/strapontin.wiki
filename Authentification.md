@@ -75,7 +75,7 @@ Accessible depuis `/parametres → Mon compte` :
 Accessible depuis `/admin` :
 
 - **Créer** — email uniquement → username + mdp temporaires générés, email d'invitation envoyé
-- **Modifier** — nom d'affichage et email (formulaire inline par utilisateur)
+- **Modifier** — nom d'affichage et email (formulaire inline par utilisateur) — l'admin ne peut pas modifier son propre compte via ce formulaire (utiliser `/parametres`)
 - **Réinitialiser le mot de passe** — envoie un lien de reset via Resend à l'adresse email du compte
 - **Supprimer** — confirmation à deux étapes, irréversible
 
@@ -91,7 +91,9 @@ La réponse de `/forgot-password` est identique que l'email existe ou non (prote
 
 ## Routes protégées
 
-Toutes les routes sous `/(app)/` sont protégées par `hooks.server.ts`. Les routes publiques sont `/login`, `/forgot-password`, `/reset-password`, `/setup` et `/health`. La route `/first-login` requiert une session mais est accessible même avec `must_change_credentials = true`.
+Toutes les routes sous `/(app)/` sont protégées par `hooks.server.ts`. Les routes publiques sont `/login`, `/forgot-password`, `/reset-password`, `/setup`, `/health` et `/api/push` (clé VAPID pour PWA). La route `/first-login` requiert une session mais est accessible même avec `must_change_credentials = true`.
+
+Tout admin avec `twoFactorEnabled = false` est redirigé vers `/parametres#deux-facteurs`, **y compris sur les routes `/api/*`** — aucune exclusion.
 
 ## Configuration Better-Auth
 
