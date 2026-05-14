@@ -73,19 +73,25 @@ Tous les `<button>` hors contexte de formulaire portent `type="button"` — sans
 
 Les boutons à l'intérieur d'un `<form>` et destinés à soumettre n'ont pas de `type` explicite (défaut `submit` intentionnel).
 
-## Accessibilité (WCAG 2.1 AA)
+## Accessibilité (RGAA v4.1 / WCAG 2.1 AA)
 
 - Chaque page déclare un `<svelte:head><title>Nom de la page — Strapontin</title></svelte:head>`
 - Les champs `<input>` et `<select>` sans label visible ont un `<label class="sr-only">` associé par `for`/`id`
-- Les icônes Lucide décoratives à l'intérieur de `<h1>`/`<h2>` portent `aria-hidden="true"`
+- Toutes les icônes Lucide décoratives portent `aria-hidden="true"` — sans exception (boutons, liens, états vides, bandeaux)
+- Les `<nav>` principaux portent `aria-label="Navigation principale"` (Sidebar et BottomNav)
 - Les chips de filtre actifs (balises `<a>`) portent `aria-current="true"`
 - Les messages d'erreur apparus dynamiquement portent `role="alert"` pour être annoncés par les lecteurs d'écran
-- Les `<table>` comportent un `<caption class="sr-only">` décrivant leur contenu
+- Les tables (ex. journaux admin) utilisent `<thead>` + `<th scope="col">` — les en-têtes peuvent être masqués visuellement (`sr-only`) si le contexte le justifie
+- Les popups de sélection (ex. `combobox-depts`) utilisent `role="region"`, `role="listbox"`, `role="option"` — jamais `role="dialog"` pour une simple liste
 - Les badges "Nouveau" sont en français (pas "NEW")
 
 ### Lien d'évitement (skip link)
 
 Le layout `(app)/+layout.svelte` inclut un lien `<a href="#contenu-principal">` en premier élément de la page. Il est masqué visuellement (`sr-only`) et visible uniquement au focus clavier (`focus:not-sr-only`). Le `<main>` porte `id="contenu-principal"`.
+
+### Focus lors des transitions d'étape
+
+Sur `/login`, lorsque la réponse de connexion indique `twoFactorRedirect: true`, le focus est déplacé automatiquement sur le champ `#code-2fa` via `tick()`. L'utilisateur peut saisir son code sans déplacer sa main vers la souris.
 
 ### Focus après suppression d'un élément de liste
 
