@@ -111,12 +111,19 @@ Chaque flux de jobs partage un `correlationId` (UUID v4) pour faciliter le traç
 | Origine                                      | Portée du correlationId                                                                                                                    |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `planifierJobsUsers()` (cron, toutes les 2h) | Tous les jobs du cycle : `fetch:artistes:batch`, `fetch:region`, `fetch:salle`, `recalculer:matches`, `purger:concerts`, `notifier:digest` |
-| Ajout artiste (route `/artistes`)            | `fetch:artiste` uniquement                                                                                                                 |
+| Ajout artiste (route `/artistes`)            | `fetch:artiste` **ou** `recalculer:matches` (selon fraîcheur des données — voir ci-dessous)                                                |
 | Ajout salle (route `/salles`)                | `fetch:salle` **ou** `recalculer:matches` (selon présence tmVenueId)                                                                       |
 | Fetch manuel (route `/decouverte`)           | `fetch:region` manuel                                                                                                                      |
 | Relance admin (route `/admin`)               | `fetch:artistes:batch` + `fetch:region` du cycle                                                                                           |
 
 Le `correlationId` est loggé dans le message de démarrage de chaque handler (`traiterFetchArtiste`, `traiterFetchRegion`, etc.).
+
+### Déduplication des appels API lors de l'ajout d'un artiste
+
+Lors de l'ajout d'un artiste, le serveur vérifie si des concerts existent et ont été mis à jour dans les 2 dernières heures (`concerts.updatedAt > now() - 2h`) :
+
+- **Données fraîches** : on lance uniquement `recalculer:matches` pour cet utilisateur — aucun appel TM/Eventim.
+- **Données absentes ou périmées** : on lance `fetch:artiste` avec `jobId: artiste__${normalise}`. BullMQ déduplique les enqueues concurrents — si plusieurs utilisateurs ajoutent le même artiste simultanément, un seul job est exécuté. Après le fetch, `traiterFetchArtiste` recalcule les matches de **tous** les utilisateurs suivant l'artiste.
 
 ## Clés Redis
 
@@ -128,13 +135,13 @@ Le `correlationId` est loggé dans le message de démarrage de chaque handler (`
 
 ## Tests
 
-| Suite                       | Commande                                                    | Couverture                                         |
-| --------------------------- | ----------------------------------------------------------- | -------------------------------------------------- |
-| Unitaires worker            | `pnpm --filter @strapontin/worker test`                     | Jobs handlers (fetch:artiste, recalcul, purge…)    |
-| Fonctionnels web            | `pnpm --filter @strapontin/web test:fonctionnel`            | Actions pages + hooks auth (guard session, 2FA)    |
-| Unitaires sources           | `pnpm --filter @strapontin/sources test`                    | TM pagination, Eventim extraireNomArtiste           |
-| Intégration (tunnel SSH)    | `pnpm --filter @strapontin/web test:integration`            | DB + Redis réels (LXC dev requis)                  |
-| E2E Playwright (LXC dev)    | `pnpm --filter @strapontin/web test:e2e`                    | Parcours utilisateur complets                      |
+| Suite                    | Commande                                         | Couverture                                      |
+| ------------------------ | ------------------------------------------------ | ----------------------------------------------- |
+| Unitaires worker         | `pnpm --filter @strapontin/worker test`          | Jobs handlers (fetch:artiste, recalcul, purge…) |
+| Fonctionnels web         | `pnpm --filter @strapontin/web test:fonctionnel` | Actions pages + hooks auth (guard session, 2FA) |
+| Unitaires sources        | `pnpm --filter @strapontin/sources test`         | TM pagination, Eventim extraireNomArtiste       |
+| Intégration (tunnel SSH) | `pnpm --filter @strapontin/web test:integration` | DB + Redis réels (LXC dev requis)               |
+| E2E Playwright (LXC dev) | `pnpm --filter @strapontin/web test:e2e`         | Parcours utilisateur complets                   |
 
 ```bash
 pnpm -r test   # unitaires + fonctionnels (sans tunnel)
