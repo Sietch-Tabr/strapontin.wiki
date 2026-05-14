@@ -2,16 +2,16 @@
 
 ## Tableau des sources
 
-| Source                    | Méthode                         | Statut                                                                                                  |
-| ------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Ticketmaster Discovery v2 | API officielle (clé `.env`)     | Actif — Core                                                                                            |
-| Eventim France            | API publique reverse-engineered | Actif — Core                                                                                            |
-| Deezer Search API         | API publique, sans clé          | Actif — autocomplete artiste (`/artistes`), classement par `nb_fan`                                     |
+| Source                    | Méthode                         | Statut                                                                                                                                                      |
+| ------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ticketmaster Discovery v2 | API officielle (clé `.env`)     | Actif — Core                                                                                                                                                |
+| Eventim France            | API publique reverse-engineered | Actif — Core                                                                                                                                                |
+| Deezer Search API         | API publique, sans clé          | Actif — autocomplete artiste (`/artistes`), classement par `nb_fan`                                                                                         |
 | MusicBrainz               | API officielle                  | Bloqué — IP SFR (`109.7.245.24`) blacklistée par Cloudflare depuis avril 2026 (dommage collatéral bots IA). Utilisé dans le resolver worker mais inopérant. |
-| Bandsintown               | API gratuite (app_id `.env`)    | Abandonné — HTTP 401 depuis 2026-04-10. API free tier inaccessible sans contrat partenaire. (issue #65) |
-| Fnac Spectacles           | —                               | Abandonné — Cloudflare JS challenge, timeout même Playwright                                            |
-| Shotgun.live              | —                               | Abandonné — hors scope. Décision #19 : TM + Eventim suffisants, pas de nouvelle source.                 |
-| Dice.fm                   | —                               | Abandonné — hors scope. Décision #19 : TM + Eventim suffisants, pas de nouvelle source.                 |
+| Bandsintown               | API gratuite (app_id `.env`)    | Abandonné — HTTP 401 depuis 2026-04-10. API free tier inaccessible sans contrat partenaire. (issue #65)                                                     |
+| Fnac Spectacles           | —                               | Abandonné — Cloudflare JS challenge, timeout même Playwright                                                                                                |
+| Shotgun.live              | —                               | Abandonné — hors scope. Décision #19 : TM + Eventim suffisants, pas de nouvelle source.                                                                     |
+| Dice.fm                   | —                               | Abandonné — hors scope. Décision #19 : TM + Eventim suffisants, pas de nouvelle source.                                                                     |
 
 ## Ticketmaster Discovery v2
 
@@ -44,12 +44,14 @@ L'API TM Events (et Venues) retourne les noms de salles en TOUT MAJUSCULE pour l
 
 ### Pagination et taille de page
 
-| Appel                                 | Taille de page | Pagination                                 |
-| ------------------------------------- | -------------- | ------------------------------------------ |
-| `fetchArtiste` (1 artiste)            | 200 (max TM)   | Non (rarement > 200 concerts FR)           |
-| `fetchSalle` (1 salle)                | 200 (max TM)   | Oui — jusqu'à 7 pages (1 400 concerts max) |
-| `fetchArtistesBatch` (lots de 20 IDs) | 200 (max TM)   | Oui — jusqu'à 7 pages (1 400 concerts max) |
-| `fetchRegion` (par département)       | 200 (max TM)   | Oui — jusqu'à 7 pages (1 400 concerts max) |
+| Appel                                 | Taille de page | Pagination                                                     |
+| ------------------------------------- | -------------- | -------------------------------------------------------------- |
+| `fetchArtiste` (1 artiste)            | 200 (max TM)   | Non (rarement > 200 concerts FR)                               |
+| `fetchSalle` (1 salle)                | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max) — limite TM offset |
+| `fetchArtistesBatch` (lots de 20 IDs) | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max) — limite TM offset |
+| `fetchRegion` (par département)       | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max) — limite TM offset |
+
+La limite est 5 pages (offset max 1 000 = 5 × 200) : l'API TM retourne HTTP 400 au-delà de cet offset. `fetchToutesPages` lit `totalPages` depuis la première réponse et ajuste dynamiquement la borne (`min(totalPages, NB_PAGES_MAX)`). Un log `warn` est émis si `totalElements` dépasse la capacité (> 1 000 concerts).
 
 La pagination boucle sur les pages suivantes si `total > size`, avec un délai de 250ms entre chaque page pour respecter le rate limit TM (5 req/s). `fetchSalle` ajoute un délai supplémentaire de 200ms après chaque salle pour éviter le burst rate limit lors de l'exécution séquentielle de plusieurs `fetch:salle`.
 
@@ -88,6 +90,16 @@ L'API TM accepte deux paramètres pour les recherches géographiques :
   1. `/attractions?search_term=nom` → récupère l'`attractionId` — correspondance exacte via `normaliserTexte()` (accent-insensible), fallback sur le premier résultat
   2. `/products?attraction_ids=id` → récupère les événements
 - Fetch région également supporté
+- Timeout réseau : `AbortSignal.timeout(15_000)` sur chaque appel `fetch` (attractions, products par attraction, products par région)
+
+### Nom d'artiste Eventim — extraction depuis le titre
+
+Le champ `produit["name"]` retourné par l'API Eventim est le **titre de l'événement** (ex : `"Coldplay - Music Of The Spheres World Tour"`), pas le nom de l'artiste. Dans `mapProduit()` :
+
+- Pour `fetchArtiste` : `artisteFallback = nom` (le nom recherché) est passé par l'appelant — utilisé directement comme nom d'artiste.
+- Pour `fetchRegion` : pas de fallback disponible — `extraireNomArtiste(titre)` tronque le titre avant le premier séparateur ` - ` ou ` : `. Si aucun séparateur n'est trouvé, le titre entier est utilisé (heuristique de dernier recours).
+
+Cette approche réduit les doublons inter-sources lors de la fusion TM/Eventim : l'artiste Eventim correspond désormais mieux à l'`artiste_norm` TM.
 
 ## Deezer Search API — autocomplete artiste
 

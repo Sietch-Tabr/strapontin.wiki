@@ -63,15 +63,26 @@ Les `:` dans le _type de job_ (premier argument de `queue.add`) restent accepté
 
 Les jobs sont répartis en deux catégories selon leur mode de déclenchement :
 
-**Jobs à `jobId` fixe** (cron, admin, import — `artistes__batch`, `region__all`, `matches__all`, `salle__*`, `region__manuel__*`, `purge__*`, `digest__*`) : **pas de retry configuré**. Ces jobs se re-planifient toutes les 2h de toute façon. Un retry prolongerait inutilement une erreur persistante (quota TM épuisé, API indisponible).
+**Jobs à `jobId` fixe** (cron — `artistes__batch`, `region__all`, `salle__*`, `purge__*`, `digest__*`) : retry activé avec backoff exponentiel long — une erreur réseau transitoire (timeout API, Redis momentanément indisponible) peut se résoudre en quelques minutes sans attendre le prochain cycle cron de 2h.
+
+**Jobs à `jobId` fixe (admin/import)** — `matches__all`, `region__manuel__*` : pas de retry (déclenchés manuellement, l'utilisateur peut relancer).
 
 **Jobs sans `jobId` fixe** (déclenchés par une action utilisateur) : retry activé — l'utilisateur s'attend à un résultat immédiat.
 
-| Job                  | Fichier                    | Tentatives | Backoff               |
-| -------------------- | -------------------------- | ---------- | --------------------- |
-| `fetch:artiste`      | `artistes/+page.server.ts` | 3          | exponentiel, base 5 s |
-| `fetch:salle`        | `salles/+page.server.ts`   | 3          | exponentiel, base 5 s |
-| `recalculer:matches` | `salles/+page.server.ts`   | 2          | exponentiel, base 2 s |
+| Job                  | Fichier                    | Tentatives | Backoff                |
+| -------------------- | -------------------------- | ---------- | ---------------------- |
+| `artistes__batch`    | `cron.ts`                  | 3          | exponentiel, base 10 s |
+| `region__all`        | `cron.ts`                  | 3          | exponentiel, base 10 s |
+| `salle__*`           | `cron.ts`                  | 3          | exponentiel, base 10 s |
+| `purge__*`           | `cron.ts`                  | 3          | exponentiel, base 10 s |
+| `digest__*`          | `cron.ts`                  | 3          | exponentiel, base 10 s |
+| `fetch:artiste`      | `artistes/+page.server.ts` | 3          | exponentiel, base 5 s  |
+| `fetch:salle`        | `salles/+page.server.ts`   | 3          | exponentiel, base 5 s  |
+| `recalculer:matches` | `salles/+page.server.ts`   | 2          | exponentiel, base 2 s  |
+
+### Résilience réseau
+
+Tous les appels `fetch` vers TM et Eventim portent un `AbortSignal.timeout(15_000)` — un appel suspendu sine die est tué au bout de 15 s. Le client Redis direct (`ioredis`) est configuré avec `connectTimeout: 5 000 ms`, `commandTimeout: 5 000 ms` et `maxRetriesPerRequest: 3`.
 
 ### Paramètres du Worker
 
