@@ -3,9 +3,9 @@
 ## Environnement
 
 Le développement se fait sur un LXC dédié (VMID 114, `192.168.20.78`, VLAN 20).
-Stack : PostgreSQL 18, Redis 8, Node 24, pnpm — même stack que prod.
+Stack : PostgreSQL 18, JDK 25 (Temurin/Eclipse), Maven 3.9.
 
-Le LXC ne démarre pas automatiquement. Le démarrer et l'arrêter selon le besoin depuis le host Proxmox :
+Le LXC ne démarre pas automatiquement. Le démarrer et l'arrêter depuis le host Proxmox :
 
 ```bash
 # Depuis le host Proxmox (192.168.1.99)
@@ -19,134 +19,127 @@ pct stop 114
 ssh root@192.168.20.78
 ```
 
-Application : `http://192.168.20.78:3000`
+Application : `http://192.168.20.78:8080` (web) / `http://192.168.20.78:8081` (worker)
 
 ## Démarrage automatique
 
-Les services `strapontin-dev-web` (`pnpm dev`, port 3000) et `strapontin-dev-worker` (`pnpm worker:dev`) démarrent automatiquement au lancement du LXC. Aucune action manuelle requise.
+Les services `strapontin-java-web` et `strapontin-java-worker` démarrent automatiquement au lancement du LXC.
 
 ```bash
 # Logs en direct
-journalctl -fu strapontin-dev-web
-journalctl -fu strapontin-dev-worker
+journalctl -fu strapontin-java-web
+journalctl -fu strapontin-java-worker
 
-# Redémarrer après git pull + pnpm install
-systemctl restart strapontin-dev-web strapontin-dev-worker
+# Redémarrer après déploiement
+systemctl restart strapontin-java-web strapontin-java-worker
 
 # État des services
-systemctl status strapontin-dev-web strapontin-dev-worker
+systemctl status strapontin-java-web strapontin-java-worker
 ```
 
 ## Variables d'environnement
 
-Le fichier `.env` sur le LXC contient uniquement les variables d'infrastructure :
+Le fichier `java/web/.env` sur le LXC contient :
 
-| Variable             | Description                                                  |
-| -------------------- | ------------------------------------------------------------ |
-| `DATABASE_URL`       | `postgresql://strapontin:password@localhost:5432/strapontin` |
-| `REDIS_URL`          | `redis://localhost:6379`                                     |
-| `BETTER_AUTH_SECRET` | Secret généré lors du provisioning                           |
-| `PUBLIC_BASE_URL`    | `http://192.168.20.78:3000`                                  |
+| Variable             | Description                                                         |
+| -------------------- | ------------------------------------------------------------------- |
+| `DATABASE_URL`       | `jdbc:postgresql://localhost/strapontin_v2`                         |
+| `APP_CONFIG_SECRET`  | Secret dérivé de `BETTER_AUTH_SECRET` v1 (chiffrement `app_config`) |
 
 Les clés applicatives (Ticketmaster, Resend, VAPID) se configurent depuis `/admin` → Configuration après le premier `/setup`.
+
+## Build
+
+```bash
+# Sur le Mac (depuis la racine du repo)
+# Build web complet
+mvn -f java/pom.xml -pl web -am package -DskipTests
+# → java/web/target/web-2.0.0-SNAPSHOT.jar
+
+# Build worker complet
+mvn -f java/pom.xml -pl worker -am package -DskipTests
+# → java/worker/target/worker-2.0.0-SNAPSHOT.jar
+
+# Build tous les modules
+mvn -f java/pom.xml package -DskipTests
+```
+
+## Déploiement sur le LXC dev
+
+Le script de déploiement rapide :
+
+```bash
+# Web
+scp java/web/target/web-2.0.0-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin-java/web.jar
+ssh root@192.168.20.78 "systemctl restart strapontin-java-web"
+curl -sf http://192.168.20.78:8080/actuator/health | grep UP
+
+# Worker
+scp java/worker/target/worker-2.0.0-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin-java/worker.jar
+ssh root@192.168.20.78 "systemctl restart strapontin-java-worker"
+```
+
+## Migrations DB
+
+Les migrations Flyway sont dans `java/web/src/main/resources/db/migration/`. Elles sont appliquées **automatiquement au démarrage** de `strapontin-java-web`. Pour créer une nouvelle migration :
+
+1. Créer `V{N}__description.sql` dans le dossier `db/migration/`
+2. Ne jamais modifier les migrations existantes
+3. Rebuilder et redémarrer le service — Flyway applique la migration au démarrage
+
+## Tunnel SSH pour les tests d'intégration
+
+```bash
+# Ouvrir le tunnel (dans un terminal séparé)
+ssh -L 15432:127.0.0.1:5432 root@192.168.20.78
+```
+
+## Tests
+
+### Tests unitaires (JUnit 6 — aucune dépendance externe)
+
+```bash
+# Tous les modules sans Docker
+mvn -f java/pom.xml -pl core,sources test
+
+# Module spécifique
+mvn -f java/pom.xml -pl core test
+mvn -f java/pom.xml -pl sources test
+```
+
+### Tests d'intégration worker (Testcontainers — PostgreSQL réel)
+
+```bash
+# Requiert Docker
+mvn -f java/pom.xml -pl worker -am test
+```
+
+### Tests E2E Playwright
+
+Tests de bout en bout sur l'app déployée sur le LXC dev.
+
+```bash
+cd apps/web
+E2E_BASE_URL=http://192.168.20.78:8080 npx playwright test
+```
+
+## Premier compte
+
+En environnement vierge, accéder à `/setup` pour créer le premier compte admin (accessible uniquement si aucun utilisateur en base).
 
 ## Provisioning (première fois)
 
 ```bash
 # Depuis le Mac — pousser le script vers Proxmox puis l'exécuter
-scp scripts/provision.sh root@192.168.1.99:/opt/strapontin/scripts/
-ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision.sh --env dev"
+scp scripts/provision-java.sh root@192.168.1.99:/opt/strapontin/scripts/
+ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision-java.sh --env dev"
 ```
-
-Le script demande interactivement :
-
-1. La clé SSH publique du Mac (contenu de `~/.ssh/id_*.pub`)
-2. La clé deploy Codeberg (générée par le script, à ajouter dans Codeberg → Settings → Deploy Keys)
-
-À la fin, l'application est opérationnelle et accessible sur `http://192.168.20.78:3000`.
-
-## Mettre à jour le code
-
-Le script `scripts/update-dev.sh` déploie la branche courante du dépôt local sur le LXC dev. À exécuter depuis la racine du dépôt sur le Mac :
-
-```bash
-bash scripts/update-dev.sh
-```
-
-Le script fetch origin, checkout la branche locale, installe les dépendances, redémarre les services et vérifie le healthcheck.
-
-## Migrations
-
-```bash
-# Générer une migration après modification du schéma
-pnpm --filter @strapontin/core db:generate
-
-# Appliquer les migrations en attente
-pnpm --filter @strapontin/core db:migrate
-```
-
-## Tests
-
-### Tests unitaires (Vitest — aucune dépendance externe)
-
-```bash
-# Tous les packages (core + sources + worker)
-pnpm -r test
-
-# Par package
-pnpm --filter @strapontin/core test
-pnpm --filter @strapontin/sources test
-pnpm --filter @strapontin/worker test
-
-# Mode watch
-pnpm --filter @strapontin/sources test:watch
-```
-
-Les tests tournent aussi automatiquement dans Woodpecker sur chaque push (toutes branches).
-
-### Tests fonctionnels SvelteKit (Vitest — sans navigateur)
-
-Tests des `load` et `actions` de `+page.server.ts` avec mocks Drizzle. Aucune base PostgreSQL requise.
-
-```bash
-pnpm --filter web test:fonctionnel
-```
-
-### Tests d'intégration worker (Vitest — PostgreSQL + Redis réels)
-
-Ces tests s'exécutent contre une base `strapontin_test` sur le LXC dev. Un tunnel SSH est requis :
-
-```bash
-# Ouvrir le tunnel (dans un terminal séparé)
-ssh -L 15432:127.0.0.1:5432 -L 16379:127.0.0.1:6379 root@192.168.20.78
-
-# Lancer les tests
-pnpm --filter worker test:integration
-```
-
-Le tunnel peut aussi être ouvert automatiquement par le global-setup si les ports ne sont pas accessibles.
-
-### Tests E2E Playwright (Chromium — app déployée sur LXC dev)
-
-Tests de bout en bout sur l'app déployée. Le LXC dev doit être démarré.
-
-```bash
-E2E_BASE_URL=http://192.168.20.78:3000 pnpm --filter web test:e2e
-```
-
-Le global-setup crée automatiquement la session E2E (`e2e@test.local` / `E2e-Test-2026!!`). Si le compte n'existe pas, il est créé au premier lancement.
-
-> Note : Better Auth exige le header `Origin` pour accepter les requêtes depuis Node.js — déjà géré dans le global-setup.
-
-## Premier compte
-
-En environnement vierge, accéder à `/setup` pour créer le premier compte admin (accessible uniquement si aucun utilisateur en base).
 
 ## Détruire et reprovisioner
 
 ```bash
 ssh root@192.168.1.99 "pct set 114 --protection 0 && pct stop 114 && pct destroy 114"
 # Puis relancer le provisioning
-scp scripts/provision.sh root@192.168.1.99:/opt/strapontin/scripts/
-ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision.sh --env dev"
+scp scripts/provision-java.sh root@192.168.1.99:/opt/strapontin/scripts/
+ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision-java.sh --env dev"
 ```

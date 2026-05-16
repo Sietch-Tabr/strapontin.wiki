@@ -2,15 +2,15 @@
 
 ## Infrastructure
 
-| Élément       | Valeur                                                                        |
-| ------------- | ----------------------------------------------------------------------------- |
-| LXC           | VMID 113, `strapontin`, Debian 13, non-privilégié, `nesting=1`                |
-| IP            | `192.168.20.79` (VLAN 20)                                                     |
-| Ressources    | 2 vCPU, 2 Go RAM, 20 Go disque                                                |
-| Services      | `postgresql` (18), `redis` (8), `strapontin-web`, `strapontin-worker`         |
-| Reverse proxy | Nginx Proxy Manager (LXC 100) → `strapontin.kwaite.fr` → `192.168.20.79:3000` |
+| Élément       | Valeur                                                                              |
+| ------------- | ----------------------------------------------------------------------------------- |
+| LXC           | VMID 113, `strapontin`, Debian 13, non-privilégié, `nesting=1`                      |
+| IP            | `192.168.20.79` (VLAN 20)                                                           |
+| Ressources    | 2 vCPU, 2 Go RAM, 20 Go disque                                                      |
+| Services      | `postgresql` (18), `strapontin-java-web` (port 8080), `strapontin-java-worker`      |
+| Reverse proxy | Nginx Proxy Manager (LXC 100) → `strapontin.kwaite.fr` → `192.168.20.79:8080`      |
 
-## Configuration NPM (proxy host 26)
+## Configuration NPM (proxy host)
 
 Paramètres du proxy host Strapontin dans NPM :
 
@@ -29,9 +29,9 @@ Le champ **Custom Nginx Configuration** (onglet Advanced) contient la config de 
 
   location / {
     add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
-    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Frame-Options "DENY" always;
     add_header X-Content-Type-Options "nosniff" always;
-    add_header Referrer-Policy "no-referrer-when-downgrade" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
     add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;
     limit_req zone=perip burst=300 nodelay;
     limit_req_status 429;
@@ -40,118 +40,81 @@ Le champ **Custom Nginx Configuration** (onglet Advanced) contient la config de 
   }
 ```
 
+> **Piège NPM** : si ce contenu est collé via un outil externe qui encode les sauts de ligne en `\n` littéraux, nginx échoue au test de config. NPM supprime alors le `.conf` en rollback silencieux. Toujours coller directement dans le champ Advanced de l'interface NPM.
+
 ### Responsabilité des headers de sécurité
 
-| Header                         | Couche    | Remarque                                               |
-| ------------------------------ | --------- | ------------------------------------------------------ |
-| `Strict-Transport-Security`    | NPM       | max-age=63072000, preload                              |
-| `X-Frame-Options`              | NPM       | SAMEORIGIN                                             |
-| `X-Content-Type-Options`       | NPM       | nosniff                                                |
-| `Referrer-Policy`              | NPM       | no-referrer-when-downgrade                             |
-| `Permissions-Policy`           | NPM       | camera, mic, geoloc désactivés                         |
-| `Content-Security-Policy`      | SvelteKit | mode nonce via `svelte.config.js` — spécifique à l'app |
-| `X-Robots-Tag`                 | SvelteKit | noindex, nofollow — spécifique à l'app                 |
-| `Cross-Origin-Opener-Policy`   | SvelteKit | same-origin — non géré par NPM                         |
-| `Cross-Origin-Resource-Policy` | SvelteKit | same-origin — non géré par NPM                         |
-
-SvelteKit ne pose **pas** les 5 premiers headers (NPM les gère pour tous les services). Le CSP est géré par SvelteKit avec `mode: "nonce"` : un nonce par requête est injecté dans les balises `<script>` — `script-src` n'a pas de `'unsafe-inline'`. `style-src` conserve `'unsafe-inline'` (styles scoped Svelte, comportement interne attendu).
-
-> **Piège NPM** : si ce contenu est collé via un outil externe qui encode les sauts de ligne en `\n` littéraux (deux caractères `\` et `n`), nginx échoue au test de config avec `unknown directive "\n\n"`. NPM supprime alors le `.conf` en rollback silencieux — le site devient inaccessible sans message d'erreur visible dans les logs NPM. Toujours coller directement dans le champ Advanced de l'interface NPM.
-
-### Régénération forcée du conf (en cas de `.conf` manquant)
-
-Si `26.conf` est absent après un échec NPM :
-
-```bash
-# Vérifier l'erreur stockée en DB
-pct exec 100 -- sqlite3 /data/database.sqlite "SELECT meta FROM proxy_host WHERE id=26;"
-
-# Corriger advanced_config si besoin, puis régénérer via le script
-pct push 100 /tmp/regenerate.mjs /tmp/regenerate.mjs
-pct exec 100 -- node /tmp/regenerate.mjs
-```
-
-Contenu de `/tmp/regenerate.mjs` :
-
-```javascript
-process.chdir("/app");
-process.env.NODE_ENV = "production";
-const { default: internalNginx } = await import("/app/internal/nginx.js");
-const { default: proxyHostModel } = await import("/app/models/proxy_host.js");
-const host = await proxyHostModel
-  .query()
-  .where("id", 26)
-  .withGraphFetched("[certificate]")
-  .first();
-await internalNginx.configure(proxyHostModel, "proxy_host", host);
-process.exit(0);
-```
+| Header                    | Couche    | Remarque                                          |
+| ------------------------- | --------- | ------------------------------------------------- |
+| `Strict-Transport-Security` | NPM     | max-age=63072000, preload                         |
+| `X-Frame-Options`         | NPM       | DENY                                              |
+| `X-Content-Type-Options`  | NPM       | nosniff                                           |
+| `Referrer-Policy`         | NPM       | strict-origin-when-cross-origin                   |
+| `Permissions-Policy`      | NPM       | camera, mic, geoloc désactivés                    |
+| `X-Robots-Tag`            | Spring    | noindex, nofollow                                 |
+| `Content-Security-Policy` | Spring    | Géré par Spring Boot                              |
 
 ## Pipeline Woodpecker
 
 Woodpecker CI tourne sur le LXC 111 (`192.168.20.88`, VLAN 20). Il déploie **uniquement sur push vers `main`**.
 
-Trois steps :
+> ⚠️ La branche `main` correspond à la v1 Node.js. La v2 Java est développée sur la branche `v2` et sera mergée sur `main` au jour J (Phase 9). Le pipeline Woodpecker sera mis à jour à ce moment.
 
-1. **`test`** (image `node:24`) — lance `pnpm -r test`
-2. **`typecheck`** (image `node:24`) — vérifie la compilation avant le deploy :
-   - `svelte-check` sur `@strapontin/web`
-   - `tsc --noEmit` sur `@strapontin/worker`
-   - Crée un `.env` stub (dont `PUBLIC_BASE_URL=http://localhost`) pour la génération des types
-3. **`deploy`** (image `alpine`, `depends_on: [typecheck, test]`) — SSH vers le LXC prod, exécute `update.sh`
+Actuellement, le pipeline v1 :
 
-Images **Debian** (`node:24`, pas Alpine) — Alpine causait des incompatibilités avec le postinstall d'esbuild.
+1. **`test`** — `pnpm -r test`
+2. **`typecheck`** — `svelte-check` + `tsc --noEmit`
+3. **`deploy`** — SSH → `update.sh` (Node.js)
 
-Le deploy ne se déclenche pas si le typecheck ou les tests échouent.
-
-Voir `.woodpecker.yaml` pour le YAML complet.
-
-**Secrets Woodpecker** :
-
-- `ssh_key` : clé privée générée par `provision.sh --env prod` (affichée dans le résumé de fin)
-- `lxc_host` : IP du LXC prod (également affichée dans le résumé de fin)
-
-> **Recréation du LXC** : `provision.sh` génère une nouvelle paire de clés à chaque provisioning. Mettre à jour `ssh_key` dans Woodpecker avec la nouvelle clé privée.
-
-### Piège pnpm store en CI
-
-Les steps CI passent `--store-dir ./.pnpm-store` en flag CLI — le store est dans le workspace, partagé entre les steps du même run. `PNPM_STORE_DIR` (env var) n'est pas fiable sur pnpm@10.
-
-`typecheck` a `depends_on: [test]` : sans cette sérialisation, les deux steps lancent `pnpm install` en parallèle sur le même store, ce qui cause une race condition ENOENT (fichier marqué présent dans l'index du store mais pas encore écrit sur disque).
-
-`package-import-method=copy` est absent du `.npmrc` — il causait la même race condition et n'est plus nécessaire avec un store sur filesystem réel.
-
-## Workflow Git
+## Workflow Git (v2)
 
 ```
+git checkout v2
 git checkout -b feature/nom
      ↓
-  développement + validation locale
+  développement + validation locale (LXC dev 114)
      ↓
-  git push feature/nom    ← Woodpecker ignore les branches feature
+  git push feature/nom
      ↓
-  PR feature/xxx → main   ← review + merge
+  PR feature/xxx → v2   ← review + merge
      ↓
-  push main               ← Woodpecker déclenche update.sh
+  v2 → main            ← uniquement Phase 9, au jour J
 ```
 
-Ne jamais committer directement sur `main`.
+Ne jamais pousser directement sur `main` — Woodpecker déclenche le déploiement prod automatiquement.
 
-## update.sh — ordre strict
+## Build Java
 
-1. `backup.sh` — jamais d'update sans backup préalable
-2. `git fetch origin && git reset --hard origin/main` — mémorise `PREV_COMMIT` au préalable
-3. `pnpm install`
-4. `set -a; source .env; set +a && pnpm build`
-5. `drizzle-kit migrate`
-6. `systemctl restart strapontin-web strapontin-worker`
-7. Health check : `curl -f http://localhost:3000/health` (10 retries × 3s) — vérifie PostgreSQL **et** Redis
+```bash
+# Build complet (depuis la racine du repo)
+mvn -f java/pom.xml -pl web -am package -DskipTests
+# → java/web/target/web-2.0.0-SNAPSHOT.jar
 
-Si le health check expire, `update.sh` déclenche un **rollback automatique** :
+# Build worker
+mvn -f java/pom.xml -pl worker -am package -DskipTests
+# → java/worker/target/worker-2.0.0-SNAPSHOT.jar
+```
 
-- `git reset --hard $PREV_COMMIT`
-- rebuild + restart avec l'ancienne version
-- log `ERREUR CRITIQUE` si le rollback lui-même échoue (intervention manuelle requise)
+## Déploiement manuel (Mac → LXC dev 114)
+
+```bash
+scp java/web/target/web-2.0.0-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin-java/web.jar
+ssh root@192.168.20.78 "systemctl restart strapontin-java-web"
+curl -sf http://192.168.20.78:8080/actuator/health | grep UP
+```
+
+## Services systemd
+
+Les services sur le LXC dev (114) et prod (113) s'appellent :
+
+- `strapontin-java-web` — Spring Boot port 8080
+- `strapontin-java-worker` — Spring Boot + Quartz port 8081
+
+```bash
+journalctl -fu strapontin-java-web
+journalctl -fu strapontin-java-worker
+systemctl restart strapontin-java-web strapontin-java-worker
+```
 
 ## Page de maintenance (NPM)
 
@@ -162,13 +125,11 @@ Fichier `scripts/maintenance.html` — page statique à charger dans Nginx Proxy
 1. Aller dans **Settings → Custom Error Pages**
 2. Uploader `maintenance.html` pour les codes `502`, `503` et `504`
 
-La page s'affiche automatiquement quand l'upstream (`192.168.20.79:3000`) est injoignable — pendant un déploiement qui tourne mal ou lors d'un crash applicatif. Aucun service supplémentaire sur le LXC n'est nécessaire.
+La page s'affiche automatiquement quand l'upstream (`192.168.20.79:8080`) est injoignable.
 
 ## Prérequis réseau (une seule fois)
 
 ### Réservation DHCP
-
-Le LXC est créé avec la MAC fixe `02:00:00:00:00:13`. Configurer une réservation statique sur le serveur DHCP du VLAN 20 pour que cette MAC reçoive toujours `192.168.20.79` :
 
 | Champ   | Valeur                |
 | ------- | --------------------- |
@@ -177,60 +138,22 @@ Le LXC est créé avec la MAC fixe `02:00:00:00:00:13`. Configurer une réservat
 | Masque  | `255.255.255.0` (/24) |
 | Gateway | `192.168.20.1`        |
 
-Sans cette réservation, le LXC tombera sur une IP dynamique au prochain redémarrage et ne sera plus joignable via NPM ni par Woodpecker.
-
 ### Création du proxy host dans NPM
-
-Si le proxy host n'existe pas encore (nouvelle installation) :
 
 1. Ouvrir NPM (LXC 100) → **Proxy Hosts → Add Proxy Host**
 2. Onglet **Details** :
    - Domain Names : `strapontin.kwaite.fr`
    - Forward Hostname/IP : `192.168.20.79`
-   - Forward Port : `3000`
+   - Forward Port : `8080`
    - WebSocket Support : **off**
-   - Block Common Exploits : **off**
-3. Onglet **SSL** :
-   - SSL Certificate : sélectionner ou demander un certificat Let's Encrypt
-   - Force SSL : **on**
-   - HTTP/2 Support : **on**
-4. Onglet **Advanced** → coller la config nginx (voir section "Configuration NPM" ci-dessus)
+3. Onglet **SSL** → SSL Certificate Let's Encrypt, Force SSL on, HTTP/2 on
+4. Onglet **Advanced** → coller la config nginx
 
-> **Piège** : coller la config via un outil externe encode parfois les sauts de ligne en `\n` littéraux → nginx échoue silencieusement. Toujours coller directement dans le champ Advanced de l'interface NPM.
-
-## Premier déploiement
-
-```bash
-# 1. Depuis le Mac — pousser les scripts vers le host Proxmox
-ssh root@192.168.1.99 "mkdir -p /opt/strapontin/scripts"
-scp scripts/provision.sh scripts/deploy.sh root@192.168.1.99:/opt/strapontin/scripts/
-
-# 2. Depuis le host Proxmox — créer et provisionner le LXC
-ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision.sh --env prod"
-# Pour le LXC dev :
-ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision.sh --env dev"
-
-# 3. Depuis le LXC prod (après provisioning) — premier déploiement
-bash /opt/strapontin/scripts/deploy.sh   # clone + build + migrations + démarrage services
-# Note : le dev est entièrement provisionné par provision.sh --env dev (pas de deploy.sh séparé)
-```
-
-Le script `provision.sh` génère un `.env` minimal (`DATABASE_URL`, `REDIS_URL`, `BETTER_AUTH_SECRET`). L'URL publique (`PUBLIC_BASE_URL`) est saisie lors du setup dans l'IHM (`/setup`) — le champ est pré-rempli avec l'origin de l'URL visitée — et stockée dans `app_config`.
-
-## Configuration CI/CD (une seule fois)
-
-La clé SSH Woodpecker est **générée automatiquement par `provision.sh --env prod`** — aucune commande manuelle requise.
-
-À la fin du provisioning, le résumé affiche :
+## Variables d'environnement — `java/web/.env`
 
 ```
-  Mettre à jour les secrets Woodpecker :
-    lxc_host = 192.168.20.79
-    ssh_key  = clé privée ci-dessous
-
------BEGIN OPENSSH PRIVATE KEY-----
-...
------END OPENSSH PRIVATE KEY-----
+DATABASE_URL=jdbc:postgresql://localhost/strapontin_v2
+APP_CONFIG_SECRET=<valeur de BETTER_AUTH_SECRET LXC 113>
 ```
 
-Dans Woodpecker (`http://192.168.20.88`) : activer le repo, puis mettre à jour les secrets `ssh_key` (coller la clé privée affichée) et `lxc_host` (IP affichée).
+Les clés applicatives (TM, Resend, VAPID) se configurent depuis `/admin` → Configuration. Elles sont stockées dans `app_config` chiffrée AES-256-GCM.

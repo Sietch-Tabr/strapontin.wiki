@@ -4,60 +4,45 @@ Format : contexte → décision → alternatives considérées → conséquences
 
 ---
 
-## ADR-001 — SvelteKit comme framework full-stack
+## ADR-001 — SvelteKit comme framework full-stack *(supersédé par ADR-007)*
 
 **Contexte**
-Besoin d'un frontend SSR (pas de FOUC sur le thème, données pré-rendues) et d'une API backend dans le même projet.
+Besoin d'un frontend SSR et d'une API backend dans le même projet.
 
 **Décision**
-SvelteKit unifie le frontend (composants Svelte), le SSR (`+page.server.ts`), et les API routes (`+server.ts`) dans un seul process Node.js.
-
-**Alternatives considérées**
-
-- React + Next.js : plus lourd, ecosystème plus verbeux
-- Svelte + Express séparé : deux processes à maintenir, pas de partage de types natif
-- Vue + Nuxt : viable mais moins familier
+SvelteKit unifie le frontend (composants Svelte), le SSR (`+page.server.ts`), et les API routes dans un seul process Node.js.
 
 **Conséquences**
-Le frontend et le backend partagent les types TypeScript. Un seul service systemd pour le web (`strapontin-web`). Contrainte : le langage du serveur est imposé par le framework frontend (TypeScript/Node.js).
+Un seul service systemd pour le web. Contrainte : le langage du serveur est imposé par le framework frontend (TypeScript/Node.js).
+
+**Statut** : supersédé par ADR-007 (migration Java). La v1 SvelteKit reste en production jusqu'à la Phase 9.
 
 ---
 
-## ADR-002 — BullMQ + Redis pour les jobs background
+## ADR-002 — BullMQ + Redis pour les jobs background *(supersédé par ADR-007)*
 
 **Contexte**
-Les appels API externes (Ticketmaster, Bandsintown, Eventim) ne doivent jamais bloquer le frontend. Ils doivent s'exécuter en arrière-plan, de manière fiable, avec retry en cas d'échec.
+Les appels API externes ne doivent jamais bloquer le frontend. Ils doivent s'exécuter en arrière-plan, de manière fiable, avec retry en cas d'échec.
 
 **Décision**
-BullMQ (queue persistée dans Redis) + un worker Node.js séparé (`apps/worker/`). Les jobs survivent aux redémarrages, les retries sont configurables, la queue est observable.
-
-**Alternatives considérées**
-
-- Cron systemd simple : pas de retry, pas d'observabilité, pas de déduplication de jobs
-- `node-cron` dans le process web : mélange responsabilités, risque de surcharge mémoire
-- Inngest / Trigger.dev : dépendance cloud, non justifiée pour un usage personnel
+BullMQ (queue persistée dans Redis) + un worker Node.js séparé (`apps/worker/`).
 
 **Conséquences**
-Deux processes séparés à gérer (`strapontin-web` + `strapontin-worker`). Redis requis en production. Dépendance à BullMQ v5 (contrainte sur le format des `jobId` : pas de `:`).
+Deux processes séparés à gérer. Redis requis en production.
+
+**Statut** : supersédé par ADR-007. Remplacé par Quartz Scheduler (persistance dans PostgreSQL, sans Redis).
 
 ---
 
-## ADR-003 — Monorepo pnpm workspaces
+## ADR-003 — Monorepo pnpm workspaces *(supersédé par ADR-007)*
 
 **Contexte**
-La logique métier (dédoublonnage, normalisation) et les clients API (sources) doivent être partagés entre le worker et le serveur web sans duplication.
+La logique métier et les clients API doivent être partagés entre le worker et le serveur web sans duplication.
 
 **Décision**
-pnpm workspaces avec trois packages : `apps/web`, `apps/worker`, `packages/core`, `packages/sources`. Les imports cross-packages sont résolus nativement par pnpm.
+pnpm workspaces avec packages `apps/web`, `apps/worker`, `packages/core`, `packages/sources`.
 
-**Alternatives considérées**
-
-- Turborepo : ajoute de la complexité (cache, pipelines) non justifiée pour 2 apps
-- Dépôts séparés : duplication de code, synchronisation difficile
-- Tout dans `apps/web` : mélange des responsabilités, worker ne peut pas importer proprement
-
-**Conséquences**
-Un seul `pnpm install` à la racine. Les migrations Drizzle sont dans `packages/core` (source de vérité du schéma). Légère complexité de configuration TypeScript (`tsconfig` par package).
+**Statut** : supersédé par ADR-007. Remplacé par un monorepo Maven avec modules `core`, `sources`, `web`, `worker`.
 
 ---
 
@@ -67,47 +52,69 @@ Un seul `pnpm install` à la racine. Les migrations Drizzle sont dans `packages/
 Choix de la base de données pour un projet personnel à faible trafic.
 
 **Décision**
-PostgreSQL 18. Les requêtes impliquent des JOINs multi-tables (`user_matches` × `concerts` × `user_artistes`), des index composites, et des opérations de dédoublonnage. PostgreSQL offre plus de robustesse sur ces patterns.
+PostgreSQL 18. Les requêtes impliquent des JOINs multi-tables, des index composites, et des opérations de dédoublonnage. PostgreSQL offre plus de robustesse sur ces patterns.
 
 **Alternatives considérées**
 
-- SQLite : suffisant pour le volume, mais concurrence en écriture limitée (le worker et le serveur web écrivent simultanément), pas de types natifs aussi riches
+- SQLite : concurrence en écriture limitée (le worker et le serveur web écrivent simultanément)
 - MySQL : moins familier, pas d'avantage sur ce cas d'usage
 
 **Conséquences**
-Service PostgreSQL requis en production (géré par systemd dans le LXC). `pg_dump` pour les backups (doit être exécuté en tant que `postgres`). Légèrement plus lourd qu'SQLite sur le LXC 2 Go.
+Service PostgreSQL requis en production. `pg_dump` pour les backups.
 
 ---
 
-## ADR-005 — Authentification invite-only (Better-Auth)
+## ADR-005 — Authentification invite-only
 
 **Contexte**
 L'application est personnelle. Pas besoin d'inscription publique ni d'OAuth.
 
 **Décision**
-Better-Auth avec email/password uniquement. L'admin crée les comptes manuellement. Pas de page d'inscription publique. `/setup` pour le premier compte (désactivé ensuite).
+Authentification email/password uniquement. L'admin crée les comptes manuellement. Pas de page d'inscription publique. `/setup` pour le premier compte (désactivé ensuite).
 
-**Alternatives considérées**
-
-- Auth.js (NextAuth) : orienté Next.js, moins adapté à SvelteKit
-- Lucia : déprécié
-- Implémentation maison : risque sécurité, maintenance
+**v1** : Better-Auth (Node.js).
+**v2** : Spring Security 7 + Spring Session JDBC, `BCryptPasswordEncoder`. `BetterAuthPasswordEncoder` pour re-hasher les anciens comptes scrypt au premier login.
 
 **Conséquences**
-La variable `BETTER_AUTH_SECRET` doit être sourcée avant le build (Better-Auth s'initialise au démarrage). Les tables auth sont gérées par la lib — ne pas les modifier manuellement.
+Sessions persistantes JDBC — survivent aux redémarrages sans Redis.
 
 ---
 
 ## ADR-006 — Pas de Turborepo
 
 **Contexte**
-Décision lors de la mise en place du monorepo.
+Décision lors de la mise en place du monorepo v1.
 
 **Décision**
 pnpm workspaces seul, sans Turborepo.
 
 **Raison**
-Turborepo apporte un cache de build et des pipelines de tâches parallèles. Pour 2 apps et 2 packages, le gain est négligeable et la configuration ajoute une couche d'abstraction sans valeur réelle sur ce projet.
+Turborepo ajoute de la complexité pour 2 apps et 2 packages sans gain réel sur ce projet.
+
+**Statut** : toujours valide dans le monorepo Maven v2 (pas de Gradle Multi-Project ni d'outil de cache de build).
+
+---
+
+## ADR-007 — Migration backend Java (Spring Boot 4)
+
+**Contexte**
+La v1 SvelteKit/Node.js nécessite Redis pour les jobs (BullMQ), Better-Auth pour les sessions, et Drizzle pour l'ORM. La stack est fonctionnelle mais complexe à maintenir : 3 dépendances critiques (Redis, BullMQ, Better-Auth) dont deux à faible stabilité d'API. La migration vers Java permet d'utiliser une stack plus consolidée pour un projet à durée de vie longue.
+
+**Décision**
+Réécriture complète du backend en Java 25 / Spring Boot 4. Le frontend Thymeleaf remplace SvelteKit pour le rendu SSR. Les jobs background sont gérés par Quartz Scheduler (persistance DB). Spring Security 7 remplace Better-Auth. Flyway remplace Drizzle.
+
+**Alternatives considérées**
+
+- Continuer Node.js : acceptable mais Redis + BullMQ ajoutent un composant d'infrastructure non nécessaire pour une instance monoutilisateur
+- Go (Gin + sqlc) : viable mais moins d'écosystème intégré pour les jobs cron, la sécurité, et les migrations DB
+- Kotlin (Ktor) : bonne option mais moins de bibliothèques prêtes à l'emploi pour l'auth et les jobs
 
 **Conséquences**
-Les builds ne sont pas mis en cache entre les runs CI. Sur le LXC, `update.sh` rebuilde toujours tout — acceptable pour un projet personnel à faible fréquence de déploiement.
+- Redis supprimé — Quartz persiste dans PostgreSQL
+- BullMQ supprimé — remplacé par Quartz Scheduler
+- Better-Auth supprimé — remplacé par Spring Security 7
+- Drizzle supprimé — remplacé par `NamedParameterJdbcTemplate` + Flyway
+- SvelteKit supprimé — remplacé par Thymeleaf + Layout Dialect
+- Deux services Java (`strapontin-java-web` port 8080, `strapontin-java-worker` port 8081)
+- Monorepo Maven : modules `core`, `sources`, `web`, `worker`
+- Données v1 migrées via `scripts/migrate_data.sql` (dblink PostgreSQL)

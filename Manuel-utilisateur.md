@@ -16,7 +16,7 @@ Strapontin est invite-only. Pour accéder à l'application :
 Depuis **Mes artistes** dans le menu :
 
 1. Tape le nom de l'artiste dans le champ de recherche
-2. L'application interroge MusicBrainz et la base locale → une liste de suggestions apparaît avec le nom canonique de chaque artiste
+2. L'application interroge Deezer et la base locale → une liste de suggestions apparaît avec le nom canonique de chaque artiste
 3. Clique sur **Suivre** — les concerts de cet artiste apparaissent dans **Mes spectacles** sous quelques secondes (fetch déclenché immédiatement)
 4. Pour ne plus suivre un artiste, clique sur **Supprimer** dans la liste
 
@@ -80,10 +80,9 @@ Depuis **Paramètres** (`/parametres`) :
 | Préférence             | Description                                                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Départements           | Les départements pour lesquels tu veux voir des concerts (ex. 75, 92, 93)                                        |
-| Rayon                  | Distance en km autour du centroïde du département                                                                |
 | Concerts indisponibles | Masquer par défaut les concerts indisponibles — contrôle le chip "Indisponibles" sur l'accueil et Mes spectacles |
-| Thème                  | Clair ou sombre                                                                                                  |
-| Nom / Mot de passe     | Modifier tes informations de compte                                                                              |
+| Thème                  | Automatique (système) / Clair / Sombre                                                                           |
+| Nom / Email / Identifiant / Mot de passe | Modifier tes informations de compte                                              |
 
 ---
 
@@ -91,28 +90,30 @@ Depuis **Paramètres** (`/parametres`) :
 
 ### Exporter
 
-Dans `/parametres`, clique sur **Exporter** → télécharge un fichier `strapontin-preferences-YYYY-MM-DD.json` contenant tes artistes, salles et configuration.
+Dans `/parametres`, section "Données", clique sur **Télécharger (JSON)** → télécharge un fichier `strapontin-preferences-YYYY-MM-DD.json` contenant tes artistes, salles et configuration.
 
 ### Importer
 
-1. Dans `/parametres`, charge ton fichier JSON d'export
+1. Dans `/parametres`, section "Données", charge ton fichier JSON d'export
 2. Choisis le mode :
-   - **Fusionner** : ajoute les artistes/salles/départements sans rien supprimer
-   - **Écraser** : remplace tout
-3. Coche **Importer la configuration** si tu veux aussi restaurer tes départements, rayon et filtres
-4. Valide — un fetch est déclenché automatiquement pour les nouvelles données
+   - **Fusionner** : ajoute les artistes/salles sans rien supprimer, union des départements
+   - **Écraser** : remplace tous les artistes et salles
+3. Coche **Importer la configuration** si tu veux aussi restaurer tes départements, filtres et préférences de notification
+4. Valide
+
+Les salles du fichier qui n'existent pas encore dans la base de l'instance cible sont ignorées silencieusement (elles apparaîtront après le prochain fetch région les couvrant).
 
 ---
 
 ## Aide et informations légales
 
-Depuis **Paramètres** (`/parametres`), un lien en bas de page ouvre `/aide` qui contient :
+Depuis **Aide** (`/aide`) :
 
-- **Usage courant** : guide de prise en main (artistes, salles, spectacles, découverte, notifications, paramètres)
+- **Usage courant** : guide de prise en main
 - **Données personnelles** : données collectées, finalité, hébergement, droits (export via Paramètres, suppression via l'admin)
 - **Licence** : licence MIT condensée
 - **Code source** : lien vers le dépôt Codeberg
-- **Signaler un problème** : formulaire intégré (bug, suggestion, question)
+- **Signaler un problème** : formulaire intégré (bug, suggestion, question) — envoi email à l'admin via Resend
 
 ---
 
@@ -120,7 +121,11 @@ Depuis **Paramètres** (`/parametres`), un lien en bas de page ouvre `/aide` qui
 
 Depuis `/admin` :
 
-- **Créer un compte** : saisis l'email du nouvel utilisateur → un mot de passe temporaire est généré et affiché une seule fois → transmets-le à l'utilisateur
+- **Créer un compte** : saisis le nom, l'identifiant et l'email du nouvel utilisateur → un mot de passe temporaire est généré et affiché, un email d'invitation est envoyé si Resend est configuré
 - **Lister les comptes** : voir tous les utilisateurs enregistrés
-- **Supprimer un compte** : supprime l'utilisateur et ses données associées
+- **Modifier un compte** : nom et email
+- **Réinitialiser le mot de passe** : envoie un lien de reset par email (ou l'affiche si Resend non configuré)
+- **Supprimer un compte** : supprime l'utilisateur et toutes ses données associées (cascade)
 - **Quota Ticketmaster** : consulte l'état du quota API (disponible / total / date de reset)
+- **Configuration** : modifier les clés API depuis l'IHM (TICKETMASTER_API_KEY, RESEND_API_KEY, VAPID…)
+- **Logs système** : consulter les 200 derniers événements (auth, admin, worker)

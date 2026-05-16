@@ -44,18 +44,17 @@ Accessible uniquement si aucun utilisateur n'existe en base :
    - Un username temporaire (`u_` + 8 chars hex, ex. `u_3f9a1c4e`)
    - Un mot de passe temporaire (16 chars base64url)
    - Le flag `must_change_credentials = true`
-4. Un email d'invitation est envoyé via Resend avec un lien de création de mot de passe (`/reset-password?token=…`, valable 1 heure) et l'identifiant temporaire
+4. Un email d'invitation est envoyé via Resend avec un lien de création de mot de passe (`/reset-password?token=…`, valable 24 heures) et l'identifiant temporaire
 5. L'affichage à l'écran conserve les identifiants (filet de sécurité si l'email n'arrive pas)
 6. L'utilisateur se connecte → redirigé automatiquement vers `/first-login`
 
 ## Flux — première connexion (/first-login)
 
-Déclenché automatiquement si `must_change_credentials = true` (guard dans `hooks.server.ts`).
+Déclenché automatiquement si `must_change_credentials = true` (guard dans `FirstLoginIntercepteur` — `HandlerInterceptor` Spring MVC).
 
-1. L'utilisateur saisit son nom d'affichage, son nouvel identifiant, son mot de passe temporaire et son nouveau mot de passe (12 chars min)
-2. Better-Auth change le mot de passe (`changePassword`)
-3. Le profil est mis à jour (nom, username) et le flag `must_change_credentials` passe à `false`
-4. Redirection vers `/`
+1. L'utilisateur saisit son nom d'affichage, son nouvel identifiant, son mot de passe actuel et son nouveau mot de passe (12 chars min)
+2. Le mot de passe est changé, le profil mis à jour (nom, username) et le flag `must_change_credentials` passe à `false`
+3. Redirection vers `/`
 
 Le badge "premier login en attente" est visible dans la liste des utilisateurs sur `/admin`.
 
@@ -66,9 +65,9 @@ Accessible depuis `/parametres` (onglet **Compte**) :
 - **Nom d'affichage** — modifiable à tout moment
 - **Adresse email** — modifiable (unicité vérifiée). Utilisée pour les notifications et le reset MDP
 - **Identifiant (username)** — modifiable (format `[a-z0-9_]+`, 3-30 chars)
-- **Mot de passe** — changeable avec confirmation du mot de passe actuel (révocation des autres sessions)
+- **Mot de passe** — changeable avec confirmation du mot de passe actuel (révocation de la session courante + redirection vers `/login`)
 
-**Suppression du compte (RGPD art. 17)** — accessible depuis `/parametres → Zone de danger`. Suppression irréversible de toutes les données via cascade FK (`user_artistes`, `user_salles`, `user_config`, `user_matches`, `sessions`, `accounts`). Confirmation à deux étapes (bouton + confirmation).
+**Suppression du compte (RGPD art. 17)** — accessible depuis `/parametres → Zone de danger`. Suppression irréversible de toutes les données via cascade FK (`user_artistes`, `user_salles`, `user_config`, `user_matches`, `SPRING_SESSION`, `accounts`). Confirmation JavaScript requise.
 
 ## Gestion des utilisateurs par l'admin
 
@@ -83,7 +82,7 @@ Accessible depuis `/admin` :
 
 1. L'utilisateur clique sur « Mot de passe oublié ? » sur `/login`
 2. Il saisit son adresse email sur `/forgot-password`
-3. Better-Auth (`requestPasswordReset`) génère un token tokenisé et appelle `sendResetPassword` → Resend envoie un lien vers `/reset-password?token=...` (valable 1 heure)
+3. Un token est généré et stocké dans la table `verifications`, Resend envoie un lien vers `/reset-password?token=...` (valable 1 heure)
 4. L'utilisateur choisit un nouveau mot de passe (12 chars min) sur `/reset-password`
 5. Redirection vers `/login` avec message de confirmation
 
@@ -91,58 +90,31 @@ La réponse de `/forgot-password` est identique que l'email existe ou non (prote
 
 ## Routes protégées
 
-Toutes les routes sous `/(app)/` sont protégées par `hooks.server.ts`. Les routes publiques sont `/login`, `/forgot-password`, `/reset-password`, `/setup`, `/health` et `/api/push` (clé VAPID pour PWA). La route `/first-login` requiert une session mais est accessible même avec `must_change_credentials = true`.
+Toutes les routes applicatives sont protégées par Spring Security (`SecurityConfiguration`). Les routes publiques sont `/login`, `/forgot-password`, `/reset-password`, `/setup`, `/api/setup`, `/actuator/health` et `GET /api/push` (clé VAPID pour PWA). La route `/first-login` requiert une session mais est accessible même avec `must_change_credentials = true`.
 
-Tout admin avec `twoFactorEnabled = false` est redirigé vers `/parametres#deux-facteurs`, **y compris sur les routes `/api/*`** — aucune exclusion.
+TOTP admin : non activé en v2.0.0 (prévu en Phase 9).
 
-## Configuration Better-Auth
+## Configuration Spring Security
 
-La variable `BETTER_AUTH_SECRET` dans `.env` doit être un secret aléatoire fort. Better-Auth s'initialise au démarrage du serveur — `.env` doit être sourcé avant le build (`set -a; source .env; set +a && pnpm build`).
+Sessions persistées en base PostgreSQL via Spring Session JDBC (table `SPRING_SESSION`). Survivent aux redémarrages du serveur.
 
-Plugin `username` activé dans `apps/web/src/lib/auth.ts` (min 3, max 30 caractères).
+Cookie `SESSION` : `HttpOnly`, `SameSite=Strict`, `Path=/`. CSRF désactivé car SameSite=Strict offre une protection équivalente.
 
-Champ additionnel `must_change_credentials` déclaré dans `additionalFields` de `auth.ts` pour exposition via le session user.
+`BetterAuthPasswordEncoder` : re-hash transparent scrypt → bcrypt au premier login, pour compatibilité avec les comptes v1.
 
-`sendResetPassword` configuré dans `emailAndPassword` — délègue à `envoyerResetMotDePasse()` dans `apps/web/src/lib/server/email.ts`.
+Rate limiting sur `/login` et `/api/auth/login` via `RateLimitingLoginFilter` (Bucket4j).
+
+Accès direct par IP bloqué via `BloquerAccesDirectIpFilter` — vérifie le header `Host`, rejette si ≠ `PUBLIC_BASE_URL` (sauf en dev).
 
 ## Double authentification TOTP (2FA)
 
-Plugin `twoFactor` activé dans `auth.ts` avec `issuer: "Strapontin"`.
+Prévu en Phase 9. La table `two_factor` est présente en schéma mais le guard n'est pas activé (`totp.guard.enabled=false` dans `application.properties`).
 
-### Activation
-
-1. L'utilisateur va dans Paramètres → Double authentification
-2. Il saisit son mot de passe pour confirmer
-3. L'application génère un secret TOTP et renvoie un QR code + codes de secours (10 codes à usage unique)
-4. L'utilisateur scanne le QR code dans son application (Google Authenticator, Authy, 1Password…)
-5. La 2FA est immédiatement active
-
-### Flux de connexion avec 2FA
-
-1. L'utilisateur saisit identifiant + mot de passe sur `/login`
-2. Better Auth retourne `{ twoFactorRedirect: true }` — Better Auth crée une session partielle
-3. La page affiche un formulaire de code TOTP (6 chiffres)
-4. L'utilisateur saisit le code de son application
-5. Appel à `authClient.twoFactor.verifyTotp({ code })` → session complète créée
-6. Redirection vers `/`
-
-### Désactivation
-
-Dans Paramètres → Double authentification → confirmer avec le mot de passe → 2FA désactivée.
-
-### Admin obligatoire
-
-Le guard dans `hooks.server.ts` redirige tout administrateur sans 2FA activée vers `/parametres#deux-facteurs`, sur toutes les routes sauf `/parametres`, `/first-login` et `/api/*`.
-
-### Codes de secours
-
-10 codes générés à l'activation. Chaque code est à usage unique. Si perdu, l'admin peut supprimer et recréer le compte.
-
-### Schéma
+### Schéma (futur)
 
 - Colonne `two_factor_enabled` (boolean) sur la table `users`
-- Table `two_factor` : `id`, `user_id`, `secret` (chiffré par Better Auth), `backup_codes`, `verified`
+- Table `two_factor` : `id`, `user_id`, `secret` (chiffré), `backup_codes`, `verified`
 
-### Rate limiting
+### Rate limiting (prévu)
 
-`/two-factor/verify-totp` : 5 tentatives max / 15 min (même règle que `/sign-in/username`).
+`/two-factor/verify-totp` : 5 tentatives max / 15 min.

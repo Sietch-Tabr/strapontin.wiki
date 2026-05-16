@@ -5,14 +5,15 @@
 ```json
 {
   "version": 1,
-  "exportedAt": "2026-01-15T10:30:00.000Z",
-  "artistes": [{ "nom": "Radiohead", "nomNormalise": "radiohead" }],
-  "salles": [{ "nom": "Salle Pleyel", "tmVenueId": "KovZpZAEAJeA" }],
+  "exporteAt": "2026-01-15T10:30:00.000Z",
+  "artistes": [{ "nom": "Radiohead", "normalise": "radiohead" }],
+  "salles": [{ "salleId": "salle-pleyel", "tmVenueId": "KovZpZAEAJeA" }],
   "config": {
     "departements": ["75", "92", "93", "94"],
-    "rayonKm": 50,
     "filtreDisponibles": false,
-    "notificationsEmail": false,
+    "frequenceNotifications": "jamais",
+    "notifArtistes": true,
+    "notifSalles": false,
     "theme": "auto"
   }
 }
@@ -24,58 +25,40 @@
 GET /api/preferences
 ```
 
-Déclenche le téléchargement du fichier `strapontin-preferences-YYYY-MM-DD.json`. Accessible depuis `/parametres` ou directement via l'URL. Protégé par session.
+Déclenche le téléchargement du fichier `strapontin-preferences-YYYY-MM-DD.json`. Accessible depuis `/parametres` (section Données) ou directement via l'URL. Protégé par session.
 
-## Import (depuis `/parametres`)
+## Import (depuis `/parametres`, section Données)
+
+```
+POST /parametres/importer   (form multipart)
+POST /api/preferences/importer  (REST multipart)
+```
+
+Paramètres :
+
+| Paramètre       | Valeurs               | Défaut       |
+| --------------- | --------------------- | ------------ |
+| `fichier`       | fichier `.json`       | —            |
+| `mode`          | `fusionner` / `ecraser` | `fusionner` |
+| `importerConfig` | `true` / `false`     | `false`      |
 
 ### Mode Fusionner
 
 - Union des artistes (les artistes existants sont conservés)
 - Union des salles (les salles existantes sont conservées)
-- Union des départements dans `user_config`
-- Ne supprime rien
+- Si `importerConfig=false` : union des départements uniquement dans `user_config`
+- Si `importerConfig=true` : remplacement intégral de la config
 
 ### Mode Écraser
 
-- Remplace intégralement les artistes
-- Remplace intégralement les salles
-- Remplace la config **si la checkbox "Importer la configuration" est cochée**
+- Supprime tous les artistes existants puis insère les artistes du fichier
+- Supprime toutes les salles existantes puis insère les salles du fichier
+- La config est remplacée uniquement si `importerConfig=true`
 
-### Checkbox "Importer la configuration"
+### Comportement des salles
 
-Opt-in dans les deux modes. Si décochée, `departements`, `rayon`, `filtreDisponibles` et `theme` ne sont pas touchés, même en mode Écraser. Si le champ `theme` est absent du fichier (export ancien), le thème actuel est conservé.
+Les salles sont référencées par `salleId` (clé naturelle dans la table `salles`). Si une salle du fichier n'existe pas en base, elle est silencieusement ignorée.
 
 ### Garanties transactionnelles
 
 Toutes les opérations DB s'exécutent dans une transaction unique → rollback complet en cas d'erreur. Soit tout est importé, soit rien ne change.
-
-### Fetches déclenchés post-import
-
-Après un import réussi :
-
-- `fetch:artistes:batch` — mise à jour de tous les artistes importés
-- `fetch:salle` — déclenché pour chaque salle avec `tmVenueId`
-- `fetch:region` — déclenché pour chaque département nouvellement ajouté
-
-## seed-artistes.ts (script LXC)
-
-Script d'import en masse d'artistes pour un utilisateur, à utiliser sur le LXC en production.
-
-```bash
-# Usage standard
-DATABASE_URL=... USER_EMAIL=kwaite@example.com tsx scripts/seed-artistes.ts
-
-# Avec un fichier custom
-DATABASE_URL=... USER_EMAIL=... tsx scripts/seed-artistes.ts /chemin/vers/artistes.txt
-```
-
-Format du fichier texte (défaut : `scripts/artistes-seed.txt`) :
-
-```
-# Commentaire ignoré
-Radiohead
-Portishead
-The National
-```
-
-Un artiste par ligne. Les lignes commençant par `#` sont ignorées.

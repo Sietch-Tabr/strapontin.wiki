@@ -4,171 +4,125 @@
 
 ```
 strapontin/
-├── apps/
-│   ├── web/              ← SvelteKit (UI + API routes, port 3000)
-│   └── worker/           ← BullMQ worker (fetch + normalisation)
-├── packages/
-│   ├── core/             ← Dédoublonnage, normalisation, filtres (logique pure)
-│   │   └── migrations/   ← Migrations Drizzle
-│   └── sources/          ← Clients API : Ticketmaster, Bandsintown, Eventim
-├── scripts/
-│   ├── provision-lxc.sh  ← Création + provisioning LXC depuis host Proxmox
-│   ├── deploy.sh         ← Premier déploiement
-│   ├── backup.sh         ← pg_dump + .env vers NAS
-│   └── update.sh         ← Pipeline de mise à jour complète
-└── archive/
-    └── concert-finder-cli/  ← App Python CLI d'origine (référence)
+├── java/
+│   ├── pom.xml          ← parent BOM (Java 25, Spring Boot 4.0.6)
+│   ├── core/            ← normalisation, dédoublonnage, types partagés
+│   ├── sources/         ← clients Ticketmaster, Eventim, Deezer
+│   ├── web/             ← Spring Boot (REST API + Thymeleaf UI, port 8080)
+│   └── worker/          ← Spring Boot + Quartz (port 8081)
+└── scripts/
+    ├── provision-java.sh    ← provisionnement LXC (Proxmox)
+    ├── migrate_data.sql     ← migration données prod (dblink LXC 115 → 113)
+    └── update.sh            ← backup → pull → build → restart (v1 prod Node.js)
 ```
 
 ## Flux de données
 
 ```
-Sources externes                  Worker (BullMQ)              Frontend (SvelteKit)
-─────────────────                 ───────────────              ────────────────────
-Ticketmaster API    ──fetch:artiste──►
-Bandsintown API     ──fetch:region──►  normalisation      DB PostgreSQL ──► routes +page.server.ts
-Eventim France      ──fetch:salle──►   dédoublonnage  ◄──────────────────  jamais d'appel API direct
-                                       recalcul matches
+Sources externes                Worker (Quartz)              Frontend (Thymeleaf)
+─────────────────               ───────────────              ────────────────────
+Ticketmaster API    ──fetch──►
+Eventim France      ──fetch──►  normalisation      DB PostgreSQL ──► Thymeleaf templates
+                                dédoublonnage  ◄──────────────────  jamais d'appel API direct
+                                recalcul matches
 ```
 
 **Principe fondamental** : pré-fetch en arrière-plan, jamais d'appel API depuis le browser. Le frontend lit uniquement la base de données.
 
-## Jobs BullMQ
+## Jobs Quartz
 
-| Job                    | Déclenchement             | Description                                                     |
-| ---------------------- | ------------------------- | --------------------------------------------------------------- |
-| `fetch:artiste`        | Ajout artiste + cron 2h   | Fetch TM + Bandsintown + Eventim par nom                        |
-| `fetch:artistes:batch` | Cron 2h                   | Fetch TM en lots de 20 attractionIds (200 concerts/lot, paginé) |
-| `fetch:region`         | Cron 2h + action manuelle | Fetch TM + Eventim par département                              |
-| `fetch:salle`          | Ajout salle + cron 2h     | Fetch TM par venueId                                            |
-| `recalculer:matches`   | Après chaque fetch        | Recalcule `user_matches` pour tous les users                    |
-| `purger:concerts`      | Cron quotidien (minuit)   | Supprime les concerts passés depuis > 7 jours                   |
+| Job                     | Déclenchement           | Description                                  |
+| ----------------------- | ----------------------- | -------------------------------------------- |
+| `FetchArtisteJob`       | Ajout artiste + cron 2h | Fetch TM + Eventim par nom artiste           |
+| `FetchArtistesBatchJob` | Cron 2h                 | Fetch TM en lots de 20 attractionIds         |
+| `FetchRegionJob`        | Cron 2h + manuel        | Fetch TM + Eventim par département           |
+| `FetchSalleJob`         | Ajout salle + cron 2h   | Fetch TM par `venueId`                       |
+| `RecalculerMatchesJob`  | Après fetch             | Recalcule `user_matches` pour tous les users |
+| `PurgerConcertsJob`     | Cron quotidien (minuit) | Supprime concerts passés depuis > 7 jours    |
 
-### Règle de nommage des jobId
+### Concurrence
 
-BullMQ v5 interdit les `:` dans les `jobId`. Utiliser `__` comme séparateur :
-
-| jobId               | Description          |
-| ------------------- | -------------------- |
-| `artiste__norm`     | Fetch d'un artiste   |
-| `artistes__batch`   | Batch fetch artistes |
-| `region__all`       | Fetch région         |
-| `salle__venueId`    | Fetch d'une salle    |
-| `matches__all`      | Recalcul matches     |
-| `purge__YYYY-MM-DD` | Purge quotidienne    |
-
-Les `:` dans le _type de job_ (premier argument de `queue.add`) restent acceptés.
-
-### Retry strategy
-
-Les jobs sont répartis en deux catégories selon leur mode de déclenchement :
-
-**Jobs à `jobId` fixe** (cron — `artistes__batch`, `region__all`, `salle__*`, `purge__*`, `digest__*`) : retry activé avec backoff exponentiel long — une erreur réseau transitoire (timeout API, Redis momentanément indisponible) peut se résoudre en quelques minutes sans attendre le prochain cycle cron de 2h.
-
-**Jobs à `jobId` fixe (admin/import)** — `matches__all`, `region__manuel__*` : pas de retry (déclenchés manuellement, l'utilisateur peut relancer).
-
-**Jobs sans `jobId` fixe** (déclenchés par une action utilisateur) : retry activé — l'utilisateur s'attend à un résultat immédiat.
-
-| Job                  | Fichier                    | Tentatives | Backoff                |
-| -------------------- | -------------------------- | ---------- | ---------------------- |
-| `artistes__batch`    | `cron.ts`                  | 3          | exponentiel, base 10 s |
-| `region__all`        | `cron.ts`                  | 3          | exponentiel, base 10 s |
-| `salle__*`           | `cron.ts`                  | 3          | exponentiel, base 10 s |
-| `purge__*`           | `cron.ts`                  | 3          | exponentiel, base 10 s |
-| `digest__*`          | `cron.ts`                  | 3          | exponentiel, base 10 s |
-| `fetch:artiste`      | `artistes/+page.server.ts` | 3          | exponentiel, base 5 s  |
-| `fetch:salle`        | `salles/+page.server.ts`   | 3          | exponentiel, base 5 s  |
-| `recalculer:matches` | `salles/+page.server.ts`   | 2          | exponentiel, base 2 s  |
-
-### Résilience réseau
-
-Tous les appels `fetch` vers TM et Eventim portent un `AbortSignal.timeout(15_000)` — un appel suspendu sine die est tué au bout de 15 s. Le client Redis direct (`ioredis`) est configuré avec `connectTimeout: 5 000 ms`, `commandTimeout: 5 000 ms` et `maxRetriesPerRequest: 3`.
+Max 2 jobs simultanés configuré dans le ThreadPool Quartz — 3 provoquait des 429 TM lors de la collision `FetchRegionJob` + `FetchSalleJob` (burst > 5 req/s malgré les délais internes de 250 ms).
 
 ### Paramètres du Worker
 
-| Paramètre                        | Valeur | Raison                                                                                                                                                                          |
-| -------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `concurrency`                    | 2      | Traitement de 2 jobs en parallèle ; concurrency: 3 provoquait des 429 TM lors de la collision fetch:region + fetch:salle (burst > 5 req/s malgré les délais internes de 250 ms) |
-| `TAILLE_LOT` (persisterConcerts) | 500    | PostgreSQL gère sans problème des transactions de 500 lignes — réduit de 28 à 3 aller-retours DB pour 1 400 concerts                                                            |
-
-### Piège : `removeOnFail` / `removeOnComplete` + `jobId` fixe (BullMQ ≥ 5.76)
-
-Avec `removeOnFail: { count: N }` ou `removeOnComplete: { count: N }`, le hash Redis du job persiste après complétion ou échec. Depuis BullMQ 5.76, tout appel ultérieur à `queue.add` avec le même `jobId` est ignoré silencieusement — le job ne se relance plus.
-
-**Règle** : utiliser `removeOnFail: true` **et** `removeOnComplete: true` sur tous les jobs à `jobId` fixe (`artistes__batch`, `region__all`, `matches__all`, `salle__*`, `region__manuel__*`).
-
-**Fix d'urgence** si les jobs sont bloqués en prod : supprimer les hashes Redis des jobs concernés puis redémarrer le worker :
-
-```bash
-redis-cli DEL bull:concerts:artistes__batch bull:concerts:region__all bull:concerts:matches__all
-systemctl restart strapontin-worker
-```
-
-### Correlation ID
-
-Chaque flux de jobs partage un `correlationId` (UUID v4) pour faciliter le traçage dans les logs pino.
-
-| Origine                                      | Portée du correlationId                                                                                                                    |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `planifierJobsUsers()` (cron, toutes les 2h) | Tous les jobs du cycle : `fetch:artistes:batch`, `fetch:region`, `fetch:salle`, `recalculer:matches`, `purger:concerts`, `notifier:digest` |
-| Ajout artiste (route `/artistes`)            | `fetch:artiste` **ou** `recalculer:matches` (selon fraîcheur des données — voir ci-dessous)                                                |
-| Ajout salle (route `/salles`)                | `fetch:salle` **ou** `recalculer:matches` (selon présence tmVenueId)                                                                       |
-| Fetch manuel (route `/decouverte`)           | `fetch:region` manuel                                                                                                                      |
-| Relance admin (route `/admin`)               | `fetch:artistes:batch` + `fetch:region` du cycle                                                                                           |
-
-Le `correlationId` est loggé dans le message de démarrage de chaque handler (`traiterFetchArtiste`, `traiterFetchRegion`, etc.).
+| Paramètre                        | Valeur | Raison                                                                                                               |
+| -------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------- |
+| `concurrency` (ThreadPool)       | 2      | Traitement de 2 jobs en parallèle ; 3 provoquait des 429 TM lors de la collision region + salle                      |
+| `TAILLE_LOT` (persisterConcerts) | 500    | PostgreSQL gère sans problème des transactions de 500 lignes — réduit de 28 à 3 aller-retours DB pour 1 400 concerts |
 
 ### Déduplication des appels API lors de l'ajout d'un artiste
 
-Lors de l'ajout d'un artiste, le serveur vérifie si des concerts existent et ont été mis à jour dans les 2 dernières heures (`concerts.updatedAt > now() - 2h`) :
+Lors de l'ajout d'un artiste, le serveur vérifie si des concerts existent et ont été mis à jour dans les 2 dernières heures (`concerts.updated_at > now() - 2h`) :
 
-- **Données fraîches** : on lance uniquement `recalculer:matches` pour cet utilisateur — aucun appel TM/Eventim.
-- **Données absentes ou périmées** : on lance `fetch:artiste` avec `jobId: artiste__${normalise}`. BullMQ déduplique les enqueues concurrents — si plusieurs utilisateurs ajoutent le même artiste simultanément, un seul job est exécuté. Après le fetch, `traiterFetchArtiste` recalcule les matches de **tous** les utilisateurs suivant l'artiste.
+- **Données fraîches** : on lance uniquement `RecalculerMatchesJob` pour cet utilisateur — aucun appel TM/Eventim.
+- **Données absentes ou périmées** : on lance `FetchArtisteJob`. Si plusieurs utilisateurs ajoutent le même artiste simultanément, Quartz déduplique sur le `jobKey` (un seul job s'exécute). Après le fetch, `RecalculerMatchesJob` recalcule les matches de **tous** les utilisateurs suivant cet artiste.
 
-## Clés Redis
+### Quota Ticketmaster
 
-| Clé                                      | Valeur                                 | TTL     | Usage                      |
-| ---------------------------------------- | -------------------------------------- | ------- | -------------------------- |
-| `strapontin:tm:quota`                    | JSON `{dispo, total, reset, misAJour}` | —       | Quota TM affiché en /admin |
-| `strapontin:tm:attraction:{artisteNorm}` | attractionId TM                        | 7 jours | Cache batching             |
-| `strapontin:region:fetched:{dept}`       | ISO timestamp                          | 8 jours | Last fetch par département |
+Persisté dans `app_config` (clé `TM_QUOTA_JSON`, JSON brut non chiffré — contrairement aux autres clés). Survit aux redémarrages.
+
+Seuils de protection dans le worker :
+
+| Seuil                              | Effet                                                                                                                                                        |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `dispo < 500` (`SEUIL_QUOTA_CRON`) | Jobs cron (`FetchArtistesBatchJob`, `FetchRegionJob`) suspendus à la planification — les actions utilisateur (`FetchArtisteJob`, `FetchSalleJob`) continuent |
+| `dispo < 200` (`SEUIL_QUOTA_WARN`) | Avertissement jaune dans `/admin`, log warn                                                                                                                  |
+| `dispo < 50` (`SEUIL_QUOTA_ABORT`) | Tous les jobs TM annulés à l'exécution, alerte rouge dans `/admin`                                                                                           |
+
+## Persistance des stats de jobs
+
+Chaque exécution de job enregistre ses stats dans la table `fetch_jobs` :
+
+| Colonne         | Description                                |
+| --------------- | ------------------------------------------ |
+| `type_job`      | Identifiant du type de job                 |
+| `derniere_exec` | Timestamp de la dernière exécution         |
+| `duree_ms`      | Durée en millisecondes                     |
+| `nb_inseres`    | Concerts nouvellement insérés              |
+| `nb_mis_a_jour` | Concerts mis à jour                        |
+| `erreur`        | Message d'erreur si échec (null si succès) |
+
+## Interface sources (`core`)
+
+```java
+interface SourceConcerts {
+    List<ConcertBrut> fetchArtiste(String nom);
+    List<ConcertBrut> fetchRegion(List<String> depts, List<String> classifs);
+    List<ConcertBrut> fetchSalle(String venueId); // optionnel — TM uniquement
+}
+```
+
+`ConcertBrut` et `SourceConcerts` sont définis dans `core` — ils appartiennent au domaine partagé. `sources` implémente ces interfaces.
+
+### Résilience réseau
+
+Tous les appels vers TM et Eventim portent un timeout de 15 s. Un appel suspendu sine die est interrompu au bout de 15 s.
 
 ## Tests
 
-| Suite                    | Commande                                         | Couverture                                      |
-| ------------------------ | ------------------------------------------------ | ----------------------------------------------- |
-| Unitaires worker         | `pnpm --filter @strapontin/worker test`          | Jobs handlers (fetch:artiste, recalcul, purge…) |
-| Fonctionnels web         | `pnpm --filter @strapontin/web test:fonctionnel` | Actions pages + hooks auth (guard session, 2FA) |
-| Unitaires sources        | `pnpm --filter @strapontin/sources test`         | TM pagination, Eventim extraireNomArtiste       |
-| Intégration (tunnel SSH) | `pnpm --filter @strapontin/web test:integration` | DB + Redis réels (LXC dev requis)               |
-| E2E Playwright (LXC dev) | `pnpm --filter @strapontin/web test:e2e`         | Parcours utilisateur complets                   |
+| Suite                    | Commande                               | Couverture                             |
+| ------------------------ | -------------------------------------- | -------------------------------------- |
+| Unitaires (core/sources) | `mvn -pl core,sources test`            | Normalisation, clients API             |
+| Worker (Testcontainers)  | `mvn -pl worker test -am`              | Jobs Quartz (PostgreSQL Docker requis) |
+| E2E Playwright           | `apps/web/tests/e2e/` (LXC dev requis) | Parcours utilisateur complets          |
 
 ```bash
-pnpm -r test   # unitaires + fonctionnels (sans tunnel)
-```
-
-## Interface sources (`packages/core`)
-
-`ConcertBrut` et `SourceConcerts` sont définis dans `packages/core/src/types.ts` — ils appartiennent au domaine partagé et non aux sources. `packages/sources` ré-exporte ces types depuis `core` pour rétrocompatibilité.
-
-```typescript
-interface SourceConcerts {
-  fetchArtiste(nom: string): Promise<ConcertBrut[]>;
-  fetchRegion(depts: string[], classifs: string[]): Promise<ConcertBrut[]>;
-  fetchSalle?(venueId: string): Promise<ConcertBrut[]>; // optionnel — TM uniquement
-}
+mvn -pl core,sources test   # unitaires sans Docker
 ```
 
 ## Stack technique
 
-| Couche          | Technologie                               |
-| --------------- | ----------------------------------------- |
-| Runtime         | Node.js ≥ 22 (pino 10 requiert ≥ 19)      |
-| Frontend        | SvelteKit + TypeScript 6                  |
-| UI              | shadcn-svelte (Bits UI) + Tailwind CSS v4 |
-| ORM             | Drizzle ORM                               |
-| Base de données | PostgreSQL 18                             |
-| Jobs            | BullMQ + Redis 8                          |
-| Auth            | Better-Auth (email/password)              |
-| Email           | Resend                                    |
-| Monorepo        | pnpm workspaces                           |
+| Couche          | Technologie v2 (actuelle)                               | ~~v1 (Node.js)~~              |
+| --------------- | ------------------------------------------------------- | ----------------------------- |
+| Runtime         | Java 25 (OpenJDK)                                       | ~~Node.js 24~~                |
+| Framework       | Spring Boot 4.0.6                                       | ~~SvelteKit~~                 |
+| UI              | Thymeleaf + Layout Dialect (SSR)                        | ~~SvelteKit + shadcn-svelte~~ |
+| CSS             | CSS vanilla — variables CSS, thème clair/sombre         | ~~Tailwind CSS v4~~           |
+| Base de données | PostgreSQL 18 (Spring Data JDBC)                        | ~~Drizzle ORM~~               |
+| Jobs background | Quartz Scheduler                                        | ~~BullMQ + Redis~~            |
+| Migrations DB   | Flyway 12 (`java/web/src/main/resources/db/migration/`) | ~~Drizzle Kit~~               |
+| Auth            | Spring Security 7 (form login, sessions JDBC)           | ~~Better-Auth~~               |
+| Email           | Resend (SDK Java)                                       | Resend                        |
+| Push            | Web Push VAPID (java-vapid)                             | Web Push VAPID                |
+| Build           | Maven (monorepo multi-modules)                          | ~~pnpm workspaces~~           |

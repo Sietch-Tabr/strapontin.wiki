@@ -12,7 +12,7 @@ L'application est **invite-only** — conçue pour un usage personnel ou restrei
 
 ### UC-01 — Suivre un artiste
 
-L'utilisateur recherche un artiste par nom. L'application suggère des correspondances depuis MusicBrainz et la base locale. L'utilisateur sélectionne l'artiste → un fetch est déclenché immédiatement → les concerts de cet artiste apparaissent dans `/spectacles`.
+L'utilisateur recherche un artiste par nom. L'application suggère des correspondances depuis Deezer et la base locale. L'utilisateur sélectionne l'artiste → un fetch est déclenché immédiatement → les concerts de cet artiste apparaissent dans `/spectacles`.
 
 ### UC-02 — Suivre une salle
 
@@ -28,7 +28,7 @@ L'utilisateur accède à `/decouverte`. Il voit tous les concerts en base pour s
 
 ### UC-05 — Configurer ses préférences
 
-L'utilisateur accède à `/parametres`. Il configure ses départements de prédilection, le rayon géographique, et la préférence "Masquer par défaut les concerts indisponibles". Il peut aussi changer son nom et mot de passe, et basculer le thème clair/sombre.
+L'utilisateur accède à `/parametres`. Il configure ses départements de prédilection et la préférence "Masquer par défaut les concerts indisponibles". Il peut aussi changer son nom, email, identifiant et mot de passe, et basculer le thème clair/sombre.
 
 ### UC-06 — Exporter et importer ses données
 
@@ -36,7 +36,7 @@ L'utilisateur exporte ses artistes, salles et configuration au format JSON depui
 
 ### UC-07 — Gérer les comptes (admin)
 
-L'administrateur accède à `/admin`. Il peut créer un nouveau compte utilisateur (un mot de passe temporaire est généré), lister les comptes existants, et supprimer un compte. Il voit également l'état du quota Ticketmaster.
+L'administrateur accède à `/admin`. Il peut créer un nouveau compte utilisateur (mot de passe temporaire généré, email d'invitation envoyé si Resend configuré), lister les comptes existants, les modifier, les supprimer. Il voit également l'état du quota Ticketmaster, les stats des jobs, les logs système et peut configurer les clés API.
 
 ---
 
@@ -47,32 +47,32 @@ L'administrateur accède à `/admin`. Il peut créer un nouveau compte utilisate
 Un concert C est un **match** pour un utilisateur U si :
 
 1. L'artiste de C est dans `user_artistes` de U, **OU** la salle de C est dans `user_salles` de U
-2. **ET** si `user_config.departements` est non vide : le département du concert correspond à l'un des départements configurés (ou est dans le rayon)
+2. **ET** si `user_config.departements` est non vide : le département du concert correspond à l'un des départements configurés
 
-Le calcul est effectué par le job `recalculer:matches` après chaque fetch. La table `user_matches` est l'index résultant — elle ne doit pas être modifiée manuellement.
+Le calcul est effectué par le job `RecalculerMatchesJob` après chaque fetch. La table `user_matches` est l'index résultant — elle ne doit pas être modifiée manuellement.
 
 ### Détection de tournée
 
-Sur `/`, si un artiste suivi a **≥ 2 concerts à venir**, ses dates sont regroupées sous un badge "Tournée · N dates". Cette logique est purement UI (`+page.server.ts`) — aucune table dédiée.
+Sur `/`, si un artiste suivi a **≥ 2 concerts à venir**, ses dates sont regroupées sous un badge "Tournée · N dates". Cette logique est purement dans `AccueilController` — aucune table dédiée.
 
 ### Mise à jour automatique
 
-Les concerts sont rafraîchis toutes les **2 heures** par les crons BullMQ. Un fetch est également déclenché **immédiatement** à l'ajout d'un artiste ou d'une salle avec `tmVenueId`.
+Les concerts sont rafraîchis toutes les **2 heures** par les crons Quartz. Un fetch est également déclenché **immédiatement** à l'ajout d'un artiste ou d'une salle avec `tmVenueId`.
 
 ### Purge des concerts passés
 
-Les concerts dont la date est passée depuis **plus de 7 jours** sont supprimés quotidiennement (job `purger:concerts`, minuit). Les concerts récemment passés restent donc visibles pendant 7 jours.
+Les concerts dont la date est passée depuis **plus de 7 jours** sont supprimés quotidiennement (`PurgerConcertsJob`, minuit). Les concerts récemment passés restent donc visibles pendant 7 jours.
 
 ### Dédoublonnage
 
-Quand plusieurs sources retournent le même concert, une seule entrée est conservée en base. Voir [[Sources-de-données#Dédoublonnage inter-sources]] pour les règles précises.
+Quand plusieurs sources retournent le même concert, une seule entrée est conservée en base via la contrainte unique `(artiste_norm, date, salle_norm)`. Voir [[Sources-de-données#Dédoublonnage inter-sources]] pour les règles précises.
 
 ### Bannière département (`/decouverte`)
 
-Si l'utilisateur consulte `/decouverte` pour un département qui n'est pas dans ses préférences, ou dont le dernier fetch date de plus de 8 jours, une bannière s'affiche avec :
+Si l'utilisateur consulte `/decouverte` pour un département qui n'est pas dans ses préférences, ou dont aucun concert n'a été mis à jour récemment (indicateur : `MAX(concerts.updated_at)` par département), une bannière s'affiche avec :
 
-- Le timestamp du dernier fetch (depuis Redis)
-- Un bouton **Actualiser** (déclenche `fetch:region` immédiatement)
+- Le tooltip de dernière synchro sur chaque chip département
+- Un bouton **Actualiser** (déclenche `FetchRegionJob` immédiatement)
 - Un bouton **Ajouter aux prefs** (ajoute le département à `user_config.departements`)
 
 ---
@@ -81,10 +81,11 @@ Si l'utilisateur consulte `/decouverte` pour un département qui n'est pas dans 
 
 | Contrainte                     | Valeur                                  |
 | ------------------------------ | --------------------------------------- |
-| Fréquence de rafraîchissement  | Toutes les 2h (cron)                    |
+| Fréquence de rafraîchissement  | Toutes les 2h (cron Quartz)             |
 | Rétention des concerts passés  | 7 jours après la date                   |
-| TTL cache Redis attractions TM | 7 jours                                 |
-| TTL Redis last-fetch région    | 8 jours                                 |
 | Taille des lots TM (batching)  | 20 attractionIds par requête            |
 | Ressources LXC                 | 2 vCPU, 2 Go RAM, 20 Go                 |
 | Accès                          | Invite-only, pas d'inscription publique |
+| Cap artistes par user          | 500                                     |
+| Cap salles par user            | 200                                     |
+| Cap abonnements push par user  | 10                                      |
