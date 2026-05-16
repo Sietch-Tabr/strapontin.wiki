@@ -104,7 +104,7 @@ Cookie `SESSION` : `HttpOnly`, `SameSite=Strict`, `Path=/`. CSRF désactivé car
 
 Rate limiting sur `/login` et `/api/auth/login` via `RateLimitingLoginFilter` (Bucket4j).
 
-Accès direct par IP bloqué via `BloquerAccesDirectIpFilter` — vérifie le header `Host`, rejette si ≠ `PUBLIC_BASE_URL` (sauf en dev).
+Accès direct par IP bloqué via `BloquerAccesDirectIpFilter` — vérifie le header `Host`, rejette (403) si c'est une adresse IPv4 ou IPv6. Ignoré en profil `dev`.
 
 ## Double authentification TOTP (2FA)
 
