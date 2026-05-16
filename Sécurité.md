@@ -2,16 +2,16 @@
 
 ## Données personnelles stockées
 
-| Donnée               | Table               | Pourquoi                                                          |
-| -------------------- | ------------------- | ----------------------------------------------------------------- |
-| Email                | `users`             | Contact et reset de mot de passe                                  |
-| Nom affiché          | `users`             | Affiché dans l'interface                                          |
-| Identifiant          | `users`             | Identifiant de connexion unique (minuscules)                      |
-| Hash du mot de passe | `accounts.password` | BCryptPasswordEncoder Spring Security — jamais en clair           |
-| Artistes suivis      | `user_artistes`     | Données de préférences culturelles                                |
-| Salles suivies       | `user_salles`       | Données de préférences culturelles                                |
-| Configuration        | `user_config`       | Départements, filtres, préférences notification et thème          |
-| Sessions             | `SPRING_SESSION`    | Sessions JDBC persistantes — IP non stockée, juste le SESSION ID  |
+| Donnée               | Table               | Pourquoi                                                         |
+| -------------------- | ------------------- | ---------------------------------------------------------------- |
+| Email                | `users`             | Contact et reset de mot de passe                                 |
+| Nom affiché          | `users`             | Affiché dans l'interface                                         |
+| Identifiant          | `users`             | Identifiant de connexion unique (minuscules)                     |
+| Hash du mot de passe | `accounts.password` | BCryptPasswordEncoder Spring Security — jamais en clair          |
+| Artistes suivis      | `user_artistes`     | Données de préférences culturelles                               |
+| Salles suivies       | `user_salles`       | Données de préférences culturelles                               |
+| Configuration        | `user_config`       | Départements, filtres, préférences notification et thème         |
+| Sessions             | `SPRING_SESSION`    | Sessions JDBC persistantes — IP non stockée, juste le SESSION ID |
 
 **Aucune donnée de paiement** n'est stockée. L'application redirige vers les sites de billetterie externes.
 
@@ -30,10 +30,10 @@
 
 Activé via `RateLimitingLoginFilter` (Bucket4j) :
 
-| Route               | Fenêtre | Tentatives max | Comportement en cas de dépassement     |
-| ------------------- | ------- | -------------- | -------------------------------------- |
-| `POST /login`       | 15 min  | 5 par IP       | HTTP 429, message explicite            |
-| `POST /api/auth/login` | 15 min | 5 par IP    | HTTP 429                               |
+| Route                  | Fenêtre | Tentatives max | Comportement en cas de dépassement |
+| ---------------------- | ------- | -------------- | ---------------------------------- |
+| `POST /login`          | 15 min  | 5 par IP       | HTTP 429, message explicite        |
+| `POST /api/auth/login` | 15 min  | 5 par IP       | HTTP 429                           |
 
 Stockage en mémoire (Bucket4j local — suffisant pour une instance unique).
 
@@ -45,9 +45,9 @@ CSRF désactivé dans Spring Security. Mitigation équivalente : sessions avec c
 
 ## Blocage accès direct IP
 
-Le filtre `BloquerAccesDirectIpFilter` (premier dans la chaîne) vérifie le header `Host` de chaque requête. En production, si l'hôte ne correspond pas au domaine attendu (dérivé de `PUBLIC_BASE_URL` dans `app_config`), la requête est rejetée avec un `403`. Ce mécanisme empêche de contourner Nginx Proxy Manager en accédant directement à `http://192.168.20.79:8080`.
+Le filtre `BloquerAccesDirectIpFilter` (premier dans la chaîne) vérifie le header `Host` de chaque requête. Si l'hôte correspond à une adresse IPv4 ou IPv6 (ex. `192.168.20.79:8080`), la requête est rejetée avec un `403`. Ce mécanisme empêche de contourner Nginx Proxy Manager en accédant directement à l'IP du LXC.
 
-En mode dev ou si `PUBLIC_BASE_URL` n'est pas configurée, cette vérification est ignorée.
+En profil `dev` (`SPRING_PROFILES_ACTIVE=dev`), la vérification est ignorée — les accès par IP locale sont autorisés pour le développement et les tests E2E.
 
 ## Proxy de confiance
 
@@ -61,12 +61,12 @@ server.forward-headers-strategy=native
 
 ## Gestion des secrets
 
-| Secret                  | Stockage             | À ne jamais faire                         |
-| ----------------------- | -------------------- | ----------------------------------------- |
-| Clés API (TM, Resend)   | `app_config` (BDD)   | Committer dans git, exposer dans les logs |
-| `APP_CONFIG_SECRET`     | `.env` sur le LXC    | Committer dans git, logger                |
-| `DATABASE_URL`          | `.env` sur le LXC    | Committer dans git, exposer dans les logs |
-| Clé SSH Woodpecker      | Secret Woodpecker CI | Stocker dans le repo                      |
+| Secret                | Stockage             | À ne jamais faire                         |
+| --------------------- | -------------------- | ----------------------------------------- |
+| Clés API (TM, Resend) | `app_config` (BDD)   | Committer dans git, exposer dans les logs |
+| `APP_CONFIG_SECRET`   | `.env` sur le LXC    | Committer dans git, logger                |
+| `DATABASE_URL`        | `.env` sur le LXC    | Committer dans git, exposer dans les logs |
+| Clé SSH Woodpecker    | Secret Woodpecker CI | Stocker dans le repo                      |
 
 Le fichier `java/web/.env` est dans `.gitignore`. Les clés applicatives (TM, Resend, VAPID) se configurent depuis `/admin` → Configuration et sont stockées dans `app_config` chiffrée AES-256-GCM.
 
@@ -86,15 +86,15 @@ Le fichier `java/web/.env` est dans `.gitignore`. Les clés applicatives (TM, Re
 
 Appliqués à toutes les réponses via `WebMvcConfig` (Spring Boot) et Nginx Proxy Manager.
 
-| Header                      | Couche    | Valeur / Remarque                                                                                      |
-| --------------------------- | --------- | ------------------------------------------------------------------------------------------------------ |
-| `Strict-Transport-Security` | NPM       | `max-age=63072000; includeSubDomains; preload` (2 ans)                                                |
-| `X-Frame-Options`           | NPM       | `DENY`                                                                                                 |
-| `X-Content-Type-Options`    | NPM       | `nosniff`                                                                                              |
-| `Referrer-Policy`           | NPM       | `strict-origin-when-cross-origin`                                                                      |
-| `Permissions-Policy`        | NPM       | `camera=(), microphone=(), geolocation=()`                                                             |
-| `X-Robots-Tag`              | Spring    | `noindex, nofollow`                                                                                    |
-| `Content-Security-Policy`   | Spring    | `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'` |
+| Header                      | Couche | Valeur / Remarque                                                                                                                       |
+| --------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `Strict-Transport-Security` | NPM    | `max-age=63072000; includeSubDomains; preload` (2 ans)                                                                                  |
+| `X-Frame-Options`           | NPM    | `DENY`                                                                                                                                  |
+| `X-Content-Type-Options`    | NPM    | `nosniff`                                                                                                                               |
+| `Referrer-Policy`           | NPM    | `strict-origin-when-cross-origin`                                                                                                       |
+| `Permissions-Policy`        | NPM    | `camera=(), microphone=(), geolocation=()`                                                                                              |
+| `X-Robots-Tag`              | Spring | `noindex, nofollow`                                                                                                                     |
+| `Content-Security-Policy`   | Spring | `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'` |
 
 ---
 
@@ -109,23 +109,23 @@ L'application est invite-only — aucune indexation n'est souhaitée.
 
 ## Validation des entrées utilisateur
 
-| Entrée                    | Limite                           | Route(s)                                              |
-| ------------------------- | -------------------------------- | ----------------------------------------------------- |
-| Paramètre de recherche `q` | 200 chars                       | `/spectacles`, `/decouverte`, `/salles`, `/artistes`  |
-| Identifiant               | 3–30 chars, `[a-zA-Z0-9_]+`     | `/parametres/identifiant`                             |
-| Nom affiché               | 100 chars max                    | `/parametres/compte`                                  |
-| Email                     | 254 chars max                    | `/parametres/compte`                                  |
-| Mot de passe              | 12 chars min                     | `/parametres/motdepasse`, `/first-login`              |
-| Endpoint push             | 2 048 chars                      | `/api/push` POST                                      |
-| Clés push (`p256dh`, `auth`) | 256 chars chacune             | `/api/push` POST                                      |
+| Entrée                       | Limite                      | Route(s)                                             |
+| ---------------------------- | --------------------------- | ---------------------------------------------------- |
+| Paramètre de recherche `q`   | 200 chars                   | `/spectacles`, `/decouverte`, `/salles`, `/artistes` |
+| Identifiant                  | 3–30 chars, `[a-zA-Z0-9_]+` | `/parametres/identifiant`                            |
+| Nom affiché                  | 100 chars max               | `/parametres/compte`                                 |
+| Email                        | 254 chars max               | `/parametres/compte`                                 |
+| Mot de passe                 | 12 chars min                | `/parametres/motdepasse`, `/first-login`             |
+| Endpoint push                | 2 048 chars                 | `/api/push` POST                                     |
+| Clés push (`p256dh`, `auth`) | 256 chars chacune           | `/api/push` POST                                     |
 
 ### Cap par utilisateur
 
-| Ressource        | Limite  | Vérification              |
-| ---------------- | ------- | ------------------------- |
-| Artistes suivis  | 500 max | Action ajouter + import   |
-| Salles suivies   | 200 max | Action ajouter + import   |
-| Abonnements push | 10 max  | `POST /api/push` (429)    |
+| Ressource        | Limite  | Vérification            |
+| ---------------- | ------- | ----------------------- |
+| Artistes suivis  | 500 max | Action ajouter + import |
+| Salles suivies   | 200 max | Action ajouter + import |
+| Abonnements push | 10 max  | `POST /api/push` (429)  |
 
 ---
 
@@ -133,21 +133,21 @@ L'application est invite-only — aucune indexation n'est souhaitée.
 
 L'application tourne dans un LXC privé, derrière Nginx Proxy Manager, sur un réseau VLAN isolé.
 
-| Vecteur                      | Mitigation                                                                                         |
-| ---------------------------- | -------------------------------------------------------------------------------------------------- |
-| Accès non authentifié        | Spring Security — toutes les routes protégées sauf lista blanche explicite                        |
-| Élévation de privilèges      | `.hasRole("ADMIN")` dans `SecurityConfiguration` sur `/admin` et `/api/admin/**`                  |
-| Injection SQL                | `NamedParameterJdbcTemplate` — requêtes paramétrées, jamais de SQL par concaténation              |
-| DoS via recherche ILIKE      | Paramètre `q` borné, index sur `artiste_norm`                                                     |
-| Abus de quota TM             | Cap 500 artistes / 200 salles par utilisateur                                                      |
-| Flood `push_abonnements`     | Cap 10 abonnements par utilisateur (HTTP 429) + validation longueur endpoint/clés                  |
-| HTML injection email         | Champs utilisateur échappés dans les templates Thymeleaf (`th:text` — auto-escape)                |
-| Exposition des secrets       | `.env` hors git, clés applicatives chiffrées dans `app_config`                                    |
-| Accès SSH non autorisé       | Clé dédiée Woodpecker, `authorized_keys` restreint sur le LXC                                     |
-| Clickjacking / MIME          | Headers de sécurité HTTP sur toutes les réponses                                                   |
-| Contournement proxy (IP LXC) | `BloquerAccesDirectIpFilter` — vérifie le header `Host`, rejette si ≠ `PUBLIC_BASE_URL`           |
-| Account takeover via admin   | `modifierCompte` : vérification unicité email + unicité identifiant avant modification            |
-| Brute force login            | Rate limiting 5 tentatives / 15 min par IP (Bucket4j)                                            |
+| Vecteur                      | Mitigation                                                                              |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| Accès non authentifié        | Spring Security — toutes les routes protégées sauf lista blanche explicite              |
+| Élévation de privilèges      | `.hasRole("ADMIN")` dans `SecurityConfiguration` sur `/admin` et `/api/admin/**`        |
+| Injection SQL                | `NamedParameterJdbcTemplate` — requêtes paramétrées, jamais de SQL par concaténation    |
+| DoS via recherche ILIKE      | Paramètre `q` borné, index sur `artiste_norm`                                           |
+| Abus de quota TM             | Cap 500 artistes / 200 salles par utilisateur                                           |
+| Flood `push_abonnements`     | Cap 10 abonnements par utilisateur (HTTP 429) + validation longueur endpoint/clés       |
+| HTML injection email         | Champs utilisateur échappés dans les templates Thymeleaf (`th:text` — auto-escape)      |
+| Exposition des secrets       | `.env` hors git, clés applicatives chiffrées dans `app_config`                          |
+| Accès SSH non autorisé       | Clé dédiée Woodpecker, `authorized_keys` restreint sur le LXC                           |
+| Clickjacking / MIME          | Headers de sécurité HTTP sur toutes les réponses                                        |
+| Contournement proxy (IP LXC) | `BloquerAccesDirectIpFilter` — vérifie le header `Host`, rejette si ≠ `PUBLIC_BASE_URL` |
+| Account takeover via admin   | `modifierCompte` : vérification unicité email + unicité identifiant avant modification  |
+| Brute force login            | Rate limiting 5 tentatives / 15 min par IP (Bucket4j)                                   |
 
 ---
 
