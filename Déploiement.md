@@ -2,13 +2,13 @@
 
 ## Infrastructure
 
-| Élément       | Valeur                                                                                     |
-| ------------- | ------------------------------------------------------------------------------------------ |
-| LXC           | VMID 113, `strapontin`, Debian 13, non-privilégié, `nesting=1`                             |
-| IP            | `192.168.20.79` (VLAN 20)                                                                  |
-| Ressources    | 2 vCPU, 2 Go RAM, 20 Go disque                                                             |
+| Élément       | Valeur                                                                           |
+| ------------- | -------------------------------------------------------------------------------- |
+| LXC           | VMID 113, `strapontin`, Debian 13, non-privilégié, `nesting=1`                   |
+| IP            | `192.168.20.79` (VLAN 20)                                                        |
+| Ressources    | 2 vCPU, 2 Go RAM, 20 Go disque                                                   |
 | Services      | `postgresql` (18), `strapontin-web` (port 8080), `strapontin-worker` (port 8081) |
-| Reverse proxy | Nginx Proxy Manager (LXC 100) → `strapontin.kwaite.fr` → `192.168.20.79:8080`              |
+| Reverse proxy | Nginx Proxy Manager (LXC 100) → `strapontin.kwaite.fr` → `192.168.20.79:8080`    |
 
 ## Configuration NPM (proxy host)
 
@@ -102,15 +102,12 @@ mvn -f java/pom.xml -pl worker -am package -DskipTests
 # → java/worker/target/worker-2.0.0-SNAPSHOT.jar
 ```
 
-## Déploiement manuel (Mac → LXC dev 114)
-
-> Le LXC dev 114 a été provisionné historiquement avec `APP_DIR=/opt/strapontin-java`. Les LXC greenfield (115, futur prod) utilisent `/opt/strapontin`.
+## Déploiement manuel (Mac → LXC dev)
 
 ```bash
-# LXC dev 114 (APP_DIR historique /opt/strapontin-java)
-scp java/web/target/web-2.0.0-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin-java/web.jar
-scp java/worker/target/worker-2.0.0-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin-java/worker.jar
-ssh root@192.168.20.78 "/opt/strapontin-java/update.sh"
+scp java/web/target/web-2.0.0-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin/web.jar
+scp java/worker/target/worker-2.0.0-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin/worker.jar
+ssh root@192.168.20.78 "/opt/strapontin/update.sh"
 ```
 
 `update.sh` redémarre les services et attend le healthcheck `/actuator/health`.
