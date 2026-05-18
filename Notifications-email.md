@@ -78,17 +78,17 @@ Lue en lazy depuis `app_config` (cache mémoire dans `ConfigService`). Si absent
 
 Colonnes dans `user_config` (migration `V1__schema_complet.sql`) :
 
-| Colonne                   | Type                     | Défaut    | Description                                   |
-| ------------------------- | ------------------------ | --------- | --------------------------------------------- |
-| `frequence_notifications` | `frequence_notif` (ENUM) | `jamais`  | `jamais` / `temps_reel` / `quotidien`         |
-| `notif_artistes`          | `boolean`                | `true`    | Inclure concerts artistes suivis dans le digest |
-| `notif_salles`            | `boolean`                | `false`   | Inclure concerts salles suivies dans le digest  |
+| Colonne                   | Type                     | Défaut   | Description                                     |
+| ------------------------- | ------------------------ | -------- | ----------------------------------------------- |
+| `frequence_notifications` | `frequence_notif` (ENUM) | `jamais` | `jamais` / `temps_reel` / `quotidien`           |
+| `notif_artistes`          | `boolean`                | `true`   | Inclure concerts artistes suivis dans le digest |
+| `notif_salles`            | `boolean`                | `false`  | Inclure concerts salles suivies dans le digest  |
 
 ## Job Quartz
 
-| Job                | Déclenchement         | Description                            |
-| ------------------ | --------------------- | -------------------------------------- |
-| `NotifierDigestJob` | Cron 8h quotidien    | Envoie le digest quotidien aux users configurés |
+| Job                 | Déclenchement     | Description                                     |
+| ------------------- | ----------------- | ----------------------------------------------- |
+| `NotifierDigestJob` | Cron 8h quotidien | Envoie le digest quotidien aux users configurés |
 
 Le job est idempotent via l'exécution contrôlée par Quartz (un seul nœud, pas de concurrence).
 

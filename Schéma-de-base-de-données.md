@@ -6,12 +6,12 @@ Schéma défini via **Flyway 12** dans `java/web/src/main/resources/db/migration
 
 Migrations actuelles :
 
-| Fichier                   | Contenu                                          |
-| ------------------------- | ------------------------------------------------ |
-| `V1__schema_complet.sql`  | Schéma initial v2 (toutes les tables)            |
-| `V2__verifications.sql`   | Table `verifications` (tokens reset MDP)         |
-| `V3__spring_session.sql`  | Tables Spring Session JDBC                       |
-| `V4__logs_admin.sql`      | Tables `logs_admin` et `fetch_jobs` (stats jobs) |
+| Fichier                  | Contenu                                          |
+| ------------------------ | ------------------------------------------------ |
+| `V1__schema_complet.sql` | Schéma initial v2 (toutes les tables)            |
+| `V2__verifications.sql`  | Table `verifications` (tokens reset MDP)         |
+| `V3__spring_session.sql` | Tables Spring Session JDBC                       |
+| `V4__logs_admin.sql`     | Tables `logs_admin` et `fetch_jobs` (stats jobs) |
 
 ---
 
@@ -21,27 +21,27 @@ Migrations actuelles :
 
 Source de vérité pour tous les concerts, toutes sources confondues et dédoublonnés.
 
-| Colonne          | Type                        | Nullable | Description                                                                                                                                                |
-| ---------------- | --------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`             | `uuid`                      | non      | Clé primaire, générée par `gen_random_uuid()`                                                                                                              |
-| `artiste`        | `text`                      | non      | Nom d'artiste tel que fourni par la source                                                                                                                 |
-| `artiste_norm`   | `text`                      | non      | Nom normalisé (minuscules, sans accents) — clé de dédoublonnage                                                                                            |
-| `date`           | `date`                      | non      | Date du concert                                                                                                                                            |
-| `heure`          | `time`                      | **oui**  | Heure de début (non fournie par toutes les sources)                                                                                                        |
-| `salle`          | `text`                      | non      | Nom de la salle tel que fourni par la source                                                                                                               |
-| `salle_norm`     | `text`                      | non      | Nom de salle normalisé — clé de dédoublonnage                                                                                                              |
-| `ville`          | `text`                      | **oui**  | Ville                                                                                                                                                      |
-| `dept`           | `varchar(3)`                | **oui**  | Code département (ex. `"75"`, `"2A"`)                                                                                                                      |
-| `prix_min`       | `numeric(8,2)`              | **oui**  | Prix minimum en euros                                                                                                                                      |
-| `prix_max`       | `numeric(8,2)`              | **oui**  | Prix maximum en euros                                                                                                                                      |
-| `url`            | `text`                      | **oui**  | Lien de billetterie                                                                                                                                        |
-| `source`         | `source_concert` (ENUM)     | non      | Source d'origine : `ticketmaster` ou `eventim`                                                                                                             |
-| `classification` | `text`                      | **oui**  | Segment TM : `musique`, `arts et théâtre`, `sports`, `film`… (valeurs libres de l'API)                                                                     |
-| `genre`          | `text`                      | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (TM uniquement)                                                                                                         |
-| `statut`         | `text`                      | **oui**  | Statut brut TM : `onsale`, `offsale`, `cancelled`, `postponed`, `rescheduled`. `NULL` pour Eventim.                                                        |
-| `disponible`     | `boolean GENERATED ALWAYS`  | non      | `true` si `statut IS NULL OR statut = 'onsale'` — colonne calculée. Détermine l'affichage dans le chip « Indisponibles » de `/spectacles`.                 |
-| `first_seen`     | `timestamptz`               | non      | Date de première insertion en base                                                                                                                         |
-| `updated_at`     | `timestamptz`               | non      | Date de dernière mise à jour                                                                                                                               |
+| Colonne          | Type                       | Nullable | Description                                                                                                                                |
+| ---------------- | -------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`             | `uuid`                     | non      | Clé primaire, générée par `gen_random_uuid()`                                                                                              |
+| `artiste`        | `text`                     | non      | Nom d'artiste tel que fourni par la source                                                                                                 |
+| `artiste_norm`   | `text`                     | non      | Nom normalisé (minuscules, sans accents) — clé de dédoublonnage                                                                            |
+| `date`           | `date`                     | non      | Date du concert                                                                                                                            |
+| `heure`          | `time`                     | **oui**  | Heure de début (non fournie par toutes les sources)                                                                                        |
+| `salle`          | `text`                     | non      | Nom de la salle tel que fourni par la source                                                                                               |
+| `salle_norm`     | `text`                     | non      | Nom de salle normalisé — clé de dédoublonnage                                                                                              |
+| `ville`          | `text`                     | **oui**  | Ville                                                                                                                                      |
+| `dept`           | `varchar(3)`               | **oui**  | Code département (ex. `"75"`, `"2A"`)                                                                                                      |
+| `prix_min`       | `numeric(8,2)`             | **oui**  | Prix minimum en euros                                                                                                                      |
+| `prix_max`       | `numeric(8,2)`             | **oui**  | Prix maximum en euros                                                                                                                      |
+| `url`            | `text`                     | **oui**  | Lien de billetterie                                                                                                                        |
+| `source`         | `source_concert` (ENUM)    | non      | Source d'origine : `ticketmaster` ou `eventim`                                                                                             |
+| `classification` | `text`                     | **oui**  | Segment TM : `musique`, `arts et théâtre`, `sports`, `film`… (valeurs libres de l'API)                                                     |
+| `genre`          | `text`                     | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (TM uniquement)                                                                                          |
+| `statut`         | `text`                     | **oui**  | Statut brut TM : `onsale`, `offsale`, `cancelled`, `postponed`, `rescheduled`. `NULL` pour Eventim.                                        |
+| `disponible`     | `boolean GENERATED ALWAYS` | non      | `true` si `statut IS NULL OR statut = 'onsale'` — colonne calculée. Détermine l'affichage dans le chip « Indisponibles » de `/spectacles`. |
+| `first_seen`     | `timestamptz`              | non      | Date de première insertion en base                                                                                                         |
+| `updated_at`     | `timestamptz`              | non      | Date de dernière mise à jour                                                                                                               |
 
 **Contrainte unique** : `(artiste_norm, date, salle_norm)` — empêche les doublons inter-sources.
 
@@ -55,11 +55,11 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 
 Référentiel des salles (clé naturelle `salle_norm`). Alimenté par le worker lors de la persistance des concerts.
 
-| Colonne    | Type   | Nullable | Description                       |
-| ---------- | ------ | -------- | --------------------------------- |
-| `id`       | `text` | non      | PK — égal à `salle_norm`          |
-| `nom`      | `text` | non      | Nom d'affichage                   |
-| `nom_norm` | `text` | non      | Nom normalisé (clé de matching)   |
+| Colonne    | Type   | Nullable | Description                     |
+| ---------- | ------ | -------- | ------------------------------- |
+| `id`       | `text` | non      | PK — égal à `salle_norm`        |
+| `nom`      | `text` | non      | Nom d'affichage                 |
+| `nom_norm` | `text` | non      | Nom normalisé (clé de matching) |
 
 ---
 
@@ -67,12 +67,12 @@ Référentiel des salles (clé naturelle `salle_norm`). Alimenté par le worker 
 
 Artistes suivis par utilisateur.
 
-| Colonne             | Type          | Nullable | Description                                                           |
-| ------------------- | ------------- | -------- | --------------------------------------------------------------------- |
-| `user_id`           | `text`        | non      | PK + FK → `users.id` (cascade delete)                                 |
+| Colonne             | Type          | Nullable | Description                                                               |
+| ------------------- | ------------- | -------- | ------------------------------------------------------------------------- |
+| `user_id`           | `text`        | non      | PK + FK → `users.id` (cascade delete)                                     |
 | `artiste_normalise` | `text`        | non      | PK — forme normalisée, utilisée pour matcher avec `concerts.artiste_norm` |
-| `artiste_affiche`   | `text`        | non      | Nom d'affichage canonique                                             |
-| `created_at`        | `timestamptz` | non      | Date d'ajout                                                          |
+| `artiste_affiche`   | `text`        | non      | Nom d'affichage canonique                                                 |
+| `created_at`        | `timestamptz` | non      | Date d'ajout                                                              |
 
 **Clé primaire composite** : `(user_id, artiste_normalise)`.
 
@@ -84,12 +84,12 @@ Artistes suivis par utilisateur.
 
 Salles suivies par utilisateur.
 
-| Colonne       | Type          | Nullable | Description                                                       |
-| ------------- | ------------- | -------- | ----------------------------------------------------------------- |
-| `user_id`     | `text`        | non      | PK + FK → `users.id` (cascade delete)                             |
-| `salle_id`    | `text`        | non      | PK + FK → `salles.id` (cascade delete)                            |
-| `tm_venue_id` | `text`        | **oui**  | ID Ticketmaster — `null` si salle saisie librement                |
-| `created_at`  | `timestamptz` | non      | Date d'ajout                                                      |
+| Colonne       | Type          | Nullable | Description                                        |
+| ------------- | ------------- | -------- | -------------------------------------------------- |
+| `user_id`     | `text`        | non      | PK + FK → `users.id` (cascade delete)              |
+| `salle_id`    | `text`        | non      | PK + FK → `salles.id` (cascade delete)             |
+| `tm_venue_id` | `text`        | **oui**  | ID Ticketmaster — `null` si salle saisie librement |
+| `created_at`  | `timestamptz` | non      | Date d'ajout                                       |
 
 **Clé primaire composite** : `(user_id, salle_id)`.
 
@@ -99,16 +99,16 @@ Salles suivies par utilisateur.
 
 Préférences par utilisateur. Une ligne par user.
 
-| Colonne                   | Type                      | Nullable | Défaut     | Description                                                           |
-| ------------------------- | ------------------------- | -------- | ---------- | --------------------------------------------------------------------- |
-| `user_id`                 | `text`                    | non      | —          | PK + FK → `users.id` (cascade delete)                                 |
-| `departements`            | `text[]`                  | non      | `{}`       | Codes départements configurés                                         |
-| `filtre_disponibles`      | `boolean`                 | non      | `true`     | Masquer les concerts épuisés                                          |
-| `frequence_notifications` | `frequence_notif` (ENUM)  | non      | `'jamais'` | Fréquence des emails : `jamais` \| `temps_reel` \| `quotidien`        |
-| `notif_artistes`          | `boolean`                 | non      | `true`     | Notifier les nouveaux concerts d'artistes suivis                      |
-| `notif_salles`            | `boolean`                 | non      | `false`    | Notifier les nouveaux concerts dans les salles suivies                |
-| `theme`                   | `theme_interface` (ENUM)  | non      | `'auto'`   | Préférence de thème : `auto` \| `clair` \| `sombre`                   |
-| `updated_at`              | `timestamptz`             | non      | `now()`    | Date de dernière modification                                         |
+| Colonne                   | Type                     | Nullable | Défaut     | Description                                                    |
+| ------------------------- | ------------------------ | -------- | ---------- | -------------------------------------------------------------- |
+| `user_id`                 | `text`                   | non      | —          | PK + FK → `users.id` (cascade delete)                          |
+| `departements`            | `text[]`                 | non      | `{}`       | Codes départements configurés                                  |
+| `filtre_disponibles`      | `boolean`                | non      | `true`     | Masquer les concerts épuisés                                   |
+| `frequence_notifications` | `frequence_notif` (ENUM) | non      | `'jamais'` | Fréquence des emails : `jamais` \| `temps_reel` \| `quotidien` |
+| `notif_artistes`          | `boolean`                | non      | `true`     | Notifier les nouveaux concerts d'artistes suivis               |
+| `notif_salles`            | `boolean`                | non      | `false`    | Notifier les nouveaux concerts dans les salles suivies         |
+| `theme`                   | `theme_interface` (ENUM) | non      | `'auto'`   | Préférence de thème : `auto` \| `clair` \| `sombre`            |
+| `updated_at`              | `timestamptz`            | non      | `now()`    | Date de dernière modification                                  |
 
 ---
 
@@ -116,16 +116,17 @@ Préférences par utilisateur. Une ligne par user.
 
 Index de matching concerts ↔ utilisateurs. Calculé par le worker, jamais écrit manuellement.
 
-| Colonne      | Type          | Nullable | Description                                                                                                                                |
-| ------------ | ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `user_id`    | `text`        | non      | PK + FK → `users.id` (cascade delete)                                                                                                      |
-| `concert_id` | `uuid`        | non      | PK + FK → `concerts.id` (cascade delete)                                                                                                   |
-| `notifie_le` | `timestamptz` | **oui**  | Date à laquelle la notification a été envoyée. `NULL` = non encore notifié → badge "Nouveau" affiché.                                      |
-| `masque_le`  | `timestamptz` | **oui**  | Date à laquelle l'utilisateur a masqué ce concert depuis l'Accueil (`NULL` = visible)                                                      |
+| Colonne      | Type          | Nullable | Description                                                                                           |
+| ------------ | ------------- | -------- | ----------------------------------------------------------------------------------------------------- |
+| `user_id`    | `text`        | non      | PK + FK → `users.id` (cascade delete)                                                                 |
+| `concert_id` | `uuid`        | non      | PK + FK → `concerts.id` (cascade delete)                                                              |
+| `notifie_le` | `timestamptz` | **oui**  | Date à laquelle la notification a été envoyée. `NULL` = non encore notifié → badge "Nouveau" affiché. |
+| `masque_le`  | `timestamptz` | **oui**  | Date à laquelle l'utilisateur a masqué ce concert depuis l'Accueil (`NULL` = visible)                 |
 
 **Clé primaire composite** : `(user_id, concert_id)`.
 
 **Index** :
+
 - `idx_user_matches_user` sur `user_id` — requêtes de listing
 - `idx_user_matches_non_vus` sur `(user_id) WHERE notifie_le IS NULL` — index partiel pour les nouveaux concerts
 
@@ -135,14 +136,14 @@ Index de matching concerts ↔ utilisateurs. Calculé par le worker, jamais écr
 
 Stats des dernières exécutions de jobs Quartz. Une ligne par `type_job`. Mise à jour par le worker après chaque exécution.
 
-| Colonne        | Type          | Nullable | Description                                         |
-| -------------- | ------------- | -------- | --------------------------------------------------- |
-| `type_job`     | `text`        | non      | PK — identifiant du job (`region`, `artiste`, etc.) |
-| `derniere_exec`| `timestamptz` | **oui**  | Timestamp de la dernière exécution                  |
-| `duree_ms`     | `integer`     | **oui**  | Durée en millisecondes                              |
-| `nb_inseres`   | `integer`     | **oui**  | Concerts nouvellement insérés                       |
-| `nb_mis_a_jour`| `integer`     | **oui**  | Concerts mis à jour                                 |
-| `erreur`       | `text`        | **oui**  | Message d'erreur si échec (`null` si succès)        |
+| Colonne         | Type          | Nullable | Description                                         |
+| --------------- | ------------- | -------- | --------------------------------------------------- |
+| `type_job`      | `text`        | non      | PK — identifiant du job (`region`, `artiste`, etc.) |
+| `derniere_exec` | `timestamptz` | **oui**  | Timestamp de la dernière exécution                  |
+| `duree_ms`      | `integer`     | **oui**  | Durée en millisecondes                              |
+| `nb_inseres`    | `integer`     | **oui**  | Concerts nouvellement insérés                       |
+| `nb_mis_a_jour` | `integer`     | **oui**  | Concerts mis à jour                                 |
+| `erreur`        | `text`        | **oui**  | Message d'erreur si échec (`null` si succès)        |
 
 ---
 
@@ -150,14 +151,14 @@ Stats des dernières exécutions de jobs Quartz. Une ligne par `type_job`. Mise 
 
 Journal des événements admin et auth. Alimenté depuis le web et le worker. Remplace les clés Redis de l'ancienne architecture.
 
-| Colonne   | Type      | Nullable | Description                                 |
-| --------- | --------- | -------- | ------------------------------------------- |
-| `id`      | `bigserial` | non    | PK séquentielle                             |
-| `ts`      | `bigint`  | non      | Timestamp epoch ms (`System.currentTimeMillis()`) |
-| `niveau`  | `text`    | non      | `info`, `warn`, `error`                     |
-| `source`  | `text`    | non      | Ex. : `auth`, `admin`, `config`, `worker`   |
-| `message` | `text`    | non      | Message humain                              |
-| `meta`    | `jsonb`   | **oui**  | Données contextuelles (userId, ip…)         |
+| Colonne   | Type        | Nullable | Description                                       |
+| --------- | ----------- | -------- | ------------------------------------------------- |
+| `id`      | `bigserial` | non      | PK séquentielle                                   |
+| `ts`      | `bigint`    | non      | Timestamp epoch ms (`System.currentTimeMillis()`) |
+| `niveau`  | `text`      | non      | `info`, `warn`, `error`                           |
+| `source`  | `text`      | non      | Ex. : `auth`, `admin`, `config`, `worker`         |
+| `message` | `text`      | non      | Message humain                                    |
+| `meta`    | `jsonb`     | **oui**  | Données contextuelles (userId, ip…)               |
 
 **Index** : `ts DESC` — lecture des 200 dernières entrées.
 
@@ -167,14 +168,14 @@ Journal des événements admin et auth. Alimenté depuis le web et le worker. Re
 
 Abonnements Web Push des utilisateurs. Un utilisateur peut avoir plusieurs abonnements (multi-appareils, cap 10).
 
-| Colonne    | Type          | Nullable | Description                               |
-| ---------- | ------------- | -------- | ----------------------------------------- |
+| Colonne    | Type          | Nullable | Description                                   |
+| ---------- | ------------- | -------- | --------------------------------------------- |
 | `id`       | `uuid`        | non      | Clé primaire, générée par `gen_random_uuid()` |
-| `user_id`  | `text`        | non      | FK → `users.id` (cascade delete)          |
-| `endpoint` | `text`        | non      | URL du push service propre à l'appareil   |
-| `p256dh`   | `text`        | non      | Clé publique ECDH de l'abonnement         |
-| `auth`     | `text`        | non      | Secret d'authentification de l'abonnement |
-| `cree_le`  | `timestamptz` | non      | Date d'abonnement                         |
+| `user_id`  | `text`        | non      | FK → `users.id` (cascade delete)              |
+| `endpoint` | `text`        | non      | URL du push service propre à l'appareil       |
+| `p256dh`   | `text`        | non      | Clé publique ECDH de l'abonnement             |
+| `auth`     | `text`        | non      | Secret d'authentification de l'abonnement     |
+| `cree_le`  | `timestamptz` | non      | Date d'abonnement                             |
 
 **Contrainte unique** : `(user_id, endpoint)`.
 
@@ -186,11 +187,11 @@ Abonnements Web Push des utilisateurs. Un utilisateur peut avoir plusieurs abonn
 
 Configuration applicative chiffrée. Modifiable par l'admin depuis `/admin`. Toutes les valeurs sont chiffrées AES-256-GCM.
 
-| Colonne           | Type          | Nullable | Description                                            |
-| ----------------- | ------------- | -------- | ------------------------------------------------------ |
-| `cle`             | `text`        | non      | PK — ex. `TICKETMASTER_API_KEY`, `VAPID_PUBLIC_KEY`    |
-| `valeur_chiffree` | `text`        | non      | Valeur chiffrée AES-256-GCM, encodée en Base64         |
-| `mis_a_jour_le`   | `timestamptz` | non      | Horodatage de la dernière modification                 |
+| Colonne           | Type          | Nullable | Description                                         |
+| ----------------- | ------------- | -------- | --------------------------------------------------- |
+| `cle`             | `text`        | non      | PK — ex. `TICKETMASTER_API_KEY`, `VAPID_PUBLIC_KEY` |
+| `valeur_chiffree` | `text`        | non      | Valeur chiffrée AES-256-GCM, encodée en Base64      |
+| `mis_a_jour_le`   | `timestamptz` | non      | Horodatage de la dernière modification              |
 
 **Chiffrement** : AES-256-GCM. Clé dérivée de `APP_CONFIG_SECRET` via SHA-256.
 ⚠️ Changer `APP_CONFIG_SECRET` → toutes les valeurs `app_config` illisibles.
@@ -203,19 +204,19 @@ Configuration applicative chiffrée. Modifiable par l'admin depuis `/admin`. Tou
 
 ### `users`
 
-| Colonne                   | Type                        | Nullable | Description                                          |
-| ------------------------- | --------------------------- | -------- | ---------------------------------------------------- |
-| `id`                      | `text`                      | non      | PK — UUID généré par Java                            |
-| `name`                    | `text`                      | non      | Nom affiché                                          |
-| `email`                   | `text`                      | non      | Email unique                                         |
-| `email_verified`          | `boolean`                   | non      | `true` par défaut à la création admin                |
-| `role`                    | `role_utilisateur` (ENUM)   | non      | `user` \| `admin`                                    |
-| `username`                | `text`                      | **oui**  | Identifiant de connexion unique (minuscules)         |
-| `display_username`        | `text`                      | **oui**  | Identifiant pour l'affichage                         |
-| `two_factor_enabled`      | `boolean`                   | non      | TOTP activé (non encore utilisé)                     |
-| `must_change_credentials` | `boolean`                   | non      | `true` à la création par l'admin — premier login     |
-| `created_at`              | `timestamptz`               | non      | —                                                    |
-| `updated_at`              | `timestamptz`               | non      | —                                                    |
+| Colonne                   | Type                      | Nullable | Description                                      |
+| ------------------------- | ------------------------- | -------- | ------------------------------------------------ |
+| `id`                      | `text`                    | non      | PK — UUID généré par Java                        |
+| `name`                    | `text`                    | non      | Nom affiché                                      |
+| `email`                   | `text`                    | non      | Email unique                                     |
+| `email_verified`          | `boolean`                 | non      | `true` par défaut à la création admin            |
+| `role`                    | `role_utilisateur` (ENUM) | non      | `user` \| `admin`                                |
+| `username`                | `text`                    | **oui**  | Identifiant de connexion unique (minuscules)     |
+| `display_username`        | `text`                    | **oui**  | Identifiant pour l'affichage                     |
+| `two_factor_enabled`      | `boolean`                 | non      | TOTP activé (non encore utilisé)                 |
+| `must_change_credentials` | `boolean`                 | non      | `true` à la création par l'admin — premier login |
+| `created_at`              | `timestamptz`             | non      | —                                                |
+| `updated_at`              | `timestamptz`             | non      | —                                                |
 
 ---
 
@@ -223,15 +224,15 @@ Configuration applicative chiffrée. Modifiable par l'admin depuis `/admin`. Tou
 
 Stocke les credentials (hash du mot de passe).
 
-| Colonne       | Type          | Nullable | Description                              |
-| ------------- | ------------- | -------- | ---------------------------------------- |
-| `id`          | `text`        | non      | PK                                       |
-| `account_id`  | `text`        | non      | Identifiant du compte (= `user_id`)      |
-| `provider_id` | `text`        | non      | `credential` pour email/password         |
-| `user_id`     | `text`        | non      | FK → `users.id` (cascade delete)         |
-| `password`    | `text`        | **oui**  | Hash bcrypt du mot de passe              |
-| `created_at`  | `timestamptz` | non      | —                                        |
-| `updated_at`  | `timestamptz` | non      | —                                        |
+| Colonne       | Type          | Nullable | Description                         |
+| ------------- | ------------- | -------- | ----------------------------------- |
+| `id`          | `text`        | non      | PK                                  |
+| `account_id`  | `text`        | non      | Identifiant du compte (= `user_id`) |
+| `provider_id` | `text`        | non      | `credential` pour email/password    |
+| `user_id`     | `text`        | non      | FK → `users.id` (cascade delete)    |
+| `password`    | `text`        | **oui**  | Hash bcrypt du mot de passe         |
+| `created_at`  | `timestamptz` | non      | —                                   |
+| `updated_at`  | `timestamptz` | non      | —                                   |
 
 **Encodeur** : `BCryptPasswordEncoder` Spring Security 7. Les anciens hash scrypt (v1 Better-Auth) sont re-hashés en bcrypt au premier login via `BetterAuthPasswordEncoder`.
 
@@ -241,14 +242,14 @@ Stocke les credentials (hash du mot de passe).
 
 Tokens éphémères pour le reset de mot de passe.
 
-| Colonne      | Type          | Nullable | Description                              |
-| ------------ | ------------- | -------- | ---------------------------------------- |
-| `id`         | `text`        | non      | PK                                       |
-| `identifier` | `text`        | non      | Email ou identifiant cible               |
-| `value`      | `text`        | non      | Token (UUID, stocké en clair)            |
-| `expires_at` | `timestamptz` | non      | Expiration du token                      |
-| `created_at` | `timestamptz` | **oui**  | —                                        |
-| `updated_at` | `timestamptz` | **oui**  | —                                        |
+| Colonne      | Type          | Nullable | Description                   |
+| ------------ | ------------- | -------- | ----------------------------- |
+| `id`         | `text`        | non      | PK                            |
+| `identifier` | `text`        | non      | Email ou identifiant cible    |
+| `value`      | `text`        | non      | Token (UUID, stocké en clair) |
+| `expires_at` | `timestamptz` | non      | Expiration du token           |
+| `created_at` | `timestamptz` | **oui**  | —                             |
+| `updated_at` | `timestamptz` | **oui**  | —                             |
 
 ---
 
@@ -256,12 +257,12 @@ Tokens éphémères pour le reset de mot de passe.
 
 Tables Spring Session JDBC. Sessions HTTP persistantes — survivent aux redémarrages. Gérées automatiquement par Spring Session.
 
-| Colonne               | Description                              |
-| --------------------- | ---------------------------------------- |
-| `PRIMARY_ID`          | PK interne                               |
-| `SESSION_ID`          | ID de session (cookie `SESSION`)         |
-| `CREATION_TIME`       | Timestamp de création (epoch ms)         |
-| `LAST_ACCESS_TIME`    | Dernier accès (epoch ms)                 |
-| `MAX_INACTIVE_INTERVAL` | TTL en secondes                        |
-| `EXPIRY_TIME`         | Expiration (epoch ms)                    |
-| `PRINCIPAL_NAME`      | Identifiant de l'utilisateur connecté    |
+| Colonne                 | Description                           |
+| ----------------------- | ------------------------------------- |
+| `PRIMARY_ID`            | PK interne                            |
+| `SESSION_ID`            | ID de session (cookie `SESSION`)      |
+| `CREATION_TIME`         | Timestamp de création (epoch ms)      |
+| `LAST_ACCESS_TIME`      | Dernier accès (epoch ms)              |
+| `MAX_INACTIVE_INTERVAL` | TTL en secondes                       |
+| `EXPIRY_TIME`           | Expiration (epoch ms)                 |
+| `PRINCIPAL_NAME`        | Identifiant de l'utilisateur connecté |

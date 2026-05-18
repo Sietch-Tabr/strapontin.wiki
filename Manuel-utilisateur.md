@@ -77,12 +77,12 @@ Sur la page d'accueil (`/`), si un artiste que tu suis est en tournée (≥ 2 da
 
 Depuis **Paramètres** (`/parametres`) :
 
-| Préférence             | Description                                                                                                      |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Départements           | Les départements pour lesquels tu veux voir des concerts (ex. 75, 92, 93)                                        |
-| Concerts indisponibles | Masquer par défaut les concerts indisponibles — contrôle le chip "Indisponibles" sur l'accueil et Mes spectacles |
-| Thème                  | Automatique (système) / Clair / Sombre                                                                           |
-| Nom / Email / Identifiant / Mot de passe | Modifier tes informations de compte                                              |
+| Préférence                               | Description                                                                                                      |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Départements                             | Les départements pour lesquels tu veux voir des concerts (ex. 75, 92, 93)                                        |
+| Concerts indisponibles                   | Masquer par défaut les concerts indisponibles — contrôle le chip "Indisponibles" sur l'accueil et Mes spectacles |
+| Thème                                    | Automatique (système) / Clair / Sombre                                                                           |
+| Nom / Email / Identifiant / Mot de passe | Modifier tes informations de compte                                                                              |
 
 ---
 

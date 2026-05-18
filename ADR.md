@@ -4,7 +4,7 @@ Format : contexte → décision → alternatives considérées → conséquences
 
 ---
 
-## ADR-001 — SvelteKit comme framework full-stack *(supersédé par ADR-007)*
+## ADR-001 — SvelteKit comme framework full-stack _(supersédé par ADR-007)_
 
 **Contexte**
 Besoin d'un frontend SSR et d'une API backend dans le même projet.
@@ -19,7 +19,7 @@ Un seul service systemd pour le web. Contrainte : le langage du serveur est impo
 
 ---
 
-## ADR-002 — BullMQ + Redis pour les jobs background *(supersédé par ADR-007)*
+## ADR-002 — BullMQ + Redis pour les jobs background _(supersédé par ADR-007)_
 
 **Contexte**
 Les appels API externes ne doivent jamais bloquer le frontend. Ils doivent s'exécuter en arrière-plan, de manière fiable, avec retry en cas d'échec.
@@ -34,7 +34,7 @@ Deux processes séparés à gérer. Redis requis en production.
 
 ---
 
-## ADR-003 — Monorepo pnpm workspaces *(supersédé par ADR-007)*
+## ADR-003 — Monorepo pnpm workspaces _(supersédé par ADR-007)_
 
 **Contexte**
 La logique métier et les clients API doivent être partagés entre le worker et le serveur web sans duplication.
@@ -110,6 +110,7 @@ Réécriture complète du backend en Java 25 / Spring Boot 4. Le frontend Thymel
 - Kotlin (Ktor) : bonne option mais moins de bibliothèques prêtes à l'emploi pour l'auth et les jobs
 
 **Conséquences**
+
 - Redis supprimé — Quartz persiste dans PostgreSQL
 - BullMQ supprimé — remplacé par Quartz Scheduler
 - Better-Auth supprimé — remplacé par Spring Security 7

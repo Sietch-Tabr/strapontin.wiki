@@ -11,9 +11,9 @@
 
 Fichiers statiques dans `java/web/src/main/resources/static/` :
 
-| Fichier       | Usage                                              |
-| ------------- | -------------------------------------------------- |
-| `favicon.png` | Onglet navigateur (`<link rel="icon">`)            |
+| Fichier       | Usage                                   |
+| ------------- | --------------------------------------- |
+| `favicon.png` | Onglet navigateur (`<link rel="icon">`) |
 
 ## PWA (Web App Manifest)
 

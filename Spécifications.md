@@ -79,13 +79,13 @@ Si l'utilisateur consulte `/decouverte` pour un département qui n'est pas dans 
 
 ## Contraintes non-fonctionnelles
 
-| Contrainte                     | Valeur                                  |
-| ------------------------------ | --------------------------------------- |
-| Fréquence de rafraîchissement  | Toutes les 2h (cron Quartz)             |
-| Rétention des concerts passés  | 7 jours après la date                   |
-| Taille des lots TM (batching)  | 20 attractionIds par requête            |
-| Ressources LXC                 | 2 vCPU, 2 Go RAM, 20 Go                 |
-| Accès                          | Invite-only, pas d'inscription publique |
-| Cap artistes par user          | 500                                     |
-| Cap salles par user            | 200                                     |
-| Cap abonnements push par user  | 10                                      |
+| Contrainte                    | Valeur                                  |
+| ----------------------------- | --------------------------------------- |
+| Fréquence de rafraîchissement | Toutes les 2h (cron Quartz)             |
+| Rétention des concerts passés | 7 jours après la date                   |
+| Taille des lots TM (batching) | 20 attractionIds par requête            |
+| Ressources LXC                | 2 vCPU, 2 Go RAM, 20 Go                 |
+| Accès                         | Invite-only, pas d'inscription publique |
+| Cap artistes par user         | 500                                     |
+| Cap salles par user           | 200                                     |
+| Cap abonnements push par user | 10                                      |

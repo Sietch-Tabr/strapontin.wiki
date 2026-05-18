@@ -19,30 +19,30 @@ Application web personnelle pour suivre les concerts, spectacles et événements
 
 ## Technique
 
-| Page                          | Contenu                                                               |
-| ----------------------------- | --------------------------------------------------------------------- |
-| [[Architecture]]              | Monorepo Maven, flux de données, jobs Quartz, interface sources       |
-| [[Routes]]                    | Toutes les routes applicatives, API REST, densité d'affichage         |
-| [[Sources-de-données]]        | Ticketmaster, Eventim, Deezer, dédoublonnage inter-sources            |
-| [[Schéma-de-base-de-données]] | Tables applicatives et auth, migrations Flyway                        |
-| [[Authentification]]          | Modèle invite-only, rôles, flux premier compte et création admin      |
-| [[Sécurité]]                  | Données stockées, sessions, secrets, logs, modèle de menace           |
-| [[Design-et-navigation]]      | Design system CSS vanilla, thème clair/sombre, sidebar, bottom nav   |
+| Page                          | Contenu                                                            |
+| ----------------------------- | ------------------------------------------------------------------ |
+| [[Architecture]]              | Monorepo Maven, flux de données, jobs Quartz, interface sources    |
+| [[Routes]]                    | Toutes les routes applicatives, API REST, densité d'affichage      |
+| [[Sources-de-données]]        | Ticketmaster, Eventim, Deezer, dédoublonnage inter-sources         |
+| [[Schéma-de-base-de-données]] | Tables applicatives et auth, migrations Flyway                     |
+| [[Authentification]]          | Modèle invite-only, rôles, flux premier compte et création admin   |
+| [[Sécurité]]                  | Données stockées, sessions, secrets, logs, modèle de menace        |
+| [[Design-et-navigation]]      | Design system CSS vanilla, thème clair/sombre, sidebar, bottom nav |
 
 ## Opérations
 
-| Page                    | Contenu                                                               |
-| ----------------------- | --------------------------------------------------------------------- |
+| Page                    | Contenu                                                              |
+| ----------------------- | -------------------------------------------------------------------- |
 | [[Déploiement]]         | Infrastructure LXC, pipeline Woodpecker, build Maven, config CI/CD   |
 | [[Exploitation]]        | Backups, health check, logs, quota TM, jobs Quartz, services systemd |
-| [[Développement-local]] | Prérequis, variables d'environnement, commandes Maven, migrations     |
+| [[Développement-local]] | Prérequis, variables d'environnement, commandes Maven, migrations    |
 
 ## Notifications
 
-| Page                       | Contenu                                                              |
-| -------------------------- | -------------------------------------------------------------------- |
-| [[Notifications-email]]    | Resend, types d'emails, digest concerts, formulaire signalement      |
-| [[Notifications-push]]     | Web Push VAPID, abonnements, service worker                          |
+| Page                    | Contenu                                                         |
+| ----------------------- | --------------------------------------------------------------- |
+| [[Notifications-email]] | Resend, types d'emails, digest concerts, formulaire signalement |
+| [[Notifications-push]]  | Web Push VAPID, abonnements, service worker                     |
 
 ## Décisions et historique
 

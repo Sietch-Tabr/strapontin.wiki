@@ -7,7 +7,13 @@
   "version": 1,
   "exporteAt": "2026-01-15T10:30:00.000Z",
   "artistes": [{ "nom": "Radiohead", "normalise": "radiohead" }],
-  "salles": [{ "salleId": "salle-pleyel", "tmVenueId": "KovZpZAEAJeA", "nom": "Salle Pleyel" }],
+  "salles": [
+    {
+      "salleId": "salle-pleyel",
+      "tmVenueId": "KovZpZAEAJeA",
+      "nom": "Salle Pleyel"
+    }
+  ],
   "config": {
     "departements": ["75", "92", "93", "94"],
     "filtreDisponibles": false,

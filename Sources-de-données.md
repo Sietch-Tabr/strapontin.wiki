@@ -2,15 +2,15 @@
 
 ## Tableau des sources
 
-| Source                    | Méthode                         | Statut                                                                                                                                                      |
-| ------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ticketmaster Discovery v2 | API officielle (clé `app_config`) | Actif — Core                                                                                                                                              |
-| Eventim France            | API publique reverse-engineered | Actif — Core                                                                                                                                                |
-| Deezer Search API         | API publique, sans clé          | Actif — autocomplete artiste (`/artistes`), classement par `nb_fan`                                                                                         |
-| MusicBrainz               | API officielle                  | Bloqué — IP SFR (`109.7.245.24`) blacklistée par Cloudflare depuis avril 2026 (dommage collatéral bots IA). Présent dans le code du module `sources` mais inopérant. |
-| Bandsintown               | API gratuite                    | Abandonné — HTTP 401 depuis 2026-04-10. API free tier inaccessible sans contrat partenaire. (issue #65)                                                     |
-| Fnac Spectacles           | —                               | Abandonné — Cloudflare JS challenge, timeout même Playwright                                                                                                |
-| Shotgun.live              | —                               | Abandonné — hors scope. Décision #19 : TM + Eventim suffisants, pas de nouvelle source.                                                                     |
+| Source                    | Méthode                           | Statut                                                                                                                                                               |
+| ------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ticketmaster Discovery v2 | API officielle (clé `app_config`) | Actif — Core                                                                                                                                                         |
+| Eventim France            | API publique reverse-engineered   | Actif — Core                                                                                                                                                         |
+| Deezer Search API         | API publique, sans clé            | Actif — autocomplete artiste (`/artistes`), classement par `nb_fan`                                                                                                  |
+| MusicBrainz               | API officielle                    | Bloqué — IP SFR (`109.7.245.24`) blacklistée par Cloudflare depuis avril 2026 (dommage collatéral bots IA). Présent dans le code du module `sources` mais inopérant. |
+| Bandsintown               | API gratuite                      | Abandonné — HTTP 401 depuis 2026-04-10. API free tier inaccessible sans contrat partenaire. (issue #65)                                                              |
+| Fnac Spectacles           | —                                 | Abandonné — Cloudflare JS challenge, timeout même Playwright                                                                                                         |
+| Shotgun.live              | —                                 | Abandonné — hors scope. Décision #19 : TM + Eventim suffisants, pas de nouvelle source.                                                                              |
 
 ## Ticketmaster Discovery v2
 
@@ -39,12 +39,12 @@ TM retourne les noms de salles en TOUT MAJUSCULE pour les événements France. D
 
 ### Pagination et taille de page
 
-| Appel                         | Taille de page | Pagination                                           |
-| ----------------------------- | -------------- | ---------------------------------------------------- |
-| `fetchArtiste` (1 artiste)    | 200 (max TM)   | Non (rarement > 200 concerts FR)                     |
-| `fetchSalle` (1 salle)        | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max)           |
-| `fetchArtistesBatch` (20 IDs) | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max)           |
-| `fetchRegion` (par dept)      | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max)           |
+| Appel                         | Taille de page | Pagination                                 |
+| ----------------------------- | -------------- | ------------------------------------------ |
+| `fetchArtiste` (1 artiste)    | 200 (max TM)   | Non (rarement > 200 concerts FR)           |
+| `fetchSalle` (1 salle)        | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max) |
+| `fetchArtistesBatch` (20 IDs) | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max) |
+| `fetchRegion` (par dept)      | 200 (max TM)   | Oui — jusqu'à 5 pages (1 000 concerts max) |
 
 ### Fenêtre temporelle
 
