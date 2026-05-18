@@ -108,13 +108,34 @@ Accès direct par IP bloqué via `BloquerAccesDirectIpFilter` — vérifie le he
 
 ## Double authentification TOTP (2FA)
 
-Prévu en Phase 9. La table `two_factor` est présente en schéma mais le guard n'est pas activé (`totp.guard.enabled=false` dans `application.properties`).
+Optionnelle pour tous les utilisateurs. Chaque utilisateur peut l'activer depuis `/parametres` → onglet **Compte** → section "Authentification à deux facteurs".
 
-### Schéma (futur)
+### Implémentation
 
-- Colonne `two_factor_enabled` (boolean) sur la table `users`
-- Table `two_factor` : `id`, `user_id`, `secret` (chiffré), `backup_codes`, `verified`
+- **Algorithme** : RFC 6238 (TOTP), HMAC-SHA1, 6 chiffres, fenêtre 30 s, tolérance ±1 fenêtre
+- **Secret** : 20 octets aléatoires (`SecureRandom`), encodés en Base32
+- **QR code** : généré côté serveur en SVG via OkapiBarcode — compatible Google Authenticator, Aegis, 1Password, etc.
+- **Stockage** : colonne `two_factor_secret TEXT` sur la table `users` ; `two_factor_enabled BOOLEAN`
 
-### Rate limiting (prévu)
+### Enrollment
 
-`/two-factor/verify-totp` : 5 tentatives max / 15 min.
+1. L'utilisateur accède à `/parametres/totp`
+2. Un QR code SVG est généré et affiché (+ lien `otpauth://` + code Base32 pour saisie manuelle)
+3. L'utilisateur scanne avec son application TOTP et saisit le premier code pour confirmer
+4. Si le code est valide, le secret est persisté et `two_factor_enabled = true`
+
+### Challenge à la connexion
+
+Dès qu'un utilisateur a `two_factor_enabled = true`, chaque connexion réussie (identifiant + mot de passe) déclenche un challenge TOTP :
+
+1. `TotpSuccessHandler` pose `TOTP_EN_ATTENTE=true` en session et redirige vers `/auth/totp`
+2. `TotpGuardFilter` bloque toutes les routes (sauf `/auth/totp`, `/logout`, assets statiques) tant que le challenge n'est pas validé
+3. Après 5 échecs consécutifs, la session est invalidée → retour `/login`
+
+### Désactivation
+
+L'utilisateur peut désactiver le TOTP depuis `/parametres` en saisissant un code valide (confirmation requise).
+
+### Rate limiting
+
+5 tentatives max avant invalidation de session (compteur `TOTP_ECHECS` en session).
