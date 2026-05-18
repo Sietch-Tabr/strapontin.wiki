@@ -2,13 +2,13 @@
 
 ## Infrastructure
 
-| Élément       | Valeur                                                                         |
-| ------------- | ------------------------------------------------------------------------------ |
-| LXC           | VMID 113, `strapontin`, Debian 13, non-privilégié, `nesting=1`                 |
-| IP            | `192.168.20.79` (VLAN 20)                                                      |
-| Ressources    | 2 vCPU, 2 Go RAM, 20 Go disque                                                 |
-| Services      | `postgresql` (18), `strapontin-java-web` (port 8080), `strapontin-java-worker` (port 8081) |
-| Reverse proxy | Nginx Proxy Manager (LXC 100) → `strapontin.kwaite.fr` → `192.168.20.79:8080`  |
+| Élément       | Valeur                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| LXC           | VMID 113, `strapontin`, Debian 13, non-privilégié, `nesting=1`                             |
+| IP            | `192.168.20.79` (VLAN 20)                                                                  |
+| Ressources    | 2 vCPU, 2 Go RAM, 20 Go disque                                                             |
+| Services      | `postgresql` (18), `strapontin-web` (port 8080), `strapontin-worker` (port 8081) |
+| Reverse proxy | Nginx Proxy Manager (LXC 100) → `strapontin.kwaite.fr` → `192.168.20.79:8080`              |
 
 ## Configuration NPM (proxy host)
 
@@ -119,13 +119,13 @@ ssh root@192.168.20.78 "/opt/strapontin-java/update.sh"
 
 Les services sur le LXC dev (114) et prod (113) s'appellent :
 
-- `strapontin-java-web` — Spring Boot port 8080
-- `strapontin-java-worker` — Spring Boot + Quartz port 8081
+- `strapontin-web` — Spring Boot port 8080
+- `strapontin-worker` — Spring Boot + Quartz port 8081
 
 ```bash
-journalctl -fu strapontin-java-web
-journalctl -fu strapontin-java-worker
-systemctl restart strapontin-java-web strapontin-java-worker
+journalctl -fu strapontin-web
+journalctl -fu strapontin-worker
+systemctl restart strapontin-web strapontin-worker
 ```
 
 ## Page de maintenance (NPM)
