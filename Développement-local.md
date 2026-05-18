@@ -23,28 +23,28 @@ Application : `http://192.168.20.78:8080` (web) / `http://192.168.20.78:8081` (w
 
 ## Démarrage automatique
 
-Les services `strapontin-java-web` et `strapontin-java-worker` démarrent automatiquement au lancement du LXC.
+Les services `strapontin-web` et `strapontin-worker` démarrent automatiquement au lancement du LXC.
 
 ```bash
 # Logs en direct
-journalctl -fu strapontin-java-web
-journalctl -fu strapontin-java-worker
+journalctl -fu strapontin-web
+journalctl -fu strapontin-worker
 
 # Redémarrer après déploiement
-systemctl restart strapontin-java-web strapontin-java-worker
+systemctl restart strapontin-web strapontin-worker
 
 # État des services
-systemctl status strapontin-java-web strapontin-java-worker
+systemctl status strapontin-web strapontin-worker
 ```
 
 ## Variables d'environnement
 
 Le fichier `java/web/.env` sur le LXC contient :
 
-| Variable             | Description                                                         |
-| -------------------- | ------------------------------------------------------------------- |
-| `DATABASE_URL`       | `jdbc:postgresql://localhost/strapontin_v2`                         |
-| `APP_CONFIG_SECRET`  | Secret dérivé de `BETTER_AUTH_SECRET` v1 (chiffrement `app_config`) |
+| Variable            | Description                                                         |
+| ------------------- | ------------------------------------------------------------------- |
+| `DATABASE_URL`      | `jdbc:postgresql://localhost/strapontin`                            |
+| `APP_CONFIG_SECRET` | Secret dérivé de `BETTER_AUTH_SECRET` v1 (chiffrement `app_config`) |
 
 Les clés applicatives (Ticketmaster, Resend, VAPID) se configurent depuis `/admin` → Configuration après le premier `/setup`.
 
@@ -66,18 +66,13 @@ mvn -f java/pom.xml package -DskipTests
 
 ## Déploiement sur le LXC dev
 
-Le script de déploiement rapide :
-
 ```bash
-# Web
-scp java/web/target/web-2.0.0-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin-java/web.jar
-ssh root@192.168.20.78 "systemctl restart strapontin-java-web"
-curl -sf http://192.168.20.78:8080/actuator/health | grep UP
-
-# Worker
-scp java/worker/target/worker-2.0.0-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin-java/worker.jar
-ssh root@192.168.20.78 "systemctl restart strapontin-java-worker"
+scp java/web/target/web-2.0.0-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin/web.jar
+scp java/worker/target/worker-2.0.0-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin/worker.jar
+ssh root@192.168.20.78 "/opt/strapontin/update.sh"
 ```
+
+`update.sh` redémarre les services et attend le healthcheck `/actuator/health`.
 
 ## Migrations DB
 
@@ -119,8 +114,11 @@ mvn -f java/pom.xml -pl worker -am test
 Tests de bout en bout sur l'app déployée sur le LXC dev.
 
 ```bash
-cd apps/web
-E2E_BASE_URL=http://192.168.20.78:8080 npx playwright test
+cd e2e
+E2E_BASE_URL=http://192.168.20.78:8080 \
+  E2E_IDENTIFIANT=kwaite \
+  E2E_MOT_DE_PASSE=... \
+  npx playwright test
 ```
 
 ## Premier compte

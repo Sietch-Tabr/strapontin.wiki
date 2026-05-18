@@ -161,7 +161,7 @@ La page s'affiche automatiquement quand l'upstream (`192.168.20.79:8080`) est in
 ## Variables d'environnement — `java/web/.env`
 
 ```
-DATABASE_URL=jdbc:postgresql://localhost/strapontin_v2
+DATABASE_URL=jdbc:postgresql://localhost/strapontin
 APP_CONFIG_SECRET=<valeur de BETTER_AUTH_SECRET LXC 113>
 ```
 
