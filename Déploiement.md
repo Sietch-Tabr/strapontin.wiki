@@ -2,13 +2,13 @@
 
 ## Infrastructure
 
-| Élément       | Valeur                                                                              |
-| ------------- | ----------------------------------------------------------------------------------- |
-| LXC           | VMID 113, `strapontin`, Debian 13, non-privilégié, `nesting=1`                      |
-| IP            | `192.168.20.79` (VLAN 20)                                                           |
-| Ressources    | 2 vCPU, 2 Go RAM, 20 Go disque                                                      |
-| Services      | `postgresql` (18), `strapontin-java-web` (port 8080), `strapontin-java-worker`      |
-| Reverse proxy | Nginx Proxy Manager (LXC 100) → `strapontin.kwaite.fr` → `192.168.20.79:8080`      |
+| Élément       | Valeur                                                                         |
+| ------------- | ------------------------------------------------------------------------------ |
+| LXC           | VMID 113, `strapontin`, Debian 13, non-privilégié, `nesting=1`                 |
+| IP            | `192.168.20.79` (VLAN 20)                                                      |
+| Ressources    | 2 vCPU, 2 Go RAM, 20 Go disque                                                 |
+| Services      | `postgresql` (18), `strapontin-java-web` (port 8080), `strapontin-java-worker` |
+| Reverse proxy | Nginx Proxy Manager (LXC 100) → `strapontin.kwaite.fr` → `192.168.20.79:8080`  |
 
 ## Configuration NPM (proxy host)
 
@@ -44,27 +44,34 @@ Le champ **Custom Nginx Configuration** (onglet Advanced) contient la config de 
 
 ### Responsabilité des headers de sécurité
 
-| Header                    | Couche    | Remarque                                          |
-| ------------------------- | --------- | ------------------------------------------------- |
-| `Strict-Transport-Security` | NPM     | max-age=63072000, preload                         |
-| `X-Frame-Options`         | NPM       | DENY                                              |
-| `X-Content-Type-Options`  | NPM       | nosniff                                           |
-| `Referrer-Policy`         | NPM       | strict-origin-when-cross-origin                   |
-| `Permissions-Policy`      | NPM       | camera, mic, geoloc désactivés                    |
-| `X-Robots-Tag`            | Spring    | noindex, nofollow                                 |
-| `Content-Security-Policy` | Spring    | Géré par Spring Boot                              |
+| Header                      | Couche | Remarque                        |
+| --------------------------- | ------ | ------------------------------- |
+| `Strict-Transport-Security` | NPM    | max-age=63072000, preload       |
+| `X-Frame-Options`           | NPM    | DENY                            |
+| `X-Content-Type-Options`    | NPM    | nosniff                         |
+| `Referrer-Policy`           | NPM    | strict-origin-when-cross-origin |
+| `Permissions-Policy`        | NPM    | camera, mic, geoloc désactivés  |
+| `X-Robots-Tag`              | Spring | noindex, nofollow               |
+| `Content-Security-Policy`   | Spring | Géré par Spring Boot            |
 
 ## Pipeline Woodpecker
 
-Woodpecker CI tourne sur le LXC 111 (`192.168.20.88`, VLAN 20). Il déploie **uniquement sur push vers `main`**.
+Woodpecker CI tourne sur le LXC 111 (`192.168.20.88`, VLAN 20).
 
-> ⚠️ La branche `main` correspond à la v1 Node.js. La v2 Java est développée sur la branche `v2` et sera mergée sur `main` au jour J (Phase 9). Le pipeline Woodpecker sera mis à jour à ce moment.
+Pipeline v2 Java (`.woodpecker.yaml`) :
 
-Actuellement, le pipeline v1 :
+1. **`test`** — `mvn -pl core,sources test` (toutes branches)
+2. **`build`** — `mvn -pl web,worker -am package -DskipTests` (toutes branches)
+3. **`deploy`** — scp JARs + SSH `update.sh` (sur push `v2` uniquement)
 
-1. **`test`** — `pnpm -r test`
-2. **`typecheck`** — `svelte-check` + `tsc --noEmit`
-3. **`deploy`** — SSH → `update.sh` (Node.js)
+Secrets requis dans Woodpecker :
+
+| Secret          | Valeur                              |
+| --------------- | ----------------------------------- |
+| `ssh_key`       | Clé SSH de l'agent vers le LXC prod |
+| `lxc_java_host` | IP du LXC Java prod                 |
+
+> La branche `main` correspond à la v1 Node.js encore en production. Woodpecker ne déploie plus sur `main` depuis la migration du pipeline. Le pipeline `main` → prod v1 est remplacé lors de la bascule blue-green (Phase 9).
 
 ## Workflow Git (v2)
 
@@ -99,9 +106,11 @@ mvn -f java/pom.xml -pl worker -am package -DskipTests
 
 ```bash
 scp java/web/target/web-2.0.0-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin-java/web.jar
-ssh root@192.168.20.78 "systemctl restart strapontin-java-web"
-curl -sf http://192.168.20.78:8080/actuator/health | grep UP
+scp java/worker/target/worker-2.0.0-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin-java/worker.jar
+ssh root@192.168.20.78 "/opt/strapontin-java/update.sh"
 ```
+
+`update.sh` redémarre les services et attend le healthcheck `/actuator/health`.
 
 ## Services systemd
 
