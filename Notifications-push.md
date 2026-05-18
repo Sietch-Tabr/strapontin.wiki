@@ -86,6 +86,14 @@ Section "Notifications push" affichée uniquement si `'serviceWorker' in navigat
 3. **Non abonné** → bouton "Activer les notifications push"
 4. **Abonné** → message de confirmation + bouton "Désactiver"
 
+### Cookie `push_opt_out`
+
+`app.js` s'abonne automatiquement au push à chaque chargement de page (si VAPID disponible et permission non refusée). Pour éviter un re-abonnement immédiat après un désabonnement volontaire, un cookie `push_opt_out=1` (durée 1 an) est posé lors du désabonnement :
+
+- **Désabonnement** (bouton "Désactiver") → pose `push_opt_out=1` + DELETE `/api/push`
+- **Réabonnement** (bouton "Activer") → supprime le cookie + POST `/api/push`
+- `app.js` skip l'auto-abonnement si `push_opt_out=1` est présent
+
 ## Gestion des erreurs
 
 | Code HTTP push service | Action                                   |
@@ -95,6 +103,8 @@ Section "Notifications push" affichée uniquement si `'serviceWorker' in navigat
 
 ## Mise en place initiale
 
-1. Aller dans `/admin` → Configuration
-2. Cliquer sur **Générer** sur la ligne `VAPID_PUBLIC_KEY` — les deux clés sont créées et enregistrées automatiquement
+1. Aller dans `/admin` → Configuration → section **Clés VAPID (Push)**
+2. Cliquer sur **Régénérer** — les deux clés (publique + privée) sont générées et enregistrées en un clic
 3. L'activation push est désormais disponible dans `/parametres` pour les utilisateurs
+
+> **Note technique** : la génération utilise `ECGenParameterSpec("secp256r1")` (nom SEC canonique). L'alias OpenSSL `prime256v1` n'est pas reconnu par Temurin 25.
