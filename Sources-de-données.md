@@ -114,6 +114,12 @@ Clé de conflit : `(artiste_norm, date, salle_norm)`. En cas de doublon :
 - **`artiste`** : version avec diacritiques préférée
 - **`salle`** : casse mixte préférée sur tout-majuscule
 
+### Nettoyage des doublons par URL
+
+Après chaque upsert, `supprimerDoublonsParUrl` élimine les doublons créés par un renommage canonique d'artiste : si le même concert existe deux fois avec des `artiste_norm` différents mais la même `(source, url, date, heure)`, l'entrée la plus ancienne est supprimée.
+
+**Attention — concerts de résidence TM** : Ticketmaster assigne la même URL à toutes les dates d'une résidence (ex. Slimane à la Salle Pleyel — 20 dates, 2 URLs). La condition `c1.date = c2.date AND c1.heure IS NOT DISTINCT FROM c2.heure` dans la requête garantit que seuls de vrais doublons (même date) sont supprimés, pas des dates distinctes d'une même série.
+
 ### `recalculerMatches` — matching salle normalisé
 
 Le matching des salles suivies utilise `concerts.salle_norm` (insensible à la casse et aux accents) et non `concerts.salle`.
