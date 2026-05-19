@@ -11,7 +11,7 @@ strapontin/
 │   ├── web/             ← Spring Boot (REST API + Thymeleaf UI, port 8080)
 │   └── worker/          ← Spring Boot + Quartz (port 8081)
 └── scripts/
-    ├── provision-java.sh    ← provisionnement LXC (Proxmox)
+    ├── provision.sh         ← provisionnement LXC (Proxmox)
     ├── migrate_data.sql     ← migration données prod (dblink LXC 115 → 113)
     └── update.sh            ← restart services + healthcheck (Woodpecker sur prod, manuel sur dev)
 ```
