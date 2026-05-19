@@ -30,12 +30,12 @@
 
 Activé via `RateLimitingLoginFilter` (Bucket4j) :
 
-| Route                         | Fenêtre | Tentatives max | Comportement en cas de dépassement |
-| ----------------------------- | ------- | -------------- | ---------------------------------- |
-| `POST /login`                 | 15 min  | 5 par IP       | HTTP 429, message explicite        |
-| `POST /api/auth/login`        | 15 min  | 5 par IP       | HTTP 429                           |
-| `POST /api/auth/forgot-password` | 15 min | 5 par IP    | HTTP 429                           |
-| `POST /forgot-password`       | 15 min  | 5 par IP       | HTTP 429                           |
+| Route                            | Fenêtre | Tentatives max | Comportement en cas de dépassement |
+| -------------------------------- | ------- | -------------- | ---------------------------------- |
+| `POST /login`                    | 15 min  | 5 par IP       | HTTP 429, message explicite        |
+| `POST /api/auth/login`           | 15 min  | 5 par IP       | HTTP 429                           |
+| `POST /api/auth/forgot-password` | 15 min  | 5 par IP       | HTTP 429                           |
+| `POST /forgot-password`          | 15 min  | 5 par IP       | HTTP 429                           |
 
 Stockage en mémoire (Bucket4j local — suffisant pour une instance unique).
 
@@ -90,15 +90,15 @@ Le fichier `java/web/.env` est dans `.gitignore`. Les clés applicatives (TM, Re
 
 Appliqués à toutes les réponses via Spring Security `SecurityFilterChain.headers()` et Nginx Proxy Manager.
 
-| Header                      | Couche         | Valeur / Remarque                                                                                                           |
-| --------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `Strict-Transport-Security` | Spring + NPM   | `max-age=63072000; includeSubDomains` (2 ans)                                                                               |
-| `X-Frame-Options`           | NPM            | `DENY`                                                                                                                      |
-| `X-Content-Type-Options`    | NPM            | `nosniff`                                                                                                                   |
-| `Referrer-Policy`           | Spring + NPM   | `strict-origin-when-cross-origin`                                                                                           |
-| `Permissions-Policy`        | NPM            | `camera=(), microphone=(), geolocation=()`                                                                                  |
-| `X-Robots-Tag`              | Spring         | `noindex, nofollow`                                                                                                         |
-| `Content-Security-Policy`   | Spring         | `default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'`    |
+| Header                      | Couche       | Valeur / Remarque                                                                                                       |
+| --------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `Strict-Transport-Security` | Spring + NPM | `max-age=63072000; includeSubDomains` (2 ans)                                                                           |
+| `X-Frame-Options`           | NPM          | `DENY`                                                                                                                  |
+| `X-Content-Type-Options`    | NPM          | `nosniff`                                                                                                               |
+| `Referrer-Policy`           | Spring + NPM | `strict-origin-when-cross-origin`                                                                                       |
+| `Permissions-Policy`        | NPM          | `camera=(), microphone=(), geolocation=()`                                                                              |
+| `X-Robots-Tag`              | Spring       | `noindex, nofollow`                                                                                                     |
+| `Content-Security-Policy`   | Spring       | `default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'` |
 
 ---
 
@@ -131,11 +131,11 @@ L'identifiant est préfixé (`reset:<email>` ou `invite:<email>`) pour éviter l
 
 ### Cap par utilisateur
 
-| Ressource        | Limite  | Vérification                   |
-| ---------------- | ------- | ------------------------------ |
-| Artistes suivis  | 500 max | Action ajouter **et** import   |
-| Salles suivies   | 200 max | Action ajouter **et** import   |
-| Abonnements push | 10 max  | `POST /api/push` (429)         |
+| Ressource        | Limite  | Vérification                 |
+| ---------------- | ------- | ---------------------------- |
+| Artistes suivis  | 500 max | Action ajouter **et** import |
+| Salles suivies   | 200 max | Action ajouter **et** import |
+| Abonnements push | 10 max  | `POST /api/push` (429)       |
 
 L'import JSON (`/parametres/importer`) vérifie le solde disponible avant d'insérer — les entrées au-delà du plafond sont silencieusement ignorées.
 
@@ -145,26 +145,26 @@ L'import JSON (`/parametres/importer`) vérifie le solde disponible avant d'ins�
 
 L'application tourne dans un LXC privé, derrière Nginx Proxy Manager, sur un réseau VLAN isolé.
 
-| Vecteur                      | Mitigation                                                                              |
-| ---------------------------- | --------------------------------------------------------------------------------------- |
-| Accès non authentifié        | Spring Security — toutes les routes protégées sauf lista blanche explicite              |
-| Élévation de privilèges      | `.hasRole("ADMIN")` dans `SecurityConfiguration` sur `/admin` et `/api/admin/**`        |
-| Injection SQL                | `NamedParameterJdbcTemplate` — requêtes paramétrées, jamais de SQL par concaténation    |
-| DoS via recherche ILIKE      | Paramètre `q` borné, index sur `artiste_norm`                                           |
-| Abus de quota TM             | Cap 500 artistes / 200 salles par utilisateur                                           |
-| Flood `push_abonnements`     | Cap 10 abonnements par utilisateur (HTTP 429) + validation longueur endpoint/clés       |
-| HTML injection email         | Champs utilisateur échappés dans les templates Thymeleaf (`th:text` — auto-escape)      |
-| Exposition des secrets       | `.env` hors git, clés applicatives chiffrées dans `app_config`                          |
-| Accès SSH non autorisé       | Clé dédiée Woodpecker, `authorized_keys` restreint sur le LXC                           |
-| Clickjacking / MIME          | Headers de sécurité HTTP sur toutes les réponses                                        |
-| Contournement proxy (IP LXC) | `BloquerAccesDirectIpFilter` — vérifie le header `Host`, rejette si ≠ `PUBLIC_BASE_URL` |
-| Account takeover via admin   | `modifierCompte` : vérification unicité email + unicité identifiant avant modification  |
+| Vecteur                      | Mitigation                                                                                |
+| ---------------------------- | ----------------------------------------------------------------------------------------- |
+| Accès non authentifié        | Spring Security — toutes les routes protégées sauf lista blanche explicite                |
+| Élévation de privilèges      | `.hasRole("ADMIN")` dans `SecurityConfiguration` sur `/admin` et `/api/admin/**`          |
+| Injection SQL                | `NamedParameterJdbcTemplate` — requêtes paramétrées, jamais de SQL par concaténation      |
+| DoS via recherche ILIKE      | Paramètre `q` borné, index sur `artiste_norm`                                             |
+| Abus de quota TM             | Cap 500 artistes / 200 salles par utilisateur                                             |
+| Flood `push_abonnements`     | Cap 10 abonnements par utilisateur (HTTP 429) + validation longueur endpoint/clés         |
+| HTML injection email         | Champs utilisateur échappés dans les templates Thymeleaf (`th:text` — auto-escape)        |
+| Exposition des secrets       | `.env` hors git, clés applicatives chiffrées dans `app_config`                            |
+| Accès SSH non autorisé       | Clé dédiée Woodpecker, `authorized_keys` restreint sur le LXC                             |
+| Clickjacking / MIME          | Headers de sécurité HTTP sur toutes les réponses                                          |
+| Contournement proxy (IP LXC) | `BloquerAccesDirectIpFilter` — vérifie le header `Host`, rejette si ≠ `PUBLIC_BASE_URL`   |
+| Account takeover via admin   | `modifierCompte` : vérification unicité email + unicité identifiant avant modification    |
 | Brute force login/reset      | Rate limiting 5 tentatives / 15 min par IP (Bucket4j) — login, API login, forgot-password |
-| Fixation de session          | Session invalidée avant création lors de l'authentification (form login et API)          |
-| Tokens de reset exposés      | Tokens SHA-256 en DB + namespacing reset:/invite: — token en clair uniquement en email   |
-| Import malveillant           | Import JSON : renormalisation serveur, validation salleId, cap 500/200 vérifiés          |
-| Port worker exposé           | Worker (port 8081) bind sur 127.0.0.1 — inaccessible depuis l'extérieur                 |
-| Race condition setup         | `POST /api/setup` en transaction SERIALIZABLE — protège contre la création simultanée   |
+| Fixation de session          | Session invalidée avant création lors de l'authentification (form login et API)           |
+| Tokens de reset exposés      | Tokens SHA-256 en DB + namespacing reset:/invite: — token en clair uniquement en email    |
+| Import malveillant           | Import JSON : renormalisation serveur, validation salleId, cap 500/200 vérifiés           |
+| Port worker exposé           | Worker (port 8081) bind sur 127.0.0.1 — inaccessible depuis l'extérieur                   |
+| Race condition setup         | `POST /api/setup` en transaction SERIALIZABLE — protège contre la création simultanée     |
 
 ---
 
