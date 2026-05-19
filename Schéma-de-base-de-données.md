@@ -6,12 +6,15 @@ Schéma défini via **Flyway 12** dans `java/web/src/main/resources/db/migration
 
 Migrations actuelles :
 
-| Fichier                  | Contenu                                          |
-| ------------------------ | ------------------------------------------------ |
-| `V1__schema_complet.sql` | Schéma initial v2 (toutes les tables)            |
-| `V2__verifications.sql`  | Table `verifications` (tokens reset MDP)         |
-| `V3__spring_session.sql` | Tables Spring Session JDBC                       |
-| `V4__logs_admin.sql`     | Tables `logs_admin` et `fetch_jobs` (stats jobs) |
+| Fichier                          | Contenu                                                         |
+| -------------------------------- | --------------------------------------------------------------- |
+| `V1__schema_complet.sql`         | Schéma initial v2 (toutes les tables)                           |
+| `V2__verifications.sql`          | Table `verifications` (tokens reset MDP)                        |
+| `V3__spring_session.sql`         | Tables Spring Session JDBC                                      |
+| `V4__logs_admin.sql`             | Tables `logs_admin` et `fetch_jobs` (stats jobs)                |
+| `V5__supprimer_index_redondants.sql` | Suppression d'index redondants                              |
+| `V6__totp_secret.sql`            | Colonne `totp_secret` sur `accounts`                            |
+| `V7__attraction_id_artiste.sql`  | Colonne `attraction_id` sur `user_artistes` (cache TM persisté) |
 
 ---
 
@@ -72,6 +75,7 @@ Artistes suivis par utilisateur.
 | `user_id`           | `text`        | non      | PK + FK → `users.id` (cascade delete)                                     |
 | `artiste_normalise` | `text`        | non      | PK — forme normalisée, utilisée pour matcher avec `concerts.artiste_norm` |
 | `artiste_affiche`   | `text`        | non      | Nom d'affichage canonique                                                 |
+| `attraction_id`     | `text`        | oui      | ID TM persisté (évite un appel API par fetch) — V7                        |
 | `created_at`        | `timestamptz` | non      | Date d'ajout                                                              |
 
 **Clé primaire composite** : `(user_id, artiste_normalise)`.
