@@ -13,7 +13,7 @@ strapontin/
 └── scripts/
     ├── provision-java.sh    ← provisionnement LXC (Proxmox)
     ├── migrate_data.sql     ← migration données prod (dblink LXC 115 → 113)
-    └── update.sh            ← backup → pull → build → restart (v1 prod Node.js)
+    └── update.sh            ← restart services + healthcheck (Woodpecker sur prod, manuel sur dev)
 ```
 
 ## Flux de données
@@ -105,7 +105,7 @@ Tous les appels vers TM et Eventim portent un timeout de 15 s. Un appel suspendu
 | ------------------------ | -------------------------------------- | -------------------------------------- |
 | Unitaires (core/sources) | `mvn -pl core,sources test`            | Normalisation, clients API             |
 | Worker (Testcontainers)  | `mvn -pl worker test -am`              | Jobs Quartz (PostgreSQL Docker requis) |
-| E2E Playwright           | `apps/web/tests/e2e/` (LXC dev requis) | Parcours utilisateur complets          |
+| E2E Playwright           | `e2e/` (LXC dev requis)                | Parcours utilisateur complets          |
 
 ```bash
 mvn -pl core,sources test   # unitaires sans Docker

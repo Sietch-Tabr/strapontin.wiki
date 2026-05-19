@@ -94,11 +94,8 @@ Ne jamais pousser directement sur `main` — Woodpecker déclenche le déploieme
 
 ```bash
 # Build complet (depuis la racine du repo)
-mvn -f java/pom.xml -pl web -am package -DskipTests
+mvn -f java/pom.xml -pl web,worker -am package
 # → java/web/target/web-2.0.0-SNAPSHOT.jar
-
-# Build worker
-mvn -f java/pom.xml -pl worker -am package -DskipTests
 # → java/worker/target/worker-2.0.0-SNAPSHOT.jar
 ```
 
