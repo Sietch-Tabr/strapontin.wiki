@@ -99,7 +99,7 @@ Quatrième usage de Resend : le formulaire "Signaler un problème" dans `/aide` 
 **Classe** : `fr.strapontin.web.email.EmailService` → `envoyerSignalement()`  
 **Action** : `fr.strapontin.web.vue.AideViewController.signaler()` — `POST /aide/signalement`
 
-Champs validés côté serveur : `type` (bug / suggestion / question), `message` (non vide). L'email de l'expéditeur est récupéré depuis la session (`UtilisateurDetails`). L'email est envoyé à `CONTACT_EMAIL` configuré dans `app_config`.
+Champs validés côté serveur : `type` (bug / suggestion / question), `message` (non vide). L'email de l'expéditeur est récupéré depuis la session (`UtilisateurDetails`). L'email est envoyé à l'adresse résolue dans cet ordre : `CONTACT_EMAIL` (app_config) → email du premier admin créé (table `users`) → `admin@strapontin.kwaite.fr` (repli ultime codé en dur).
 
 ## Configuration Resend (une seule fois)
 
