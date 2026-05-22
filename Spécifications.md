@@ -67,13 +67,9 @@ Les concerts dont la date est passée depuis **plus de 7 jours** sont supprimés
 
 Quand plusieurs sources retournent le même concert, une seule entrée est conservée en base via la contrainte unique `(artiste_norm, date, salle_norm)`. Voir [[Sources-de-données#Dédoublonnage inter-sources]] pour les règles précises.
 
-### Bannière département (`/decouverte`)
+### Synchro département (`/decouverte`)
 
-Si l'utilisateur consulte `/decouverte` pour un département qui n'est pas dans ses préférences, ou dont aucun concert n'a été mis à jour récemment (indicateur : `MAX(concerts.updated_at)` par département), une bannière s'affiche avec :
-
-- Le tooltip de dernière synchro sur chaque chip département
-- Un bouton **Actualiser** (déclenche `FetchRegionJob` immédiatement)
-- Un bouton **Ajouter aux prefs** (ajoute le département à `user_config.departements`)
+Chaque chip département affiche en tooltip la date de dernière synchronisation, calculée via `MAX(concerts.updated_at)` pour ce département. Une ligne « Dernière synchro : » globale est affichée en haut de page.
 
 ---
 
