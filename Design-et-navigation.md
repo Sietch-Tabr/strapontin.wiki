@@ -2,7 +2,7 @@
 
 ## Design system
 
-- **CSS vanilla** — variables CSS pour le thème clair/sombre, dans `java/web/src/main/resources/static/css/app.css`
+- **CSS vanilla** — variables CSS pour le thème clair/sombre, dans `java/web/src/main/resources/static/css/` (`base.css` : variables et reset ; `layout.css` : sidebar, contenu, nav mobile ; `components.css` : composants UI ; `pages.css` : styles par page)
 - **Thymeleaf** + Layout Dialect — templates dans `java/web/src/main/resources/templates/`
 - **Typo** : police système (stack native)
 - Pas de framework CSS externe (Tailwind, Bootstrap…) — CSS BEM en français
@@ -93,10 +93,10 @@ La barre d'onglets desktop et le drawer mobile partagent les mêmes liens mais s
 
 ### Breakpoints de navigation
 
-| Breakpoint | Navigation |
-|------------|-----------|
-| < 1024px | Bottom nav + drawer dialog |
-| ≥ 1024px | Sidebar fixe 240px |
+| Breakpoint | Navigation                 |
+| ---------- | -------------------------- |
+| < 1024px   | Bottom nav + drawer dialog |
+| ≥ 1024px   | Sidebar fixe 240px         |
 
 ## Conventions boutons
 
