@@ -31,7 +31,7 @@ Trois options : `auto` (suit les préférences système), `clair`, `sombre`.
 - `auto` : le serveur ne pose pas la classe `dark` ; un script inline dans `<head>` (layout) détecte `prefers-color-scheme` côté client avant le premier rendu
 - Le choix est modifiable dans `/parametres` — Section Préférences, select 3 valeurs
 
-## Navigation desktop (≥ 1024px)
+## Navigation desktop (≥ 768px)
 
 Sidebar fixe sur la gauche :
 
@@ -48,15 +48,15 @@ Aide
 Paramètres      ← en bas
 ```
 
-## Navigation mobile (< 1024px)
+## Navigation mobile (< 768px)
 
-Bottom navigation bar avec 3 items fixes :
+Bottom navigation bar avec 3 items fixes + bouton `···` :
 
 ```
-Accueil | Mes spectacles | Découverte
+Accueil | Mes spectacles | Découverte | ···
 ```
 
-Le bouton `···` ouvre un **drawer** donnant accès à : Artistes, Salles, Nouveautés, Aide, Paramètres.
+Le bouton `···` ouvre un **tiroir** (bottom sheet) donnant accès à : Artistes, Salles, Aide, Nouveautés, Paramètres, Admin (si admin), Déconnexion. Le tiroir se ferme sur clic de l'overlay ou touche Echap.
 
 ## Conventions boutons
 
