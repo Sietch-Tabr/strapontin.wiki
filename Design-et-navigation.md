@@ -53,10 +53,37 @@ Paramètres      ← en bas
 Bottom navigation bar avec 3 items fixes + bouton `···` :
 
 ```
-Accueil | Mes spectacles | Découverte | ···
+Accueil [N] | Mes spectacles | Découverte | ···
 ```
 
-Le bouton `···` ouvre un **tiroir** (bottom sheet) donnant accès à : Artistes, Salles, Aide, Nouveautés, Paramètres, Admin (si admin), Déconnexion. Le tiroir se ferme sur clic de l'overlay ou touche Echap.
+Le bouton `···` ouvre un **drawer** natif (`<dialog>`) donnant accès à : Artistes, Salles, Aide, Nouveautés, Paramètres, Admin (si admin), Déconnexion.
+
+- Fermeture : clic sur le backdrop, touche Echap ou swipe vers le bas (seuil 80 px)
+- Le `<dialog>` natif garantit le piège de focus et l'attribut `aria-modal`
+- Le badge `[N]` sur Accueil indique le nombre de concerts non encore notifiés (`user_matches.notifie_le IS NULL`) ; injecté via `@ModelAttribute("nbNouveau")` dans `ModeleGlobalAdvice`
+
+## Responsive mobile — approche technique
+
+L'application utilise une DOM unique (pas de blocs HTML dupliqués) et des **container queries** CSS pour adapter la mise en page aux petits écrans.
+
+### overflow-x
+
+`.main-content` porte `overflow-x: clip` (et non `hidden`) pour éviter le débordement horizontal sans créer de nouveau BFC — ce qui aurait cassé les éléments `position: sticky`.
+
+### Tables responsive (container queries)
+
+Les tables de concerts (`/spectacles`) et de logs (`/admin`) passent en layout **carte** sous leur seuil respectif :
+
+| Conteneur            | Classe CSS             | Seuil    |
+| -------------------- | ---------------------- | -------- |
+| `.spectacles-conteneur` | `container-type: inline-size` | ≤ 600 px |
+| `.logs-conteneur`    | `container-type: inline-size` | ≤ 560 px |
+
+Chaque `<td>` porte un attribut `data-label` affiché en pseudo-élément `::before` dans le layout carte. Les cellules vides reçoivent la classe `cel-vide` et sont masquées (`display: none`) pour éviter les lignes creuses.
+
+### Filtres progressifs (`/spectacles`)
+
+Le formulaire de filtres est masqué par défaut sur mobile. Un bouton `#btn-filtres` l'affiche/masque en ajoutant la classe `visible`. Le script JS compte les filtres actifs et ouvre automatiquement le formulaire si au moins un filtre est actif.
 
 ## Conventions boutons
 
