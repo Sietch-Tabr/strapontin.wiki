@@ -74,16 +74,29 @@ L'application utilise une DOM unique (pas de blocs HTML dupliqués) et des **con
 
 Les tables de concerts (`/spectacles`) et de logs (`/admin`) passent en layout **carte** sous leur seuil respectif :
 
-| Conteneur            | Classe CSS             | Seuil    |
-| -------------------- | ---------------------- | -------- |
+| Conteneur               | Classe CSS                    | Seuil    |
+| ----------------------- | ----------------------------- | -------- |
 | `.spectacles-conteneur` | `container-type: inline-size` | ≤ 600 px |
-| `.logs-conteneur`    | `container-type: inline-size` | ≤ 560 px |
+| `.logs-conteneur`       | `container-type: inline-size` | ≤ 560 px |
 
 Chaque `<td>` porte un attribut `data-label` affiché en pseudo-élément `::before` dans le layout carte. Les cellules vides reçoivent la classe `cel-vide` et sont masquées (`display: none`) pour éviter les lignes creuses.
 
-### Filtres progressifs (`/spectacles`)
+### Filtres progressifs (`/spectacles` et `/decouverte`)
 
-Le formulaire de filtres est masqué par défaut sur mobile. Un bouton `#btn-filtres` l'affiche/masque en ajoutant la classe `visible`. Le script JS compte les filtres actifs et ouvre automatiquement le formulaire si au moins un filtre est actif.
+Le formulaire de filtres est masqué par défaut sur mobile/tablette (< 1024px). Un bouton `#btn-filtres` l'affiche/masque en ajoutant la classe `visible`. Le script JS compte les filtres actifs et ouvre automatiquement le formulaire si au moins un filtre est actif.
+
+### Onglets paramètres/admin sur mobile
+
+Sur mobile/tablette (< 1024px), la barre d'onglets (`<nav class="param-onglets">`) est remplacée par un `<select class="param-onglets-mobile">` pleine largeur avec chevron explicite (`appearance: none` + SVG inline). Le script JS synchronise la valeur du select avec le hash URL et navigue au changement.
+
+La barre d'onglets desktop et le drawer mobile partagent les mêmes liens mais sont dupliqués dans `layout/base.html` — choix délibéré (structure d'affichage trop différente pour justifier un fragment partagé, la nav évolue rarement).
+
+### Breakpoints de navigation
+
+| Breakpoint | Navigation |
+|------------|-----------|
+| < 1024px | Bottom nav + drawer dialog |
+| ≥ 1024px | Sidebar fixe 240px |
 
 ## Conventions boutons
 
