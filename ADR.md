@@ -95,7 +95,7 @@ Turborepo ajoute de la complexité pour 2 apps et 2 packages sans gain réel sur
 
 ---
 
-## ADR-007 — Migration backend Java (Spring Boot 4)
+## ADR-007 — Migration backend Java (Spring Boot 4) _(supersède ADR-001, 002, 003)_
 
 **Contexte**
 La v1 SvelteKit/Node.js nécessite Redis pour les jobs (BullMQ), Better-Auth pour les sessions, et Drizzle pour l'ORM. La stack est fonctionnelle mais complexe à maintenir : 3 dépendances critiques (Redis, BullMQ, Better-Auth) dont deux à faible stabilité d'API. La migration vers Java permet d'utiliser une stack plus consolidée pour un projet à durée de vie longue.
@@ -119,3 +119,19 @@ Réécriture complète du backend en Java 25 / Spring Boot 4. Le frontend Thymel
 - Deux services Java (`strapontin-java-web` port 8080, `strapontin-java-worker` port 8081)
 - Monorepo Maven : modules `core`, `sources`, `web`, `worker`
 - Données v1 migrées via `scripts/migrate_data.sql` (dblink PostgreSQL)
+
+---
+
+## Bilan v1 (SvelteKit / Node.js)
+
+La v1 a été en production d'avril à mai 2026 (LXC 113, `192.168.20.79`). Elle a servi de base pour valider le domaine métier (sources de données, dédoublonnage, notifications) avant la réécriture Java.
+
+| Composant v1      | Décision initiale     | Raison du remplacement                                                      |
+| ----------------- | --------------------- | --------------------------------------------------------------------------- |
+| SvelteKit         | Framework SSR Node.js | Couplage fort frontend/backend ; Java plus adapté à la durée de vie du projet |
+| BullMQ + Redis    | Queue persistée       | Redis = infra supplémentaire ; Quartz suffit avec PostgreSQL                |
+| Better-Auth       | Auth Node.js          | API instable ; Spring Security 7 plus robuste et mieux documenté            |
+| Drizzle ORM       | ORM TypeScript        | Spring Data JDBC + Flyway offrent plus de contrôle sur le schéma            |
+| pnpm workspaces   | Monorepo JS           | Maven monorepo mieux adapté à Java multi-modules                            |
+
+Les données de la v1 sont migrées via `scripts/migrate_data.sql` (dblink PostgreSQL LXC 113 → 115).

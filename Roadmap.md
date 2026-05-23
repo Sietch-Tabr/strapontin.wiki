@@ -1,6 +1,6 @@
 # Roadmap
 
-## v2.0.0 — En cours (branche `v2`)
+## v2.0.0 — MEP 2026-05-23
 
 Migration complète du backend Node.js vers Java 25 / Spring Boot 4. Voir [[ADR#ADR-007]].
 
@@ -24,10 +24,15 @@ Migration complète du backend Node.js vers Java 25 / Spring Boot 4. Voir [[ADR#
 - Stats jobs dans table `fetch_jobs` (remplace Redis)
 - Quota TM persisté dans `app_config.TM_QUOTA_JSON` (remplace Redis)
 - `BetterAuthPasswordEncoder` : re-hash transparent scrypt → bcrypt au premier login
+- TOTP 2FA optionnel per-user (`/parametres/totp`)
+- Navigation mobile responsive (drawer, container queries, bottom nav)
+- Centrage contenu sur grands écrans (≥ 24")
 
 ---
 
-## v1 — Historique
+## v1 — Archivé ✅
+
+La v1 SvelteKit/Node.js est remplacée par la v2 Java lors de la Phase 9 (bascule blue-green).
 
 ### Fonctionnalités implémentées (v1)
 
@@ -55,6 +60,7 @@ Migration complète du backend Node.js vers Java 25 / Spring Boot 4. Voir [[ADR#
 - Rate limiting login (5 tentatives / 15 min, Bucket4j)
 - Blocage accès direct IP (`BloquerAccesDirectIpFilter`)
 - Suppression de compte RGPD (art. 17, cascade FK)
+- TOTP 2FA optionnel (Better-Auth côté client)
 
 #### Notifications
 
@@ -104,7 +110,7 @@ Première version publique SvelteKit. Déploiement validé de bout en bout sur L
 | #193 | Statuts concerts — badges Complet/Annulé/Reporté, filtres par statut |
 | #212 | Score Mozilla Observatory C → A (CSP nonce, COOP/CORP)               |
 
-## v1.2.2 — Livré 2026-05-02 ✅
+## v1.2.2 — 2026-05-02 ✅
 
 | #    | Item                                                                     |
 | ---- | ------------------------------------------------------------------------ |
@@ -112,7 +118,7 @@ Première version publique SvelteKit. Déploiement validé de bout en bout sur L
 | #237 | Statuts : chip unique « Indisponibles », `rescheduled` toujours visible  |
 | #238 | Filtres : auto-submit des selects + bouton Rechercher                    |
 
-## v1.2.3 — Livré 2026-05-05 ✅
+## v1.2.3 — 2026-05-05 ✅
 
 | #    | Item                                |
 | ---- | ----------------------------------- |
@@ -120,9 +126,31 @@ Première version publique SvelteKit. Déploiement validé de bout en bout sur L
 | #256 | BullMQ : concurrence réduite à 2    |
 | #260 | PostgreSQL : pool max 20 connexions |
 
-## v2.0.0 — À planifier (Phase 9)
+## v1.3.0 — Mai 2026 ✅
 
-- Merge branche `v2` → `main`
-- Mise à jour pipeline Woodpecker (Maven, pas pnpm)
-- Migration données prod (LXC 113) via `scripts/migrate_data.sql`
-- Validation checklist complète en prod
+| Item                                                                         |
+| ---------------------------------------------------------------------------- |
+| TOTP 2FA optionnel — enrollment et vérification côté client (Better-Auth)    |
+| Fix migration `spring_session` idempotente                                   |
+| Fix résilience : gestion exceptions 2FA, validation pattern HTML             |
+| Révision complète implémentation 2FA                                         |
+| README public avec captures d'écran                                          |
+
+## v1.3.1 — 2026-05-14 ✅
+
+| Item                                                                                        |
+| ------------------------------------------------------------------------------------------- |
+| Recherche artiste : Deezer remplace MusicBrainz (IP SFR blacklistée Cloudflare), accents normalisés |
+| Fix affichage pays dans suggestions artiste                                                 |
+| Fix cycle de dépendances `core` ↔ `sources`                                                |
+| CVE Kysely — override `>= 0.28.17` (GHSA-pv5w-4p9q-p3v2)                                  |
+| Fix résilience worker : AbortSignal.timeout, retry cron, pagination TM, artiste Eventim    |
+| Fix sécurité pentest + `update.sh` + matches orphelins                                     |
+| Mise à jour dépendances patch/minor + pnpm 11.1.1                                          |
+
+## v1.4.0 — 2026-05-23 ✅
+
+| Item                                                                         |
+| ---------------------------------------------------------------------------- |
+| CVE : mise à jour @sveltejs/kit 2.60.1 + svelte 5.55.7 (GHSA-77vg-94rm-hx3p) |
+| Fix nettoyage doublons URL dans le worker (itération RowList)                |
