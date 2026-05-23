@@ -71,7 +71,7 @@ Secrets requis dans Woodpecker :
 | `ssh_key`       | Clé SSH de l'agent vers le LXC prod |
 | `lxc_java_host` | IP du LXC Java prod                 |
 
-> La branche `main` correspond à la v1 Node.js encore en production. Woodpecker ne déploie plus sur `main` depuis la migration du pipeline. Le pipeline `main` → prod v1 est remplacé lors de la bascule blue-green (Phase 9).
+> La branche `v2` est la branche de production active depuis le 2026-05-23. La branche `main` archive la v1 Node.js et ne doit pas être modifiée.
 
 ## Workflow Git (v2)
 
@@ -85,7 +85,7 @@ git checkout -b feature/nom
      ↓
   PR feature/xxx → v2   ← review + merge
      ↓
-  v2 → main            ← uniquement Phase 9, au jour J
+  v2 (prod active)      ← Woodpecker déploie sur LXC 113 prod
 ```
 
 Ne jamais pousser directement sur `main` — Woodpecker déclenche le déploiement prod automatiquement.
