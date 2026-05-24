@@ -92,15 +92,13 @@ La réponse de `/forgot-password` est identique que l'email existe ou non (prote
 
 Toutes les routes applicatives sont protégées par Spring Security (`SecurityConfiguration`). Les routes publiques sont `/login`, `/forgot-password`, `/reset-password`, `/setup`, `/api/setup`, `/actuator/health` et `GET /api/push` (clé VAPID pour PWA). La route `/first-login` requiert une session mais est accessible même avec `must_change_credentials = true`.
 
-TOTP admin : non activé en v2.0.0 (prévu en Phase 9).
+Mots de passe hashés en bcrypt. TOTP admin : non activé en v2.0.0 (prévu en Phase 9).
 
 ## Configuration Spring Security
 
 Sessions persistées en base PostgreSQL via Spring Session JDBC (table `SPRING_SESSION`). Survivent aux redémarrages du serveur.
 
 Cookie `SESSION` : `HttpOnly`, `SameSite=Strict`, `Path=/`. CSRF désactivé car SameSite=Strict offre une protection équivalente.
-
-`BetterAuthPasswordEncoder` : re-hash transparent scrypt → bcrypt au premier login, pour compatibilité avec les comptes v1.
 
 Rate limiting sur `/login` et `/api/auth/login` via `RateLimitingLoginFilter` (Bucket4j).
 
