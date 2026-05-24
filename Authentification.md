@@ -94,7 +94,7 @@ Toutes les routes applicatives sont protégées par Spring Security (`SecurityCo
 
 `BetterAuthPasswordEncoder` : re-hash transparent scrypt → bcrypt au premier login, pour compatibilité avec les comptes v1.
 
-TOTP admin : non activé en v2.0.0 (prévu en Phase 9).
+TOTP optionnel pour tous les utilisateurs, y compris les admins — chacun fait son choix depuis `/parametres`.
 
 ## Configuration Spring Security
 
