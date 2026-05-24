@@ -45,7 +45,7 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 | `statut`         | `text`                     | **oui**  | Statut brut TM : `onsale`, `offsale`, `cancelled`, `postponed`, `rescheduled`. `NULL` pour Eventim.                                        |
 | `disponible`     | `boolean GENERATED ALWAYS` | non      | `true` si `statut IS NULL OR statut = 'onsale'` — colonne calculée. Détermine l'affichage dans le chip « Indisponibles » de `/spectacles`. |
 | `presale_debut`  | `timestamptz`              | **oui**  | Date d'ouverture de la prévente (TM uniquement). Affiche un badge dans `/spectacles` si dans le futur.                                     |
-| `presale_nom`    | `text`                     | **oui**  | Nom de la prévente TM (ex. `"Fan Presale"`)                                                                                               |
+| `presale_nom`    | `text`                     | **oui**  | Nom de la prévente TM (ex. `"Fan Presale"`)                                                                                                |
 | `first_seen`     | `timestamptz`              | non      | Date de première insertion en base                                                                                                         |
 | `updated_at`     | `timestamptz`              | non      | Date de dernière mise à jour                                                                                                               |
 

@@ -126,12 +126,12 @@ Réécriture complète du backend en Java 25 / Spring Boot 4. Le frontend Thymel
 
 La v1 a été en production d'avril à mai 2026 (LXC 113, `192.168.20.79`). Elle a servi de base pour valider le domaine métier (sources de données, dédoublonnage, notifications) avant la réécriture Java.
 
-| Composant v1      | Décision initiale     | Raison du remplacement                                                      |
-| ----------------- | --------------------- | --------------------------------------------------------------------------- |
-| SvelteKit         | Framework SSR Node.js | Couplage fort frontend/backend ; Java plus adapté à la durée de vie du projet |
-| BullMQ + Redis    | Queue persistée       | Redis = infra supplémentaire ; Quartz suffit avec PostgreSQL                |
-| Better-Auth       | Auth Node.js          | API instable ; Spring Security 7 plus robuste et mieux documenté            |
-| Drizzle ORM       | ORM TypeScript        | Spring Data JDBC + Flyway offrent plus de contrôle sur le schéma            |
-| pnpm workspaces   | Monorepo JS           | Maven monorepo mieux adapté à Java multi-modules                            |
+| Composant v1    | Décision initiale     | Raison du remplacement                                                        |
+| --------------- | --------------------- | ----------------------------------------------------------------------------- |
+| SvelteKit       | Framework SSR Node.js | Couplage fort frontend/backend ; Java plus adapté à la durée de vie du projet |
+| BullMQ + Redis  | Queue persistée       | Redis = infra supplémentaire ; Quartz suffit avec PostgreSQL                  |
+| Better-Auth     | Auth Node.js          | API instable ; Spring Security 7 plus robuste et mieux documenté              |
+| Drizzle ORM     | ORM TypeScript        | Spring Data JDBC + Flyway offrent plus de contrôle sur le schéma              |
+| pnpm workspaces | Monorepo JS           | Maven monorepo mieux adapté à Java multi-modules                              |
 
 Les données de la v1 sont migrées via `scripts/migrate_data.sql` (dblink PostgreSQL LXC 113 → 115).
