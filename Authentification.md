@@ -92,8 +92,6 @@ La réponse de `/forgot-password` est identique que l'email existe ou non (prote
 
 Toutes les routes applicatives sont protégées par Spring Security (`SecurityConfiguration`). Les routes publiques sont `/login`, `/forgot-password`, `/reset-password`, `/setup`, `/api/setup`, `/actuator/health` et `GET /api/push` (clé VAPID pour PWA). La route `/first-login` requiert une session mais est accessible même avec `must_change_credentials = true`.
 
-`BetterAuthPasswordEncoder` : re-hash transparent scrypt → bcrypt au premier login, pour compatibilité avec les comptes v1.
-
 TOTP optionnel pour tous les utilisateurs, y compris les admins — chacun fait son choix depuis `/parametres`.
 
 ## Configuration Spring Security
