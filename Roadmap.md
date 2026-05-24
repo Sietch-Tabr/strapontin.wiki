@@ -23,7 +23,6 @@ Migration complète du backend Node.js vers Java 25 / Spring Boot 4. Voir [[ADR#
 - Logs admin dans table `logs_admin` (remplace Redis)
 - Stats jobs dans table `fetch_jobs` (remplace Redis)
 - Quota TM persisté dans `app_config.TM_QUOTA_JSON` (remplace Redis)
-- `BetterAuthPasswordEncoder` : re-hash transparent scrypt → bcrypt au premier login
 - TOTP 2FA optionnel per-user (`/parametres/totp`)
 - Navigation mobile responsive (drawer, container queries, bottom nav)
 - Centrage contenu sur grands écrans (≥ 24")
@@ -128,25 +127,25 @@ Première version publique SvelteKit. Déploiement validé de bout en bout sur L
 
 ## v1.3.0 — Mai 2026 ✅
 
-| Item                                                                         |
-| ---------------------------------------------------------------------------- |
-| TOTP 2FA optionnel — enrollment et vérification côté client (Better-Auth)    |
-| Fix migration `spring_session` idempotente                                   |
-| Fix résilience : gestion exceptions 2FA, validation pattern HTML             |
-| Révision complète implémentation 2FA                                         |
-| README public avec captures d'écran                                          |
+| Item                                                                      |
+| ------------------------------------------------------------------------- |
+| TOTP 2FA optionnel — enrollment et vérification côté client (Better-Auth) |
+| Fix migration `spring_session` idempotente                                |
+| Fix résilience : gestion exceptions 2FA, validation pattern HTML          |
+| Révision complète implémentation 2FA                                      |
+| README public avec captures d'écran                                       |
 
 ## v1.3.1 — 2026-05-14 ✅
 
-| Item                                                                                        |
-| ------------------------------------------------------------------------------------------- |
+| Item                                                                                                |
+| --------------------------------------------------------------------------------------------------- |
 | Recherche artiste : Deezer remplace MusicBrainz (IP SFR blacklistée Cloudflare), accents normalisés |
-| Fix affichage pays dans suggestions artiste                                                 |
-| Fix cycle de dépendances `core` ↔ `sources`                                                |
-| CVE Kysely — override `>= 0.28.17` (GHSA-pv5w-4p9q-p3v2)                                  |
-| Fix résilience worker : AbortSignal.timeout, retry cron, pagination TM, artiste Eventim    |
-| Fix sécurité pentest + `update.sh` + matches orphelins                                     |
-| Mise à jour dépendances patch/minor + pnpm 11.1.1                                          |
+| Fix affichage pays dans suggestions artiste                                                         |
+| Fix cycle de dépendances `core` ↔ `sources`                                                         |
+| CVE Kysely — override `>= 0.28.17` (GHSA-pv5w-4p9q-p3v2)                                            |
+| Fix résilience worker : AbortSignal.timeout, retry cron, pagination TM, artiste Eventim             |
+| Fix sécurité pentest + `update.sh` + matches orphelins                                              |
+| Mise à jour dépendances patch/minor + pnpm 11.1.1                                                   |
 
 ## v1.4.0 — 2026-05-23 ✅
 
