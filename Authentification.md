@@ -98,7 +98,9 @@ TOTP optionnel pour tous les utilisateurs, y compris les admins — chacun fait 
 
 Sessions persistées en base PostgreSQL via Spring Session JDBC (table `SPRING_SESSION`). Survivent aux redémarrages du serveur.
 
-Cookie `SESSION` : `HttpOnly`, `SameSite=Strict`, `Path=/`. CSRF désactivé car SameSite=Strict offre une protection équivalente.
+Cookie `SESSION` : `HttpOnly`, `SameSite=Strict`, `Path=/`, `Max-Age=2592000` (30 jours). CSRF désactivé car SameSite=Strict offre une protection équivalente.
+
+**Timeout d'inactivité** : 30 jours (`setDefaultMaxInactiveInterval(Duration.ofDays(30))`), réinitialisé à chaque requête. Configurable via `SessionRepositoryCustomizer<JdbcIndexedSessionRepository>` dans `SecurityConfiguration` — `spring.session.timeout` n'est pas pris en compte par Spring Session 4.
 
 Rate limiting sur `/login` et `/api/auth/login` via `RateLimitingLoginFilter` (Bucket4j).
 
