@@ -62,7 +62,7 @@ Pipeline v2 Java (`.woodpecker.yaml`) :
 
 1. **`test`** — `mvn -pl core,sources test` (toutes branches)
 2. **`build`** — `mvn -pl web,worker -am package -DskipTests` (toutes branches)
-3. **`deploy`** — scp JARs + SSH `update.sh` (sur push `v2` uniquement)
+3. **`deploy`** — scp JARs + SSH `update.sh` (sur push `main` uniquement)
 
 Secrets requis dans Woodpecker :
 
@@ -71,24 +71,26 @@ Secrets requis dans Woodpecker :
 | `ssh_key`       | Clé SSH de l'agent vers le LXC prod |
 | `lxc_java_host` | IP du LXC Java prod                 |
 
-> La branche `v2` est la branche de production active depuis le 2026-05-23. La branche `main` archive la v1 Node.js et ne doit pas être modifiée.
+> La branche `main` est la branche de production active depuis le 2026-05-24. L'ancienne branche `v2` a été supprimée après fusion sur `main`.
 
-## Workflow Git (v2)
+## Workflow Git
 
 ```
-git checkout v2
+git checkout main
 git checkout -b feature/nom
      ↓
   développement + validation locale (LXC dev 114)
      ↓
   git push feature/nom
      ↓
-  PR feature/xxx → v2   ← review + merge
+  PR feature/xxx → main  ← review + merge
      ↓
-  v2 (prod active)      ← Woodpecker déploie sur LXC 113 prod
+  main (prod active)     ← Woodpecker déploie sur LXC 113 prod
 ```
 
 Ne jamais pousser directement sur `main` — Woodpecker déclenche le déploiement prod automatiquement.
+
+> **Prérequis Woodpecker** : le repo doit être marqué "trusted" dans les paramètres Woodpecker (Settings → repo → Trusted) pour que les volumes Maven (cache `.m2`) soient autorisés.
 
 ## Build Java
 
@@ -159,7 +161,9 @@ La page s'affiche automatiquement quand l'upstream (`192.168.20.79:8080`) est in
 
 ```
 DATABASE_URL=jdbc:postgresql://localhost/strapontin
-APP_CONFIG_SECRET=<valeur de BETTER_AUTH_SECRET LXC 113>
+APP_CONFIG_SECRET=<clé AES-256-GCM de 64 hex chars>
 ```
+
+`APP_CONFIG_SECRET` est généré automatiquement par `provision.sh` lors d'une primo-MEP si la valeur est laissée vide. La valeur générée est affichée dans la console et doit être archivée : toute perte rend illisibles toutes les entrées `app_config` chiffrées.
 
 Les clés applicatives (TM, Resend, VAPID) se configurent depuis `/admin` → Configuration. Elles sont stockées dans `app_config` chiffrée AES-256-GCM.

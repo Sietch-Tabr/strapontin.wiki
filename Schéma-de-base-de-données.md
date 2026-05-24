@@ -15,6 +15,7 @@ Migrations actuelles :
 | `V5__supprimer_index_redondants.sql` | Suppression d'index redondants                                  |
 | `V6__totp_secret.sql`                | Colonne `totp_secret` sur `accounts`                            |
 | `V7__attraction_id_artiste.sql`      | Colonne `attraction_id` sur `user_artistes` (cache TM persisté) |
+| `V8__presale_concert.sql`            | Colonnes `presale_debut` et `presale_nom` sur `concerts`        |
 
 ---
 
@@ -43,6 +44,8 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 | `genre`          | `text`                     | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (TM uniquement)                                                                                          |
 | `statut`         | `text`                     | **oui**  | Statut brut TM : `onsale`, `offsale`, `cancelled`, `postponed`, `rescheduled`. `NULL` pour Eventim.                                        |
 | `disponible`     | `boolean GENERATED ALWAYS` | non      | `true` si `statut IS NULL OR statut = 'onsale'` — colonne calculée. Détermine l'affichage dans le chip « Indisponibles » de `/spectacles`. |
+| `presale_debut`  | `timestamptz`              | **oui**  | Date d'ouverture de la prévente (TM uniquement). Affiche un badge dans `/spectacles` si dans le futur.                                     |
+| `presale_nom`    | `text`                     | **oui**  | Nom de la prévente TM (ex. `"Fan Presale"`)                                                                                               |
 | `first_seen`     | `timestamptz`              | non      | Date de première insertion en base                                                                                                         |
 | `updated_at`     | `timestamptz`              | non      | Date de dernière mise à jour                                                                                                               |
 
