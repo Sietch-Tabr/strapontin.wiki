@@ -9,17 +9,35 @@
 
 ## Logo et favicon
 
-Fichiers statiques dans `java/web/src/main/resources/static/` :
+Fichiers statiques dans `java/web/src/main/resources/static/images/` :
 
-| Fichier       | Usage                                   |
-| ------------- | --------------------------------------- |
-| `favicon.png` | Onglet navigateur (`<link rel="icon">`) |
+| Fichier        | Usage                                                                           |
+| -------------- | ------------------------------------------------------------------------------- |
+| `favicon.png`  | Onglet navigateur (`<link rel="icon">`) — S bois 3D, fond transparent, 351×400 |
+| `icon-192.png` | Icône PWA 192×192 — générée depuis `favicon.png` via `sips` (fond blanc)       |
+| `icon-512.png` | Icône PWA 512×512 — générée depuis `favicon.png` via `sips`                    |
+| `logo.png`     | Pages auth (login, setup) — S sable + cercles concentriques, 639×543           |
+
+Régénérer les icônes PWA après modification de `favicon.png` :
+
+```bash
+STATIC=java/web/src/main/resources/static/images
+sips --padToHeightWidth 400 400 "$STATIC/favicon.png" --out "$STATIC/tmp-sq.png"
+sips -Z 192 "$STATIC/tmp-sq.png" --out "$STATIC/icon-192.png"
+sips --padToHeightWidth 512 512 "$STATIC/favicon.png" --out "$STATIC/tmp-sq.png"
+sips -Z 512 "$STATIC/tmp-sq.png" --out "$STATIC/icon-512.png"
+rm "$STATIC/tmp-sq.png"
+```
+
+Déclaration dans les layouts :
+
+- `layout/base.html` et `layout/auth.html` : `<link rel="icon">` (favicon navigateur) + `<link rel="apple-touch-icon">` (icône iOS) + `<link rel="manifest">`
 
 ## PWA (Web App Manifest)
 
-`/manifest.json` (servi depuis `static/`) — permet l'installation de l'application sur Android, iOS et desktop.
+`/manifest.json` — servi dynamiquement par `ManifestController` (pas de fichier statique). `start_url` dérivé de la requête HTTP pour fonctionner en dev comme en prod.
 
-`/sw.js` — service worker pour le cache offline et les notifications push.
+`/sw.js` — service worker pour le cache offline et les notifications push. Version de cache : `strapontin-v3`.
 
 ## Thème
 
