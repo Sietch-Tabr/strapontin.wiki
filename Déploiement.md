@@ -60,9 +60,9 @@ Woodpecker CI tourne sur le LXC 111 (`192.168.20.88`, VLAN 20).
 
 Pipeline v2 Java (`.woodpecker.yaml`) :
 
-1. **`test`** — `mvn -pl core,sources test` (toutes branches)
-2. **`build`** — `mvn -pl web,worker -am package -DskipTests` (toutes branches)
-3. **`deploy`** — scp JARs + SSH `update.sh` (sur push `main` uniquement)
+1. **`test`** — `mvn -pl core,sources,web -am test` (push `main` uniquement)
+2. **`build`** — `mvn -pl web,worker -am package -DskipTests` (push `main` uniquement)
+3. **`deploy`** — scp JARs + SSH `update.sh` (push `main` uniquement)
 
 Secrets requis dans Woodpecker :
 
@@ -126,12 +126,46 @@ systemctl restart strapontin-web strapontin-worker
 
 ## Page de maintenance (NPM)
 
-Fichier `scripts/maintenance.html` — page statique à charger dans Nginx Proxy Manager.
+Fichier `scripts/maintenance.html` — page statique servie par NPM lors d'un redémarrage ou déploiement. Se recharge automatiquement toutes les 5 secondes via `fetch('/')` jusqu'au retour du service.
 
-**Configuration dans NPM :**
+**Déploiement du fichier (une seule fois) :**
 
-1. Aller dans **Settings → Custom Error Pages**
-2. Uploader `maintenance.html` pour les codes `502`, `503` et `504`
+```bash
+# Depuis le host Proxmox
+pct exec 100 -- mkdir -p /data/maintenance
+pct push 100 scripts/maintenance.html /data/maintenance/maintenance.html
+```
+
+**Configuration nginx (via SQLite NPM) :**
+
+NPM stocke la configuration des proxy hosts dans `/data/database.sqlite`. La config du proxy Strapontin (id=26) doit contenir en tête de son `advanced_config` :
+
+```nginx
+error_page 502 503 /maintenance.html;
+location = /maintenance.html {
+    root /data/maintenance;
+    internal;
+}
+```
+
+Ces directives précèdent le `error_page 500 502 503 504 @http_cat` du `server_proxy.conf` global — nginx applique la première déclaration correspondante dans le même bloc `server`.
+
+Pour mettre à jour la SQLite sans passer par l'UI NPM :
+
+```bash
+pct exec 100 -- sqlite3 /data/database.sqlite \
+  "UPDATE proxy_host SET advanced_config = 'error_page 502 503 /maintenance.html;
+location = /maintenance.html {
+    root /data/maintenance;
+    internal;
+}
+
+' || advanced_config WHERE id = 26"
+# Puis recharger nginx :
+pct exec 100 -- nginx -s reload
+```
+
+> **Piège NPM** : toute sauvegarde d'un proxy host via l'UI ou l'API régénère le `.conf` depuis la SQLite — la modification directe du `.conf` serait écrasée. Toujours mettre à jour la SQLite.
 
 La page s'affiche automatiquement quand l'upstream (`192.168.20.79:8080`) est injoignable.
 
