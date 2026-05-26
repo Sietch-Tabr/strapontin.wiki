@@ -27,6 +27,42 @@ Migration complète du backend Node.js vers Java 25 / Spring Boot 4. Voir [[ADR#
 - Navigation mobile responsive (drawer, container queries, bottom nav)
 - Centrage contenu sur grands écrans (≥ 24")
 
+## v2.0.3 — En cours
+
+Sprint qualité admin : pages Tableau de bord, Logs et Configuration.
+
+| #    | Item                                                                           |
+| ---- | ------------------------------------------------------------------------------ |
+| #403 | Fix critique : digest silencieusement cassé (`::text` incompatible JDBC)       |
+| #380 | Admin Tableau de bord : prochaine exécution jobs, seuils quota TM, ARIA        |
+| #381 | Admin Logs : sources corrigées (`web`, `push`), limite 200, rafraîchissement   |
+| #382 | Admin Configuration : aide VAPID, confirmation régénération, validation email  |
+
+## v2.0.2 — 2026-05-26 ✅
+
+Sprint qualité accueil, navigation, notifications et Ticketmaster.
+
+| #    | Item                                                                                  |
+| ---- | ------------------------------------------------------------------------------------- |
+| #389 | Fix déconnexion sidebar desktop (Turbo Drive interceptait le POST /logout)            |
+| #390 | Fix nav mobile : onglet actif corrigé via `turbo:load`                                |
+| #391 | Cap 50 concerts accueil supprimé                                                      |
+| #392 | Dates affichent l'année pour les concerts hors année courante                         |
+| #394 | Fix accueil restant actif en double lors de la navigation                             |
+| #360 | Favicon + icônes PWA (icon-192/512 depuis favicon.png) + apple-touch-icon + logo login |
+| #364 | Fix notifications : préférences salles/artistes honorées, fréquences indépendantes    |
+| #365 | Fix Ticketmaster : locale `fr,en,*`, `startDateTime`, `NB_PAGES_MAX` = 6             |
+| #383 | Fix admin utilisateurs : URL PATCH corrigée, `lienReset` dans la réponse REST        |
+
+## v2.0.1 — 2026-05-24 ✅
+
+| Item                                                                                   |
+| -------------------------------------------------------------------------------------- |
+| Fix session timeout : `spring.session.timeout` ignoré par Spring Session 4 — durée 30j via `SessionRepositoryCustomizer` |
+| Log TOTP (activation/désactivation) dans `logs_admin` via `LogAdminService`           |
+| Tests : `TotpServiceTest` (11), `RecalculerMatchesServiceIntegrationTest` (7, Testcontainers), `NotificationDigestServiceTest` (6, Mockito) |
+| CI Woodpecker : module `web` inclus dans le step test (`-pl core,sources,web -am`)    |
+
 ---
 
 ## v1 — Archivé ✅

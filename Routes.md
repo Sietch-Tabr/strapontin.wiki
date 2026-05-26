@@ -34,7 +34,12 @@ Routes publiques (hors garde d'auth) : `/login`, `/forgot-password`, `/reset-pas
 | `/api/auth/login`           | `POST`   | Auth REST (JSON). Identique au form login — retourne cookie SESSION.                     |
 | `/api/auth/forgot-password` | `POST`   | Demande de reset mot de passe.                                                           |
 | `/api/auth/reset-password`  | `POST`   | Réinitialisation du mot de passe via token.                                              |
-| `/api/admin/**`             | —        | Endpoints admin (voir `AdminController`). Réservé `role=admin`.                          |
+| `/api/admin/utilisateurs`   | `GET` / `POST` / `PATCH` / `DELETE` | Gestion utilisateurs : lister, créer, modifier (nom, email, rôle), supprimer, réinitialiser le mot de passe. Réservé `role=admin`. |
+| `/api/admin/config`         | `GET` / `PATCH` | Lecture et sauvegarde des clés de configuration applicative (AES-256-GCM). |
+| `/api/admin/vapid/generer`  | `POST`   | Génère une nouvelle paire de clés VAPID EC P-256. Invalide tous les abonnements push existants (`push_abonnements` purgé). |
+| `/api/admin/logs`           | `GET`    | 200 derniers logs système (table `logs_admin`). |
+| `/api/admin/jobs`           | `GET`    | Stats des jobs Quartz (`fetch_jobs`) et quota TM courant. |
+| `/api/admin/relancer`       | `POST`   | Déclenche manuellement tous les fetches via le worker. |
 
 ## Affichage tournées (`/`)
 
