@@ -24,22 +24,22 @@ Routes publiques (hors garde d'auth) : `/login`, `/forgot-password`, `/reset-pas
 
 ## API routes
 
-| Route                       | Méthode  | Description                                                                              |
-| --------------------------- | -------- | ---------------------------------------------------------------------------------------- |
-| `/api/preferences`          | `GET`    | Télécharge `strapontin-preferences-YYYY-MM-DD.json`. Protégé par session.                |
-| `/api/preferences/importer` | `POST`   | Import multipart JSON. Params : `fichier`, `mode` (fusionner/ecraser), `importerConfig`. |
-| `/api/push`                 | `GET`    | Retourne `{ disponible, clePublique }`. Public (clé VAPID pour le service worker).       |
-| `/api/push`                 | `POST`   | Enregistre un abonnement push. Requiert session. Cap 10 par utilisateur.                 |
-| `/api/push`                 | `DELETE` | Supprime un abonnement push par endpoint.                                                |
-| `/api/auth/login`           | `POST`   | Auth REST (JSON). Identique au form login — retourne cookie SESSION.                     |
-| `/api/auth/forgot-password` | `POST`   | Demande de reset mot de passe.                                                           |
-| `/api/auth/reset-password`  | `POST`   | Réinitialisation du mot de passe via token.                                              |
+| Route                       | Méthode                             | Description                                                                                                                        |
+| --------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/preferences`          | `GET`                               | Télécharge `strapontin-preferences-YYYY-MM-DD.json`. Protégé par session.                                                          |
+| `/api/preferences/importer` | `POST`                              | Import multipart JSON. Params : `fichier`, `mode` (fusionner/ecraser), `importerConfig`.                                           |
+| `/api/push`                 | `GET`                               | Retourne `{ disponible, clePublique }`. Public (clé VAPID pour le service worker).                                                 |
+| `/api/push`                 | `POST`                              | Enregistre un abonnement push. Requiert session. Cap 10 par utilisateur.                                                           |
+| `/api/push`                 | `DELETE`                            | Supprime un abonnement push par endpoint.                                                                                          |
+| `/api/auth/login`           | `POST`                              | Auth REST (JSON). Identique au form login — retourne cookie SESSION.                                                               |
+| `/api/auth/forgot-password` | `POST`                              | Demande de reset mot de passe.                                                                                                     |
+| `/api/auth/reset-password`  | `POST`                              | Réinitialisation du mot de passe via token.                                                                                        |
 | `/api/admin/utilisateurs`   | `GET` / `POST` / `PATCH` / `DELETE` | Gestion utilisateurs : lister, créer, modifier (nom, email, rôle), supprimer, réinitialiser le mot de passe. Réservé `role=admin`. |
-| `/api/admin/config`         | `GET` / `PATCH` | Lecture et sauvegarde des clés de configuration applicative (AES-256-GCM). |
-| `/api/admin/vapid/generer`  | `POST`   | Génère une nouvelle paire de clés VAPID EC P-256. Invalide tous les abonnements push existants (`push_abonnements` purgé). |
-| `/api/admin/logs`           | `GET`    | 200 derniers logs système (table `logs_admin`). |
-| `/api/admin/jobs`           | `GET`    | Stats des jobs Quartz (`fetch_jobs`) et quota TM courant. |
-| `/api/admin/relancer`       | `POST`   | Déclenche manuellement tous les fetches via le worker. |
+| `/api/admin/config`         | `GET` / `PATCH`                     | Lecture et sauvegarde des clés de configuration applicative (AES-256-GCM).                                                         |
+| `/api/admin/vapid/generer`  | `POST`                              | Génère une nouvelle paire de clés VAPID EC P-256. Invalide tous les abonnements push existants (`push_abonnements` purgé).         |
+| `/api/admin/logs`           | `GET`                               | 200 derniers logs système (table `logs_admin`).                                                                                    |
+| `/api/admin/jobs`           | `GET`                               | Stats des jobs Quartz (`fetch_jobs`) et quota TM courant.                                                                          |
+| `/api/admin/relancer`       | `POST`                              | Déclenche manuellement tous les fetches via le worker.                                                                             |
 
 ## Affichage tournées (`/`)
 

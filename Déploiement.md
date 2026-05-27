@@ -66,10 +66,10 @@ Pipeline v2 Java (`.woodpecker.yaml`) :
 
 Secrets requis dans Woodpecker :
 
-| Secret    | Valeur                              |
-| --------- | ----------------------------------- |
-| `ssh_key` | Clé SSH de l'agent vers le LXC prod |
-| `lxc_host`| IP du LXC Java prod                 |
+| Secret     | Valeur                              |
+| ---------- | ----------------------------------- |
+| `ssh_key`  | Clé SSH de l'agent vers le LXC prod |
+| `lxc_host` | IP du LXC Java prod                 |
 
 > La branche `main` est la branche de production active depuis le 2026-05-24. L'ancienne branche `v2` a été supprimée après fusion sur `main`.
 

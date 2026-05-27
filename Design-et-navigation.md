@@ -11,8 +11,8 @@
 
 Fichiers statiques dans `java/web/src/main/resources/static/images/` :
 
-| Fichier        | Usage                                                                           |
-| -------------- | ------------------------------------------------------------------------------- |
+| Fichier        | Usage                                                                          |
+| -------------- | ------------------------------------------------------------------------------ |
 | `favicon.png`  | Onglet navigateur (`<link rel="icon">`) — S bois 3D, fond transparent, 351×400 |
 | `icon-192.png` | Icône PWA 192×192 — générée depuis `favicon.png` via `sips` (fond blanc)       |
 | `icon-512.png` | Icône PWA 512×512 — générée depuis `favicon.png` via `sips`                    |
