@@ -86,13 +86,15 @@ Section "Notifications push" affichée uniquement si `'serviceWorker' in navigat
 3. **Non abonné** → bouton "Activer les notifications push"
 4. **Abonné** → message de confirmation + bouton "Désactiver"
 
-### Cookie `push_opt_out`
+### Cookie `push_opt_in` (consentement explicite)
 
-`app.js` s'abonne automatiquement au push à chaque chargement de page (si VAPID disponible et permission non refusée). Pour éviter un re-abonnement immédiat après un désabonnement volontaire, un cookie `push_opt_out=1` (durée 1 an) est posé lors du désabonnement :
+`app.js` ne s'abonne automatiquement au push que si le cookie `push_opt_in=1` est présent (consentement explicite, RGPD). Ce cookie est posé lors du premier abonnement volontaire :
 
-- **Désabonnement** (bouton "Désactiver") → pose `push_opt_out=1` + DELETE `/api/push`
-- **Réabonnement** (bouton "Activer") → supprime le cookie + POST `/api/push`
-- `app.js` skip l'auto-abonnement si `push_opt_out=1` est présent
+- **Abonnement** (bouton "Activer") → pose `push_opt_in=1` (1 an) + POST `/api/push`
+- **Désabonnement** (bouton "Désactiver") → supprime `push_opt_in` + DELETE `/api/push`
+- `app.js` skip l'auto-abonnement si `push_opt_in` est absent
+
+**Lien avec la fréquence email** : le push est déclenché par `NotifierDigestJob`, en parallèle du digest email. Si `frequence_notifications = jamais`, le push ne se déclenche jamais. Le bouton d'activation est désactivé dans l'UI tant que la fréquence est sur "Jamais".
 
 ## Gestion des erreurs
 

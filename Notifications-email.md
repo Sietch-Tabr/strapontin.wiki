@@ -57,6 +57,8 @@ Contenu du digest : liste des concerts (artiste, date, salle, lien billets si di
 
 La sélection est une union (OR) : un concert correspondant à l'un ou l'autre des critères activés est inclus.
 
+> Si la fréquence est non nulle, au moins un type doit être coché — l'UI et le serveur rejettent la combinaison "fréquence active + aucun type".
+
 **Classe** : `fr.strapontin.web.email.EmailService` → `envoyerDigestConcerts()`  
 **Orchestration** :
 
