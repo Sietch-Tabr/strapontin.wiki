@@ -122,6 +122,37 @@ Réécriture complète du backend en Java 25 / Spring Boot 4. Le frontend Thymel
 
 ---
 
+## ADR-008 — Suppression de Turbo Drive (navigation standard)
+
+**Contexte**
+En v2.0.x, Turbo Drive (Hotwired) était utilisé pour simuler une navigation SPA : à chaque clic sur un lien, Turbo interceptait la requête et remplaçait le `<body>` via AJAX sans recharger la page. Cette approche a causé des bugs récurrents et des contournements coûteux :
+
+- La pseudo-classe CSS `:target` n'est pas mise à jour par le remplacement de body Turbo → migration forcée vers une gestion de classe `.actif` en JS
+- Les scripts et IIFE ne se ré-exécutent pas après une navigation Turbo → multiplication des listeners `turbo:load`
+- La section push PWA restait vide après navigation → IIFE → named function rebindée à `turbo:load`
+- Les dialogs iOS restaient ouverts entre pages → listener `turbo:before-visit` spécifique
+
+**Décision**
+Suppression complète de Turbo Drive en v2.0.4. Navigation standard (rechargement de page complet). `DOMContentLoaded` se déclenche à chaque chargement de page — comportement identique à `turbo:load` sans les effets de bord.
+
+**Alternatives considérées**
+
+- HTMX — mise à jour chirurgicale de fragments, plus explicite que Turbo. Option retenue pour une future migration vers une navigation sans rechargement si le besoin se confirme (voir #420 — analyse d'impact React)
+- Turbo Frames — primitives Turbo plus granulaires que Drive, mais reste dans l'écosystème Rails avec support Java limité
+- React + Vite SPA — meilleure UX PWA mais rupture architecturale complète (session → JWT, refonte du frontend)
+
+**Conséquences**
+
+- `turbo.js` supprimé du layout
+- Tous les `data-turbo="false"` et `data-turbo-permanent` supprimés des templates
+- `turbo:load` → `DOMContentLoaded` dans `app.js`
+- Rechargement complet à chaque navigation (imperceptible avec cache navigateur sur serveur local/réseau)
+- CSS `.actif` géré en JS pour les onglets (pattern conservé, désormais plus lisible sans Turbo)
+
+**Statut** : en production depuis v2.0.4.
+
+---
+
 ## Bilan v1 (SvelteKit / Node.js)
 
 La v1 a été en production d'avril à mai 2026 (LXC 113, `192.168.20.79`). Elle a servi de base pour valider le domaine métier (sources de données, dédoublonnage, notifications) avant la réécriture Java.

@@ -75,6 +75,8 @@ Fichier : `java/web/src/main/resources/static/sw.js` — servi à `/sw.js`.
 - En cas de code 404 ou 410 (abonnement révoqué) → supprime automatiquement l'abonnement de la DB
 - Appelée depuis `NotifierDigestJob` en parallèle de l'email
 
+> **Prérequis Bouncy Castle** : `web-push` appelle `KeyFactory.getInstance("EC", "BC")` et requiert que Bouncy Castle soit enregistré comme provider JCA au démarrage. Sans cela, chaque envoi échoue avec `NoSuchProviderException: no such provider: BC` même si `bcprov-jdk18on` est sur le classpath. L'enregistrement se fait dans `WorkerApplication.main()` avant `SpringApplication.run()` : `Security.addProvider(new BouncyCastleProvider())`.
+
 ## UI (/parametres)
 
 Section "Notifications push" affichée uniquement si `'serviceWorker' in navigator && 'PushManager' in window` (détection côté client via JS).

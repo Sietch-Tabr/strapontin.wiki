@@ -37,7 +37,7 @@ Déclaration dans les layouts :
 
 `/manifest.json` — servi dynamiquement par `ManifestController` (pas de fichier statique). `start_url` dérivé de la requête HTTP pour fonctionner en dev comme en prod.
 
-`/sw.js` — service worker pour le cache offline et les notifications push. Version de cache : `strapontin-v3`.
+`/sw.js` — service worker pour le cache offline et les notifications push. Version de cache : `strapontin-v9`. Incrémenter à chaque modification de `app.js` ou des CSS pour forcer la mise à jour en PWA.
 
 ## Thème
 
@@ -106,6 +106,16 @@ Le formulaire de filtres est masqué par défaut sur mobile/tablette (< 1024px).
 ### Onglets paramètres/admin sur mobile
 
 Sur mobile/tablette (< 1024px), la barre d'onglets (`<nav class="param-onglets">`) est remplacée par un `<select class="param-onglets-mobile">` pleine largeur avec chevron explicite (`appearance: none` + SVG inline). Le script JS synchronise la valeur du select avec le hash URL et navigue au changement.
+
+L'onglet actif est géré via la classe `.actif` ajoutée par `initOngletsPage()` dans `app.js` (et non via la pseudo-classe CSS `:target`, incompatible avec les navigations sans rechargement). La première section est activée explicitement si aucun hash n'est présent dans l'URL.
+
+## Architecture JS (app.js)
+
+Navigation entièrement standard (rechargement complet à chaque page). Pas de SPA ni d'interception de navigation.
+
+- **`app.js`** chargé avec `defer` — exécuté après parsing du DOM, avant `DOMContentLoaded`
+- Toutes les initialisations JS (`initOngletsPage`, `initDrawerDialog`, `initParametres`, `initPush`) sont bindées sur `DOMContentLoaded` — un seul appel par chargement de page
+- **Pas de Turbo Drive** — supprimé en v2.0.4 (voir [[ADR]]). Les attributs `data-turbo` et `data-turbo-permanent` ne sont pas utilisés.
 
 La barre d'onglets desktop et le drawer mobile partagent les mêmes liens mais sont dupliqués dans `layout/base.html` — choix délibéré (structure d'affichage trop différente pour justifier un fragment partagé, la nav évolue rarement).
 
