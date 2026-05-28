@@ -25,7 +25,7 @@
 }
 ```
 
-Les champs inconnus dans le JSON (ex. `rayonKm` présent dans les exports v1) sont silencieusement ignorés — la compatibilité ascendante avec les exports v1 est assurée.
+Les champs inconnus dans le JSON sont silencieusement ignorés. Seule la version `1` est acceptée — un fichier avec `"version": 2` ou supérieure est rejeté avec HTTP 422.
 
 ## Export
 
@@ -42,6 +42,8 @@ POST /parametres/importer   (form multipart)
 POST /api/preferences/importer  (REST multipart)
 ```
 
+Le fichier doit avoir le content-type `application/json` — tout autre type est rejeté avec HTTP 400.
+
 Paramètres :
 
 | Paramètre        | Valeurs                 | Défaut      |
@@ -49,6 +51,15 @@ Paramètres :
 | `fichier`        | fichier `.json`         | —           |
 | `mode`           | `fusionner` / `ecraser` | `fusionner` |
 | `importerConfig` | `true` / `false`        | `false`     |
+
+### Réponse (succès)
+
+```json
+{ "importe": true, "artistes": 3, "salles": 1, "rejetes": 0 }
+```
+
+- `artistes` / `salles` : nombre d'éléments effectivement insérés
+- `rejetes` : éléments ignorés (nom vide ou cap 500 artistes / 200 salles atteint)
 
 ### Mode Fusionner
 
@@ -68,6 +79,20 @@ Paramètres :
 Les salles sont référencées par `salleId` (clé naturelle dans la table `salles`). Si une salle du fichier n'existe pas en base, elle est créée (`INSERT … ON CONFLICT DO UPDATE` pour mettre à jour le nom). Le `tmVenueId` est préservé pour permettre au job `FetchSalleJob` de récupérer les concerts associés.
 
 > **Note v1 → v2** : dans les exports v1, `salleId` contient le nom affiché (ex. `"Accor Arena"`), pas un identifiant normalisé. L'import crée la salle avec ce nom comme clé — les jobs de fetch utilisent le `tmVenueId` pour la réconciliation côté Ticketmaster.
+
+### Caps et troncature
+
+- Maximum 500 artistes par utilisateur
+- Maximum 200 salles par utilisateur
+- Les éléments excédentaires sont ignorés (comptés dans `rejetes`) — il n'y a pas d'erreur : les éléments dans la limite sont importés normalement
+
+### Jobs post-import
+
+Après chaque import réussi, le module web déclenche de manière asynchrone :
+- `POST /trigger/artiste` → relance `fetchArtistesBatch` pour rafraîchir les concerts
+- `POST /trigger/salle/{venueId}` → pour chaque salle importée avec un `tmVenueId`
+
+Ces déclenchements sont non-bloquants : en cas d'erreur de connexion avec le worker, l'import est quand même considéré comme réussi.
 
 ### Garanties transactionnelles
 
