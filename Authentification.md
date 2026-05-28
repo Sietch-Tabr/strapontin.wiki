@@ -67,7 +67,7 @@ Accessible depuis `/parametres` (onglet **Compte**) :
 - **Identifiant (username)** — modifiable (format `[a-z0-9_]+`, 3-30 chars)
 - **Mot de passe** — changeable avec confirmation du mot de passe actuel (révocation de la session courante + redirection vers `/login`)
 
-**Suppression du compte (RGPD art. 17)** — accessible depuis `/parametres → Zone de danger`. Suppression irréversible de toutes les données via cascade FK (`user_artistes`, `user_salles`, `user_config`, `user_matches`, `SPRING_SESSION`, `accounts`). Confirmation JavaScript requise.
+**Suppression du compte (RGPD art. 17)** — accessible depuis `/parametres → Données → Supprimer mon compte`. Suppression irréversible de toutes les données via cascade FK (`user_artistes`, `user_salles`, `user_config`, `user_matches`, `SPRING_SESSION`, `accounts`). Confirmation via `<dialog>` HTML natif (pas `window.confirm`).
 
 ## Gestion des utilisateurs par l'admin
 
