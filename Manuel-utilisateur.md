@@ -79,9 +79,9 @@ Depuis **Paramètres** (`/parametres`) :
 
 | Préférence                               | Description                                                                                                      |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Départements                             | Les départements pour lesquels tu veux voir des concerts (ex. 75, 92, 93)                                        |
-| Concerts indisponibles                   | Masquer par défaut les concerts indisponibles — contrôle le chip "Indisponibles" sur l'accueil et Mes spectacles |
-| Thème                                    | Automatique (système) / Clair / Sombre                                                                           |
+| Départements                             | Les départements pour lesquels tu veux voir des concerts (ex. 75, 92, 93). Pour la Corse : 2A ou 2B.             |
+| Concerts disponibles uniquement          | Masque les concerts dont la billetterie est fermée (annulés, complets…) sur l'accueil et Mes spectacles. N'affecte pas la page Découverte. |
+| Thème                                    | Automatique (suit la préférence de l'appareil) / Clair / Sombre                                                  |
 | Nom / Email / Identifiant / Mot de passe | Modifier tes informations de compte                                                                              |
 
 ---
