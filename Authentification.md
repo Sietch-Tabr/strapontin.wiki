@@ -63,7 +63,7 @@ Le badge "premier login en attente" est visible dans la liste des utilisateurs s
 Accessible depuis `/parametres` (onglet **Compte**) :
 
 - **Nom d'affichage** — modifiable à tout moment
-- **Adresse email** — modifiable (unicité vérifiée). Utilisée pour les notifications et le reset MDP
+- **Adresse email** — modifiable via un flux de confirmation : un email avec un lien valable 24 h est envoyé à la nouvelle adresse. L'email est mis à jour en base uniquement après validation du lien (`GET /parametres/confirmer-email?token=xxx`). L'adresse en attente est stockée dans `users.pending_email` et affichée dans l'UI jusqu'à confirmation
 - **Identifiant (username)** — modifiable (format `[a-z0-9_]+`, 3-30 chars)
 - **Mot de passe** — changeable avec confirmation du mot de passe actuel (révocation de la session courante + redirection vers `/login`)
 
