@@ -37,7 +37,7 @@ Déclaration dans les layouts :
 
 `/manifest.json` — servi dynamiquement par `ManifestController` (pas de fichier statique). `start_url` dérivé de la requête HTTP pour fonctionner en dev comme en prod.
 
-`/sw.js` — service worker pour le cache offline et les notifications push. Version de cache : `strapontin-v9`. Incrémenter à chaque modification de `app.js` ou des CSS pour forcer la mise à jour en PWA.
+`/sw.js` — service worker pour le cache offline et les notifications push. Version de cache : `strapontin-v11`. Les CSS sont servis avec fingerprinting de contenu (URLs hashées) : le navigateur invalide automatiquement le cache à chaque déploiement. Incrémenter la version du cache uniquement si `sw.js` lui-même ou les images sont modifiés.
 
 ## Thème
 
