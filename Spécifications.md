@@ -20,7 +20,7 @@ L'utilisateur recherche une salle par nom (DB + Ticketmaster Venues) ou la saisi
 
 ### UC-03 — Consulter ses concerts
 
-L'utilisateur accède à `/spectacles`. Il voit tous les concerts qui matchent ses artistes ou salles suivis. Il peut filtrer par classification, genre, artiste, mois, budget, et trier par date ou nouveautés.
+L'utilisateur accède à `/spectacles`. Il voit tous les concerts qui matchent ses artistes ou salles suivis. Il peut filtrer par classification, genre, artiste et mois, et trier par date ou nouveautés.
 
 ### UC-04 — Découvrir des concerts
 

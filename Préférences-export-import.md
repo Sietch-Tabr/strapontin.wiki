@@ -89,6 +89,7 @@ Les salles sont référencées par `salleId` (clé naturelle dans la table `sall
 ### Jobs post-import
 
 Après chaque import réussi, le module web déclenche de manière asynchrone :
+
 - `POST /trigger/artiste` → relance `fetchArtistesBatch` pour rafraîchir les concerts
 - `POST /trigger/salle/{venueId}` → pour chaque salle importée avec un `tmVenueId`
 

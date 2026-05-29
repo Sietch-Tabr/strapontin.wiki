@@ -41,7 +41,7 @@ Depuis **Mes salles** dans le menu :
 
 - **Chips en haut** : basculer entre "Mes artistes" / "Mes salles" / "15 prochains jours" / "Indisponibles"
 - **Tri** : Par date · Nouveautés (concerts ajoutés récemment en base)
-- **Filtres** : classification (musique, théâtre…), genre (Rock, Jazz…), artiste spécifique, mois, budget — chaque sélecteur applique le filtre immédiatement sans cliquer sur un bouton
+- **Filtres** : classification (musique, théâtre…), genre (Rock, Jazz…), artiste spécifique, mois — chaque sélecteur applique le filtre immédiatement sans cliquer sur un bouton
 - **Bouton "Rechercher"** : déclenche la recherche textuelle sur le nom de l'artiste
 
 Le chip **Indisponibles** affiche ou masque les concerts complets (`offsale`), annulés (`cancelled`) et reportés sans date (`postponed`). Il est actif ou non par défaut selon la préférence "Masquer par défaut les concerts indisponibles" dans tes paramètres. Les concerts **reportés avec une nouvelle date** (`rescheduled`) sont toujours visibles car la date reste pertinente.
@@ -68,8 +68,8 @@ Sur la page d'accueil (`/`), si un artiste que tu suis est en tournée (≥ 2 da
 
 **Découverte** (`/decouverte`) affiche tous les concerts en base pour ton ou tes départements, indépendamment de tes artistes suivis.
 
-- Filtre par département, catégorie, genre, mois, budget
-- Si un département n'a pas été actualisé récemment, une bannière propose de **Actualiser** (relance un fetch) ou d'**Ajouter aux prefs**
+- Filtre par département, catégorie, genre, mois
+- Bouton **Actualiser** pour relancer un fetch du département affiché
 
 ---
 
@@ -77,12 +77,12 @@ Sur la page d'accueil (`/`), si un artiste que tu suis est en tournée (≥ 2 da
 
 Depuis **Paramètres** (`/parametres`) :
 
-| Préférence                               | Description                                                                                                      |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Départements                             | Les départements pour lesquels tu veux voir des concerts (ex. 75, 92, 93). Pour la Corse : 2A ou 2B.             |
+| Préférence                               | Description                                                                                                                                |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Départements                             | Les départements pour lesquels tu veux voir des concerts (ex. 75, 92, 93). Pour la Corse : 2A ou 2B.                                       |
 | Concerts disponibles uniquement          | Masque les concerts dont la billetterie est fermée (annulés, complets…) sur l'accueil et Mes spectacles. N'affecte pas la page Découverte. |
-| Thème                                    | Automatique (suit la préférence de l'appareil) / Clair / Sombre                                                  |
-| Nom / Email / Identifiant / Mot de passe | Modifier tes informations de compte                                                                              |
+| Thème                                    | Automatique (suit la préférence de l'appareil) / Clair / Sombre                                                                            |
+| Nom / Email / Identifiant / Mot de passe | Modifier tes informations de compte                                                                                                        |
 
 ---
 

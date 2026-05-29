@@ -31,15 +31,15 @@ Migration complète du backend Node.js vers Java 25 / Spring Boot 4. Voir [[ADR#
 
 Sprint qualité admin + préventes TM.
 
-| #    | Item                                                                              |
-| ---- | --------------------------------------------------------------------------------- |
-| #403 | Fix critique : digest silencieusement cassé (`::text` incompatible JDBC) ✅       |
-| —    | Fix quota TM : fetch artistes maintenant groupé par 20 (facteur ×20) ✅           |
-| —    | Concerts en prévente TM désormais visibles (statut `presale`) ✅                  |
-| —    | Notification quand la vente s'ouvre (prévente → en vente) ✅                      |
-| #380 | Admin Tableau de bord : prochaine exécution jobs, seuils quota TM, ARIA           |
-| #381 | Admin Logs : sources corrigées (`web`, `push`), limite 200, rafraîchissement      |
-| #382 | Admin Configuration : aide VAPID, confirmation régénération, validation email     |
+| #    | Item                                                                          |
+| ---- | ----------------------------------------------------------------------------- |
+| #403 | Fix critique : digest silencieusement cassé (`::text` incompatible JDBC) ✅   |
+| —    | Fix quota TM : fetch artistes maintenant groupé par 20 (facteur ×20) ✅       |
+| —    | Concerts en prévente TM désormais visibles (statut `presale`) ✅              |
+| —    | Notification quand la vente s'ouvre (prévente → en vente) ✅                  |
+| #380 | Admin Tableau de bord : prochaine exécution jobs, seuils quota TM, ARIA       |
+| #381 | Admin Logs : sources corrigées (`web`, `push`), limite 200, rafraîchissement  |
+| #382 | Admin Configuration : aide VAPID, confirmation régénération, validation email |
 
 ## v2.0.2 — 2026-05-26 ✅
 
