@@ -49,6 +49,20 @@ Trois options : `auto` (suit les préférences système), `clair`, `sombre`.
 - `auto` : le serveur ne pose pas la classe `dark` ; un script inline dans `<head>` (layout) détecte `prefers-color-scheme` côté client avant le premier rendu
 - Le choix est modifiable dans `/parametres` — Section Préférences, select 3 valeurs
 
+## Navigation — source de vérité
+
+La navigation est centralisée dans `ModeleGlobalAdvice` (`@ControllerAdvice`) qui expose via `@ModelAttribute` :
+
+| Attribut | Contenu |
+| --- | --- |
+| `navPrincipal` | Accueil, Mes spectacles, Découverte |
+| `navSecondaire` | Mes artistes, Mes salles |
+| `navFooter` | Paramètres, Aide, Nouveautés |
+| `pagesDrawer` | Set des identifiants de page qui activent le bouton « Plus » |
+| `nbNouveau` | Nombre de concerts non notifiés (`user_matches.notifie_le IS NULL`) |
+
+Le lien Admin est rendu directement dans `layout/base.html` avec `sec:authorize="hasRole('ADMIN')"` (pas dans les listes injectées).
+
 ## Navigation desktop (≥ 768px)
 
 Sidebar fixe sur la gauche :
@@ -78,7 +92,7 @@ Le bouton `···` ouvre un **drawer** natif (`<dialog>`) donnant accès à : Ar
 
 - Fermeture : clic sur le backdrop, touche Echap ou swipe vers le bas (seuil 80 px)
 - Le `<dialog>` natif garantit le piège de focus et l'attribut `aria-modal`
-- Le badge `[N]` sur Accueil indique le nombre de concerts non encore notifiés (`user_matches.notifie_le IS NULL`) ; injecté via `@ModelAttribute("nbNouveau")` dans `ModeleGlobalAdvice`
+- Le badge `[N]` sur Accueil indique le nombre de concerts non encore notifiés (`user_matches.notifie_le IS NULL`)
 
 ## Responsive mobile — approche technique
 
@@ -111,13 +125,16 @@ L'onglet actif est géré via la classe `.actif` ajoutée par `initOngletsPage()
 
 ## Architecture JS (app.js)
 
-Navigation entièrement standard (rechargement complet à chaque page). Pas de SPA ni d'interception de navigation.
+Navigation SPA-like via **HTMX 2.0.6** (`hx-boost="true"` sur `<body>`) : les clics sur les liens et soumissions de formulaires sont interceptés et exécutés en XHR ; seul le `<body>` est remplacé, sans rechargement complet.
 
-- **`app.js`** chargé avec `defer` — exécuté après parsing du DOM, avant `DOMContentLoaded`
-- Toutes les initialisations JS (`initOngletsPage`, `initDrawerDialog`, `initParametres`, `initPush`) sont bindées sur `DOMContentLoaded` — un seul appel par chargement de page
+**Alpine.js 3.14.9** est disponible pour les composants réactifs légers. Les deux librairies sont chargées via webjars (`/webjars/htmx.org/dist/htmx.min.js` et `/webjars/alpinejs/dist/cdn.min.js`) avec l'attribut `defer`.
+
+- **`app.js`** chargé avec `defer`
+- **`initTout()`** : fonction centrale appelée sur `DOMContentLoaded` ET sur `htmx:afterSettle` (déclenché après chaque navigation HTMX). Elle réenregistre tous les handlers DOM sans risque de doublon (HTMX remplace le `<body>`, les anciens listeners sont détruits avec le DOM).
 - **Pas de Turbo Drive** — supprimé en v2.0.4 (voir [[ADR]]). Les attributs `data-turbo` et `data-turbo-permanent` ne sont pas utilisés.
+- **Exception `hx-boost`** : les formulaires multipart (import de données dans `/parametres`) portent `hx-boost="false"` pour éviter l'interférence avec `enctype="multipart/form-data"`.
 
-La barre d'onglets desktop et le drawer mobile partagent les mêmes liens mais sont dupliqués dans `layout/base.html` — choix délibéré (structure d'affichage trop différente pour justifier un fragment partagé, la nav évolue rarement).
+Les onglets paramètres/admin utilisent un **fragment Thymeleaf partagé** (`layout/fragments/onglets.html`) paramétré par `List<OngletItem>` injecté par le contrôleur.
 
 ### Breakpoints de navigation
 
