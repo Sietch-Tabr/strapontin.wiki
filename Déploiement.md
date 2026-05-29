@@ -130,7 +130,7 @@ mvn -f java/pom.xml -pl web,worker -am package
 ```bash
 scp java/web/target/web-2.x.x-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin/web.jar.new
 scp java/worker/target/worker-2.x.x-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin/worker.jar.new
-ssh root@192.168.20.78 "/opt/strapontin/update.sh"
+ssh root@192.168.20.78 "/opt/strapontin/scripts/update.sh"
 ```
 
 `update.sh` effectue le `mv` atomique, sauvegarde les JARs précédents en `.prev`, redémarre les services, vérifie `/actuator/health` et restaure `.prev` automatiquement en cas d'échec.
