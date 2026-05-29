@@ -105,6 +105,17 @@ Quand plusieurs doublons sont fusionnés, le concert retenu est celui avec le me
 
 **Classe Java** : `fr.strapontin.core.dedup.Deduplicateur`
 
+```mermaid
+flowchart LR
+    TM[Ticketmaster] --> CB[ConcertBrut]
+    EV[Eventim] --> CB
+    CB --> PE["Passe exacte\n(artiste_norm, date, salle_norm)"]
+    PE --> PF["Passe fuzzy\n(date, salle_norm)\nartiste ≥ 0.85"]
+    PF --> MR["Sélection\nmeilleur représentant"]
+    MR --> PC[PersisterConcerts\nupsert en base]
+    PC --> RMJ[RecalculerMatchesJob]
+```
+
 ## Persistance en base (`java/worker`)
 
 ### Upsert — préférences en cas de conflit

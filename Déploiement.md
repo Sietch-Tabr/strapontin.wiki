@@ -10,6 +10,15 @@
 | Services      | `postgresql` (18), `strapontin-web` (port 8080), `strapontin-worker` (port 8081) |
 | Reverse proxy | Nginx Proxy Manager (LXC 100) → `strapontin.kwaite.fr` → `192.168.20.79:8080`    |
 
+```mermaid
+flowchart LR
+    INT[Internet] --> NPM["Nginx Proxy Manager\nLXC 100\nstrapontin.kwaite.fr"]
+    NPM --> WEB["strapontin-web :8080\nLXC prod 113"]
+    WEB <--> WORKER["strapontin-worker :8081\nLXC prod 113"]
+    WEB --> PG[(PostgreSQL 18)]
+    WORKER --> PG
+```
+
 ## Configuration NPM (proxy host)
 
 Paramètres du proxy host Strapontin dans NPM :
@@ -63,6 +72,17 @@ Pipeline v2 Java (`.woodpecker.yaml`) :
 1. **`test`** — `mvn -pl core,sources,web -am test` (push `main` uniquement)
 2. **`build`** — `mvn -pl web,worker -am package -DskipTests` (push `main` uniquement)
 3. **`deploy`** — scp JARs + SSH `update.sh` (push `main` uniquement)
+
+```mermaid
+flowchart TD
+    PUSH[push main] --> TEST[test\nmvn -pl core,sources,web test]
+    TEST --> BUILD[build\nmvn -pl web,worker package -DskipTests]
+    BUILD --> SCP[scp JARs → LXC prod 113]
+    SCP --> RESTART["ssh update.sh\nrestart services"]
+    RESTART --> HC[healthcheck /actuator/health]
+    HC -- OK --> DONE[Déploiement terminé]
+    HC -- KO --> FAIL[Échec déploiement]
+```
 
 Secrets requis dans Woodpecker :
 

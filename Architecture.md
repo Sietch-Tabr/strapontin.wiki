@@ -17,13 +17,12 @@ strapontin/
 
 ## Flux de données
 
-```
-Sources externes                Worker (Quartz)              Frontend (Thymeleaf)
-─────────────────               ───────────────              ────────────────────
-Ticketmaster API    ──fetch──►
-Eventim France      ──fetch──►  normalisation      DB PostgreSQL ──► Thymeleaf templates
-                                dédoublonnage  ◄──────────────────  jamais d'appel API direct
-                                recalcul matches
+```mermaid
+flowchart LR
+    TM[Ticketmaster API] -->|fetch| W
+    EV[Eventim France] -->|fetch| W
+    W["Worker (Quartz)\nnormalisation · dédoublonnage\nrecalcul matches"] --> DB[(PostgreSQL)]
+    DB --> FE["Frontend (Thymeleaf)\njamais d'appel API direct"]
 ```
 
 **Principe fondamental** : pré-fetch en arrière-plan, jamais d'appel API depuis le browser. Le frontend lit uniquement la base de données.
@@ -38,6 +37,21 @@ Eventim France      ──fetch──►  normalisation      DB PostgreSQL ─�
 | `FetchSalleJob`         | Ajout salle + cron 2h   | Fetch TM par `venueId`                       |
 | `RecalculerMatchesJob`  | Après fetch             | Recalcule `user_matches` pour tous les users |
 | `PurgerConcertsJob`     | Cron quotidien (minuit) | Supprime concerts passés depuis > 7 jours    |
+
+```mermaid
+flowchart TD
+    UA[Ajout artiste] --> FAJ[FetchArtisteJob]
+    US[Ajout salle] --> FSJ[FetchSalleJob]
+    C2H[Cron 2h] --> FAJ
+    C2H --> FABJ[FetchArtistesBatchJob]
+    C2H --> FRJ[FetchRegionJob]
+    MAN[Manuel] --> FRJ
+    CMIN[Cron minuit] --> PCJ[PurgerConcertsJob]
+    FAJ --> RMJ[RecalculerMatchesJob]
+    FABJ --> RMJ
+    FSJ --> RMJ
+    FRJ --> RMJ
+```
 
 ### Concurrence
 
@@ -68,6 +82,23 @@ Seuils de protection dans le worker :
 | `dispo < 500` (`SEUIL_QUOTA_CRON`) | Jobs cron (`FetchArtistesBatchJob`, `FetchRegionJob`) suspendus à la planification — les actions utilisateur (`FetchArtisteJob`, `FetchSalleJob`) continuent |
 | `dispo < 200` (`SEUIL_QUOTA_WARN`) | Avertissement jaune dans `/admin`, log warn                                                                                                                  |
 | `dispo < 50` (`SEUIL_QUOTA_ABORT`) | Tous les jobs TM annulés à l'exécution, alerte rouge dans `/admin`                                                                                           |
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Normal
+    Normal --> CronSuspendu : dispo < 500
+    CronSuspendu --> Normal : dispo ≥ 500
+    CronSuspendu --> Warn : dispo < 200
+    Warn --> CronSuspendu : dispo ≥ 200
+    Warn --> Abort : dispo < 50
+    Abort --> Warn : dispo ≥ 50
+
+    Normal : Normal
+    CronSuspendu : CRON_SUSPENDED\nJobs cron suspendus
+    Warn : WARN\nAvertissement jaune /admin
+    Abort : ABORT\nTous les jobs TM annulés
+```
 
 ## Persistance des stats de jobs
 

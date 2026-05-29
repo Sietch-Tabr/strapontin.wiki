@@ -67,6 +67,29 @@ La sélection est une union (OR) : un concert correspondant à l'un ou l'autre d
 
 La colonne `user_matches.notifie_le` (timestamp nullable) trace le dernier envoi par concert. Un match sans `notifie_le` est "non notifié" — seuls ces concerts sont inclus dans le digest. Le marquage n'est effectué que si l'envoi (email ou push) a réussi ; en cas d'échec total, le match reste "non notifié" et sera retentté au prochain cycle.
 
+```mermaid
+sequenceDiagram
+    participant Quartz
+    participant RecalculerMatchesJob
+    participant NotifierDigestJob
+    participant RecalculerMatchesService
+    participant EmailService
+    participant PushService
+
+    Note over Quartz: Cron 2h
+    Quartz->>RecalculerMatchesJob: exécute
+    RecalculerMatchesJob->>RecalculerMatchesService: recalcule tous les matches
+    RecalculerMatchesService->>RecalculerMatchesService: sélection users (fréquence = temps_reel)
+    RecalculerMatchesService->>EmailService: envoyerDigestConcerts()
+    RecalculerMatchesService->>PushService: envoyerPush()
+
+    Note over Quartz: Cron 8h quotidien
+    Quartz->>NotifierDigestJob: exécute
+    NotifierDigestJob->>RecalculerMatchesService: sélection users (fréquence = quotidien)
+    RecalculerMatchesService->>EmailService: envoyerDigestConcerts()
+    RecalculerMatchesService->>PushService: envoyerPush()
+```
+
 ## Garde RESEND_API_KEY
 
 Lue en lazy depuis `app_config` (cache mémoire dans `ConfigService`). Si absente ou vide, `envoyerDigestConcerts()` logue un warning et retourne `false`. L'application fonctionne normalement sans clé.

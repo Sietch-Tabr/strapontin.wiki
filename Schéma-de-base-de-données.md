@@ -19,6 +19,54 @@ Migrations actuelles :
 
 ---
 
+## ERD simplifié
+
+```mermaid
+erDiagram
+    users ||--o{ user_artistes : "suit"
+    users ||--o{ user_salles : "suit"
+    users ||--o{ user_matches : "a"
+    users ||--|| user_config : "configure"
+    concerts ||--o{ user_matches : "génère"
+    salles ||--o{ user_salles : "référencée par"
+
+    users {
+        text id PK
+        text username
+        text role
+    }
+    concerts {
+        uuid id PK
+        text artiste_norm
+        date date
+        text salle_norm
+        source_concert source
+    }
+    user_artistes {
+        text user_id FK
+        text artiste_normalise
+    }
+    user_salles {
+        text user_id FK
+        text salle_id FK
+    }
+    user_matches {
+        text user_id FK
+        uuid concert_id FK
+        timestamptz notifie_le
+    }
+    user_config {
+        text user_id FK
+        frequence_notif frequence_notifications
+        text theme
+    }
+    fetch_jobs {
+        text type_job PK
+        timestamptz derniere_exec
+        integer duree_ms
+    }
+```
+
 ## Tables applicatives
 
 ### `concerts`

@@ -48,6 +48,25 @@ Accessible uniquement si aucun utilisateur n'existe en base :
 5. L'affichage à l'écran conserve les identifiants (filet de sécurité si l'email n'arrive pas)
 6. L'utilisateur se connecte → redirigé automatiquement vers `/first-login`
 
+```mermaid
+sequenceDiagram
+    actor Admin
+    participant AdminController
+    participant EmailService
+    participant Resend
+    actor Utilisateur
+
+    Admin->>AdminController: POST /admin/creer-compte (email)
+    AdminController->>AdminController: génère username + mdp temporaires + token reset
+    AdminController->>EmailService: envoyerInvitation()
+    EmailService->>Resend: POST /emails
+    Resend-->>Utilisateur: email — lien /reset-password?token=... (24h)
+    Utilisateur->>AdminController: POST /reset-password (nouveau mdp)
+    Utilisateur->>AdminController: GET / → redirect /first-login
+    Utilisateur->>AdminController: POST /first-login (identifiant + mdp)
+    AdminController-->>Utilisateur: redirect /
+```
+
 ## Flux — première connexion (/first-login)
 
 Déclenché automatiquement si `must_change_credentials = true` (guard dans `FirstLoginIntercepteur` — `HandlerInterceptor` Spring MVC).
@@ -87,6 +106,24 @@ Accessible depuis `/admin` :
 5. Redirection vers `/login` avec message de confirmation
 
 La réponse de `/forgot-password` est identique que l'email existe ou non (protection contre l'énumération de comptes).
+
+```mermaid
+sequenceDiagram
+    actor Utilisateur
+    participant Web
+    participant EmailService
+    participant Resend
+
+    Utilisateur->>Web: GET /forgot-password
+    Utilisateur->>Web: POST /forgot-password (email)
+    Web->>Web: génère token + stocke dans verifications
+    Web->>EmailService: envoyerResetMotDePasse()
+    EmailService->>Resend: POST /emails
+    Resend-->>Utilisateur: email — lien /reset-password?token=... (1h)
+    Utilisateur->>Web: GET /reset-password?token=...
+    Utilisateur->>Web: POST /reset-password (nouveau mdp)
+    Web-->>Utilisateur: redirect /login + confirmation
+```
 
 ## Routes protégées
 
@@ -131,6 +168,22 @@ Dès qu'un utilisateur a `two_factor_enabled = true`, chaque connexion réussie 
 1. `TotpSuccessHandler` pose `TOTP_EN_ATTENTE=true` en session et redirige vers `/auth/totp`
 2. `TotpGuardFilter` bloque toutes les routes (sauf `/auth/totp`, `/logout`, assets statiques) tant que le challenge n'est pas validé
 3. Après 5 échecs consécutifs, la session est invalidée → retour `/login`
+
+```mermaid
+flowchart TD
+    LOGIN[Login OK\nidentifiant + mdp valides] --> ENABLED{two_factor_enabled ?}
+    ENABLED -- Non --> ACCUEIL[Accès à l'application]
+    ENABLED -- Oui --> HANDLER[TotpSuccessHandler\nTOTP_EN_ATTENTE = true]
+    HANDLER --> PAGE[redirect /auth/totp]
+    PAGE --> SAISIE[Utilisateur saisit le code TOTP]
+    SAISIE --> VALID{Code valide ?}
+    VALID -- Oui --> ACCUEIL
+    VALID -- Non --> ECHECS[TOTP_ECHECS++]
+    ECHECS --> MAX{≥ 5 échecs ?}
+    MAX -- Non --> PAGE
+    MAX -- Oui --> INVALIDE[Session invalidée]
+    INVALIDE --> LOGIN_PAGE[redirect /login]
+```
 
 ### Désactivation
 
