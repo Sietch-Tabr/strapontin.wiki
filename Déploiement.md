@@ -71,17 +71,21 @@ Pipeline v2 Java (`.woodpecker.yaml`) :
 
 1. **`test`** — `mvn -pl core,sources,web -am test` (push `main` uniquement)
 2. **`build`** — `mvn -pl web,worker -am package -DskipTests` (push `main` uniquement)
-3. **`deploy`** — scp JARs + SSH `update.sh` (push `main` uniquement)
+3. **`deploy`** — backup DB conditionnel (via `backup.sh`) + scp atomique + SSH `update.sh` (push `main` uniquement)
 
 ```mermaid
 flowchart TD
     PUSH[push main] --> TEST[test\nmvn -pl core,sources,web test]
     TEST --> BUILD[build\nmvn -pl web,worker package -DskipTests]
-    BUILD --> SCP[scp JARs → LXC prod 113]
-    SCP --> RESTART["ssh update.sh\nrestart services"]
+    BUILD --> CHK{Migrations\nFlyway ?}
+    CHK -- oui --> DUMP[pg_dump -Fc strapontin\n→ /opt/strapontin/backups/]
+    CHK -- non --> SCP
+    DUMP --> SCP[scp JARs → *.jar.new\nsur LXC prod 113]
+    SCP --> RESTART["ssh update.sh\nmv *.jar.new → *.jar\nrestart services"]
     RESTART --> HC[healthcheck /actuator/health]
     HC -- OK --> DONE[Déploiement terminé]
-    HC -- KO --> FAIL[Échec déploiement]
+    HC -- KO --> RB[Rollback *.jar.prev\nrestart]
+    RB --> FAIL[Échec déploiement]
 ```
 
 Secrets requis dans Woodpecker :
@@ -124,12 +128,12 @@ mvn -f java/pom.xml -pl web,worker -am package
 ## Déploiement manuel (Mac → LXC dev)
 
 ```bash
-scp java/web/target/web-2.0.0-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin/web.jar
-scp java/worker/target/worker-2.0.0-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin/worker.jar
+scp java/web/target/web-2.x.x-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin/web.jar.new
+scp java/worker/target/worker-2.x.x-SNAPSHOT.jar root@192.168.20.78:/opt/strapontin/worker.jar.new
 ssh root@192.168.20.78 "/opt/strapontin/update.sh"
 ```
 
-`update.sh` redémarre les services et attend le healthcheck `/actuator/health`.
+`update.sh` effectue le `mv` atomique, sauvegarde les JARs précédents en `.prev`, redémarre les services, vérifie `/actuator/health` et restaure `.prev` automatiquement en cas d'échec.
 
 ## Services systemd
 
