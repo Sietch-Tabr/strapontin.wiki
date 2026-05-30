@@ -39,7 +39,7 @@ Activé via `RateLimitingLoginFilter` (Bucket4j) :
 
 Stockage en mémoire (Bucket4j local — suffisant pour une instance unique).
 
-L'adresse IP est lue depuis `request.getRemoteAddr()` — **jamais depuis `X-Forwarded-For`** (spoofable par un attaquant).
+L'adresse IP est lue depuis le header `X-Real-IP` (positionné par nginx à partir de `$remote_addr`, non forgeable par le client), avec fallback sur `request.getRemoteAddr()`. `X-Forwarded-For` n'est pas utilisé directement (spoofable en mode append nginx).
 
 ---
 

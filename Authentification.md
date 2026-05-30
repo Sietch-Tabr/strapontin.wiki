@@ -150,6 +150,7 @@ Optionnelle pour tous les utilisateurs. Chaque utilisateur peut l'activer depuis
 ### Implémentation
 
 - **Algorithme** : RFC 6238 (TOTP), HMAC-SHA1, 6 chiffres, fenêtre 30 s, tolérance ±1 fenêtre
+- **Anti-rejeu** : un code valide ne peut être accepté qu'une seule fois par fenêtre de 90 s (cache Caffeine TTL=90 s, clé `secret:pas`)
 - **Secret** : 20 octets aléatoires (`SecureRandom`), encodés en Base32
 - **QR code** : généré côté serveur en SVG via OkapiBarcode — compatible Google Authenticator, Aegis, 1Password, etc.
 - **Stockage** : colonne `two_factor_secret TEXT` sur la table `users` ; `two_factor_enabled BOOLEAN`
