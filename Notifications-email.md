@@ -65,7 +65,9 @@ La sélection est une union (OR) : un concert correspondant à l'un ou l'autre d
 - Mode `temps_reel` : `RecalculerMatchesJob` → `RecalculerMatchesService` → notifie après recalcul
 - Mode `quotidien` : `NotifierDigestJob` (Quartz, planifié à 8h dans `Planificateur`) → `envoyerDigestConcerts()`
 
-La colonne `user_matches.notifie_le` (timestamp nullable) trace le dernier envoi par concert. Un match sans `notifie_le` est "non notifié" — seuls ces concerts sont inclus dans le digest. Le marquage n'est effectué que si l'envoi (email ou push) a réussi ; en cas d'échec total, le match reste "non notifié" et sera retentté au prochain cycle.
+La colonne `user_matches.notification_envoyee_le` (timestamp nullable) trace le dernier envoi par concert. Un match sans `notification_envoyee_le` est "non notifié" — seuls ces concerts sont inclus dans le digest. Le marquage n'est effectué que si l'envoi (email ou push) a réussi ; en cas d'échec total, le match reste "non notifié" et sera retenté au prochain cycle.
+
+> **Distinct de `vu_le`** : `notification_envoyee_le` concerne uniquement l'envoi externe (email/push). La colonne `vu_le` indique si l'utilisateur a visité l'app depuis la découverte du concert et pilote le badge de navigation.
 
 ```mermaid
 sequenceDiagram

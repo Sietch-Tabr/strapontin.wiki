@@ -53,7 +53,8 @@ erDiagram
     user_matches {
         text user_id FK
         uuid concert_id FK
-        timestamptz notifie_le
+        timestamptz notification_envoyee_le
+        timestamptz vu_le
     }
     user_config {
         text user_id FK
@@ -175,7 +176,8 @@ Index de matching concerts ↔ utilisateurs. Calculé par le worker, jamais écr
 | ------------ | ------------- | -------- | ----------------------------------------------------------------------------------------------------- |
 | `user_id`    | `text`        | non      | PK + FK → `users.id` (cascade delete)                                                                 |
 | `concert_id` | `uuid`        | non      | PK + FK → `concerts.id` (cascade delete)                                                              |
-| `notifie_le` | `timestamptz` | **oui**  | Date à laquelle la notification a été envoyée. `NULL` = non encore notifié → badge "Nouveau" affiché. |
+| `notification_envoyee_le` | `timestamptz` | **oui**  | Date à laquelle la notification email/push a été envoyée. `NULL` = pas encore notifié. Utilisé par `NotificationDigestService` pour éviter les doublons. |
+| `vu_le`      | `timestamptz` | **oui**  | Date à laquelle l'utilisateur a vu ce concert dans l'app (visite de `/`). `NULL` = badge "Nouveau" affiché. Remis à `NULL` lors d'une transition presale→onsale pour re-signaler. |
 | `masque_le`  | `timestamptz` | **oui**  | Date à laquelle l'utilisateur a masqué ce concert depuis l'Accueil (`NULL` = visible)                 |
 
 **Clé primaire composite** : `(user_id, concert_id)`.
@@ -183,7 +185,7 @@ Index de matching concerts ↔ utilisateurs. Calculé par le worker, jamais écr
 **Index** :
 
 - `idx_user_matches_user` sur `user_id` — requêtes de listing
-- `idx_user_matches_non_vus` sur `(user_id) WHERE notifie_le IS NULL` — index partiel pour les nouveaux concerts
+- `idx_user_matches_non_vus` sur `(user_id) WHERE notification_envoyee_le IS NULL` — index partiel pour les concerts non encore notifiés
 
 ---
 

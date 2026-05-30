@@ -59,7 +59,7 @@ La navigation est centralisée dans `ModeleGlobalAdvice` (`@ControllerAdvice`) q
 | `navSecondaire` | Mes artistes, Mes salles                                            |
 | `navFooter`     | Paramètres, Aide, Nouveautés                                        |
 | `pagesDrawer`   | Set des identifiants de page qui activent le bouton « Plus »        |
-| `nbNouveau`     | Nombre de concerts non notifiés (`user_matches.notifie_le IS NULL`) |
+| `nbNouveau`     | Nombre de concerts non encore vus dans l'app (`user_matches.vu_le IS NULL`) |
 
 Le lien Admin est rendu directement dans `layout/base.html` avec `sec:authorize="hasRole('ADMIN')"` (pas dans les listes injectées).
 
@@ -92,7 +92,7 @@ Le bouton `···` ouvre un **drawer** natif (`<dialog>`) donnant accès à : Ar
 
 - Fermeture : clic sur le backdrop, touche Echap ou swipe vers le bas (seuil 80 px)
 - Le `<dialog>` natif garantit le piège de focus et l'attribut `aria-modal`
-- Le badge `[N]` sur Accueil indique le nombre de concerts non encore notifiés (`user_matches.notifie_le IS NULL`)
+- Le badge `[N]` sur Accueil (bottom nav mobile **et** sidebar desktop) indique le nombre de concerts non encore vus dans l'app (`user_matches.vu_le IS NULL`). Il disparaît à la visite de `/`.
 
 ## Responsive mobile — approche technique
 
