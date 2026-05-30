@@ -129,6 +129,55 @@ interface SourceConcerts {
 
 Tous les appels vers TM et Eventim portent un timeout de 15 s. Un appel suspendu sine die est interrompu au bout de 15 s.
 
+## Architecture module web — couche service/repository (v2.1.0)
+
+### Pattern 3-couches
+
+```
+XxxController (HTTP pur)
+        ↓
+XxxService (@Transactional, logique métier)
+        ↓
+XxxRepository (SQL pur, package-private)
+```
+
+Les contrôleurs ne contiennent plus aucun `NamedParameterJdbcTemplate` direct.
+
+### Conventions
+
+| Couche | Annotation | Accès |
+|---|---|---|
+| Repository | `@Repository` | Package-private — uniquement injecté par le service du même domaine |
+| Service | `@Service` | Public — injecté par contrôleurs et ViewControllers |
+| Controller (REST) | `@RestController` | Public |
+
+`@Transactional` est posé sur les méthodes de service qui orchestrent ≥ 2 opérations JDBC. Exemples :
+
+| Méthode | Opérations |
+|---|---|
+| `AdminService.creerUtilisateur` | INSERT users + INSERT accounts + INSERT verifications |
+| `AuthService.motDePasseOublie` | DELETE verifications + INSERT verifications + envoi email |
+| `AuthService.reinitialiserMotDePasse` | SELECT + UPDATE accounts + UPDATE users + DELETE verifications |
+| `ArtisteService.ajouter` | SELECT (cap check) + INSERT user_artistes |
+| `SalleService.ajouter` | SELECT (cap check) + INSERT salles + INSERT user_salles |
+| `PreferencesService.importer` | DELETE + INSERT artistes + INSERT salles + INSERT config |
+| `SetupService.initialiser` | INSERT users + INSERT accounts + config VAPID |
+
+### Gestion des exceptions
+
+`GlobalExceptionHandler` (`@RestControllerAdvice`) retourne systématiquement `{"erreur": "..."}` :
+
+| Exception | HTTP | Message |
+|---|---|---|
+| `MethodArgumentNotValidException` | 400 | Premier message de validation Bean |
+| `DuplicateKeyException` | 409 | "Cette ressource existe déjà." |
+| `DataAccessException` | 500 | "Erreur de base de données." |
+| `Exception` (fallback) | 500 | "Une erreur inattendue s'est produite." |
+
+### Records (DTOs/requêtes)
+
+Les records sont des classes top-level dans le package domaine (plus d'inner classes dans les contrôleurs). Exemples : `ArtisteUtilisateur`, `RequeteAjouter`, `ReponseSpectacles`, `UtilisateurDto`.
+
 ## Tests
 
 | Suite                    | Commande                    | Couverture                             |
