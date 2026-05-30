@@ -53,13 +53,13 @@ Trois options : `auto` (suit les préférences système), `clair`, `sombre`.
 
 La navigation est centralisée dans `ModeleGlobalAdvice` (`@ControllerAdvice`) qui expose via `@ModelAttribute` :
 
-| Attribut | Contenu |
-| --- | --- |
-| `navPrincipal` | Accueil, Mes spectacles, Découverte |
-| `navSecondaire` | Mes artistes, Mes salles |
-| `navFooter` | Paramètres, Aide, Nouveautés |
-| `pagesDrawer` | Set des identifiants de page qui activent le bouton « Plus » |
-| `nbNouveau` | Nombre de concerts non notifiés (`user_matches.notifie_le IS NULL`) |
+| Attribut        | Contenu                                                             |
+| --------------- | ------------------------------------------------------------------- |
+| `navPrincipal`  | Accueil, Mes spectacles, Découverte                                 |
+| `navSecondaire` | Mes artistes, Mes salles                                            |
+| `navFooter`     | Paramètres, Aide, Nouveautés                                        |
+| `pagesDrawer`   | Set des identifiants de page qui activent le bouton « Plus »        |
+| `nbNouveau`     | Nombre de concerts non notifiés (`user_matches.notifie_le IS NULL`) |
 
 Le lien Admin est rendu directement dans `layout/base.html` avec `sec:authorize="hasRole('ADMIN')"` (pas dans les listes injectées).
 
@@ -127,7 +127,7 @@ L'onglet actif est géré via la classe `.actif` ajoutée par `initOngletsPage()
 
 Navigation SPA-like via **HTMX 2.0.6** (`hx-boost="true"` sur `<body>`) : les clics sur les liens et soumissions de formulaires sont interceptés et exécutés en XHR ; seul le `<body>` est remplacé, sans rechargement complet.
 
-**Alpine.js 3.14.9** est disponible pour les composants réactifs légers. Les deux librairies sont chargées via webjars (`/webjars/htmx.org/dist/htmx.min.js` et `/webjars/alpinejs/dist/cdn.min.js`) avec l'attribut `defer`.
+HTMX est chargé via webjar (`/webjars/htmx.org/dist/htmx.min.js`) avec `defer`. Alpine.js a été retiré en v2.2.0 (jamais utilisé après la migration TypeScript → Java).
 
 - **`app.js`** chargé avec `defer`
 - **`initTout()`** : fonction centrale appelée sur `DOMContentLoaded` ET sur `htmx:afterSettle` (déclenché après chaque navigation HTMX). Elle réenregistre tous les handlers DOM sans risque de doublon (HTMX remplace le `<body>`, les anciens listeners sont détruits avec le DOM).
@@ -135,6 +135,16 @@ Navigation SPA-like via **HTMX 2.0.6** (`hx-boost="true"` sur `<body>`) : les cl
 - **Exception `hx-boost`** : les formulaires multipart (import de données dans `/parametres`) portent `hx-boost="false"` pour éviter l'interférence avec `enctype="multipart/form-data"`.
 
 Les onglets paramètres/admin utilisent un **fragment Thymeleaf partagé** (`layout/fragments/onglets.html`) paramétré par `List<OngletItem>` injecté par le contrôleur.
+
+### Bannière système
+
+Une bannière configurable peut être publiée par l'admin depuis `/admin` (section "Bannière"). Elle s'affiche en haut du contenu principal pour tous les utilisateurs connectés.
+
+- **Rendu initial SSR** : incluse via `th:insert` dans `layout/base.html` depuis `ModeleGlobalAdvice` (lecture `app_config` à chaque requête page)
+- **Mise à jour silencieuse** : HTMX poll `GET /api/banniere` toutes les 60 s — remplace l'innerHTML de `#banniere-container`
+- **Types** : `info` (auto-dismiss 10 s), `warning` (auto-dismiss 20 s), `error` (fermeture manuelle)
+- **Dismiss mémorisé** en `sessionStorage` par `BANNER_ID` — un nouveau message (nouvel ID) est toujours affiché
+- **Persistance** : 3 clés dans `app_config` (`BANNER_MESSAGE`, `BANNER_TYPE`, `BANNER_ID`) ; "Effacer" supprime les 3 clés
 
 ### Breakpoints de navigation
 

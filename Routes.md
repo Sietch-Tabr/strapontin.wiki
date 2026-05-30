@@ -40,6 +40,8 @@ Routes publiques (hors garde d'auth) : `/login`, `/forgot-password`, `/reset-pas
 | `/api/admin/logs`           | `GET`                               | 200 derniers logs système (table `logs_admin`).                                                                                    |
 | `/api/admin/jobs`           | `GET`                               | Stats des jobs Quartz (`fetch_jobs`) et quota TM courant.                                                                          |
 | `/api/admin/relancer`       | `POST`                              | Déclenche manuellement tous les fetches via le worker.                                                                             |
+| `/api/admin/banniere`       | `POST` / `DELETE`                   | Publie ou efface la bannière système (`BANNER_MESSAGE`, `BANNER_TYPE`, `BANNER_ID` dans `app_config`). Réservé `role=admin`.       |
+| `/api/banniere`             | `GET`                               | Retourne le fragment Thymeleaf de bannière (vide si aucun message actif). Utilisé par le poll HTMX 60 s. Authentification requise. |
 
 ## Affichage tournées (`/`)
 
