@@ -128,6 +128,34 @@ Quatrième usage de Resend : le formulaire "Signaler un problème" dans `/aide` 
 
 Champs validés côté serveur : `type` (bug / suggestion / question), `message` (non vide). L'email de l'expéditeur est récupéré depuis la session (`UtilisateurDetails`). L'email est envoyé à l'adresse résolue dans cet ordre : `CONTACT_EMAIL` (app_config) → email du premier admin créé (table `users`) → `admin@strapontin.kwaite.fr` (repli ultime codé en dur).
 
+## Détection des bounces (webhooks Resend)
+
+Un bounce se produit quand le serveur destinataire rejette définitivement un email (adresse inexistante, boîte pleine de façon permanente, domaine invalide).
+
+### Fonctionnement
+
+Resend envoie des événements webhook (`email.bounced`) via Svix vers l'endpoint public `POST /api/webhooks/resend`. L'application :
+
+1. Vérifie la signature Svix (`svix-id`, `svix-timestamp`, `svix-signature`) avec `RESEND_WEBHOOK_SECRET`
+2. Logue le bounce (`WARN`)
+3. Envoie un email de notification à l'adresse admin
+
+**Classe** : `fr.strapontin.web.email.ResendWebhookController`
+
+### Configuration
+
+1. Depuis le dashboard Resend → Webhooks → ajouter un endpoint :
+   - URL : `PUBLIC_BASE_URL + /api/webhooks/resend`
+   - Événements à souscrire : `email.bounced`, `email.complained`
+2. Copier la clé de signature générée par Resend
+3. La saisir dans `/admin` → Configuration → `RESEND_WEBHOOK_SECRET`
+
+Sans `RESEND_WEBHOOK_SECRET`, l'endpoint retourne 400 et ignore les appels.
+
+### Sécurité
+
+L'endpoint est sans authentification session mais protégé par HMAC-SHA256 (bibliothèque Svix embarquée dans `resend-java`). Toute requête sans signature valide reçoit un 401.
+
 ## Configuration Resend (une seule fois)
 
 1. Créer un compte sur [resend.com](https://resend.com)
