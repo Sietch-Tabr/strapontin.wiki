@@ -27,6 +27,22 @@ Migration complète du backend Node.js vers Java 25 / Spring Boot 4. Voir [[ADR#
 - Navigation mobile responsive (drawer, container queries, bottom nav)
 - Centrage contenu sur grands écrans (≥ 24")
 
+## v2.1.1 — 2026-06-01 ✅
+
+Jalon correctif + améliorations infrastructure.
+
+| #    | Item                                                                                          |
+| ---- | --------------------------------------------------------------------------------------------- |
+| #461 | Titres des encadrés admin/paramètres en effet fieldset/legend (bordure coupée)               |
+| #462 | Javadoc `ResendWebhookController` corrigée (`@since 2.1.0`)                                  |
+| #463 | Dialog de confirmation suppression utilisateur / régénération VAPID — plus contourné par hx-boost |
+| #464 | Logging suppression artistes et import préférences dans `logs_admin`                         |
+| #465 | Backup local nocturne (`backup-local.sh`, dump + `.env` + logs, rétention 7 j) + step Woodpecker |
+| #466 | `GlobalExceptionHandler` : codes HTTP corrects (404/405/401 au lieu de 500)                  |
+| #467 | Validation UUID dans `AccueilViewController.masquer/demasquer` avant CAST PostgreSQL         |
+| —    | Alerte email en cas d'échec du backup nocturne (`/api/interne/backup-alerte`)                |
+| —    | Tests worker Testcontainers ajoutés dans la pipeline Woodpecker (docker.sock)                |
+
 ## v2.0.3 — En cours
 
 Sprint qualité admin + préventes TM.
