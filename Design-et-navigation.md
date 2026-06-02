@@ -37,7 +37,16 @@ Déclaration dans les layouts :
 
 `/manifest.json` — servi dynamiquement par `ManifestController` (pas de fichier statique). `start_url` dérivé de la requête HTTP pour fonctionner en dev comme en prod.
 
-`/sw.js` — service worker pour le cache offline et les notifications push. Version de cache : `strapontin-v11`. Les CSS sont servis avec fingerprinting de contenu (URLs hashées) : le navigateur invalide automatiquement le cache à chaque déploiement. Incrémenter la version du cache uniquement si `sw.js` lui-même ou les images sont modifiés.
+`/sw.js` — service worker pour le cache offline et les notifications push. Version de cache : `strapontin-v18`.
+
+Stratégie de cache :
+- **Images et icônes** : précachées à l'installation + stale-while-revalidate
+- **Police Geist** (`/fonts/geist-variable.woff2`) : précachée à l'installation
+- **htmx** (`/webjars/htmx.org/2.0.6/dist/htmx.min.js`) : précaché à l'installation
+- **CSS et JS** : non précachés (fingerprinting Spring → URLs hashées, incompatibles avec un précachage par chemin fixe) ; gérés en **network-first** par le handler `fetch`
+- **Pages HTML** : réseau en priorité via **NavigationPreload** (requête lancée en parallèle du démarrage du SW), fallback `offline.html` après 6 s
+
+Incrémenter `CACHE_NOM` (`strapontin-vN`) si les ressources précachées changent (images, police, version htmx, `sw.js` lui-même).
 
 ## Thème
 
@@ -125,13 +134,25 @@ L'onglet actif est géré via la classe `.actif` ajoutée par `initOngletsPage()
 
 ## Architecture JS (app.js)
 
-Navigation SPA-like via **HTMX 2.0.6** (`hx-boost="true"` sur `<body>`) : les clics sur les liens et soumissions de formulaires sont interceptés et exécutés en XHR ; seul le `<body>` est remplacé, sans rechargement complet.
+Navigation SPA-like via **HTMX 2.0.6** (`hx-boost="true"` sur `<body>`) : les clics sur les liens et soumissions de formulaires sont interceptés et exécutés en XHR.
 
 HTMX est chargé via webjar (`/webjars/htmx.org/dist/htmx.min.js`) avec `defer`. Alpine.js a été retiré en v2.2.0 (jamais utilisé après la migration TypeScript → Java).
 
+### Swap ciblé et fragment rendering
+
+Le `<body>` porte `hx-target="#contenu-principal"`, `hx-select="#contenu-principal"` et `hx-swap="outerHTML"`. À chaque navigation HTMX :
+1. HTMX envoie la requête avec l'en-tête `HX-Request: true`
+2. `HtmxModelAdvice` (@ControllerAdvice) injecte `reqHtmx=true` dans le modèle
+3. `layout/base.html` masque la sidebar, la bottom-nav et le drawer (non rendus côté serveur)
+4. HTMX extrait `#contenu-principal` de la réponse allégée et remplace l'élément courant
+
+Gain : payload réseau réduit de 30 à 50 % par navigation, rendu Thymeleaf allégé.
+
+Pages auth (`layout/auth.html`) : pas de `hx-boost`, navigation HTML classique.
+
 - **`app.js`** chargé avec `defer`
-- **`initTout()`** : fonction centrale appelée sur `DOMContentLoaded` ET sur `htmx:afterSettle` (déclenché après chaque navigation HTMX). Elle réenregistre tous les handlers DOM sans risque de doublon (HTMX remplace le `<body>`, les anciens listeners sont détruits avec le DOM).
-- **Pas de Turbo Drive** — supprimé en v2.0.4 (voir [[ADR]]). Les attributs `data-turbo` et `data-turbo-permanent` ne sont pas utilisés.
+- **`initTout()`** : fonction centrale appelée sur `DOMContentLoaded` ET sur `htmx:afterSettle` (déclenché après chaque navigation HTMX). Elle réenregistre tous les handlers DOM sans risque de doublon (`#contenu-principal` est remplacé à chaque navigation, les anciens listeners sont détruits avec le DOM).
+- **Pas de Turbo Drive** — supprimé en v2.0.4. Les attributs `data-turbo` et `data-turbo-permanent` ne sont pas utilisés.
 - **Exception `hx-boost`** : les formulaires multipart (import de données dans `/parametres`) portent `hx-boost="false"` pour éviter l'interférence avec `enctype="multipart/form-data"`.
 
 Les onglets paramètres/admin utilisent un **fragment Thymeleaf partagé** (`layout/fragments/onglets.html`) paramétré par `List<OngletItem>` injecté par le contrôleur.
