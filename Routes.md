@@ -42,6 +42,7 @@ Routes publiques (hors garde d'auth) : `/login`, `/forgot-password`, `/reset-pas
 | `/api/admin/relancer`       | `POST`                              | Déclenche manuellement tous les fetches via le worker.                                                                             |
 | `/api/admin/banniere`       | `POST` / `DELETE`                   | Publie ou efface la bannière système (`BANNER_MESSAGE`, `BANNER_TYPE`, `BANNER_ID` dans `app_config`). Réservé `role=admin`.       |
 | `/api/banniere`             | `GET`                               | Retourne le fragment Thymeleaf de bannière (vide si aucun message actif). Utilisé par le poll HTMX 60 s. Authentification requise. |
+| `/api/client/erreur`        | `POST`                              | Remontée d'erreurs JavaScript depuis le navigateur (observabilité client). Insère dans `logs_admin` avec `source = "client-js"`. Corps : `{ message, type, url, ligne, colonne }`. Types valides : `js-error`, `htmx-error`, `promise-rejection`. Rate-limit 5/min par session (côté client). |
 
 ## Affichage tournées (`/`)
 
