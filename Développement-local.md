@@ -94,12 +94,13 @@ ssh -L 15432:127.0.0.1:5432 root@192.168.20.78
 ### Tests unitaires (JUnit 6 — aucune dépendance externe)
 
 ```bash
-# Tous les modules sans Docker
-mvn -f java/pom.xml -pl core,sources test
+# Modules core, sources et web (controllers, services, sécurité)
+mvn -f java/pom.xml -pl core,sources,web test
 
 # Module spécifique
 mvn -f java/pom.xml -pl core test
 mvn -f java/pom.xml -pl sources test
+mvn -f java/pom.xml -pl web test
 ```
 
 ### Tests d'intégration worker (Testcontainers — PostgreSQL réel)
