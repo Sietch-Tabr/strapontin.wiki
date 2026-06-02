@@ -53,12 +53,12 @@ Trois options : `auto` (suit les préférences système), `clair`, `sombre`.
 
 La navigation est centralisée dans `ModeleGlobalAdvice` (`@ControllerAdvice`) qui expose via `@ModelAttribute` :
 
-| Attribut        | Contenu                                                             |
-| --------------- | ------------------------------------------------------------------- |
-| `navPrincipal`  | Accueil, Mes spectacles, Découverte                                 |
-| `navSecondaire` | Mes artistes, Mes salles                                            |
-| `navFooter`     | Paramètres, Aide, Nouveautés                                        |
-| `pagesDrawer`   | Set des identifiants de page qui activent le bouton « Plus »        |
+| Attribut        | Contenu                                                                     |
+| --------------- | --------------------------------------------------------------------------- |
+| `navPrincipal`  | Accueil, Mes spectacles, Découverte                                         |
+| `navSecondaire` | Mes artistes, Mes salles                                                    |
+| `navFooter`     | Paramètres, Aide, Nouveautés                                                |
+| `pagesDrawer`   | Set des identifiants de page qui activent le bouton « Plus »                |
 | `nbNouveau`     | Nombre de concerts non encore vus dans l'app (`user_matches.vu_le IS NULL`) |
 
 Le lien Admin est rendu directement dans `layout/base.html` avec `sec:authorize="hasRole('ADMIN')"` (pas dans les listes injectées).
