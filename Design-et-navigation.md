@@ -40,6 +40,7 @@ Déclaration dans les layouts :
 `/sw.js` — service worker pour le cache offline et les notifications push. Version de cache : `strapontin-v18`.
 
 Stratégie de cache :
+
 - **Images et icônes** : précachées à l'installation + stale-while-revalidate
 - **Police Geist** (`/fonts/geist-variable.woff2`) : précachée à l'installation
 - **htmx** (`/webjars/htmx.org/2.0.6/dist/htmx.min.js`) : précaché à l'installation
@@ -141,6 +142,7 @@ HTMX est chargé via webjar (`/webjars/htmx.org/dist/htmx.min.js`) avec `defer`.
 ### Swap ciblé et fragment rendering
 
 Le `<body>` porte `hx-target="#contenu-principal"`, `hx-select="#contenu-principal"` et `hx-swap="outerHTML"`. À chaque navigation HTMX :
+
 1. HTMX envoie la requête avec l'en-tête `HX-Request: true`
 2. `HtmxModelAdvice` (@ControllerAdvice) injecte `reqHtmx=true` dans le modèle
 3. `layout/base.html` masque la sidebar, la bottom-nav et le drawer (non rendus côté serveur)

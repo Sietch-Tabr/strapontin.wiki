@@ -63,7 +63,7 @@ Fichier : `java/web/src/main/resources/static/sw.js` — servi à `/sw.js`.
 - `activate` : suppression des anciens caches
 - `fetch` : retour depuis le cache si disponible, sinon réseau
 - `push` : affiche la notification (titre, corps, icône) depuis le payload JSON ; met à jour le badge de l'icône d'accueil (`setAppBadge`) si le payload contient `count`
-- `notificationclick` : ferme la notification, envoie un `postMessage` `{ type: "nav-ancre", url }` à l'onglet existant (focus), ou ouvre une nouvelle fenêtre si aucun onglet n'est ouvert. `app.js` écoute ce message et scrolle en douceur vers `#artiste-<norm>` si la page courante est `/`, ou navigue vers l'URL sinon. URL du payload : `/#artiste-<norm>` pour 1 concert, `/` pour les notifications multi-concerts.
+- `notificationclick` : ferme la notification, envoie un `postMessage` `{ type: "nav-ancre", url }` à l'onglet existant (focus), ou ouvre une nouvelle fenêtre si aucun onglet n'est ouvert. `app.js` écoute ce message et scrolle en douceur vers l'ancre artiste si la page courante est `/`, ou navigue vers l'URL sinon. URL du payload : `/#artiste-<norm>` (1 concert d'artiste), `/spectacles?source=salles` (1 concert de salle), `/` (multi-concerts).
 
 ## Envoi (worker)
 
