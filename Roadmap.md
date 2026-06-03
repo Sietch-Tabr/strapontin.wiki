@@ -27,6 +27,11 @@ Migration complète du backend Node.js vers Java 25 / Spring Boot 4. Voir [[ADR#
 - Navigation mobile responsive (drawer, container queries, bottom nav)
 - Centrage contenu sur grands écrans (≥ 24")
 
+## v2.2.0 — En cours
+
+Migration de la couche frontend : remplacement de Thymeleaf + HTMX par Vue 3 (Vite).
+Le backend Spring Boot REST est inchangé. Voir [[Migration-Vue-2.2.0]] pour le plan complet.
+
 ## v2.1.1 — 2026-06-01 ✅
 
 Jalon correctif + améliorations infrastructure.
