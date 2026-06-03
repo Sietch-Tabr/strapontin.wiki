@@ -27,6 +27,33 @@ Migration complète du backend Node.js vers Java 25 / Spring Boot 4. Voir [[ADR#
 - Navigation mobile responsive (drawer, container queries, bottom nav)
 - Centrage contenu sur grands écrans (≥ 24")
 
+## v2.1.3 — Déployé (release à créer)
+
+Sprint notifications et correctifs push/email.
+
+| #    | Item                                                              |
+| ---- | ----------------------------------------------------------------- |
+| #490 | Fix notifications push, email digest et graphique paramètres      |
+| #491 | Fix bruit logs `InvalidStateError` View Transition                |
+| #492 | Découplage email/push pour artistes et salles                     |
+| —    | Cookie session persistant, fonts publiques, logo WebP             |
+| —    | Observabilité réseau erreurs HTMX client                          |
+| —    | Timeout health check `update.sh` 30s → 60s                        |
+| —    | Tests E2E : multi-navigateurs, PWA, push API, cookie session (66) |
+
+## v2.1.2 — 2026-06-02 ✅
+
+Sprint notifications push et qualité navigation.
+
+| #    | Item                                                                    |
+| ---- | ----------------------------------------------------------------------- |
+| #487 | Fix normalisation clés push Base64 URL-safe + correctif logout HTMX     |
+| #488 | Notifications push — accueil + ancre artiste au clic                    |
+| #485 | Observabilité audit trail + performance navigation                      |
+| —    | Observabilité JS côté client (`/api/client/erreur`)                     |
+| —    | Fix CSS : tokens sémantiques, `px`→`rem`, `focus-visible`               |
+| —    | SW : timeout 6 s + précache `offline.html`                              |
+
 ## v2.2.0 — En cours
 
 Migration de la couche frontend : remplacement de Thymeleaf + HTMX par Vue 3 (Vite).
