@@ -77,6 +77,47 @@ Jalon correctif + améliorations infrastructure.
 | —    | Alerte email en cas d'échec du backup nocturne (`/api/interne/backup-alerte`)                     |
 | —    | Tests worker Testcontainers ajoutés dans la pipeline Woodpecker (docker.sock)                     |
 
+## v2.1.0 — 2026-05-30 ✅
+
+Sprint architecture service/repository, sécurité pentest, toasts et bannière système.
+
+| #    | Item                                                                              |
+| ---- | --------------------------------------------------------------------------------- |
+| #433 | Refactoring architecture 3-couches service/repository (5 PRs)                    |
+| #432 | Toasts retours visuels post-action                                                |
+| #444 | Bannière système configurable depuis `/admin` — retrait Alpine.js                 |
+| #455 | `RESEND_WEBHOOK_SECRET` dans le panneau admin + webhooks bounce Resend            |
+| —    | Sécurité pentest : TOTP anti-rejeu, CSP stricte sans `unsafe-inline`             |
+| —    | Cookie SESSION : `Secure` + `SameSite=Strict` via `DefaultCookieSerializer`       |
+| —    | Badge nav basé sur `vu_le IS NULL`                                                |
+| —    | PWA : page offline intégrée dans `sw.js`, fixes thème + iOS                      |
+| —    | Pipeline : déploiement atomique + backup DB avant déploiement                    |
+
+## v2.0.5 — 2026-05-29 ✅
+
+Sprint audit qualité pages utilisateur.
+
+| #    | Item                                                              |
+| ---- | ----------------------------------------------------------------- |
+| #385 | Audit qualité pages utilisateur (accessibilité, UX, robustesse)   |
+| —    | Suppression Turbo Drive — retour à la navigation standard         |
+| —    | SW : `network-first` pour JS/CSS, élimination cache stale         |
+| —    | Fix onglets page vide + doubles listeners après suppression Turbo |
+
+## v2.0.4 — 2026-05-28 ✅
+
+Sprint audit onglets paramètres et push.
+
+| #    | Item                                                                    |
+| ---- | ----------------------------------------------------------------------- |
+| #375 | Audit onglet Préférences                                                |
+| #376 | Audit onglet Notifications                                              |
+| #377 | Audit onglet Compte                                                     |
+| #378 | Confirmation email changement d'adresse + fix nav Turbo PWA             |
+| #379 | Audit onglet Données                                                    |
+| —    | Fix badge — compte uniquement les matches artiste                       |
+| —    | Fix accueil — inclure concerts des salles suivies + filtre Nouveau      |
+
 ## v2.0.3 — 2026-05-29 ✅
 
 Sprint qualité admin + préventes TM.
