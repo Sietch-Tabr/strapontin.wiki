@@ -50,17 +50,17 @@ Contenu du digest : liste des concerts (artiste, date, salle, lien billets si di
 
 **Types inclus — email** (choix dans Paramètres → Notifications) :
 
-| Colonne `user_config` | Défaut  | Description                                             |
-| --------------------- | ------- | ------------------------------------------------------- |
-| `notif_artistes`      | `true`  | Inclure dans l'**email** les concerts d'artistes suivis |
+| Colonne `user_config` | Défaut  | Description                                              |
+| --------------------- | ------- | -------------------------------------------------------- |
+| `notif_artistes`      | `true`  | Inclure dans l'**email** les concerts d'artistes suivis  |
 | `notif_salles`        | `false` | Inclure dans l'**email** les concerts des salles suivies |
 
 **Types inclus — push** (indépendants de l'email depuis v2.1.3) :
 
-| Colonne `user_config`    | Défaut | Description                                            |
-| ------------------------ | ------ | ------------------------------------------------------ |
-| `notif_artistes_push`    | `true` | Inclure dans le **push** les concerts d'artistes suivis |
-| `notif_salles_push`      | `true` | Inclure dans le **push** les concerts des salles suivies |
+| Colonne `user_config` | Défaut | Description                                              |
+| --------------------- | ------ | -------------------------------------------------------- |
+| `notif_artistes_push` | `true` | Inclure dans le **push** les concerts d'artistes suivis  |
+| `notif_salles_push`   | `true` | Inclure dans le **push** les concerts des salles suivies |
 
 La sélection est une union (OR) par canal : un concert correspondant à l'un ou l'autre des critères activés du canal est inclus. Email et push peuvent donc avoir des périmètres différents.
 
@@ -112,13 +112,13 @@ Lue en lazy depuis `app_config` (cache mémoire dans `ConfigService`). Si absent
 
 Colonnes dans `user_config` :
 
-| Colonne                   | Type                     | Défaut   | Migration | Description                                          |
-| ------------------------- | ------------------------ | -------- | --------- | ---------------------------------------------------- |
-| `frequence_notifications` | `frequence_notif` (ENUM) | `jamais` | V1        | `jamais` / `temps_reel` / `quotidien`                |
-| `notif_artistes`          | `boolean`                | `true`   | V1        | Email — concerts artistes suivis dans le digest      |
-| `notif_salles`            | `boolean`                | `false`  | V1        | Email — concerts salles suivies dans le digest       |
-| `notif_artistes_push`     | `boolean`                | `true`   | V15       | Push — concerts artistes suivis dans le digest       |
-| `notif_salles_push`       | `boolean`                | `true`   | V15       | Push — concerts salles suivies dans le digest        |
+| Colonne                   | Type                     | Défaut   | Migration | Description                                     |
+| ------------------------- | ------------------------ | -------- | --------- | ----------------------------------------------- |
+| `frequence_notifications` | `frequence_notif` (ENUM) | `jamais` | V1        | `jamais` / `temps_reel` / `quotidien`           |
+| `notif_artistes`          | `boolean`                | `true`   | V1        | Email — concerts artistes suivis dans le digest |
+| `notif_salles`            | `boolean`                | `false`  | V1        | Email — concerts salles suivies dans le digest  |
+| `notif_artistes_push`     | `boolean`                | `true`   | V15       | Push — concerts artistes suivis dans le digest  |
+| `notif_salles_push`       | `boolean`                | `true`   | V15       | Push — concerts salles suivies dans le digest   |
 
 ## Job Quartz
 
