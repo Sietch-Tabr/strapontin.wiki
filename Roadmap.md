@@ -27,7 +27,7 @@ Migration complète du backend Node.js vers Java 25 / Spring Boot 4. Voir [[ADR#
 - Navigation mobile responsive (drawer, container queries, bottom nav)
 - Centrage contenu sur grands écrans (≥ 24")
 
-## v2.1.3 — Déployé (release à créer)
+## v2.1.3 — Déployé (release en attente confirmation utilisateur)
 
 Sprint notifications et correctifs push/email.
 
@@ -45,14 +45,14 @@ Sprint notifications et correctifs push/email.
 
 Sprint notifications push et qualité navigation.
 
-| #    | Item                                                                    |
-| ---- | ----------------------------------------------------------------------- |
-| #487 | Fix normalisation clés push Base64 URL-safe + correctif logout HTMX     |
-| #488 | Notifications push — accueil + ancre artiste au clic                    |
-| #485 | Observabilité audit trail + performance navigation                      |
-| —    | Observabilité JS côté client (`/api/client/erreur`)                     |
-| —    | Fix CSS : tokens sémantiques, `px`→`rem`, `focus-visible`               |
-| —    | SW : timeout 6 s + précache `offline.html`                              |
+| #    | Item                                                                |
+| ---- | ------------------------------------------------------------------- |
+| #487 | Fix normalisation clés push Base64 URL-safe + correctif logout HTMX |
+| #488 | Notifications push — accueil + ancre artiste au clic                |
+| #485 | Observabilité audit trail + performance navigation                  |
+| —    | Observabilité JS côté client (`/api/client/erreur`)                 |
+| —    | Fix CSS : tokens sémantiques, `px`→`rem`, `focus-visible`           |
+| —    | SW : timeout 6 s + précache `offline.html`                          |
 
 ## v2.2.0 — En cours
 
