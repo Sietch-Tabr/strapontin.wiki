@@ -27,6 +27,13 @@ Migration complète du backend Node.js vers Java 25 / Spring Boot 4. Voir [[ADR#
 - Navigation mobile responsive (drawer, container queries, bottom nav)
 - Centrage contenu sur grands écrans (≥ 24")
 
+---
+
+## v2.2.0 — En cours
+
+Migration de la couche frontend : remplacement de Thymeleaf + HTMX par Vue 3 (Vite).
+Le backend Spring Boot REST est inchangé. Voir [[Migration-Vue-2.2.0]] pour le plan complet.
+
 ## v2.1.3 — Déployé (release en attente confirmation utilisateur)
 
 Sprint notifications et correctifs push/email.
@@ -54,11 +61,6 @@ Sprint notifications push et qualité navigation.
 | —    | Fix CSS : tokens sémantiques, `px`→`rem`, `focus-visible`           |
 | —    | SW : timeout 6 s + précache `offline.html`                          |
 
-## v2.2.0 — En cours
-
-Migration de la couche frontend : remplacement de Thymeleaf + HTMX par Vue 3 (Vite).
-Le backend Spring Boot REST est inchangé. Voir [[Migration-Vue-2.2.0]] pour le plan complet.
-
 ## v2.1.1 — 2026-06-01 ✅
 
 Jalon correctif + améliorations infrastructure.
@@ -75,16 +77,16 @@ Jalon correctif + améliorations infrastructure.
 | —    | Alerte email en cas d'échec du backup nocturne (`/api/interne/backup-alerte`)                     |
 | —    | Tests worker Testcontainers ajoutés dans la pipeline Woodpecker (docker.sock)                     |
 
-## v2.0.3 — En cours
+## v2.0.3 — 2026-05-29 ✅
 
 Sprint qualité admin + préventes TM.
 
 | #    | Item                                                                          |
 | ---- | ----------------------------------------------------------------------------- |
-| #403 | Fix critique : digest silencieusement cassé (`::text` incompatible JDBC) ✅   |
-| —    | Fix quota TM : fetch artistes maintenant groupé par 20 (facteur ×20) ✅       |
-| —    | Concerts en prévente TM désormais visibles (statut `presale`) ✅              |
-| —    | Notification quand la vente s'ouvre (prévente → en vente) ✅                  |
+| #403 | Fix critique : digest silencieusement cassé (`::text` incompatible JDBC)      |
+| —    | Fix quota TM : fetch artistes maintenant groupé par 20 (facteur ×20)          |
+| —    | Concerts en prévente TM désormais visibles (statut `presale`)                 |
+| —    | Notification quand la vente s'ouvre (prévente → en vente)                     |
 | #380 | Admin Tableau de bord : prochaine exécution jobs, seuils quota TM, ARIA       |
 | #381 | Admin Logs : sources corrigées (`web`, `push`), limite 200, rafraîchissement  |
 | #382 | Admin Configuration : aide VAPID, confirmation régénération, validation email |
