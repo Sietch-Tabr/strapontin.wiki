@@ -79,6 +79,20 @@ Fichier : `java/web/src/main/resources/static/sw.js` — servi à `/sw.js`.
 
 ## UI (/parametres)
 
+### Grille Email / Push
+
+Depuis v2.1.3, la section "Concerts à notifier" affiche une grille 3 colonnes :
+
+```
+                  Email   Push
+Artistes suivis   [ x ]   [ x ]
+Salles suivies    [ x ]   [ x ]
+```
+
+Les cases Email sont désactivées si Resend n'est pas configuré. Les cases Push sont toujours accessibles mais sans effet si la fréquence est sur "Jamais".
+
+### Section push
+
 Section "Notifications push" affichée uniquement si `'serviceWorker' in navigator && 'PushManager' in window` (détection côté client via JS).
 
 États :
@@ -96,7 +110,9 @@ Section "Notifications push" affichée uniquement si `'serviceWorker' in navigat
 - **Désabonnement** (bouton "Désactiver") → supprime `push_opt_in` + DELETE `/api/push`
 - `app.js` skip l'auto-abonnement si `push_opt_in` est absent
 
-**Lien avec la fréquence email** : le push est déclenché par `NotifierDigestJob`, en parallèle du digest email. Si `frequence_notifications = jamais`, le push ne se déclenche jamais. Le bouton d'activation est désactivé dans l'UI tant que la fréquence est sur "Jamais".
+**Périmètre push indépendant de l'email (v2.1.3+)** : les colonnes `notif_artistes_push` et `notif_salles_push` contrôlent indépendamment quels types de concerts sont inclus dans le push, séparément des colonnes email (`notif_artistes` / `notif_salles`). On peut par exemple recevoir les salles uniquement par push et les artistes uniquement par email.
+
+**Lien avec la fréquence** : le push suit la même fréquence que l'email (`frequence_notifications`). Si `frequence_notifications = jamais`, le push ne se déclenche jamais. Le bouton d'activation est désactivé dans l'UI tant que la fréquence est sur "Jamais".
 
 ## Gestion des erreurs
 

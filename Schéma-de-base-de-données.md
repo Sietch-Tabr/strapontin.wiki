@@ -16,6 +16,13 @@ Migrations actuelles :
 | `V6__totp_secret.sql`                | Colonne `totp_secret` sur `accounts`                            |
 | `V7__attraction_id_artiste.sql`      | Colonne `attraction_id` sur `user_artistes` (cache TM persisté) |
 | `V8__presale_concert.sql`            | Colonnes `presale_debut` et `presale_nom` sur `concerts`        |
+| `V9__presale_disponible.sql`         | Colonne `presale_disponible` sur `concerts`                     |
+| `V10__statut_notifie.sql`            | Colonne `statut_notifie` sur `user_matches`                     |
+| `V11__pending_email.sql`             | Colonne `pending_email` sur `users`                             |
+| `V12__index_gin_trigram.sql`         | Index GIN trigram pour la recherche textuelle                   |
+| `V13__changelog_version_vue.sql`     | Table `changelog_version_vue`                                   |
+| `V14__vu_le_et_renommage_notifie.sql`| Renommage `notifie_le` → `notification_envoyee_le`, ajout `vu_le` |
+| `V15__notif_push_artistes_salles.sql`| Colonnes `notif_artistes_push` et `notif_salles_push` sur `user_config` (v2.1.3) |
 
 ---
 
@@ -161,8 +168,10 @@ Préférences par utilisateur. Une ligne par user.
 | `departements`            | `text[]`                 | non      | `{}`       | Codes départements configurés                                  |
 | `filtre_disponibles`      | `boolean`                | non      | `true`     | Masquer les concerts épuisés                                   |
 | `frequence_notifications` | `frequence_notif` (ENUM) | non      | `'jamais'` | Fréquence des emails : `jamais` \| `temps_reel` \| `quotidien` |
-| `notif_artistes`          | `boolean`                | non      | `true`     | Notifier les nouveaux concerts d'artistes suivis               |
-| `notif_salles`            | `boolean`                | non      | `false`    | Notifier les nouveaux concerts dans les salles suivies         |
+| `notif_artistes`          | `boolean`                | non      | `true`     | Email — concerts d'artistes suivis                             |
+| `notif_salles`            | `boolean`                | non      | `false`    | Email — concerts des salles suivies                            |
+| `notif_artistes_push`     | `boolean`                | non      | `true`     | Push — concerts d'artistes suivis (v2.1.3, migration V15)      |
+| `notif_salles_push`       | `boolean`                | non      | `true`     | Push — concerts des salles suivies (v2.1.3, migration V15)     |
 | `theme`                   | `theme_interface` (ENUM) | non      | `'auto'`   | Préférence de thème : `auto` \| `clair` \| `sombre`            |
 | `updated_at`              | `timestamptz`            | non      | `now()`    | Date de dernière modification                                  |
 

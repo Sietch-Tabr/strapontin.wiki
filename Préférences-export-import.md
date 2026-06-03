@@ -20,6 +20,8 @@
     "frequenceNotifications": "jamais",
     "notifArtistes": true,
     "notifSalles": false,
+    "notifArtistesPush": true,
+    "notifSallesPush": true,
     "theme": "auto"
   }
 }
