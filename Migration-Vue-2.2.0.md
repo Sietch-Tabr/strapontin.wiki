@@ -62,56 +62,56 @@ build-front (node:22-alpine) ──────┘
 
 Les numéros de tickets sont remplis au fur et à mesure de leur création.
 
-### Epic A — Infrastructure (bloquante)
+### Epic A — Infrastructure (bloquante) — #501
 
 | Ticket | Titre                                                           |
 | ------ | --------------------------------------------------------------- |
-| #TBD   | Socle Vue 3 + Vite dans `front/`                                |
-| #TBD   | Pipeline Woodpecker (step `build-front`)                        |
-| #TBD   | Spring Security SPA (TOTP JSON, SPA fallback, formLogin retiré) |
-| #TBD   | PWA + Service Worker                                            |
+| #507   | Socle Vue 3 + Vite dans `front/`                                |
+| #508   | Pipeline Woodpecker (step `build-front`)                        |
+| #509   | Spring Security SPA (TOTP JSON, SPA fallback, formLogin retiré) |
+| #510   | PWA + Service Worker                                            |
 
-### Epic B — Auth
+### Epic B — Auth — #502
 
 | Ticket | Titre                          |
 | ------ | ------------------------------ |
-| #TBD   | Page login                     |
-| #TBD   | Challenge TOTP (endpoint JSON) |
-| #TBD   | Forgot / reset password        |
-| #TBD   | First-login                    |
+| #511   | Page login                     |
+| #512   | Challenge TOTP (endpoint JSON) |
+| #513   | Forgot / reset password        |
+| #514   | First-login                    |
 
-### Epic C — Pages principales
+### Epic C — Pages principales — #503
 
 | Ticket | Titre                                    |
 | ------ | ---------------------------------------- |
-| #TBD   | Accueil (concerts, badge Nouveau)        |
-| #TBD   | Artistes + Salles                        |
-| #TBD   | Spectacles + Découverte (filtres drawer) |
-| #TBD   | Aide + Changelog                         |
+| #515   | Accueil (concerts, badge Nouveau)        |
+| #516   | Artistes + Salles                        |
+| #517   | Spectacles + Découverte (filtres drawer) |
+| #518   | Aide + Changelog                         |
 
-### Epic D — Paramètres
+### Epic D — Paramètres — #504
 
 | Ticket | Titre                                     |
 | ------ | ----------------------------------------- |
-| #TBD   | Structure onglets + compte + mot de passe |
-| #TBD   | Push notifications                        |
-| #TBD   | TOTP enrollment                           |
-| #TBD   | Filtres et départements                   |
+| #519   | Structure onglets + compte + mot de passe |
+| #520   | Push notifications                        |
+| #521   | TOTP enrollment                           |
+| #522   | Filtres et départements                   |
 
-### Epic E — Admin
+### Epic E — Admin — #505
 
 | Ticket | Titre                              |
 | ------ | ---------------------------------- |
-| #TBD   | Dashboard config + VAPID + jobs    |
-| #TBD   | Logs viewer                        |
-| #TBD   | Gestion utilisateurs + invitations |
+| #523   | Dashboard config + VAPID + jobs    |
+| #524   | Logs viewer                        |
+| #525   | Gestion utilisateurs + invitations |
 
-### Epic F — Nettoyage backend (en dernier)
+### Epic F — Nettoyage backend (en dernier) — #506
 
 | Ticket | Titre                                                    |
 | ------ | -------------------------------------------------------- |
-| #TBD   | Supprimer ViewControllers + dépendances Thymeleaf / HTMX |
-| #TBD   | Normaliser toutes les routes sous `/api/`                |
+| #526   | Supprimer ViewControllers + dépendances Thymeleaf / HTMX |
+| #527   | Normaliser toutes les routes sous `/api/`                |
 
 ## Ordre d'exécution
 
