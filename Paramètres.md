@@ -22,15 +22,15 @@ Navigation par ancres (hash URL). Le composant Vue lit `$route.hash` pour active
 
 ### Profil et compte
 
-| Route                         | Méthode | Corps / Params                          | Réponse                                       |
-| ----------------------------- | ------- | --------------------------------------- | --------------------------------------------- |
-| `/api/user/profile`           | GET     | —                                       | `{id, nom, email, identifiant, pendingEmail}` |
-| `/api/user/profile`           | PATCH   | `{nom?}`                                | `{succes}` ou 400                             |
-| `/api/user/identifiant`       | PATCH   | `{identifiant}`                         | `{succes}` ou 400                             |
-| `/api/user/password`          | POST    | `{motDePasseActuel, motDePasseNouveau}` | `{succes}` + invalidation session             |
-| `/api/parametres/email-change`| POST    | `{email}`                               | `{succes}` ou 400/503                         |
-| `/api/parametres/stats`       | GET     | —                                       | `{nbArtistes, nbSalles}`                      |
-| `/api/user`                   | DELETE  | —                                       | 204 + invalidation session                    |
+| Route                          | Méthode | Corps / Params                          | Réponse                                       |
+| ------------------------------ | ------- | --------------------------------------- | --------------------------------------------- |
+| `/api/user/profile`            | GET     | —                                       | `{id, nom, email, identifiant, pendingEmail}` |
+| `/api/user/profile`            | PATCH   | `{nom?}`                                | `{succes}` ou 400                             |
+| `/api/user/identifiant`        | PATCH   | `{identifiant}`                         | `{succes}` ou 400                             |
+| `/api/user/password`           | POST    | `{motDePasseActuel, motDePasseNouveau}` | `{succes}` + invalidation session             |
+| `/api/parametres/email-change` | POST    | `{email}`                               | `{succes}` ou 400/503                         |
+| `/api/parametres/stats`        | GET     | —                                       | `{nbArtistes, nbSalles}`                      |
+| `/api/user`                    | DELETE  | —                                       | 204 + invalidation session                    |
 
 **Changement d'email** (`POST /api/user/email-change`) :
 
