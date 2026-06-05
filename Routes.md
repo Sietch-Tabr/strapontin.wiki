@@ -1,6 +1,6 @@
 # Routes applicatives
 
-Toutes les routes applicatives sont gérées par des contrôleurs Spring Boot (suffixe `ViewController` pour les vues Thymeleaf, `Controller` pour l'API REST). Les templates sont dans `java/web/src/main/resources/templates/`.
+Les routes de pages (`/`, `/spectacles`, `/decouverte`, `/artistes`, `/salles`, `/aide`, `/changelog`, auth) sont servies par `SpaFallbackController` → Vue 3 SPA (`index.html`). Les routes API REST sont gérées par les `*Controller` Spring Boot (préfixe `/api/`).
 
 Routes publiques (hors garde d'auth) : `/login`, `/forgot-password`, `/reset-password`, `/setup`, `/actuator/health`. La route `/first-login` requiert une session mais est accessible même si `must_change_credentials = true`.
 
@@ -41,8 +41,9 @@ Routes publiques (hors garde d'auth) : `/login`, `/forgot-password`, `/reset-pas
 | `/api/admin/jobs`           | `GET`                               | Stats des jobs Quartz (`fetch_jobs`) et quota TM courant.                                                                                                                                                                                                                                     |
 | `/api/admin/relancer`       | `POST`                              | Déclenche manuellement tous les fetches via le worker.                                                                                                                                                                                                                                        |
 | `/api/admin/banniere`       | `POST` / `DELETE`                   | Publie ou efface la bannière système (`BANNER_MESSAGE`, `BANNER_TYPE`, `BANNER_ID` dans `app_config`). Réservé `role=admin`.                                                                                                                                                                  |
-| `/api/banniere`             | `GET`                               | Retourne le fragment Thymeleaf de bannière (vide si aucun message actif). Utilisé par le poll HTMX 60 s. Authentification requise.                                                                                                                                                            |
-| `/api/client/erreur`        | `POST`                              | Remontée d'erreurs JavaScript depuis le navigateur (observabilité client). Insère dans `logs_admin` avec `source = "client-js"`. Corps : `{ message, type, url, ligne, colonne }`. Types valides : `js-error`, `htmx-error`, `promise-rejection`. Rate-limit 5/min par session (côté client). |
+| `/api/banniere/json`        | `GET`                               | Données de bannière en JSON pour le layout Vue (`{ message, type, id }`, ou `null`). Chargé au montage de l'app et au retour d'une page auth. Authentification requise.                                                                                                                       |
+| `/api/banniere`             | `GET`                               | Fragment Thymeleaf de bannière (compatibilité — suppression prévue Epic F).                                                                                                                                                                                                                   |
+| `/api/client/erreur`        | `POST`                              | Remontée d'erreurs JavaScript depuis le navigateur (observabilité client). Insère dans `logs_admin` avec `source = "client-js"`. Corps : `{ message, type, url, ligne, colonne }`. Types valides : `js-error`, `htmx-error`, `promise-rejection`. Rate-limit 5/min par session (côté client).               |
 
 ## Affichage tournées (`/`)
 
