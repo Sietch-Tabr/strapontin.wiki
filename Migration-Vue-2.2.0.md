@@ -82,14 +82,28 @@ Les numéros de tickets sont remplis au fur et à mesure de leur création.
 
 `AuthViewController` et `FirstLoginViewController` supprimés. Routes auth gérées par `SpaFallbackController` → Vue SPA. Tests E2E adaptés (global-setup login via POST API direct).
 
-### Epic C — Pages principales — #503
+### Epic C — Pages principales — #503 ✅
 
-| Ticket | Titre                                    |
-| ------ | ---------------------------------------- |
-| #515   | Accueil (concerts, badge Nouveau)        |
-| #516   | Artistes + Salles                        |
-| #517   | Spectacles + Découverte (filtres drawer) |
-| #518   | Aide + Changelog                         |
+| Ticket | Titre                                    | État |
+| ------ | ---------------------------------------- | ---- |
+| #515   | Accueil (concerts, badge Nouveau)        | ✅   |
+| #516   | Artistes + Salles                        | ✅   |
+| #517   | Spectacles + Découverte (filtres drawer) | ✅   |
+| #518   | Aide + Changelog                         | ✅   |
+| #536   | Setup (configuration initiale)           | ✅   |
+
+ViewControllers supprimés : `AccueilViewController`, `ArtisteViewController`, `SalleViewController`,
+`SpectacleViewController`, `DecouverteViewController`, `AideViewController`, `SetupViewController`.
+
+Nouveaux RestControllers : `AideRestController` (`/api/aide/config`, `POST /api/aide/signalement` avec
+rate limiting Caffeine+Bucket4j 3/h par IP) et `ChangelogRestController` (`POST /api/changelog/marquer-vue`).
+
+Fix coexistence Thymeleaf/Vue : `SpaFallbackController` détecte l'en-tête `HX-Request: true` et répond
+`HX-Redirect` + HTTP 204. HTMX effectue alors un rechargement complet plutôt qu'un swap partiel vers
+`#contenu-principal` introuvable dans `index.html` Vue.
+
+Composable `formaterInstant(instantIso)` ajouté dans `useDates.js` pour les instants Java (fuseaux
+Europe/Paris, format "ven 6 juin 20h30").
 
 ### Epic D — Paramètres — #504
 
