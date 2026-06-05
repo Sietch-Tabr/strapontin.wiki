@@ -129,6 +129,8 @@ sequenceDiagram
 
 Toutes les routes applicatives sont protégées par Spring Security (`SecurityConfiguration`). Les routes publiques sont `/login`, `/forgot-password`, `/reset-password`, `/setup`, `/api/setup`, `/actuator/health`, `GET /api/push` (clé VAPID pour PWA), ainsi que tous les assets statiques (`/css/**`, `/js/**`, `/assets/**`, `/fonts/**`, `/images/**`, `/icons/**`, `sw.js`, `offline.html`, `index.html`). La route `/first-login` requiert une session mais est accessible même avec `must_change_credentials = true`.
 
+**Depuis v2.2.0 (Epic B)** : les pages `/login`, `/forgot-password`, `/reset-password`, `/auth/totp` et `/first-login` sont servies par `SpaFallbackController` → `index.html` (Vue SPA). `AuthViewController` et `FirstLoginViewController` sont supprimés. L'API REST `/api/auth/*` est inchangée.
+
 **Comportement sans session** : les routes non-API redirigent vers `/login` (302) ; les routes `/api/**` retournent 401 JSON `{"erreur":"Authentification requise"}`. L'accès refusé (403) suit le même schéma : JSON pour `/api/`, redirect pour les autres.
 
 TOTP optionnel pour tous les utilisateurs, y compris les admins — chacun fait son choix depuis `/parametres`.

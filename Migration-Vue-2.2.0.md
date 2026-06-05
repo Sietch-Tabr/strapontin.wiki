@@ -71,14 +71,16 @@ Les numéros de tickets sont remplis au fur et à mesure de leur création.
 | #509   | Spring Security SPA (TOTP JSON, SPA fallback, formLogin retiré) |
 | #510   | PWA + Service Worker                                            |
 
-### Epic B — Auth — #502
+### Epic B — Auth — #502 ✅
 
-| Ticket | Titre                          |
-| ------ | ------------------------------ |
-| #511   | Page login                     |
-| #512   | Challenge TOTP (endpoint JSON) |
-| #513   | Forgot / reset password        |
-| #514   | First-login                    |
+| Ticket | Titre                          | État |
+| ------ | ------------------------------ | ---- |
+| #511   | Page login                     | ✅   |
+| #512   | Challenge TOTP (endpoint JSON) | ✅   |
+| #513   | Forgot / reset password        | ✅   |
+| #514   | First-login                    | ✅   |
+
+`AuthViewController` et `FirstLoginViewController` supprimés. Routes auth gérées par `SpaFallbackController` → Vue SPA. Tests E2E adaptés (global-setup login via POST API direct).
 
 ### Epic C — Pages principales — #503
 
