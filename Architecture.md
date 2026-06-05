@@ -192,16 +192,16 @@ mvn -pl core,sources test   # unitaires sans Docker
 
 ## Stack technique
 
-| Couche          | Technologie v2 (actuelle)                               | ~~v1 (Node.js)~~              |
-| --------------- | ------------------------------------------------------- | ----------------------------- |
-| Runtime         | Java 25 (OpenJDK)                                       | ~~Node.js 24~~                |
-| Framework       | Spring Boot 4.0.6                                       | ~~SvelteKit~~                 |
+| Couche          | Technologie v2 (actuelle)                                             | ~~v1 (Node.js)~~              |
+| --------------- | --------------------------------------------------------------------- | ----------------------------- |
+| Runtime         | Java 25 (OpenJDK)                                                     | ~~Node.js 24~~                |
+| Framework       | Spring Boot 4.0.6                                                     | ~~SvelteKit~~                 |
 | UI              | Thymeleaf + HTMX (SSR) → **Vue 3 + Vite** (migration v2.2.0 en cours) | ~~SvelteKit + shadcn-svelte~~ |
-| CSS             | CSS vanilla — variables CSS, thème clair/sombre         | ~~Tailwind CSS v4~~           |
-| Base de données | PostgreSQL 18 (Spring Data JDBC)                        | ~~Drizzle ORM~~               |
-| Jobs background | Quartz Scheduler                                        | ~~BullMQ + Redis~~            |
-| Migrations DB   | Flyway 12 (`java/web/src/main/resources/db/migration/`) | ~~Drizzle Kit~~               |
-| Auth            | Spring Security 7 (form login, sessions JDBC)           | ~~Better-Auth~~               |
-| Email           | Resend (SDK Java)                                       | Resend                        |
-| Push            | Web Push VAPID (java-vapid)                             | Web Push VAPID                |
-| Build           | Maven (monorepo multi-modules)                          | ~~pnpm workspaces~~           |
+| CSS             | CSS vanilla — variables CSS, thème clair/sombre                       | ~~Tailwind CSS v4~~           |
+| Base de données | PostgreSQL 18 (Spring Data JDBC)                                      | ~~Drizzle ORM~~               |
+| Jobs background | Quartz Scheduler                                                      | ~~BullMQ + Redis~~            |
+| Migrations DB   | Flyway 12 (`java/web/src/main/resources/db/migration/`)               | ~~Drizzle Kit~~               |
+| Auth            | Spring Security 7 (form login, sessions JDBC)                         | ~~Better-Auth~~               |
+| Email           | Resend (SDK Java)                                                     | Resend                        |
+| Push            | Web Push VAPID (java-vapid)                                           | Web Push VAPID                |
+| Build           | Maven (monorepo multi-modules)                                        | ~~pnpm workspaces~~           |
