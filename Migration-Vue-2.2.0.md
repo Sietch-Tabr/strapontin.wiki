@@ -105,46 +105,65 @@ Fix coexistence Thymeleaf/Vue : `SpaFallbackController` détecte l'en-tête `HX-
 Composable `formaterInstant(instantIso)` ajouté dans `useDates.js` pour les instants Java (fuseaux
 Europe/Paris, format "ven 6 juin 20h30").
 
-### Epic D — Paramètres — #504
+### Epic D — Paramètres — #504 ✅
 
-| Ticket | Titre                                     |
-| ------ | ----------------------------------------- |
-| #519   | Structure onglets + compte + mot de passe |
-| #520   | Push notifications                        |
-| #521   | TOTP enrollment                           |
-| #522   | Filtres et départements                   |
+| Ticket | Titre                                     | État |
+| ------ | ----------------------------------------- | ---- |
+| #519   | Structure onglets + compte + mot de passe | ✅   |
+| #520   | Push notifications                        | ✅   |
+| #521   | TOTP enrollment                           | ✅   |
+| #522   | Filtres et départements                   | ✅   |
 
-### Epic E — Admin — #505
+`ParametresViewController` supprimé. Routes : `/api/parametres/stats`, `/api/parametres/email-change`,
+`/api/parametres/confirmer-email`. `TotpEnrollmentController` + `ParametresRestController` créés.
 
-| Ticket | Titre                              |
-| ------ | ---------------------------------- |
-| #523   | Dashboard config + VAPID + jobs    |
-| #524   | Logs viewer                        |
-| #525   | Gestion utilisateurs + invitations |
+### Epic E — Admin — #505 ✅
 
-### Epic F — Nettoyage backend (en dernier) — #506
+| Ticket | Titre                              | État |
+| ------ | ---------------------------------- | ---- |
+| #523   | Dashboard config + VAPID + jobs    | ✅   |
+| #524   | Logs viewer                        | ✅   |
+| #525   | Gestion utilisateurs + invitations | ✅   |
 
-| Ticket | Titre                                                    |
-| ------ | -------------------------------------------------------- |
-| #526   | Supprimer ViewControllers + dépendances Thymeleaf / HTMX |
-| #527   | Normaliser toutes les routes sous `/api/`                |
+`AdminViewController` supprimé. `AdminPage.vue` créée.
+
+### Epic F — Nettoyage backend — #506 ✅
+
+| Ticket | Titre                                                    | État |
+| ------ | -------------------------------------------------------- | ---- |
+| #526   | Supprimer ViewControllers + dépendances Thymeleaf / HTMX | ✅   |
+| #527   | Normaliser toutes les routes sous `/api/`                | ✅   |
+
+Dépendances supprimées de `pom.xml` : `spring-boot-starter-thymeleaf`,
+`thymeleaf-extras-springsecurity6`, `thymeleaf-layout-dialect`, `htmx.org` webjar,
+`webjars-locator-lite`.
+
+Fichiers supprimés : `templates/` (23 fichiers), `HtmxModelAdvice.java`, `ModeleGlobalAdvice.java`.
+
+`BanniereController` migré vers `@RestController` JSON uniquement (endpoint `/api/banniere/json`).
+`SpaFallbackController` simplifié (suppression de la logique HTMX).
+`ClientController` nettoyé (suppression du type `htmx-error`).
+`SecurityConfiguration` nettoyé (`/admin`, `/admin/**` retirés de `hasRole("ADMIN")` — seul `/api/admin/**` reste).
+
+Templates email Thymeleaf remplacés par `EmailTemplates.java` (text blocks Java 15+, zéro nouvelle
+dépendance). 22 tests unitaires couvrent tous les gabarits.
 
 ## Ordre d'exécution
 
 ```
-A (bloquant) → B + C + D (parallélisables) → E → F
+A (bloquant) → B + C + D (parallélisables) → E → F ✅
 ```
 
-F uniquement après validation complète de toutes les pages migrées.
+Migration complète : toutes les Epics terminées.
 
-## Ce qui disparaît côté Java
+## Ce qui a disparu côté Java
 
-| Classe                    | Raison                       |
-| ------------------------- | ---------------------------- |
-| `XxxViewController` (×12) | Remplacés par Vue Router     |
-| `HtmxModelAdvice`         | Plus de requêtes HTMX        |
-| `ModeleGlobalAdvice`      | Navigation gérée par Vue     |
-| `BanniereController`      | Polling HTML → endpoint JSON |
+| Classe                    | Raison                                     |
+| ------------------------- | ------------------------------------------ |
+| `XxxViewController` (×13) | Remplacés par Vue Router                   |
+| `HtmxModelAdvice`         | Plus de requêtes HTMX                      |
+| `ModeleGlobalAdvice`      | Navigation gérée par Vue                   |
+| `templates/` (23 fichiers)| Remplacés par Vue SPA + `EmailTemplates.java` |
 
 ## Ce qui reste inchangé
 
