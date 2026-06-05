@@ -163,11 +163,33 @@ Les onglets paramètres/admin utilisent un **fragment Thymeleaf partagé** (`lay
 
 Une bannière configurable peut être publiée par l'admin depuis `/admin` (section "Bannière"). Elle s'affiche en haut du contenu principal pour tous les utilisateurs connectés.
 
-- **Rendu initial SSR** : incluse via `th:insert` dans `layout/base.html` depuis `ModeleGlobalAdvice` (lecture `app_config` à chaque requête page)
-- **Mise à jour silencieuse** : HTMX poll `GET /api/banniere` toutes les 60 s — remplace l'innerHTML de `#banniere-container`
-- **Types** : `info` (auto-dismiss 10 s), `warning` (auto-dismiss 20 s), `error` (fermeture manuelle)
-- **Dismiss mémorisé** en `sessionStorage` par `BANNER_ID` — un nouveau message (nouvel ID) est toujours affiché
+**Composant Vue** : `BanniereSysteme.vue` — monté dans `App.vue`, reçoit la bannière via prop.
+
+- **Chargement initial** : `App.vue` lit `GET /api/banniere/json` au `onMounted` et passe l'objet comme prop
+- **Mise à jour silencieuse** : `BanniereSysteme` poll `GET /api/banniere/json` toutes les 60 s en interne
+- **Types** : `info` (auto-dismiss 10 s), `warning` (auto-dismiss 20 s), `error` (fermeture manuelle uniquement)
+- **Dismiss mémorisé** en `sessionStorage` par `banniere.id` — un nouveau message (nouvel ID) est toujours affiché
 - **Persistance** : 3 clés dans `app_config` (`BANNER_MESSAGE`, `BANNER_TYPE`, `BANNER_ID`) ; "Effacer" supprime les 3 clés
+
+**Structure HTML et classes CSS** :
+
+```html
+<div id="banniere-systeme" class="banniere banniere--{type}">
+  <span class="banniere-message">…</span>
+  <button class="banniere-fermer">×</button>
+</div>
+```
+
+| Classe CSS           | Rôle                                   |
+| -------------------- | -------------------------------------- |
+| `.banniere`          | Conteneur flex, bordure gauche colorée |
+| `.banniere--info`    | Fond bleu clair                        |
+| `.banniere--warning` | Fond jaune                             |
+| `.banniere--error`   | Fond rouge                             |
+| `.banniere-message`  | Texte (flex:1, white-space: pre-wrap)  |
+| `.banniere-fermer`   | Bouton de fermeture                    |
+
+> L'ID `banniere-systeme` est distinct de la `<section id="banniere">` de la page admin pour éviter les conflits CSS/JS.
 
 ### Breakpoints de navigation
 

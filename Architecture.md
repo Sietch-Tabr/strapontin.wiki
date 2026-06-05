@@ -148,7 +148,7 @@ Les contrôleurs ne contiennent plus aucun `NamedParameterJdbcTemplate` direct.
 | Couche            | Annotation        | Accès                                                               |
 | ----------------- | ----------------- | ------------------------------------------------------------------- |
 | Repository        | `@Repository`     | Package-private — uniquement injecté par le service du même domaine |
-| Service           | `@Service`        | Public — injecté par contrôleurs et ViewControllers                 |
+| Service           | `@Service`        | Public — injecté par les contrôleurs REST                           |
 | Controller (REST) | `@RestController` | Public                                                              |
 
 `@Transactional` est posé sur les méthodes de service qui orchestrent ≥ 2 opérations JDBC. Exemples :
