@@ -22,15 +22,15 @@ Navigation par ancres (hash URL). Le composant Vue lit `$route.hash` pour active
 
 ### Profil et compte
 
-| Route                    | Méthode | Corps / Params                          | Réponse                                       |
-| ------------------------ | ------- | --------------------------------------- | --------------------------------------------- |
-| `/api/user/profile`      | GET     | —                                       | `{id, nom, email, identifiant, pendingEmail}` |
-| `/api/user/profile`      | PATCH   | `{nom?}`                                | `{succes}` ou 400                             |
-| `/api/user/identifiant`  | PATCH   | `{identifiant}`                         | `{succes}` ou 400                             |
-| `/api/user/password`     | POST    | `{motDePasseActuel, motDePasseNouveau}` | `{succes}` + invalidation session             |
-| `/api/user/email-change` | POST    | `{email}`                               | `{succes}` ou 400/503                         |
-| `/api/user/stats`        | GET     | —                                       | `{nbArtistes, nbSalles}`                      |
-| `/api/user`              | DELETE  | —                                       | 204 + invalidation session                    |
+| Route                         | Méthode | Corps / Params                          | Réponse                                       |
+| ----------------------------- | ------- | --------------------------------------- | --------------------------------------------- |
+| `/api/user/profile`           | GET     | —                                       | `{id, nom, email, identifiant, pendingEmail}` |
+| `/api/user/profile`           | PATCH   | `{nom?}`                                | `{succes}` ou 400                             |
+| `/api/user/identifiant`       | PATCH   | `{identifiant}`                         | `{succes}` ou 400                             |
+| `/api/user/password`          | POST    | `{motDePasseActuel, motDePasseNouveau}` | `{succes}` + invalidation session             |
+| `/api/parametres/email-change`| POST    | `{email}`                               | `{succes}` ou 400/503                         |
+| `/api/parametres/stats`       | GET     | —                                       | `{nbArtistes, nbSalles}`                      |
+| `/api/user`                   | DELETE  | —                                       | 204 + invalidation session                    |
 
 **Changement d'email** (`POST /api/user/email-change`) :
 
@@ -39,7 +39,7 @@ Navigation par ancres (hash URL). Le composant Vue lit `$route.hash` pour active
 - Requiert que Resend soit configuré — sinon 503 `{erreur: "L'envoi d'email n'est pas configuré."}`
 - Token de confirmation stocké dans `verifications` (24 h), haché SHA-256
 
-**Confirmation email** : `GET /api/user/confirmer-email?token=...`
+**Confirmation email** : `GET /api/parametres/confirmer-email?token=...`
 
 - Route Spring (non-SPA fallback), exige une session active
 - Valide le token, met à jour `users.email`, supprime `pending_email`
@@ -186,41 +186,39 @@ Réponse 200 → toast `"X artistes et Y salles importés"`.
 
 Bouton "Annuler" → retour `/parametres#compte`.
 
-## Nouveaux endpoints REST à créer
+## Endpoints REST implémentés (v2.2.0)
 
-**`UserController`** :
+**`ParametresRestController`** (`/api/parametres`) :
 
-- `GET /api/user/stats` → compteurs artistes + salles
-- `POST /api/user/email-change` → flux de confirmation email
+- `GET /api/parametres/stats` → compteurs artistes + salles
+- `POST /api/parametres/email-change` → flux de confirmation email
+- `GET /api/parametres/confirmer-email?token=...` → valide + redirige vers `/parametres?succes=email-confirme#compte`
 
-**Route de confirmation email** (Spring non-SPA) :
+**`TotpEnrollmentController`** (`/api/totp`) :
 
-- `GET /api/user/confirmer-email?token=...` → valide + redirige vers `/parametres?succes=email-confirme#compte`
-
-**`TotpEnrollmentController`** (nouveau) :
-
-- `GET /api/totp/setup` → génère secret + QR code
+- `GET /api/totp/setup` → génère secret + QR code SVG
 - `POST /api/totp/confirmer` → confirme enrollment
 - `POST /api/totp/desactiver` → désactive TOTP
 
 ## Tests E2E
 
-Fichier : `e2e/parametres.spec.ts`
+Fichier : `e2e/tests/e2e/parametres.e2e.ts`
 
-Scénarios :
+Scénarios couverts (173 tests, 5 navigateurs) :
 
-- Navigation entre les 4 onglets via hash
-- Modification du nom d'affichage
-- Modification de l'identifiant (valide, trop court, déjà utilisé)
-- Changement de mot de passe (mauvais mot de passe actuel, nouveau trop court, succès)
-- Changement de thème (clair → sombre → auto)
-- Mise à jour des départements (avec code inconnu → avertissement)
-- Toggle filtre disponibles
-- Export des préférences (vérification du téléchargement ou de la réponse)
-- Import JSON (mode fusionner)
-- Suppression de compte (annulation + confirmation avec mot "supprimer")
-
-Les tests push et TOTP sont limités (requièrent HTTPS + matériel spécifique) — mocquer les API navigateur.
+- Navigation entre les 4 onglets via hash (desktop)
+- Modification du nom d'affichage (avec restauration)
+- Identifiant : trop court, caractères invalides, valide (API)
+- Mot de passe : mauvais actuel, nouveau trop court (API — le succès invaliderait la session)
+- Changement de thème (sombre → auto, clair → auto)
+- Départements : code inconnu → toast avertissement, code valide (API)
+- Toggle filtre disponibles (UI + API)
+- Export préférences (content-type, content-disposition, structure JSON)
+- Import préférences : JSON invalide, sans session
+- Suppression de compte : dialog désactivé sans texte, actif avec "supprimer", annulation
+- Page TOTP enrollment : formulaire + QR code visibles, bouton annuler
+- API TOTP : setup (secret + QR), code invalide → 400
+- API push : disponibilité VAPID, endpoint vide → 400, sans session → 401
 
 ## Migration terminée
 
