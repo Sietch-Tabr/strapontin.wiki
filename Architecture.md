@@ -196,7 +196,7 @@ mvn -pl core,sources test   # unitaires sans Docker
 | --------------- | ------------------------------------------------------- | ----------------------------- |
 | Runtime         | Java 25 (OpenJDK)                                       | ~~Node.js 24~~                |
 | Framework       | Spring Boot 4.0.6                                       | ~~SvelteKit~~                 |
-| UI              | Thymeleaf + Layout Dialect (SSR)                        | ~~SvelteKit + shadcn-svelte~~ |
+| UI              | Thymeleaf + HTMX (SSR) → **Vue 3 + Vite** (migration v2.2.0 en cours) | ~~SvelteKit + shadcn-svelte~~ |
 | CSS             | CSS vanilla — variables CSS, thème clair/sombre         | ~~Tailwind CSS v4~~           |
 | Base de données | PostgreSQL 18 (Spring Data JDBC)                        | ~~Drizzle ORM~~               |
 | Jobs background | Quartz Scheduler                                        | ~~BullMQ + Redis~~            |

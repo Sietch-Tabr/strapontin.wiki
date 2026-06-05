@@ -127,7 +127,9 @@ sequenceDiagram
 
 ## Routes protégées
 
-Toutes les routes applicatives sont protégées par Spring Security (`SecurityConfiguration`). Les routes publiques sont `/login`, `/forgot-password`, `/reset-password`, `/setup`, `/api/setup`, `/actuator/health` et `GET /api/push` (clé VAPID pour PWA). La route `/first-login` requiert une session mais est accessible même avec `must_change_credentials = true`.
+Toutes les routes applicatives sont protégées par Spring Security (`SecurityConfiguration`). Les routes publiques sont `/login`, `/forgot-password`, `/reset-password`, `/setup`, `/api/setup`, `/actuator/health`, `GET /api/push` (clé VAPID pour PWA), ainsi que tous les assets statiques (`/css/**`, `/js/**`, `/assets/**`, `/fonts/**`, `/images/**`, `/icons/**`, `sw.js`, `offline.html`, `index.html`). La route `/first-login` requiert une session mais est accessible même avec `must_change_credentials = true`.
+
+**Comportement sans session** : les routes non-API redirigent vers `/login` (302) ; les routes `/api/**` retournent 401 JSON `{"erreur":"Authentification requise"}`. L'accès refusé (403) suit le même schéma : JSON pour `/api/`, redirect pour les autres.
 
 TOTP optionnel pour tous les utilisateurs, y compris les admins — chacun fait son choix depuis `/parametres`.
 
@@ -139,7 +141,7 @@ Cookie `SESSION` : `HttpOnly`, `SameSite=Strict`, `Path=/`, `Max-Age=2592000` (3
 
 **Timeout d'inactivité** : 30 jours (`setDefaultMaxInactiveInterval(Duration.ofDays(30))`), réinitialisé à chaque requête. Configurable via `SessionRepositoryCustomizer<JdbcIndexedSessionRepository>` dans `SecurityConfiguration` — `spring.session.timeout` n'est pas pris en compte par Spring Session 4.
 
-Rate limiting sur `/login` et `/api/auth/login` via `RateLimitingLoginFilter` (Bucket4j).
+Rate limiting via `RateLimitingLoginFilter` (Bucket4j) sur `POST /api/auth/login` et `POST /api/auth/forgot-password`.
 
 Accès direct par IP bloqué via `BloquerAccesDirectIpFilter` — vérifie le header `Host`, rejette (403) si c'est une adresse IPv4 ou IPv6. Ignoré en profil `dev`.
 
