@@ -61,9 +61,16 @@ Fichier : `java/web/src/main/resources/static/sw.js` — servi à `/sw.js`.
 
 - `install` : mise en cache des assets statiques
 - `activate` : suppression des anciens caches
-- `fetch` : network-first pour `/css/**`, `/js/**`, `/assets/**` (bundles Vite hashés) ; stale-while-revalidate pour images et icônes ; NavigationPreload + timeout 6 s pour les navigations, avec `offline.html` en fallback
-- `push` : affiche la notification (titre, corps, icône) depuis le payload JSON ; met à jour le badge de l'icône d'accueil (`setAppBadge`) si le payload contient `count`
-- `notificationclick` : ferme la notification, envoie un `postMessage` `{ type: "nav-ancre", url }` à l'onglet existant (focus), ou ouvre une nouvelle fenêtre si aucun onglet n'est ouvert. Ce message est écouté par `app.js` (pages Thymeleaf) et par `main.js` (Vue SPA) — les deux scrollent vers l'ancre si la page courante correspond, sinon naviguent vers l'URL. URL du payload : `/#artiste-<norm>` (1 concert d'artiste), `/spectacles?source=salles` (1 concert de salle), `/` (multi-concerts).
+- `fetch` : network-first pour `/css/**`, `/js/**`, `/assets/**` (bundles Vite hashés) ; stale-while-revalidate pour images et icônes ; NavigationPreload + timeout 6 s pour les navigations, avec page offline inlinée en fallback
+- `push` : affiche la notification depuis le payload JSON. Options :
+  - `tag: "strapontin-concerts"` — coalesce les notifications (la suivante remplace la précédente plutôt que de s'empiler)
+  - `renotify: true` si `count > 0` — réémet le son/vibration malgré le remplacement par tag
+  - `actions: [{ action: "voir", title: "Voir les concerts" }]` — bouton d'action dans la notification (Chrome/Edge)
+  - `setAppBadge(count)` si le payload contient `count`
+- `notificationclick` : ferme la notification, puis :
+  - Si `event.action === "voir"` → navigue vers `/spectacles`
+  - Sinon → navigue vers l'URL du payload (`data.url`)
+  - Dans les deux cas : focus sur un onglet existant + `postMessage { type: "nav-ancre", url }`, ou `openWindow` si aucun onglet. URL du payload : `/#artiste-<norm>` (1 concert d'artiste), `/spectacles?source=salles` (1 concert de salle), `/` (multi-concerts).
 
 ## Envoi (worker)
 
