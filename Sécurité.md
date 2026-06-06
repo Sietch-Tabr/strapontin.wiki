@@ -12,6 +12,8 @@
 | Salles suivies       | `user_salles`       | Données de préférences culturelles                               |
 | Configuration        | `user_config`       | Départements, filtres, préférences notification et thème         |
 | Sessions             | `SPRING_SESSION`    | Sessions JDBC persistantes — IP non stockée, juste le SESSION ID |
+| Adresse IP           | `logs_admin` (meta) | Journalisation des accès API non authentifiés (401) et refusés (403) |
+| Identifiant (userId) | `logs_admin` (meta) | Journalisation des accès API refusés à un utilisateur authentifié (403) |
 
 **Aucune donnée de paiement** n'est stockée. L'application redirige vers les sites de billetterie externes.
 
@@ -82,7 +84,11 @@ Le fichier `java/web/.env` est dans `.gitignore`. Les clés applicatives (TM, Re
 - Règles appliquées :
   - Pas de log de mot de passe, token, ou clé API
   - Pas de log de données personnelles (email, nom) sauf en `DEBUG` local
-- Événements auth loggés dans la table `logs_admin` (connexions réussies/échouées, actions admin)
+- Événements loggés dans la table `logs_admin` (connexions réussies/échouées, actions admin, accès API non authentifiés/refusés, erreurs 500)
+- Données collectées dans `logs_admin.meta` selon le type d'événement :
+  - 401 (accès API non authentifié) : `chemin`, `ip` (adresse IP cliente), `userAgent` (tronqué à 200 chars)
+  - 403 (accès API refusé) : `chemin`, `ip`, `userId` (identifiant de l'utilisateur authentifié)
+  - 500 (erreur serveur) : `chemin`, `methode` HTTP, nom simple de la classe d'exception (pas de PII)
 
 ---
 
@@ -153,7 +159,7 @@ L'application tourne dans un LXC privé, derrière Nginx Proxy Manager, sur un r
 | DoS via recherche ILIKE      | Paramètre `q` borné, index sur `artiste_norm`                                             |
 | Abus de quota TM             | Cap 500 artistes / 200 salles par utilisateur                                             |
 | Flood `push_abonnements`     | Cap 10 abonnements par utilisateur (HTTP 429) + validation longueur endpoint/clés         |
-| HTML injection email         | Champs utilisateur échappés dans les templates Thymeleaf (`th:text` — auto-escape)        |
+| HTML injection email         | Champs utilisateur échappés via `HtmlUtils.htmlEscape()` dans `EmailTemplates.java`       |
 | Exposition des secrets       | `.env` hors git, clés applicatives chiffrées dans `app_config`                            |
 | Accès SSH non autorisé       | Clé dédiée Woodpecker, `authorized_keys` restreint sur le LXC                             |
 | Clickjacking / MIME          | Headers de sécurité HTTP sur toutes les réponses                                          |
