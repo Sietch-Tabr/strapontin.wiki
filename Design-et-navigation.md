@@ -154,35 +154,46 @@ Pages auth (`/login`, `/mot-de-passe-oublie`, `/setup`) : servies par Spring Boo
 
 ### Bannière système
 
-Une bannière configurable peut être publiée par l'admin depuis `/admin` (section "Bannière"). Elle s'affiche en haut du contenu principal pour tous les utilisateurs connectés.
+Une bannière configurable peut être publiée par l'admin depuis `/admin` (section "Bannière"). Elle s'affiche en overlay fixe au-dessus du contenu pour tous les utilisateurs connectés, sans décaler la page.
 
-**Composant Vue** : `BanniereSysteme.vue` — monté dans `App.vue`, reçoit la bannière via prop.
+**Composant Vue** : `BanniereSysteme.vue` — monté dans `App.vue`, consomme le composable `useBanniere.js`.
 
-- **Chargement initial** : `App.vue` lit `GET /api/banniere/json` au `onMounted` et passe l'objet comme prop
-- **Mise à jour silencieuse** : `BanniereSysteme` poll `GET /api/banniere/json` toutes les 60 s en interne
-- **Types** : `info` (auto-dismiss 10 s), `warning` (auto-dismiss 20 s), `error` (fermeture manuelle uniquement)
-- **Dismiss mémorisé** en `sessionStorage` par `banniere.id` — un nouveau message (nouvel ID) est toujours affiché
+- **Chargement initial** : `App.vue` appelle `chargerBanniere()` (export nommé de `useBanniere.js`) au `onMounted`
+- **Mise à jour silencieuse** : poll `GET /api/banniere/json` toutes les 60 s
+- **Types** : `info` (auto-masquage 10 s), `warning` (auto-masquage 20 s), `error` (fermeture manuelle uniquement)
+- **Réapparition** : les types `info` et `warning` réapparaissent à chaque changement de page Vue Router (sauf fermeture manuelle)
+- **Dismiss mémorisé** en `sessionStorage` par `banniere.id` — un nouveau message (nouvel ID) est toujours affiché ; une fermeture manuelle (bouton ×) est définitive pour la session
 - **Persistance** : 3 clés dans `app_config` (`BANNER_MESSAGE`, `BANNER_TYPE`, `BANNER_ID`) ; "Effacer" supprime les 3 clés
+
+**Positionnement** :
+
+- **Desktop** : `position: fixed; top: 0; left: var(--sidebar-w)` — couvre la zone de contenu, pas la sidebar ; arrondi en bas
+- **Mobile** : `position: fixed; top: 0; left: 0` — pleine largeur, respecte `safe-area-inset-top` (encoche iOS), pas d'arrondi
 
 **Structure HTML et classes CSS** :
 
 ```html
-<div id="banniere-systeme" class="banniere banniere--{type}">
+<div class="banniere-overlay banniere-overlay--{type}">
+  <svg class="banniere-icone">…</svg>
   <span class="banniere-message">…</span>
   <button class="banniere-fermer">×</button>
+  <div class="banniere-progression"></div>
+  <!-- absente pour type error -->
 </div>
 ```
 
-| Classe CSS           | Rôle                                   |
-| -------------------- | -------------------------------------- |
-| `.banniere`          | Conteneur flex, bordure gauche colorée |
-| `.banniere--info`    | Fond bleu clair                        |
-| `.banniere--warning` | Fond jaune                             |
-| `.banniere--error`   | Fond rouge                             |
-| `.banniere-message`  | Texte (flex:1, white-space: pre-wrap)  |
-| `.banniere-fermer`   | Bouton de fermeture                    |
+| Classe CSS                   | Rôle                                            |
+| ---------------------------- | ----------------------------------------------- |
+| `.banniere-overlay`          | Conteneur fixe, hors flux, animation slide-down |
+| `.banniere-overlay--info`    | Fond bleu clair, icône `icon-info`              |
+| `.banniere-overlay--warning` | Fond jaune, icône `icon-triangle-alert`         |
+| `.banniere-overlay--error`   | Fond rouge, icône `icon-circle-x`               |
+| `.banniere-icone`            | Icône SVG contextuelle (1 rem)                  |
+| `.banniere-message`          | Texte (flex:1, white-space: pre-wrap)           |
+| `.banniere-fermer`           | Bouton de fermeture                             |
+| `.banniere-progression`      | Barre de progression CSS (3 px, `currentColor`) |
 
-> L'ID `banniere-systeme` est distinct de la `<section id="banniere">` de la page admin pour éviter les conflits CSS/JS.
+> La `<section id="banniere">` de la page admin est un élément distinct — pas de conflit CSS.
 
 ### Breakpoints de navigation
 

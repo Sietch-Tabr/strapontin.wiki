@@ -101,6 +101,15 @@ Réponse `GET /api/admin/info` : `{ "appConfigSecretPresente": true }`.
 | POST    | `/api/admin/banniere` | Publier `{ message, type }` (info/warning/error) |
 | DELETE  | `/api/admin/banniere` | Effacer la bannière                              |
 
+La bannière s'affiche en overlay fixe au-dessus du contenu (hors flux, pas de décalage de page) :
+
+- **Desktop** : positionnée après la sidebar (`left: var(--sidebar-w)`), avec arrondi bas
+- **Mobile** : pleine largeur, respecte `safe-area-inset-top` (encoche iOS)
+- **info** et **warning** : auto-masquage après 10 s / 20 s avec barre de progression visible, réapparition à chaque navigation de page
+- **error** : fermeture manuelle uniquement, pas de barre de progression
+- Une fermeture manuelle (bouton ×) supprime la bannière pour toute la session (`sessionStorage`)
+- L'overlay est sondé toutes les 60 s pour détecter une nouvelle bannière publiée
+
 ### Utilisateurs
 
 | Méthode | Route                                        | Description                     |
