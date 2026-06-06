@@ -37,6 +37,17 @@ Déclaration dans les layouts :
 
 `/manifest.json` — servi dynamiquement par `ManifestController` (pas de fichier statique). `start_url` dérivé de la requête HTTP pour fonctionner en dev comme en prod.
 
+Champs clés :
+
+| Champ | Valeur |
+|---|---|
+| `categories` | `["entertainment", "lifestyle"]` |
+| `launch_handler.client_mode` | `navigate-existing` (réutilise l'onglet existant) |
+| Icône `any` | `icon-192.png` (192x192) + `icon-512.png` (512x512) |
+| Icône `maskable` | `icon-512.png` (512x512) — entrée séparée obligatoire |
+
+Les champs `purpose` doivent être des entrées distinctes (`"any"` et `"maskable"` séparément) — la valeur combinée `"any maskable"` est invalide au sens des tests Lighthouse et Playwright.
+
 `/sw.js` — service worker pour le cache offline et les notifications push. Version de cache : `strapontin-v18`.
 
 Stratégie de cache :
