@@ -3,8 +3,8 @@
 ## Design system
 
 - **CSS vanilla** — variables CSS pour le thème clair/sombre, dans `java/web/src/main/resources/static/css/` (`base.css` : variables et reset ; `layout.css` : sidebar, contenu, nav mobile ; `components.css` : composants UI ; `pages.css` : styles par page)
-- **Thymeleaf** + Layout Dialect — templates dans `java/web/src/main/resources/templates/`
-- **Typo** : police système (stack native)
+- **Vue 3 + Vite** — SPA, templates dans `front/src/`
+- **Typo** : police Geist Variable (woff2 auto-hébergé)
 - Pas de framework CSS externe (Tailwind, Bootstrap…) — CSS BEM en français
 
 ## Logo et favicon
@@ -31,7 +31,7 @@ rm "$STATIC/tmp-sq.png"
 
 Déclaration dans les layouts :
 
-- `layout/base.html` et `layout/auth.html` : `<link rel="icon">` (favicon navigateur) + `<link rel="apple-touch-icon">` (icône iOS) + `<link rel="manifest">`
+- `java/web/src/main/resources/static/index.html` : `<link rel="icon">` (favicon navigateur) + `<link rel="apple-touch-icon">` (icône iOS) + `<link rel="manifest">`
 
 ## PWA (Web App Manifest)
 
@@ -44,7 +44,7 @@ Stratégie de cache :
 - **Images et icônes** : précachées à l'installation + stale-while-revalidate
 - **Police Geist** (`/fonts/geist-variable.woff2`) : précachée à l'installation
 - **htmx** (`/webjars/htmx.org/2.0.6/dist/htmx.min.js`) : précaché à l'installation
-- **CSS et JS** : non précachés (fingerprinting Spring → URLs hashées, incompatibles avec un précachage par chemin fixe) ; gérés en **network-first** par le handler `fetch`
+- **CSS et JS** : non précachés (fingerprinting Vite → URLs hashées, incompatibles avec un précachage par chemin fixe) ; gérés en **network-first** par le handler `fetch`
 - **Pages HTML** : réseau en priorité via **NavigationPreload** (requête lancée en parallèle du démarrage du SW), fallback `offline.html` après 6 s
 
 Incrémenter `CACHE_NOM` (`strapontin-vN`) si les ressources précachées changent (images, police, version htmx, `sw.js` lui-même).
@@ -55,23 +55,13 @@ Trois options : `auto` (suit les préférences système), `clair`, `sombre`.
 
 - Bascule via variables CSS + classe `dark` sur `<html>`
 - **Persisté en DB** (`user_config.theme`) + **cookie** `theme` (durée 1 an) → synchronisé entre appareils, pas de FOUC
-- Résolution au chargement : cookie `theme` en priorité (lu par Thymeleaf via `${#request.cookies['theme']?.value}`) ; si absent, lecture de `user_config.theme` + pose du cookie automatique
+- Résolution au chargement : cookie `theme` lu côté client par `App.vue` au `onMounted` ; si absent, lecture de `user_config.theme` + pose du cookie automatique
 - `auto` : le serveur ne pose pas la classe `dark` ; un script inline dans `<head>` (layout) détecte `prefers-color-scheme` côté client avant le premier rendu
 - Le choix est modifiable dans `/parametres` — Section Préférences, select 3 valeurs
 
 ## Navigation — source de vérité
 
-La navigation est centralisée dans `ModeleGlobalAdvice` (`@ControllerAdvice`) qui expose via `@ModelAttribute` :
-
-| Attribut        | Contenu                                                                     |
-| --------------- | --------------------------------------------------------------------------- |
-| `navPrincipal`  | Accueil, Mes spectacles, Découverte                                         |
-| `navSecondaire` | Mes artistes, Mes salles                                                    |
-| `navFooter`     | Paramètres, Aide, Nouveautés                                                |
-| `pagesDrawer`   | Set des identifiants de page qui activent le bouton « Plus »                |
-| `nbNouveau`     | Nombre de concerts non encore vus dans l'app (`user_matches.vu_le IS NULL`) |
-
-Le lien Admin est rendu directement dans `layout/base.html` avec `sec:authorize="hasRole('ADMIN')"` (pas dans les listes injectées).
+La navigation est déclarée statiquement dans les composants Vue (`SidebarNav.vue`, `BottomNav.vue`). Le badge de nouveautés (`nbNouveau`) est chargé par `App.vue` via `GET /api/user/nouveautes` et propagé aux composants de navigation via prop. Le lien Admin est conditionné par le rôle exposé dans `GET /api/auth/me`.
 
 ## Navigation desktop (≥ 768px)
 
@@ -129,35 +119,38 @@ Le formulaire de filtres est masqué par défaut sur mobile/tablette (< 1024px).
 
 ### Onglets paramètres/admin sur mobile
 
-Sur mobile/tablette (< 1024px), la barre d'onglets (`<nav class="param-onglets">`) est remplacée par un `<select class="param-onglets-mobile">` pleine largeur avec chevron explicite (`appearance: none` + SVG inline). Le script JS synchronise la valeur du select avec le hash URL et navigue au changement.
+Sur mobile/tablette (< 1024px), la barre d'onglets (`<nav class="param-onglets">`) est remplacée par un `<select class="param-onglets-mobile">` pleine largeur avec chevron explicite (`appearance: none` + SVG inline). Le composant synchronise la valeur du select avec le hash URL au changement (`router.replace({ hash })`).
 
-L'onglet actif est géré via la classe `.actif` ajoutée par `initOngletsPage()` dans `app.js` (et non via la pseudo-classe CSS `:target`, incompatible avec les navigations sans rechargement). La première section est activée explicitement si aucun hash n'est présent dans l'URL.
+L'onglet actif est géré par Vue via `ref ongletActif` et `:class="{ actif: ongletActif === onglet.ancre }"` sur les liens de navigation. Aucun sélecteur CSS `:has()` — uniquement du binding Vue. La première section est activée si aucun hash n'est présent.
 
-## Architecture JS (app.js)
+### Architecture des pages à onglets (KeepAlive + v-if)
 
-Navigation SPA-like via **HTMX 2.0.6** (`hx-boost="true"` sur `<body>`) : les clics sur les liens et soumissions de formulaires sont interceptés et exécutés en XHR.
+`AdminPage.vue` et `ParametresPage.vue` sont des orchestrateurs légers (~70 lignes) qui délèguent l'affichage à des sous-composants autonomes :
 
-HTMX est chargé via webjar (`/webjars/htmx.org/dist/htmx.min.js`) avec `defer`. Alpine.js a été retiré en v2.2.0 (jamais utilisé après la migration TypeScript → Java).
+```
+AdminPage.vue
+├── <KeepAlive><AdminJobs       v-if="ongletActif === '#jobs'" /></KeepAlive>
+├── <KeepAlive><AdminLogs       v-if="ongletActif === '#logs'" /></KeepAlive>
+├── <KeepAlive><AdminConfig     v-if="ongletActif === '#configuration'" /></KeepAlive>
+├── <KeepAlive><AdminBanniere   v-if="ongletActif === '#banniere'" /></KeepAlive>
+└── <KeepAlive><AdminUtilisateurs v-if="ongletActif === '#utilisateurs'" /></KeepAlive>
 
-### Swap ciblé et fragment rendering
+ParametresPage.vue
+├── <KeepAlive><ParametresPreferences   v-if="ongletActif === '#preferences'" /></KeepAlive>
+├── <KeepAlive><ParametresNotifications v-if="ongletActif === '#notifications'" /></KeepAlive>
+├── <KeepAlive><ParametresCompte        v-if="ongletActif === '#compte'" /></KeepAlive>
+└── <KeepAlive><ParametresDonnees       v-if="ongletActif === '#donnees'" /></KeepAlive>
+```
 
-Le `<body>` porte `hx-target="#contenu-principal"`, `hx-select="#contenu-principal"` et `hx-swap="outerHTML"`. À chaque navigation HTMX :
+- Chaque sous-composant fetch ses données dans `onMounted` — chargement lazy à la première visite de l'onglet.
+- `KeepAlive` préserve l'état (formulaires en cours) lors des allers-retours entre onglets.
+- Chaque `<section class="admin-section">` / `<section class="parametres-section">` porte un `id` correspondant à l'ancre (ex. `id="jobs"`) pour les tests E2E.
 
-1. HTMX envoie la requête avec l'en-tête `HX-Request: true`
-2. `HtmxModelAdvice` (@ControllerAdvice) injecte `reqHtmx=true` dans le modèle
-3. `layout/base.html` masque la sidebar, la bottom-nav et le drawer (non rendus côté serveur)
-4. HTMX extrait `#contenu-principal` de la réponse allégée et remplace l'élément courant
+## Architecture Vue 3 — navigation inter-pages
 
-Gain : payload réseau réduit de 30 à 50 % par navigation, rendu Thymeleaf allégé.
+Navigation via **Vue Router 5** — `front/src/router/`. Transitions entre pages via **View Transitions API** (`useNavigation.js`) avec fallback `router.push()` si non supporté.
 
-Pages auth (`layout/auth.html`) : pas de `hx-boost`, navigation HTML classique.
-
-- **`app.js`** chargé avec `defer`
-- **`initTout()`** : fonction centrale appelée sur `DOMContentLoaded` ET sur `htmx:afterSettle` (déclenché après chaque navigation HTMX). Elle réenregistre tous les handlers DOM sans risque de doublon (`#contenu-principal` est remplacé à chaque navigation, les anciens listeners sont détruits avec le DOM).
-- **Pas de Turbo Drive** — supprimé en v2.0.4. Les attributs `data-turbo` et `data-turbo-permanent` ne sont pas utilisés.
-- **Exception `hx-boost`** : les formulaires multipart (import de données dans `/parametres`) portent `hx-boost="false"` pour éviter l'interférence avec `enctype="multipart/form-data"`.
-
-Les onglets paramètres/admin utilisent un **fragment Thymeleaf partagé** (`layout/fragments/onglets.html`) paramétré par `List<OngletItem>` injecté par le contrôleur.
+Pages auth (`/login`, `/mot-de-passe-oublie`, `/setup`) : servies par Spring Boot directement (pas dans le router Vue) — navigation HTML classique.
 
 ### Bannière système
 

@@ -158,12 +158,12 @@ Migration complète : toutes les Epics terminées.
 
 ## Ce qui a disparu côté Java
 
-| Classe                    | Raison                                     |
-| ------------------------- | ------------------------------------------ |
-| `XxxViewController` (×13) | Remplacés par Vue Router                   |
-| `HtmxModelAdvice`         | Plus de requêtes HTMX                      |
-| `ModeleGlobalAdvice`      | Navigation gérée par Vue                   |
-| `templates/` (23 fichiers)| Remplacés par Vue SPA + `EmailTemplates.java` |
+| Classe                     | Raison                                        |
+| -------------------------- | --------------------------------------------- |
+| `XxxViewController` (×13)  | Remplacés par Vue Router                      |
+| `HtmxModelAdvice`          | Plus de requêtes HTMX                         |
+| `ModeleGlobalAdvice`       | Navigation gérée par Vue                      |
+| `templates/` (23 fichiers) | Remplacés par Vue SPA + `EmailTemplates.java` |
 
 ## Ce qui reste inchangé
 

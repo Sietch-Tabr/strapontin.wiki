@@ -88,6 +88,8 @@ Réponse `GET /api/admin/config` : liste de `{ cle, presente, valeur, secret }`.
 - `valeur` renseignée uniquement pour `CONTACT_EMAIL` et `PUBLIC_BASE_URL` (en clair).
 - Clés gérées : `TICKETMASTER_API_KEY`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `CONTACT_EMAIL`, `PUBLIC_BASE_URL`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`.
 
+`CONTACT_EMAIL` est l'adresse d'expédition des emails (`From:` et `Reply-To:`). Elle doit appartenir à un domaine vérifié dans le compte Resend. Valeur requise pour que les envois email fonctionnent.
+
 Réponse `GET /api/admin/info` : `{ "appConfigSecretPresente": true }`.
 
 > Régénérer les clés VAPID invalide tous les abonnements push — les utilisateurs devront se réabonner.
