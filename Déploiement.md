@@ -69,22 +69,23 @@ Woodpecker CI tourne sur le LXC 111 (`192.168.20.88`, VLAN 20).
 
 Pipeline v2 Java (`.woodpecker.yaml`) :
 
-1. **`test`** — `mvn -pl core,sources,web -am test` (push `main` uniquement)
-2. **`build`** — `mvn -pl web,worker -am package -DskipTests` (push `main` uniquement)
-3. **`deploy`** — backup DB conditionnel (via `backup.sh`) + scp atomique + SSH `update.sh` (push `main` uniquement)
+1. **`test`** — `mvn -pl core,sources,web,worker -am test` (avec Docker pour Testcontainers worker)
+2. **`build-front`** — `npm ci && npm run build` (node:26-alpine, en parallèle de `test`)
+3. **`build`** — `mvn -pl web,worker -am package -DskipTests` (dépend de `test` + `build-front`)
+4. **`backup`** — `woodpecker-backup.sh` (backup local LXC prod avant déploiement)
+5. **`deploy`** — `woodpecker-deploy.sh` (scp atomique + SSH `update.sh`)
 
 ```mermaid
 flowchart TD
-    PUSH[push main] --> TEST[test\nmvn -pl core,sources,web test]
+    PUSH[push main] --> TEST[test\nmvn -pl core,sources,web,worker test]
+    PUSH --> FRONT[build-front\nnpm ci && npm run build]
     TEST --> BUILD[build\nmvn -pl web,worker package -DskipTests]
-    BUILD --> CHK{Migrations\nFlyway ?}
-    CHK -- oui --> DUMP[pg_dump -Fc strapontin\n→ /opt/strapontin/backups/]
-    CHK -- non --> SCP
-    DUMP --> SCP[scp JARs → *.jar.new\nsur LXC prod 113]
+    FRONT --> BUILD
+    BUILD --> BACKUP[backup\nwoodpecker-backup.sh]
+    BACKUP --> SCP[deploy\nwoodpecker-deploy.sh\nscp JARs → *.jar.new]
     SCP --> RESTART["ssh update.sh\nmv *.jar.new → *.jar\nrestart services"]
     RESTART --> HC[healthcheck /actuator/health]
-    HC -- OK --> WARM[sleep 5 s\nwarm-up JVM]
-    WARM --> DONE[Déploiement terminé]
+    HC -- OK --> DONE[Déploiement terminé]
     HC -- KO --> RB[Rollback *.jar.prev\nrestart]
     RB --> FAIL[Échec déploiement]
 ```

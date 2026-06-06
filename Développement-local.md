@@ -52,13 +52,17 @@ Les clés applicatives (Ticketmaster, Resend, VAPID) se configurent depuis `/adm
 
 ```bash
 # Sur le Mac (depuis la racine du repo)
+
+# Build front Vue (requis si les sources front/ ont changé)
+cd front && npm ci && npm run build && cd ..
+
 # Build web complet
 mvn -f java/pom.xml -pl web -am package -DskipTests
-# → java/web/target/web-2.0.0-SNAPSHOT.jar
+# → java/web/target/web-2.2.0.jar
 
 # Build worker complet
 mvn -f java/pom.xml -pl worker -am package -DskipTests
-# → java/worker/target/worker-2.0.0-SNAPSHOT.jar
+# → java/worker/target/worker-2.2.0.jar
 
 # Build tous les modules
 mvn -f java/pom.xml package -DskipTests
@@ -130,8 +134,8 @@ En environnement vierge, accéder à `/setup` pour créer le premier compte admi
 
 ```bash
 # Depuis le Mac — pousser le script vers Proxmox puis l'exécuter
-scp scripts/provision-java.sh root@192.168.1.99:/opt/strapontin/scripts/
-ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision-java.sh --env dev"
+scp scripts/provision.sh root@192.168.1.99:/opt/strapontin/scripts/
+ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision.sh --env dev"
 ```
 
 ## Détruire et reprovisioner
@@ -139,6 +143,6 @@ ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision-java.sh --env dev"
 ```bash
 ssh root@192.168.1.99 "pct set 114 --protection 0 && pct stop 114 && pct destroy 114"
 # Puis relancer le provisioning
-scp scripts/provision-java.sh root@192.168.1.99:/opt/strapontin/scripts/
-ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision-java.sh --env dev"
+scp scripts/provision.sh root@192.168.1.99:/opt/strapontin/scripts/
+ssh root@192.168.1.99 "bash /opt/strapontin/scripts/provision.sh --env dev"
 ```

@@ -2,17 +2,17 @@
 
 ## Données personnelles stockées
 
-| Donnée               | Table               | Pourquoi                                                         |
-| -------------------- | ------------------- | ---------------------------------------------------------------- |
-| Email                | `users`             | Contact et reset de mot de passe                                 |
-| Nom affiché          | `users`             | Affiché dans l'interface                                         |
-| Identifiant          | `users`             | Identifiant de connexion unique (minuscules)                     |
-| Hash du mot de passe | `accounts.password` | BCryptPasswordEncoder Spring Security — jamais en clair          |
-| Artistes suivis      | `user_artistes`     | Données de préférences culturelles                               |
-| Salles suivies       | `user_salles`       | Données de préférences culturelles                               |
-| Configuration        | `user_config`       | Départements, filtres, préférences notification et thème         |
-| Sessions             | `SPRING_SESSION`    | Sessions JDBC persistantes — IP non stockée, juste le SESSION ID |
-| Adresse IP           | `logs_admin` (meta) | Journalisation des accès API non authentifiés (401) et refusés (403) |
+| Donnée               | Table               | Pourquoi                                                                |
+| -------------------- | ------------------- | ----------------------------------------------------------------------- |
+| Email                | `users`             | Contact et reset de mot de passe                                        |
+| Nom affiché          | `users`             | Affiché dans l'interface                                                |
+| Identifiant          | `users`             | Identifiant de connexion unique (minuscules)                            |
+| Hash du mot de passe | `accounts.password` | BCryptPasswordEncoder Spring Security — jamais en clair                 |
+| Artistes suivis      | `user_artistes`     | Données de préférences culturelles                                      |
+| Salles suivies       | `user_salles`       | Données de préférences culturelles                                      |
+| Configuration        | `user_config`       | Départements, filtres, préférences notification et thème                |
+| Sessions             | `SPRING_SESSION`    | Sessions JDBC persistantes — IP non stockée, juste le SESSION ID        |
+| Adresse IP           | `logs_admin` (meta) | Journalisation des accès API non authentifiés (401) et refusés (403)    |
 | Identifiant (userId) | `logs_admin` (meta) | Journalisation des accès API refusés à un utilisateur authentifié (403) |
 
 **Aucune donnée de paiement** n'est stockée. L'application redirige vers les sites de billetterie externes.

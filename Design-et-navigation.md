@@ -39,26 +39,25 @@ Déclaration dans les layouts :
 
 Champs clés :
 
-| Champ | Valeur |
-|---|---|
-| `categories` | `["entertainment", "lifestyle"]` |
-| `launch_handler.client_mode` | `navigate-existing` (réutilise l'onglet existant) |
-| Icône `any` | `icon-192.png` (192x192) + `icon-512.png` (512x512) |
-| Icône `maskable` | `icon-512.png` (512x512) — entrée séparée obligatoire |
+| Champ                        | Valeur                                                |
+| ---------------------------- | ----------------------------------------------------- |
+| `categories`                 | `["entertainment", "lifestyle"]`                      |
+| `launch_handler.client_mode` | `navigate-existing` (réutilise l'onglet existant)     |
+| Icône `any`                  | `icon-192.png` (192x192) + `icon-512.png` (512x512)   |
+| Icône `maskable`             | `icon-512.png` (512x512) — entrée séparée obligatoire |
 
 Les champs `purpose` doivent être des entrées distinctes (`"any"` et `"maskable"` séparément) — la valeur combinée `"any maskable"` est invalide au sens des tests Lighthouse et Playwright.
 
-`/sw.js` — service worker pour le cache offline et les notifications push. Version de cache : `strapontin-v18`.
+`/sw.js` — service worker pour le cache offline et les notifications push. Version de cache : `strapontin-v25`.
 
 Stratégie de cache :
 
 - **Images et icônes** : précachées à l'installation + stale-while-revalidate
 - **Police Geist** (`/fonts/geist-variable.woff2`) : précachée à l'installation
-- **htmx** (`/webjars/htmx.org/2.0.6/dist/htmx.min.js`) : précaché à l'installation
 - **CSS et JS** : non précachés (fingerprinting Vite → URLs hashées, incompatibles avec un précachage par chemin fixe) ; gérés en **network-first** par le handler `fetch`
-- **Pages HTML** : réseau en priorité via **NavigationPreload** (requête lancée en parallèle du démarrage du SW), fallback `offline.html` après 6 s
+- **Pages HTML** : réseau en priorité via **NavigationPreload** (requête lancée en parallèle du démarrage du SW), fallback sur une page offline inlinée dans le service worker après 6 s
 
-Incrémenter `CACHE_NOM` (`strapontin-vN`) si les ressources précachées changent (images, police, version htmx, `sw.js` lui-même).
+Incrémenter `CACHE_NOM` (`strapontin-vN`) dans `sw.js` si les ressources précachées changent (images, police, `sw.js` lui-même).
 
 ## Thème
 
@@ -91,7 +90,7 @@ Aide
 Paramètres      ← en bas
 ```
 
-## Navigation mobile (< 768px)
+## Navigation mobile (< 1024px)
 
 Bottom navigation bar avec 3 items fixes + bouton `···` :
 
@@ -229,7 +228,7 @@ Tous les `<button>` hors contexte de formulaire portent `type="button"`. Les bou
 
 ### Lien d'évitement (skip link)
 
-Le layout de base (`layout/base.html`) inclut un lien `<a href="#contenu-principal">Aller au contenu</a>` en premier élément. Il est masqué visuellement et visible uniquement au focus clavier. Le `<main>` porte `id="contenu-principal"`.
+Le `<main>` dans `App.vue` porte `id="contenu-principal"`. Le skip link (`<a href="#contenu-principal">Aller au contenu</a>`) n'est pas encore implémenté dans la SPA Vue — il était présent dans les templates Thymeleaf supprimés en v2.2.0.
 
 ## Palette et style
 
