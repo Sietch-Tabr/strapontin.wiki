@@ -23,6 +23,8 @@ Migrations actuelles :
 | `V13__changelog_version_vue.sql`      | Table `changelog_version_vue`                                                    |
 | `V14__vu_le_et_renommage_notifie.sql` | Renommage `notifie_le` → `notification_envoyee_le`, ajout `vu_le`                |
 | `V15__notif_push_artistes_salles.sql` | Colonnes `notif_artistes_push` et `notif_salles_push` sur `user_config` (v2.1.3) |
+| `V16__notif_defaults_false.sql`       | Valeurs par défaut `false` sur `notif_artistes` et `notif_salles`                |
+| `V17__index_masque_le.sql`            | Index partiel `idx_user_matches_non_masques (user_id) WHERE masque_le IS NULL`   |
 
 ---
 
@@ -194,6 +196,7 @@ Index de matching concerts ↔ utilisateurs. Calculé par le worker, jamais écr
 **Index** :
 
 - `idx_user_matches_user` sur `user_id` — requêtes de listing
+- `idx_user_matches_non_masques` sur `(user_id) WHERE masque_le IS NULL` — requête principale de `SpectacleService` (V17)
 - `idx_user_matches_non_vus` sur `(user_id) WHERE notification_envoyee_le IS NULL` — index partiel pour les concerts non encore notifiés
 
 ---

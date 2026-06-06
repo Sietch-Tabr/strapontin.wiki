@@ -8,8 +8,9 @@ strapontin/
 │   ├── pom.xml          ← parent BOM (Java 25, Spring Boot 4.0.6)
 │   ├── core/            ← normalisation, dédoublonnage, types partagés
 │   ├── sources/         ← clients Ticketmaster, Eventim, Deezer
-│   ├── web/             ← Spring Boot (REST API + Thymeleaf UI, port 8080)
+│   ├── web/             ← Spring Boot REST API + Vue 3 SPA (port 8080)
 │   └── worker/          ← Spring Boot + Quartz (port 8081)
+├── front/               ← sources Vue 3 + Vite (build → java/web/src/main/resources/static/)
 └── scripts/
     ├── provision.sh         ← provisionnement LXC (Proxmox)
     └── update.sh            ← restart services + healthcheck (Woodpecker sur prod, manuel sur dev)
@@ -22,21 +23,22 @@ flowchart LR
     TM[Ticketmaster API] -->|fetch| W
     EV[Eventim France] -->|fetch| W
     W["Worker (Quartz)\nnormalisation · dédoublonnage\nrecalcul matches"] --> DB[(PostgreSQL)]
-    DB --> FE["Frontend (Thymeleaf)\njamais d'appel API direct"]
+    DB --> API["API REST (Spring Boot)"]
+    API --> FE["Frontend Vue 3 SPA\njamais d'appel API tiers direct"]
 ```
 
 **Principe fondamental** : pré-fetch en arrière-plan, jamais d'appel API depuis le browser. Le frontend lit uniquement la base de données.
 
 ## Jobs Quartz
 
-| Job                     | Déclenchement           | Description                                  |
-| ----------------------- | ----------------------- | -------------------------------------------- |
-| `FetchArtisteJob`       | Ajout artiste + cron 2h | Fetch TM + Eventim par nom artiste           |
-| `FetchArtistesBatchJob` | Cron 2h                 | Fetch TM en lots de 20 attractionIds         |
-| `FetchRegionJob`        | Cron 2h + manuel        | Fetch TM + Eventim par département           |
-| `FetchSalleJob`         | Ajout salle + cron 2h   | Fetch TM par `venueId`                       |
-| `RecalculerMatchesJob`  | Après fetch             | Recalcule `user_matches` pour tous les users |
-| `PurgerConcertsJob`     | Cron quotidien (minuit) | Supprime concerts passés depuis > 7 jours    |
+| Job                     | Déclenchement           | Description                                                                      |
+| ----------------------- | ----------------------- | -------------------------------------------------------------------------------- |
+| `FetchArtisteJob`       | Ajout artiste + cron 2h | Fetch TM + Eventim par nom artiste                                               |
+| `FetchArtistesBatchJob` | Cron 2h                 | Fetch TM en lots de 20 attractionIds                                             |
+| `FetchRegionJob`        | Cron 2h + manuel        | Fetch TM + Eventim par département                                               |
+| `FetchSalleJob`         | Ajout salle + cron 2h   | Fetch TM par `venueId`                                                           |
+| `RecalculerMatchesJob`  | Après fetch             | Recalcule `user_matches` en parallèle (threads virtuels, 1 transaction par user) |
+| `PurgerConcertsJob`     | Cron quotidien (minuit) | Supprime concerts passés depuis > 7 jours                                        |
 
 ```mermaid
 flowchart TD
@@ -143,6 +145,16 @@ XxxRepository (SQL pur, package-private)
 
 Les contrôleurs ne contiennent plus aucun `NamedParameterJdbcTemplate` direct.
 
+### Services notables du module web
+
+| Service            | Responsabilité                                                                                            |
+| ------------------ | --------------------------------------------------------------------------------------------------------- |
+| `AdminService`     | Gestion utilisateurs, configuration, monitoring jobs                                                      |
+| `VapidService`     | Génération clés VAPID EC P-256 (extrait d'`AdminService` en v2.2.0)                                       |
+| `SpectacleService` | Liste paginée des concerts avec filtres — COUNT et filtres disponibles en parallèle (`CompletableFuture`) |
+| `EmailService`     | Envoi emails transactionnels (Resend)                                                                     |
+| `ConfigService`    | Config chiffrée AES-256-GCM avec cache Caffeine 5 min                                                     |
+
 ### Conventions
 
 | Couche            | Annotation        | Accès                                                               |
@@ -180,11 +192,12 @@ Les records sont des classes top-level dans le package domaine (plus d'inner cla
 
 ## Tests
 
-| Suite                    | Commande                    | Couverture                             |
-| ------------------------ | --------------------------- | -------------------------------------- |
-| Unitaires (core/sources) | `mvn -pl core,sources test` | Normalisation, clients API             |
-| Worker (Testcontainers)  | `mvn -pl worker test -am`   | Jobs Quartz (PostgreSQL Docker requis) |
-| E2E Playwright           | `e2e/` (LXC dev requis)     | Parcours utilisateur complets          |
+| Suite                    | Commande                            | Couverture                                                         |
+| ------------------------ | ----------------------------------- | ------------------------------------------------------------------ |
+| Unitaires (core/sources) | `mvn -pl core,sources test`         | Normalisation, clients API                                         |
+| Unitaires web            | `mvn -pl core,sources,web -am test` | Services, contrôleurs, templates email                             |
+| Worker (Testcontainers)  | `mvn -pl worker test -am`           | Jobs Quartz, `RecalculerMatchesService` (PostgreSQL Docker requis) |
+| E2E Playwright           | `e2e/` (LXC dev requis)             | Parcours utilisateur complets                                      |
 
 ```bash
 mvn -pl core,sources test   # unitaires sans Docker
@@ -192,16 +205,16 @@ mvn -pl core,sources test   # unitaires sans Docker
 
 ## Stack technique
 
-| Couche          | Technologie v2 (actuelle)                                             | ~~v1 (Node.js)~~              |
-| --------------- | --------------------------------------------------------------------- | ----------------------------- |
-| Runtime         | Java 25 (OpenJDK)                                                     | ~~Node.js 24~~                |
-| Framework       | Spring Boot 4.0.6                                                     | ~~SvelteKit~~                 |
-| UI              | Thymeleaf + HTMX (SSR) → **Vue 3 + Vite** (migration v2.2.0 en cours) | ~~SvelteKit + shadcn-svelte~~ |
-| CSS             | CSS vanilla — variables CSS, thème clair/sombre                       | ~~Tailwind CSS v4~~           |
-| Base de données | PostgreSQL 18 (Spring Data JDBC)                                      | ~~Drizzle ORM~~               |
-| Jobs background | Quartz Scheduler                                                      | ~~BullMQ + Redis~~            |
-| Migrations DB   | Flyway 12 (`java/web/src/main/resources/db/migration/`)               | ~~Drizzle Kit~~               |
-| Auth            | Spring Security 7 (form login, sessions JDBC)                         | ~~Better-Auth~~               |
-| Email           | Resend (SDK Java)                                                     | Resend                        |
-| Push            | Web Push VAPID (java-vapid)                                           | Web Push VAPID                |
-| Build           | Maven (monorepo multi-modules)                                        | ~~pnpm workspaces~~           |
+| Couche          | Technologie v2 (actuelle)                                  | ~~v1 (Node.js)~~              |
+| --------------- | ---------------------------------------------------------- | ----------------------------- |
+| Runtime         | Java 25 (OpenJDK)                                          | ~~Node.js 24~~                |
+| Framework       | Spring Boot 4.0.6                                          | ~~SvelteKit~~                 |
+| UI              | Vue 3 + Vite (SPA, code-splitting par route, lazy loading) | ~~SvelteKit + shadcn-svelte~~ |
+| CSS             | CSS vanilla — variables CSS, thème clair/sombre            | ~~Tailwind CSS v4~~           |
+| Base de données | PostgreSQL 18 (Spring Data JDBC)                           | ~~Drizzle ORM~~               |
+| Jobs background | Quartz Scheduler                                           | ~~BullMQ + Redis~~            |
+| Migrations DB   | Flyway 12 (`java/web/src/main/resources/db/migration/`)    | ~~Drizzle Kit~~               |
+| Auth            | Spring Security 7 (form login, sessions JDBC)              | ~~Better-Auth~~               |
+| Email           | Resend (SDK Java)                                          | Resend                        |
+| Push            | Web Push VAPID (java-vapid)                                | Web Push VAPID                |
+| Build           | Maven (monorepo multi-modules)                             | ~~pnpm workspaces~~           |

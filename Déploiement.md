@@ -83,7 +83,8 @@ flowchart TD
     DUMP --> SCP[scp JARs → *.jar.new\nsur LXC prod 113]
     SCP --> RESTART["ssh update.sh\nmv *.jar.new → *.jar\nrestart services"]
     RESTART --> HC[healthcheck /actuator/health]
-    HC -- OK --> DONE[Déploiement terminé]
+    HC -- OK --> WARM[sleep 5 s\nwarm-up JVM]
+    WARM --> DONE[Déploiement terminé]
     HC -- KO --> RB[Rollback *.jar.prev\nrestart]
     RB --> FAIL[Échec déploiement]
 ```

@@ -106,9 +106,9 @@ L'application du thème est immédiate (pas de rechargement).
 
 ### Email
 
-Sélecteur fréquence (`jamais` / `quotidien` / `temps_reel`) + grille 3 colonnes (libellé / email / push) pour artistes et salles.
+Boutons radio fréquence (`jamais` / `quotidien` / `temps_reel`) + grille 3 colonnes (libellé / email / push) pour artistes et salles.
 
-- Champs email désactivés si `config.resendDisponible === false`
+- Boutons radio et checkboxes désactivés si `config.resendDisponible === false`
 - Soumission unique du formulaire (fréquence + checkboxes en un PATCH)
 
 ### Push
