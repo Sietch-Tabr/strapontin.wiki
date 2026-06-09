@@ -23,9 +23,9 @@ S'applique à :
 
 - `/setup` (création premier admin)
 - `/parametres` → changement de mot de passe
-- `/first-login` (première connexion utilisateur invité)
+- `/reset-password` (création de compte via invitation)
 
-Le mot de passe temporaire généré par l'admin fait 16 chars base64url — déjà conforme.
+Le mot de passe temporaire généré par l'admin (placeholder, non exposé à l'invité) fait 16 chars base64url — déjà conforme.
 
 ## Flux — premier compte
 
@@ -38,42 +38,44 @@ Accessible uniquement si aucun utilisateur n'existe en base :
 
 ## Flux — invitation par l'admin
 
-1. L'admin accède à `/admin`
-2. Il saisit uniquement l'**email** du nouvel utilisateur
-3. Le système génère automatiquement :
-   - Un username temporaire (`u_` + 8 chars hex, ex. `u_3f9a1c4e`)
-   - Un mot de passe temporaire (16 chars base64url)
-   - Le flag `must_change_credentials = true`
-4. Un email d'invitation est envoyé via Resend avec un lien de création de mot de passe (`/reset-password?token=…`, valable 24 heures) et l'identifiant temporaire
-5. L'affichage à l'écran conserve les identifiants (filet de sécurité si l'email n'arrive pas)
-6. L'utilisateur se connecte → redirigé automatiquement vers `/first-login`
+1. L'admin accède à `/admin` et saisit uniquement l'**email** du nouvel utilisateur
+2. Le système génère en base un username temporaire (placeholder invisible pour l'invité), un mot de passe temporaire et un token d'invitation valable 24 heures
+3. Un email est envoyé via Resend avec un bouton "Créer mon compte →" (`/reset-password?token=…`)
+4. L'invité clique sur le lien — `/reset-password` détecte le type `invite` via `GET /api/auth/type-token` et affiche un formulaire avec deux champs : **identifiant** et **mot de passe**
+5. À la soumission : `POST /api/auth/reset-password` avec identifiant + mdp → `AuthService.activerCompteInvite()` met à jour `username`, `display_username`, encode le mot de passe et lève `must_change_credentials` — puis une session est ouverte automatiquement (auto-login)
+6. Redirection directe vers `/` — aucune étape supplémentaire
 
 ```mermaid
 sequenceDiagram
     actor Admin
-    participant AdminController
+    participant Web
     participant EmailService
     participant Resend
     actor Utilisateur
 
-    Admin->>AdminController: POST /admin/creer-compte (email)
-    AdminController->>AdminController: génère username + mdp temporaires + token reset
-    AdminController->>EmailService: envoyerInvitation()
+    Admin->>Web: POST /api/admin/utilisateurs (email)
+    Web->>Web: génère username placeholder + token invite (24h)
+    Web->>EmailService: envoyerInvitation(email, lienReset)
     EmailService->>Resend: POST /emails
-    Resend-->>Utilisateur: email — lien /reset-password?token=... (24h)
-    Utilisateur->>AdminController: POST /reset-password (nouveau mdp)
-    Utilisateur->>AdminController: GET / → redirect /first-login
-    Utilisateur->>AdminController: POST /first-login (identifiant + mdp)
-    AdminController-->>Utilisateur: redirect /
+    Resend-->>Utilisateur: email — "Créer mon compte →" /reset-password?token=...
+    Utilisateur->>Web: GET /api/auth/type-token?token=...
+    Web-->>Utilisateur: {type: "invite"}
+    Utilisateur->>Web: POST /api/auth/reset-password (token + identifiant + mdp)
+    Web->>Web: activerCompteInvite() → maj username + mdp + must_change=false
+    Web->>Web: auto-login → crée session
+    Web-->>Utilisateur: UtilisateurDto + cookie SESSION
+    Utilisateur->>Web: GET /
 ```
 
 ## Flux — première connexion (/first-login)
 
-Déclenché automatiquement si `must_change_credentials = true` (guard dans `FirstLoginIntercepteur` — `HandlerInterceptor` Spring MVC).
+> **Note** : ce flux ne s'applique plus aux nouvelles invitations — les invités choisissent leur identifiant directement sur `/reset-password`. La page `/first-login` est conservée pour les comptes existants ayant encore `must_change_credentials = true`.
+
+Déclenché automatiquement si `must_change_credentials = true` (guard côté client dans `App.vue` + `FirstLoginIntercepteur` Spring MVC côté serveur).
 
 1. L'utilisateur saisit son nouvel identifiant, son mot de passe actuel et son nouveau mot de passe (12 chars min)
-2. Le mot de passe est changé, l'identifiant mis à jour et le flag `must_change_credentials` passe à `false`
-3. Redirection vers `/`
+2. Le mot de passe est changé, l'identifiant mis à jour et `must_change_credentials` passe à `false`
+3. Redirection vers `/login` avec message de confirmation
 
 Le badge "premier login en attente" est visible dans la liste des utilisateurs sur `/admin`.
 
@@ -91,7 +93,7 @@ Accessible depuis `/parametres` (onglet **Compte**) :
 
 Accessible depuis `/admin` :
 
-- **Créer** — email uniquement → username + mdp temporaires générés, email d'invitation envoyé
+- **Créer** — email uniquement → token d'invitation généré (24h), email envoyé avec lien "Créer mon compte →" — l'invité choisit son identifiant et mot de passe en une seule étape
 - **Modifier** — email (formulaire inline par utilisateur) — l'admin ne peut pas modifier son propre compte via ce formulaire (utiliser `/parametres`)
 - **Réinitialiser le mot de passe** — envoie un lien de reset via Resend à l'adresse email du compte
 - **Supprimer** — confirmation à deux étapes, irréversible
