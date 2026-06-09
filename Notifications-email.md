@@ -15,14 +15,13 @@ Déclenché automatiquement lors de la création d'un compte depuis `/admin`.
 
 Contenu :
 
-- Lien de réinitialisation du mot de passe (token, valable 1 heure)
-- Identifiant temporaire mentionné pour la connexion post-reset
-- Rappel de changement d'identifiant à la première connexion
+- Bouton "Créer mon compte →" — lien vers `/reset-password?token=...` (token invite, valable 24 heures)
+- La page détecte le type de token et affiche un formulaire identifiant + mot de passe
 
-L'affichage des identifiants à l'écran est conservé en filet de sécurité. Si `PUBLIC_BASE_URL` est absent, l'email n'est pas envoyé mais le compte est créé et les identifiants sont affichés dans `/admin`.
+Si `PUBLIC_BASE_URL` est absent, l'email n'est pas envoyé mais le compte est créé et le lien est affiché dans `/admin`.
 
-**Classe** : `fr.strapontin.web.email.EmailService` → `envoyerInvitation()`  
-**Déclencheur** : `AdminController.creerCompte()` → génère token de reset → `envoyerInvitation()`
+**Classe** : `fr.strapontin.web.email.EmailService` → `envoyerInvitation(email, lienReset)`  
+**Déclencheur** : `AdminService.creerUtilisateur()` → génère token invite → `envoyerInvitation()`
 
 ### 2. Reset de mot de passe
 

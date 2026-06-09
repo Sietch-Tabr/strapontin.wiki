@@ -4,10 +4,10 @@
 
 Strapontin est invite-only. Pour accéder à l'application :
 
-1. L'administrateur crée ton compte depuis `/admin` et te transmet un identifiant + mot de passe temporaire
-2. Connecte-toi sur `/login`
-3. La page `/first-login` s'affiche automatiquement — choisis ton nom, identifiant et un nouveau mot de passe (12 caractères minimum)
-4. Tu arrives sur l'accueil : un message de bienvenue t'invite à ajouter des **artistes** et des **salles** pour voir tes premiers concerts
+1. L'administrateur crée ton compte depuis `/admin` en saisissant ton email
+2. Tu reçois un email avec un bouton **"Créer mon compte →"** (lien valable 24 heures)
+3. Tu cliques sur le lien — une page s'affiche pour choisir ton **identifiant** et ton **mot de passe** (12 caractères minimum)
+4. Ton compte est activé et tu es connecté directement — tu arrives sur l'accueil
 
 ---
 
