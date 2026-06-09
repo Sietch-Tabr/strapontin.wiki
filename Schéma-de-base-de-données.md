@@ -25,6 +25,7 @@ Migrations actuelles :
 | `V15__notif_push_artistes_salles.sql` | Colonnes `notif_artistes_push` et `notif_salles_push` sur `user_config` (v2.1.3) |
 | `V16__notif_defaults_false.sql`       | Valeurs par défaut `false` sur `notif_artistes` et `notif_salles`                |
 | `V17__index_masque_le.sql`            | Index partiel `idx_user_matches_non_masques (user_id) WHERE masque_le IS NULL`   |
+| `V18__supprimer_colonne_name_users.sql` | Suppression de la colonne `name` sur `users`                                   |
 
 ---
 
@@ -276,7 +277,6 @@ Configuration applicative chiffrée. Modifiable par l'admin depuis `/admin`. Tou
 | Colonne                   | Type                      | Nullable | Description                                      |
 | ------------------------- | ------------------------- | -------- | ------------------------------------------------ |
 | `id`                      | `text`                    | non      | PK — UUID généré par Java                        |
-| `name`                    | `text`                    | non      | Nom affiché                                      |
 | `email`                   | `text`                    | non      | Email unique                                     |
 | `email_verified`          | `boolean`                 | non      | `true` par défaut à la création admin            |
 | `role`                    | `role_utilisateur` (ENUM) | non      | `user` \| `admin`                                |

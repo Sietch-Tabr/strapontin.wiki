@@ -32,7 +32,7 @@ Le mot de passe temporaire généré par l'admin fait 16 chars base64url — dé
 Accessible uniquement si aucun utilisateur n'existe en base :
 
 1. Accéder à `/setup`
-2. Renseigner nom d'affichage, identifiant, email et mot de passe (12 chars min)
+2. Renseigner identifiant, email et mot de passe (12 chars min)
 3. Le compte est créé avec `role=admin`
 4. `/setup` redirige vers `/login` si un utilisateur existe déjà
 
@@ -71,8 +71,8 @@ sequenceDiagram
 
 Déclenché automatiquement si `must_change_credentials = true` (guard dans `FirstLoginIntercepteur` — `HandlerInterceptor` Spring MVC).
 
-1. L'utilisateur saisit son nom d'affichage, son nouvel identifiant, son mot de passe actuel et son nouveau mot de passe (12 chars min)
-2. Le mot de passe est changé, le profil mis à jour (nom, username) et le flag `must_change_credentials` passe à `false`
+1. L'utilisateur saisit son nouvel identifiant, son mot de passe actuel et son nouveau mot de passe (12 chars min)
+2. Le mot de passe est changé, l'identifiant mis à jour et le flag `must_change_credentials` passe à `false`
 3. Redirection vers `/`
 
 Le badge "premier login en attente" est visible dans la liste des utilisateurs sur `/admin`.
@@ -81,7 +81,6 @@ Le badge "premier login en attente" est visible dans la liste des utilisateurs s
 
 Accessible depuis `/parametres` (onglet **Compte**) :
 
-- **Nom d'affichage** — modifiable à tout moment
 - **Adresse email** — modifiable via un flux de confirmation : un email avec un lien valable 24 h est envoyé à la nouvelle adresse. L'email est mis à jour en base uniquement après validation du lien (`GET /parametres/confirmer-email?token=xxx`). L'adresse en attente est stockée dans `users.pending_email` et affichée dans l'UI jusqu'à confirmation
 - **Identifiant (username)** — modifiable (format `[a-z0-9_]+`, 3-30 chars)
 - **Mot de passe** — changeable avec confirmation du mot de passe actuel (révocation de la session courante + redirection vers `/login`)
@@ -93,7 +92,7 @@ Accessible depuis `/parametres` (onglet **Compte**) :
 Accessible depuis `/admin` :
 
 - **Créer** — email uniquement → username + mdp temporaires générés, email d'invitation envoyé
-- **Modifier** — nom d'affichage et email (formulaire inline par utilisateur) — l'admin ne peut pas modifier son propre compte via ce formulaire (utiliser `/parametres`)
+- **Modifier** — email (formulaire inline par utilisateur) — l'admin ne peut pas modifier son propre compte via ce formulaire (utiliser `/parametres`)
 - **Réinitialiser le mot de passe** — envoie un lien de reset via Resend à l'adresse email du compte
 - **Supprimer** — confirmation à deux étapes, irréversible
 
