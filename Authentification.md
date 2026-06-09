@@ -67,17 +67,7 @@ sequenceDiagram
     Utilisateur->>Web: GET /
 ```
 
-## Flux — première connexion (/first-login)
-
-> **Note** : ce flux ne s'applique plus aux nouvelles invitations — les invités choisissent leur identifiant directement sur `/reset-password`. La page `/first-login` est conservée pour les comptes existants ayant encore `must_change_credentials = true`.
-
-Déclenché automatiquement si `must_change_credentials = true` (guard côté client dans `App.vue` + `FirstLoginIntercepteur` Spring MVC côté serveur).
-
-1. L'utilisateur saisit son nouvel identifiant, son mot de passe actuel et son nouveau mot de passe (12 chars min)
-2. Le mot de passe est changé, l'identifiant mis à jour et `must_change_credentials` passe à `false`
-3. Redirection vers `/login` avec message de confirmation
-
-Le badge "premier login en attente" est visible dans la liste des utilisateurs sur `/admin`.
+Le badge **"activation en attente"** est visible dans la liste des utilisateurs sur `/admin` tant que l'invité n'a pas cliqué sur son lien (`must_change_credentials = true` en base).
 
 ## Gestion du compte par l'utilisateur
 
@@ -128,9 +118,9 @@ sequenceDiagram
 
 ## Routes protégées
 
-Toutes les routes applicatives sont protégées par Spring Security (`SecurityConfiguration`). Les routes publiques sont `/login`, `/forgot-password`, `/reset-password`, `/setup`, `/api/setup`, `/actuator/health`, `GET /api/push` (clé VAPID pour PWA), ainsi que tous les assets statiques (`/css/**`, `/js/**`, `/assets/**`, `/fonts/**`, `/images/**`, `/icons/**`, `sw.js`, `offline.html`, `index.html`). La route `/first-login` requiert une session mais est accessible même avec `must_change_credentials = true`.
+Toutes les routes applicatives sont protégées par Spring Security (`SecurityConfiguration`). Les routes publiques sont `/login`, `/forgot-password`, `/reset-password`, `/setup`, `/api/setup`, `/actuator/health`, `GET /api/push` (clé VAPID pour PWA), ainsi que tous les assets statiques (`/css/**`, `/js/**`, `/assets/**`, `/fonts/**`, `/images/**`, `/icons/**`, `sw.js`, `offline.html`, `index.html`).
 
-**Depuis v2.2.0 (Epic B)** : les pages `/login`, `/forgot-password`, `/reset-password`, `/auth/totp` et `/first-login` sont servies par `SpaFallbackController` → `index.html` (Vue SPA). `AuthViewController` et `FirstLoginViewController` sont supprimés. L'API REST `/api/auth/*` est inchangée.
+**Depuis v2.2.0 (Epic B)** : les pages `/login`, `/forgot-password`, `/reset-password` et `/auth/totp` sont servies par `SpaFallbackController` → `index.html` (Vue SPA). `AuthViewController` et `FirstLoginViewController` sont supprimés. L'API REST `/api/auth/*` est inchangée.
 
 **Comportement sans session** : les routes non-API redirigent vers `/login` (302) ; les routes `/api/**` retournent 401 JSON `{"erreur":"Authentification requise"}`. L'accès refusé (403) suit le même schéma : JSON pour `/api/`, redirect pour les autres.
 
