@@ -116,19 +116,29 @@ mvn -f java/pom.xml -pl worker -am test
 
 ### Tests E2E Playwright
 
-Tests de bout en bout sur l'app déployée sur le LXC dev.
+Tests de bout en bout sur l'app déployée sur le LXC dev. Les tests utilisent un compte admin dédié (`e2e-admin`) — distinct du compte personnel — pour éviter toute pollution de données.
 
 ```bash
 cd e2e
-E2E_BASE_URL=http://192.168.20.78:8080 \
-  E2E_IDENTIFIANT=kwaite \
+E2E_IDENTIFIANT=e2e-admin \
   E2E_MOT_DE_PASSE=... \
   npx playwright test
 ```
 
-## Premier compte
+Le compte `e2e-admin` doit être créé une fois après le premier `/setup` (voir ci-dessous).
 
-En environnement vierge, accéder à `/setup` pour créer le premier compte admin (accessible uniquement si aucun utilisateur en base).
+## Premier compte et initialisation dev
+
+En environnement vierge :
+
+1. Accéder à `/setup` — créer le premier compte admin personnel (accessible uniquement si aucun utilisateur en base)
+2. Exécuter `seed-e2e.sh` depuis le Mac pour créer le compte dédié aux tests automatisés :
+
+```bash
+bash scripts/seed-e2e.sh root@192.168.20.78
+```
+
+Ce script vérifie que le setup a bien été effectué (au moins un utilisateur en base), puis insère `e2e-admin` avec `role=admin` directement en SQL. À n'exécuter qu'une seule fois. Les credentials sont définis dans le script — les reporter dans `e2e/.env`.
 
 ## Provisioning (première fois)
 
