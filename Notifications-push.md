@@ -70,7 +70,8 @@ Fichier : `java/web/src/main/resources/static/sw.js` — servi à `/sw.js`.
 - `notificationclick` : ferme la notification, puis :
   - Si `event.action === "voir"` → navigue vers `/spectacles`
   - Sinon → navigue vers l'URL du payload (`data.url`)
-  - Dans les deux cas : focus sur un onglet existant + `postMessage { type: "nav-ancre", url }`, ou `openWindow` si aucun onglet. URL du payload : `/#artiste-<norm>` (1 concert d'artiste), `/spectacles?source=salles` (1 concert de salle), `/` (multi-concerts).
+  - `clearAppBadge()` effacé à chaque clic (badge OS de l'app)
+  - Dans les deux cas : focus sur un onglet existant + `postMessage { type: "nav-ancre", url }`, ou `openWindow` si aucun onglet. `App.vue` gère `nav-ancre` via `router.push(url)`, ce qui déclenche le `watch` de `route.query` dans `AccueilPage` pour le scroll. URL du payload : `/?ancre=artiste-<norm>` (1 concert d'artiste), `/spectacles?source=salles` (1 concert de salle), `/?nouveau=true` (multi-concerts).
 
 ## Envoi (worker)
 
