@@ -93,6 +93,7 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 | `heure`          | `time`                     | **oui**  | Heure de début (non fournie par toutes les sources)                                                                                        |
 | `salle`          | `text`                     | non      | Nom de la salle tel que fourni par la source                                                                                               |
 | `salle_norm`     | `text`                     | non      | Nom de salle normalisé — clé de dédoublonnage                                                                                              |
+| `salle_cle`      | `text GENERATED ALWAYS`    | non      | Clé de salle sargable `regexp_replace(salle_norm, '[^a-z0-9]', '', 'g')` (= `salles.id`) — colonne calculée, indexée, utilisée pour le matching salle |
 | `ville`          | `text`                     | **oui**  | Ville                                                                                                                                      |
 | `dept`           | `varchar(3)`               | **oui**  | Code département (ex. `"75"`, `"2A"`)                                                                                                      |
 | `prix_min`       | `numeric(8,2)`             | **oui**  | Prix minimum en euros                                                                                                                      |
@@ -112,7 +113,7 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 
 **ENUM `source_concert`** : `'ticketmaster'`, `'eventim'` (Bandsintown supprimé en v2).
 
-**Index** : `artiste_norm`, `date`, `dept`, `disponible`, `source`.
+**Index** : `artiste_norm` (+ trigram GIN), `date`, `dept`, `disponible`, `salle` (trigram GIN), `salle_cle`, `url` (`(source, url, date)` partiel `WHERE url IS NOT NULL`). L'index `source` a été supprimé (jamais utilisé — `idx_scan = 0` en prod).
 
 ---
 

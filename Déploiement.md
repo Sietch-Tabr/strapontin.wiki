@@ -195,6 +195,14 @@ pct exec 100 -- nginx -s reload
 
 La page s'affiche automatiquement quand l'upstream (`192.168.20.79:8080`) est injoignable.
 
+**Mise à jour du fichier après modification dans le repo** : réexécuter le `pct push` ci-dessus écrase la copie sur le LXC 100 (aucun rechargement nginx nécessaire, le fichier est servi statiquement).
+
+```bash
+pct push 100 scripts/maintenance.html /data/maintenance/maintenance.html
+```
+
+> **Couverture** : seuls les codes **502** et **503** déclenchent la page de maintenance (upstream down / en cours de redémarrage). Un **504** (timeout upstream) n'est pas couvert et retombe sur le `@http_cat` global.
+
 ## Prérequis réseau (une seule fois)
 
 ### Réservation DHCP
