@@ -84,30 +84,30 @@ erDiagram
 
 Source de vérité pour tous les concerts, toutes sources confondues et dédoublonnés.
 
-| Colonne          | Type                       | Nullable | Description                                                                                                                                |
-| ---------------- | -------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `id`             | `uuid`                     | non      | Clé primaire, générée par `gen_random_uuid()`                                                                                              |
-| `artiste`        | `text`                     | non      | Nom d'artiste tel que fourni par la source                                                                                                 |
-| `artiste_norm`   | `text`                     | non      | Nom normalisé (minuscules, sans accents) — clé de dédoublonnage                                                                            |
-| `date`           | `date`                     | non      | Date du concert                                                                                                                            |
-| `heure`          | `time`                     | **oui**  | Heure de début (non fournie par toutes les sources)                                                                                        |
-| `salle`          | `text`                     | non      | Nom de la salle tel que fourni par la source                                                                                               |
-| `salle_norm`     | `text`                     | non      | Nom de salle normalisé — clé de dédoublonnage                                                                                              |
+| Colonne          | Type                       | Nullable | Description                                                                                                                                           |
+| ---------------- | -------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | `uuid`                     | non      | Clé primaire, générée par `gen_random_uuid()`                                                                                                         |
+| `artiste`        | `text`                     | non      | Nom d'artiste tel que fourni par la source                                                                                                            |
+| `artiste_norm`   | `text`                     | non      | Nom normalisé (minuscules, sans accents) — clé de dédoublonnage                                                                                       |
+| `date`           | `date`                     | non      | Date du concert                                                                                                                                       |
+| `heure`          | `time`                     | **oui**  | Heure de début (non fournie par toutes les sources)                                                                                                   |
+| `salle`          | `text`                     | non      | Nom de la salle tel que fourni par la source                                                                                                          |
+| `salle_norm`     | `text`                     | non      | Nom de salle normalisé — clé de dédoublonnage                                                                                                         |
 | `salle_cle`      | `text GENERATED ALWAYS`    | non      | Clé de salle sargable `regexp_replace(salle_norm, '[^a-z0-9]', '', 'g')` (= `salles.id`) — colonne calculée, indexée, utilisée pour le matching salle |
-| `ville`          | `text`                     | **oui**  | Ville                                                                                                                                      |
-| `dept`           | `varchar(3)`               | **oui**  | Code département (ex. `"75"`, `"2A"`)                                                                                                      |
-| `prix_min`       | `numeric(8,2)`             | **oui**  | Prix minimum en euros                                                                                                                      |
-| `prix_max`       | `numeric(8,2)`             | **oui**  | Prix maximum en euros                                                                                                                      |
-| `url`            | `text`                     | **oui**  | Lien de billetterie                                                                                                                        |
-| `source`         | `source_concert` (ENUM)    | non      | Source d'origine : `ticketmaster` ou `eventim`                                                                                             |
-| `classification` | `text`                     | **oui**  | Segment TM : `musique`, `arts et théâtre`, `sports`, `film`… (valeurs libres de l'API)                                                     |
-| `genre`          | `text`                     | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (TM uniquement)                                                                                          |
-| `statut`         | `text`                     | **oui**  | Statut brut TM : `onsale`, `offsale`, `cancelled`, `postponed`, `rescheduled`. `NULL` pour Eventim.                                        |
-| `disponible`     | `boolean GENERATED ALWAYS` | non      | `true` si `statut IS NULL OR statut = 'onsale'` — colonne calculée. Détermine l'affichage dans le chip « Indisponibles » de `/spectacles`. |
-| `presale_debut`  | `timestamptz`              | **oui**  | Date d'ouverture de la prévente (TM uniquement). Affiche un badge dans `/spectacles` si dans le futur.                                     |
-| `presale_nom`    | `text`                     | **oui**  | Nom de la prévente TM (ex. `"Fan Presale"`)                                                                                                |
-| `first_seen`     | `timestamptz`              | non      | Date de première insertion en base                                                                                                         |
-| `updated_at`     | `timestamptz`              | non      | Date de dernière mise à jour                                                                                                               |
+| `ville`          | `text`                     | **oui**  | Ville                                                                                                                                                 |
+| `dept`           | `varchar(3)`               | **oui**  | Code département (ex. `"75"`, `"2A"`)                                                                                                                 |
+| `prix_min`       | `numeric(8,2)`             | **oui**  | Prix minimum en euros                                                                                                                                 |
+| `prix_max`       | `numeric(8,2)`             | **oui**  | Prix maximum en euros                                                                                                                                 |
+| `url`            | `text`                     | **oui**  | Lien de billetterie                                                                                                                                   |
+| `source`         | `source_concert` (ENUM)    | non      | Source d'origine : `ticketmaster` ou `eventim`                                                                                                        |
+| `classification` | `text`                     | **oui**  | Segment TM : `musique`, `arts et théâtre`, `sports`, `film`… (valeurs libres de l'API)                                                                |
+| `genre`          | `text`                     | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (TM uniquement)                                                                                                     |
+| `statut`         | `text`                     | **oui**  | Statut brut TM : `onsale`, `offsale`, `cancelled`, `postponed`, `rescheduled`. `NULL` pour Eventim.                                                   |
+| `disponible`     | `boolean GENERATED ALWAYS` | non      | `true` si `statut IS NULL OR statut = 'onsale'` — colonne calculée. Détermine l'affichage dans le chip « Indisponibles » de `/spectacles`.            |
+| `presale_debut`  | `timestamptz`              | **oui**  | Date d'ouverture de la prévente (TM uniquement). Affiche un badge dans `/spectacles` si dans le futur.                                                |
+| `presale_nom`    | `text`                     | **oui**  | Nom de la prévente TM (ex. `"Fan Presale"`)                                                                                                           |
+| `first_seen`     | `timestamptz`              | non      | Date de première insertion en base                                                                                                                    |
+| `updated_at`     | `timestamptz`              | non      | Date de dernière mise à jour                                                                                                                          |
 
 **Contrainte unique** : `(artiste_norm, date, salle_norm)` — empêche les doublons inter-sources.
 

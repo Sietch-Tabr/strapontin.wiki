@@ -61,9 +61,9 @@ Max 2 jobs simultanés configuré dans le ThreadPool Quartz — 3 provoquait des
 
 ### Paramètres du Worker
 
-| Paramètre                        | Valeur | Raison                                                                                                               |
-| -------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------- |
-| `concurrency` (ThreadPool)       | 2      | Traitement de 2 jobs en parallèle ; 3 provoquait des 429 TM lors de la collision region + salle                      |
+| Paramètre                        | Valeur | Raison                                                                                                                                                                                            |
+| -------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `concurrency` (ThreadPool)       | 2      | Traitement de 2 jobs en parallèle ; 3 provoquait des 429 TM lors de la collision region + salle                                                                                                   |
 | `TAILLE_LOT` (persisterConcerts) | 500    | Découpe en lots de 500 ; chaque lot fait **un** upsert multi-lignes `INSERT … VALUES (…),(…),… ON CONFLICT … RETURNING` — soit ~3 requêtes d'upsert pour 1 400 concerts (au lieu d'une par ligne) |
 
 ### Déduplication des appels API lors de l'ajout d'un artiste
