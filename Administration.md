@@ -120,7 +120,9 @@ La bannière s'affiche en overlay fixe au-dessus du contenu (hors flux, pas de d
 | DELETE  | `/api/admin/utilisateurs/{userId}`           | Supprimer un compte             |
 | POST    | `/api/admin/utilisateurs/{userId}/reset-mdp` | Réinitialiser le mot de passe   |
 
-La création retourne `201 { succes, email, identifiant, lienReset }` — le lien d'invitation doit être transmis à l'utilisateur pour qu'il finalise son inscription.
+La création retourne `201 { succes, email, identifiant }` et envoie automatiquement l'email d'invitation au destinataire (lien valable 7 jours).
+
+Depuis v2.2.2, le lien d'invitation n'est **pas** exposé dans la réponse ni affiché dans l'interface admin quand un service email est configuré : il transite uniquement par email, pour éviter qu'un token d'activation soit visible en clair côté client. **Exception** : si aucun service email n'est disponible (`RESEND_API_KEY` absent), la réponse inclut `lienReset` et le dialog admin affiche le lien avec un bouton « Copier » — c'est alors le seul canal de livraison, l'admin doit le transmettre manuellement.
 
 Un admin ne peut pas modifier, supprimer ou réinitialiser son propre compte.
 

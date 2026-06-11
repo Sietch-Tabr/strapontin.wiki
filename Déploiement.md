@@ -222,8 +222,11 @@ La page s'affiche automatiquement quand l'upstream (`192.168.20.79:8080`) est in
 ```
 DATABASE_URL=jdbc:postgresql://localhost/strapontin
 APP_CONFIG_SECRET=<clé AES-256-GCM de 64 hex chars>
+BACKUP_INTERNAL_SECRET=<secret partagé pour /api/interne/backup-statut>
 ```
 
 `APP_CONFIG_SECRET` est généré automatiquement par `provision.sh` lors d'une primo-MEP si la valeur est laissée vide. La valeur générée est affichée dans la console et doit être archivée : toute perte rend illisibles toutes les entrées `app_config` chiffrées.
+
+`BACKUP_INTERNAL_SECRET` (depuis v2.2.2) protège l'endpoint `POST /api/interne/backup-statut` : `backup-local.sh` le lit dans ce même `.env` et le présente via `Authorization: Bearer`. Si la variable est absente, l'endpoint répond `403` et les notifications de backup ne sont pas enregistrées.
 
 Les clés applicatives (TM, Resend, VAPID) se configurent depuis `/admin` → Configuration. Elles sont stockées dans `app_config` chiffrée AES-256-GCM.

@@ -116,29 +116,34 @@ mvn -f java/pom.xml -pl worker -am test
 
 ### Tests E2E Playwright
 
-Tests de bout en bout sur l'app déployée sur le LXC dev. Les tests utilisent un compte admin dédié (`e2e-admin`) — distinct du compte personnel — pour éviter toute pollution de données.
+Tests de bout en bout sur l'app déployée sur le LXC dev. Depuis v2.2.2, les tests utilisent **deux comptes dédiés** créés par `seed-e2e.sh` — distincts du compte personnel pour éviter toute pollution de données :
+
+- `e2eadmin` (`role=admin`) → session `tests/e2e/.auth-admin.json`
+- `e2euser` (`role=user`) → session `tests/e2e/.auth-user.json` (storageState par défaut)
+
+`global-setup.ts` ouvre les deux sessions via `POST /api/auth/login` et les met en cache. Les tests admin déclarent `test.use({ storageState: FICHIER_AUTH_ADMIN })`.
 
 ```bash
 cd e2e
-E2E_IDENTIFIANT=e2e-admin \
-  E2E_MOT_DE_PASSE=... \
-  npx playwright test
+npx playwright test
+# Mots de passe surchargeable au besoin :
+E2E_ADMIN_MOT_DE_PASSE=... E2E_USER_MOT_DE_PASSE=... npx playwright test
 ```
 
-Le compte `e2e-admin` doit être créé une fois après le premier `/setup` (voir ci-dessous).
+Le token d'invitation prédéfini (`e2e-invite-token-2026`) est **à usage unique** : relancer `seed-e2e.sh` avant chaque suite complète, sinon le test `invitation_tokenValide` échoue. Ce test ne tourne que sur chromium (le token ne peut être consommé qu'une fois).
 
 ## Premier compte et initialisation dev
 
 En environnement vierge :
 
 1. Accéder à `/setup` — créer le premier compte admin personnel (accessible uniquement si aucun utilisateur en base)
-2. Exécuter `seed-e2e.sh` depuis le Mac pour créer le compte dédié aux tests automatisés :
+2. Exécuter `seed-e2e.sh` depuis le Mac pour créer les comptes dédiés aux tests automatisés :
 
 ```bash
 bash scripts/seed-e2e.sh root@192.168.20.78
 ```
 
-Ce script vérifie que le setup a bien été effectué (au moins un utilisateur en base), puis insère `e2e-admin` avec `role=admin` directement en SQL. À n'exécuter qu'une seule fois. Les credentials sont définis dans le script — les reporter dans `e2e/.env`.
+Ce script insère directement en SQL (via `su - postgres`) les trois comptes E2E : `e2eadmin` (admin), `e2euser` (user) et un compte d'invitation en attente (`e2e-invite@test.local`) accompagné de son token prédéfini dans `verifications`. Idempotent : il supprime puis recrée les comptes à chaque exécution. À relancer avant chaque suite complète (le token d'invitation est consommé à chaque run). Les mots de passe sont définis dans le script.
 
 ## Provisioning (première fois)
 

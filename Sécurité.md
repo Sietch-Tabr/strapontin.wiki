@@ -32,16 +32,16 @@
 
 Activé via `RateLimitingLoginFilter` (Bucket4j) :
 
-| Route                            | Fenêtre | Tentatives max | Comportement en cas de dépassement |
-| -------------------------------- | ------- | -------------- | ---------------------------------- |
-| `POST /login`                    | 15 min  | 5 par IP       | HTTP 429, message explicite        |
-| `POST /api/auth/login`           | 15 min  | 5 par IP       | HTTP 429                           |
-| `POST /api/auth/forgot-password` | 15 min  | 5 par IP       | HTTP 429                           |
-| `POST /forgot-password`          | 15 min  | 5 par IP       | HTTP 429                           |
+| Route                            | Fenêtre | Tentatives max       | Comportement en cas de dépassement |
+| -------------------------------- | ------- | -------------------- | ---------------------------------- |
+| `POST /api/auth/login`           | 15 min  | 5 par (IP, endpoint) | HTTP 429, message explicite        |
+| `POST /api/auth/forgot-password` | 15 min  | 5 par (IP, endpoint) | HTTP 429                           |
 
-Stockage en mémoire (Bucket4j local — suffisant pour une instance unique).
+Stockage en mémoire (Bucket4j + cache Caffeine local — suffisant pour une instance unique).
 
-L'adresse IP est lue depuis le header `X-Real-IP` (positionné par nginx à partir de `$remote_addr`, non forgeable par le client), avec fallback sur `request.getRemoteAddr()`. `X-Forwarded-For` n'est pas utilisé directement (spoofable en mode append nginx).
+Le bucket est indexé par le couple `(IP, servletPath)` : le login et le forgot-password disposent chacun de leur propre quota, pour qu'un endpoint qui sature ne bloque pas l'autre.
+
+L'adresse IP est lue exclusivement depuis `request.getRemoteAddr()`. Les headers `X-Real-IP` et `X-Forwarded-For` ne sont **pas** pris en compte : ils sont forgeables par le client et permettaient de contourner le rate limiter en variant la valeur du header (corrigé en v2.2.2). En production, Nginx Proxy Manager est l'unique amont direct, donc `getRemoteAddr()` reflète l'IP réelle du proxy.
 
 ---
 

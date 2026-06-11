@@ -6,26 +6,26 @@ Schéma défini via **Flyway 12** dans `java/web/src/main/resources/db/migration
 
 Migrations actuelles :
 
-| Fichier                               | Contenu                                                                          |
-| ------------------------------------- | -------------------------------------------------------------------------------- |
-| `V1__schema_complet.sql`              | Schéma initial v2 (toutes les tables)                                            |
-| `V2__verifications.sql`               | Table `verifications` (tokens reset MDP)                                         |
-| `V3__spring_session.sql`              | Tables Spring Session JDBC                                                       |
-| `V4__logs_admin.sql`                  | Tables `logs_admin` et `fetch_jobs` (stats jobs)                                 |
-| `V5__supprimer_index_redondants.sql`  | Suppression d'index redondants                                                   |
-| `V6__totp_secret.sql`                 | Colonne `totp_secret` sur `accounts`                                             |
-| `V7__attraction_id_artiste.sql`       | Colonne `attraction_id` sur `user_artistes` (cache TM persisté)                  |
-| `V8__presale_concert.sql`             | Colonnes `presale_debut` et `presale_nom` sur `concerts`                         |
-| `V9__presale_disponible.sql`          | Colonne `presale_disponible` sur `concerts`                                      |
-| `V10__statut_notifie.sql`             | Colonne `statut_notifie` sur `user_matches`                                      |
-| `V11__pending_email.sql`              | Colonne `pending_email` sur `users`                                              |
-| `V12__index_gin_trigram.sql`          | Index GIN trigram pour la recherche textuelle                                    |
-| `V13__changelog_version_vue.sql`      | Table `changelog_version_vue`                                                    |
-| `V14__vu_le_et_renommage_notifie.sql` | Renommage `notifie_le` → `notification_envoyee_le`, ajout `vu_le`                |
-| `V15__notif_push_artistes_salles.sql` | Colonnes `notif_artistes_push` et `notif_salles_push` sur `user_config` (v2.1.3) |
-| `V16__notif_defaults_false.sql`       | Valeurs par défaut `false` sur `notif_artistes` et `notif_salles`                |
-| `V17__index_masque_le.sql`            | Index partiel `idx_user_matches_non_masques (user_id) WHERE masque_le IS NULL`   |
-| `V18__supprimer_colonne_name_users.sql` | Suppression de la colonne `name` sur `users`                                   |
+| Fichier                                 | Contenu                                                                          |
+| --------------------------------------- | -------------------------------------------------------------------------------- |
+| `V1__schema_complet.sql`                | Schéma initial v2 (toutes les tables)                                            |
+| `V2__verifications.sql`                 | Table `verifications` (tokens reset MDP)                                         |
+| `V3__spring_session.sql`                | Tables Spring Session JDBC                                                       |
+| `V4__logs_admin.sql`                    | Tables `logs_admin` et `fetch_jobs` (stats jobs)                                 |
+| `V5__supprimer_index_redondants.sql`    | Suppression d'index redondants                                                   |
+| `V6__totp_secret.sql`                   | Colonne `totp_secret` sur `accounts`                                             |
+| `V7__attraction_id_artiste.sql`         | Colonne `attraction_id` sur `user_artistes` (cache TM persisté)                  |
+| `V8__presale_concert.sql`               | Colonnes `presale_debut` et `presale_nom` sur `concerts`                         |
+| `V9__presale_disponible.sql`            | Colonne `presale_disponible` sur `concerts`                                      |
+| `V10__statut_notifie.sql`               | Colonne `statut_notifie` sur `user_matches`                                      |
+| `V11__pending_email.sql`                | Colonne `pending_email` sur `users`                                              |
+| `V12__index_gin_trigram.sql`            | Index GIN trigram pour la recherche textuelle                                    |
+| `V13__changelog_version_vue.sql`        | Table `changelog_version_vue`                                                    |
+| `V14__vu_le_et_renommage_notifie.sql`   | Renommage `notifie_le` → `notification_envoyee_le`, ajout `vu_le`                |
+| `V15__notif_push_artistes_salles.sql`   | Colonnes `notif_artistes_push` et `notif_salles_push` sur `user_config` (v2.1.3) |
+| `V16__notif_defaults_false.sql`         | Valeurs par défaut `false` sur `notif_artistes` et `notif_salles`                |
+| `V17__index_masque_le.sql`              | Index partiel `idx_user_matches_non_masques (user_id) WHERE masque_le IS NULL`   |
+| `V18__supprimer_colonne_name_users.sql` | Suppression de la colonne `name` sur `users`                                     |
 
 ---
 

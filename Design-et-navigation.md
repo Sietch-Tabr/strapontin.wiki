@@ -45,6 +45,15 @@ Champs clés :
 | `launch_handler.client_mode` | `navigate-existing` (réutilise l'onglet existant)     |
 | Icône `any`                  | `icon-192.png` (192x192) + `icon-512.png` (512x512)   |
 | Icône `maskable`             | `icon-512.png` (512x512) — entrée séparée obligatoire |
+| `shortcuts`                  | 3 raccourcis (depuis v2.2.2, voir ci-dessous)         |
+
+Raccourcis d'application (`shortcuts`, depuis v2.2.2) — accessibles par appui long sur l'icône installée :
+
+| Nom               | URL              |
+| ----------------- | ---------------- |
+| Mes spectacles    | `/spectacles`    |
+| Découverte        | `/decouverte`    |
+| Nouveaux concerts | `/?nouveau=true` |
 
 Les champs `purpose` doivent être des entrées distinctes (`"any"` et `"maskable"` séparément) — la valeur combinée `"any maskable"` est invalide au sens des tests Lighthouse et Playwright.
 
@@ -228,7 +237,11 @@ Tous les `<button>` hors contexte de formulaire portent `type="button"`. Les bou
 
 ### Lien d'évitement (skip link)
 
-Le `<main>` dans `App.vue` porte `id="contenu-principal"`. Le skip link (`<a href="#contenu-principal">Aller au contenu</a>`) n'est pas encore implémenté dans la SPA Vue — il était présent dans les templates Thymeleaf supprimés en v2.2.0.
+Le `<main>` dans `App.vue` porte `id="contenu-principal"`. Depuis v2.2.2, `App.vue` rend en première position un lien d'évitement `<a href="#contenu-principal" class="lien-evitement">Aller au contenu</a>`, visuellement masqué (`position: absolute; left: -9999px`) et révélé au focus clavier (`.lien-evitement:focus`). Il permet de sauter la navigation pour atteindre directement le contenu (WCAG 2.4.1).
+
+### Taille de police respectant la préférence navigateur
+
+Depuis v2.2.2, la racine CSS utilise `font-size: 100%` (au lieu d'une valeur fixe en `px`), pour respecter la taille de police choisie par l'utilisateur dans son navigateur. Les tailles de texte de l'interface ne descendent jamais sous `0.75rem` afin de rester lisibles (WCAG 1.4.4).
 
 ## Palette et style
 
