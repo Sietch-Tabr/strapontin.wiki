@@ -144,7 +144,7 @@ Optionnelle pour tous les utilisateurs. Chaque utilisateur peut l'activer depuis
 
 ### Implémentation
 
-- **Algorithme** : RFC 6238 (TOTP), HMAC-SHA1, 6 chiffres, fenêtre 30 s, tolérance ±1 fenêtre
+- **Algorithme** : RFC 6238 (TOTP), HMAC-SHA1, 6 chiffres, fenêtre 30 s, tolérance ±1 fenêtre (conformité couverte par des vecteurs de test RFC 6238). La saisie est nettoyée de ses espaces avant vérification (les applications comme Bitwarden affichent le code par groupes : `365 493`)
 - **Anti-rejeu** : un code valide ne peut être accepté qu'une seule fois par fenêtre de 90 s (cache Caffeine TTL=90 s, clé `secret:pas`)
 - **Secret** : 20 octets aléatoires (`SecureRandom`), encodés en Base32
 - **QR code** : généré côté serveur en SVG via OkapiBarcode — compatible Google Authenticator, Aegis, 1Password, etc.
@@ -164,6 +164,12 @@ Dès qu'un utilisateur a `two_factor_enabled = true`, chaque connexion réussie 
 1. `TotpSuccessHandler` pose `TOTP_EN_ATTENTE=true` en session et redirige vers `/auth/totp`
 2. `TotpGuardFilter` bloque toutes les routes (sauf `/auth/totp`, `/logout`, assets statiques) tant que le challenge n'est pas validé
 3. Après 5 échecs consécutifs, la session est invalidée → retour `/login`
+
+Après un challenge validé, le front recharge la session (`chargerSession()`) **avant** de naviguer ; sans cela, le garde de route renverrait vers `/login` malgré l'authentification réussie. Les succès et échecs de challenge TOTP sont consignés dans `logs_admin` (source `auth`).
+
+### Réinitialisation par l'admin
+
+Si un utilisateur perd l'accès à son application d'authentification (ou que son secret se désynchronise), un admin réinitialise sa 2FA depuis `/admin` → onglet **Utilisateurs** → bouton « Réinit. 2FA » (`POST /api/admin/utilisateurs/{id}/reset-totp`). Le secret est effacé et `two_factor_enabled` repasse à `false` : l'utilisateur peut se reconnecter sans code, puis ré-enrôler.
 
 ```mermaid
 flowchart TD
