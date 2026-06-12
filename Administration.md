@@ -112,17 +112,22 @@ La bannière s'affiche en overlay fixe au-dessus du contenu (hors flux, pas de d
 
 ### Utilisateurs
 
-| Méthode | Route                                        | Description                     |
-| ------- | -------------------------------------------- | ------------------------------- |
-| GET     | `/api/admin/utilisateurs`                    | Liste de tous les utilisateurs  |
-| POST    | `/api/admin/utilisateurs`                    | Créer un compte `{ email }`     |
-| PATCH   | `/api/admin/utilisateurs/{userId}`           | Modifier `{ nom, email, role }` |
-| DELETE  | `/api/admin/utilisateurs/{userId}`           | Supprimer un compte             |
-| POST    | `/api/admin/utilisateurs/{userId}/reset-mdp` | Réinitialiser le mot de passe   |
+| Méthode | Route                                         | Description                     |
+| ------- | --------------------------------------------- | ------------------------------- |
+| GET     | `/api/admin/utilisateurs`                     | Liste de tous les utilisateurs  |
+| POST    | `/api/admin/utilisateurs`                     | Créer un compte `{ email }`     |
+| PATCH   | `/api/admin/utilisateurs/{userId}`            | Modifier `{ nom, email, role }` |
+| DELETE  | `/api/admin/utilisateurs/{userId}`            | Supprimer un compte             |
+| POST    | `/api/admin/utilisateurs/{userId}/reset-mdp`  | Réinitialiser le mot de passe   |
+| POST    | `/api/admin/utilisateurs/{userId}/reset-totp` | Réinitialiser la 2FA TOTP       |
 
 La création retourne `201 { succes, email, identifiant }` et envoie automatiquement l'email d'invitation au destinataire (lien valable 7 jours).
 
 Depuis v2.2.2, le lien d'invitation n'est **pas** exposé dans la réponse ni affiché dans l'interface admin quand un service email est configuré : il transite uniquement par email, pour éviter qu'un token d'activation soit visible en clair côté client. **Exception** : si aucun service email n'est disponible (`RESEND_API_KEY` absent), la réponse inclut `lienReset` et le dialog admin affiche le lien avec un bouton « Copier » — c'est alors le seul canal de livraison, l'admin doit le transmettre manuellement.
+
+Les boutons **Réinit. MDP** et **Réinit. 2FA** ouvrent un dialog de confirmation affichant l'email de l'utilisateur cible avant tout appel API (depuis v2.2.5).
+
+La **suppression** d'un compte envoie un email de notification à l'utilisateur supprimé (depuis v2.2.5). Le log admin `warn/admin/compte supprimé` est toujours produit.
 
 Un admin ne peut pas modifier, supprimer ou réinitialiser son propre compte.
 

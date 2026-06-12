@@ -33,7 +33,16 @@ Contenu :
 
 **Classe** : `fr.strapontin.web.email.EmailService` → `envoyerResetMotDePasse()`
 
-### 3. Digest concerts (nouveaux matches)
+### 3. Suppression de compte
+
+Notifie l'utilisateur supprimé que son compte Strapontin a été effacé par un admin.
+
+Contenu : message informatif, pas de lien d'action (le compte n'existe plus).
+
+**Classe** : `fr.strapontin.web.email.EmailService` → `envoyerSuppressionCompte(email)`  
+**Déclencheur** : `AdminService.supprimerUtilisateur()` — récupère l'email avant le `DELETE`, puis appelle `envoyerSuppressionCompte()`. Si `RESEND_API_KEY` est absent, l'envoi est silencieusement ignoré.
+
+### 4. Digest concerts (nouveaux matches)
 
 Notifie l'utilisateur quand de nouveaux concerts correspondent à ses préférences. Opt-in — désactivé par défaut.
 
