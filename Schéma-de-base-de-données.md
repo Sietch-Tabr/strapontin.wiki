@@ -26,6 +26,9 @@ Migrations actuelles :
 | `V16__notif_defaults_false.sql`         | Valeurs par défaut `false` sur `notif_artistes` et `notif_salles`                |
 | `V17__index_masque_le.sql`              | Index partiel `idx_user_matches_non_masques (user_id) WHERE masque_le IS NULL`   |
 | `V18__supprimer_colonne_name_users.sql` | Suppression de la colonne `name` sur `users`                                     |
+| `V19__concerts_salle_cle.sql`           | Colonne générée `salle_cle` sur `concerts` + index (sargable, matching salle)    |
+| `V20__concerts_index_audit.sql`         | Index d'audit sur `concerts` (source/url/date)                                   |
+| `V21__fetch_jobs_historique.sql`        | Table `fetch_jobs_historique` — historique glissant 7 jours des exécutions       |
 
 ---
 
@@ -215,6 +218,24 @@ Stats des dernières exécutions de jobs Quartz. Une ligne par `type_job`. Mise 
 | `nb_inseres`    | `integer`     | **oui**  | Concerts nouvellement insérés                       |
 | `nb_mis_a_jour` | `integer`     | **oui**  | Concerts mis à jour                                 |
 | `erreur`        | `text`        | **oui**  | Message d'erreur si échec (`null` si succès)        |
+
+---
+
+### `fetch_jobs_historique`
+
+Historique glissant des exécutions de jobs Quartz. Alimenté à chaque exécution (en parallèle de l'upsert `fetch_jobs`). Purgé quotidiennement — rétention 7 jours.
+
+| Colonne         | Type          | Nullable | Description                                        |
+| --------------- | ------------- | -------- | -------------------------------------------------- |
+| `id`            | `bigserial`   | non      | PK séquentielle                                    |
+| `type_job`      | `text`        | non      | Identifiant du job (`fetch:region`, etc.)          |
+| `exec_le`       | `timestamptz` | non      | Horodatage de l'exécution                          |
+| `duree_ms`      | `integer`     | **oui**  | Durée en millisecondes                             |
+| `nb_inseres`    | `integer`     | **oui**  | Concerts nouvellement insérés                      |
+| `nb_mis_a_jour` | `integer`     | **oui**  | Concerts mis à jour                                |
+| `erreur`        | `text`        | **oui**  | Message d'erreur si échec (`null` si succès)       |
+
+**Index** : `exec_le` — requêtes de tendance sur fenêtre temporelle.
 
 ---
 
