@@ -225,15 +225,15 @@ Stats des dernières exécutions de jobs Quartz. Une ligne par `type_job`. Mise 
 
 Historique glissant des exécutions de jobs Quartz. Alimenté à chaque exécution (en parallèle de l'upsert `fetch_jobs`). Purgé quotidiennement — rétention 7 jours.
 
-| Colonne         | Type          | Nullable | Description                                        |
-| --------------- | ------------- | -------- | -------------------------------------------------- |
-| `id`            | `bigserial`   | non      | PK séquentielle                                    |
-| `type_job`      | `text`        | non      | Identifiant du job (`fetch:region`, etc.)          |
-| `exec_le`       | `timestamptz` | non      | Horodatage de l'exécution                          |
-| `duree_ms`      | `integer`     | **oui**  | Durée en millisecondes                             |
-| `nb_inseres`    | `integer`     | **oui**  | Concerts nouvellement insérés                      |
-| `nb_mis_a_jour` | `integer`     | **oui**  | Concerts mis à jour                                |
-| `erreur`        | `text`        | **oui**  | Message d'erreur si échec (`null` si succès)       |
+| Colonne         | Type          | Nullable | Description                                  |
+| --------------- | ------------- | -------- | -------------------------------------------- |
+| `id`            | `bigserial`   | non      | PK séquentielle                              |
+| `type_job`      | `text`        | non      | Identifiant du job (`fetch:region`, etc.)    |
+| `exec_le`       | `timestamptz` | non      | Horodatage de l'exécution                    |
+| `duree_ms`      | `integer`     | **oui**  | Durée en millisecondes                       |
+| `nb_inseres`    | `integer`     | **oui**  | Concerts nouvellement insérés                |
+| `nb_mis_a_jour` | `integer`     | **oui**  | Concerts mis à jour                          |
+| `erreur`        | `text`        | **oui**  | Message d'erreur si échec (`null` si succès) |
 
 **Index** : `exec_le` — requêtes de tendance sur fenêtre temporelle.
 
