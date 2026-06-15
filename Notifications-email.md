@@ -42,7 +42,25 @@ Contenu : message informatif, pas de lien d'action (le compte n'existe plus).
 **Classe** : `fr.strapontin.web.email.EmailService` → `envoyerSuppressionCompte(email)`  
 **Déclencheur** : `AdminService.supprimerUtilisateur()` — récupère l'email avant le `DELETE`, puis appelle `envoyerSuppressionCompte()`. Si `RESEND_API_KEY` est absent, l'envoi est silencieusement ignoré.
 
-### 4. Digest concerts (nouveaux matches)
+### 4. Promotion administrateur
+
+Notifie un utilisateur qu'il a été promu au rôle administrateur par un admin.
+
+Contenu : message informatif, bouton "Accéder à l'administration →".
+
+**Classe** : `fr.strapontin.web.email.EmailService` → `envoyerPromotionAdmin(email)`  
+**Déclencheur** : `AdminService.modifierUtilisateur()` — si le nouveau rôle est `admin`, envoie l'email après le UPDATE. Si `RESEND_API_KEY` est absent, l'envoi est silencieusement ignoré.
+
+### 5. Préavis de révocation administrateur
+
+Notifie un administrateur que son accès va être révoqué dans 7 jours.
+
+Contenu : date effective de révocation, message d'information.
+
+**Classe** : `fr.strapontin.web.email.EmailService` → `envoyerPreavisRevocationAdmin(email, dateEffective)`  
+**Déclencheur** : `AdminService.initierRevocationAdmin()` — envoyé au moment de l'initiation de la révocation différée. Si `RESEND_API_KEY` est absent, l'envoi est silencieusement ignoré.
+
+### 6. Digest concerts (nouveaux matches)
 
 Notifie l'utilisateur quand de nouveaux concerts correspondent à ses préférences. Opt-in — désactivé par défaut.
 

@@ -112,24 +112,41 @@ La bannière s'affiche en overlay fixe au-dessus du contenu (hors flux, pas de d
 
 ### Utilisateurs
 
-| Méthode | Route                                         | Description                     |
-| ------- | --------------------------------------------- | ------------------------------- |
-| GET     | `/api/admin/utilisateurs`                     | Liste de tous les utilisateurs  |
-| POST    | `/api/admin/utilisateurs`                     | Créer un compte `{ email }`     |
-| PATCH   | `/api/admin/utilisateurs/{userId}`            | Modifier `{ nom, email, role }` |
-| DELETE  | `/api/admin/utilisateurs/{userId}`            | Supprimer un compte             |
-| POST    | `/api/admin/utilisateurs/{userId}/reset-mdp`  | Réinitialiser le mot de passe   |
-| POST    | `/api/admin/utilisateurs/{userId}/reset-totp` | Réinitialiser la 2FA TOTP       |
+| Méthode | Route                                             | Description                                       |
+| ------- | ------------------------------------------------- | ------------------------------------------------- |
+| GET     | `/api/admin/utilisateurs`                         | Liste de tous les utilisateurs                    |
+| POST    | `/api/admin/utilisateurs`                         | Créer un compte `{ email }`                       |
+| PATCH   | `/api/admin/utilisateurs/{userId}`                | Modifier `{ nom, email, role }` (tous optionnels) |
+| DELETE  | `/api/admin/utilisateurs/{userId}`                | Supprimer un compte                               |
+| POST    | `/api/admin/utilisateurs/{userId}/reset-mdp`      | Réinitialiser le mot de passe                     |
+| POST    | `/api/admin/utilisateurs/{userId}/reset-totp`     | Réinitialiser la 2FA TOTP                         |
+| POST    | `/api/admin/utilisateurs/{userId}/revoquer-admin` | Initier la révocation différée (7 jours)          |
+| DELETE  | `/api/admin/utilisateurs/{userId}/revoquer-admin` | Annuler une révocation en cours                   |
 
 La création retourne `201 { succes, email, identifiant }` et envoie automatiquement l'email d'invitation au destinataire (lien valable 7 jours).
 
 Depuis v2.2.2, le lien d'invitation n'est **pas** exposé dans la réponse ni affiché dans l'interface admin quand un service email est configuré : il transite uniquement par email, pour éviter qu'un token d'activation soit visible en clair côté client. **Exception** : si aucun service email n'est disponible (`RESEND_API_KEY` absent), la réponse inclut `lienReset` et le dialog admin affiche le lien avec un bouton « Copier » — c'est alors le seul canal de livraison, l'admin doit le transmettre manuellement.
+
+Le **PATCH** accepte `{ nom, email, role }` (tous optionnels). Modifier le champ `nom` met à jour `display_username`. Tout changement de rôle dans l'interface déclenche un dialog de confirmation avant l'appel API.
+
+Si le nouveau rôle est `admin`, un email de promotion est envoyé automatiquement à l'utilisateur promu.
 
 Les boutons **Réinit. MDP** et **Réinit. 2FA** ouvrent un dialog de confirmation affichant l'email de l'utilisateur cible avant tout appel API (depuis v2.2.5).
 
 La **suppression** d'un compte envoie un email de notification à l'utilisateur supprimé (depuis v2.2.5). Le log admin `warn/admin/compte supprimé` est toujours produit.
 
 Un admin ne peut pas modifier, supprimer ou réinitialiser son propre compte.
+
+#### Révocation admin différée (depuis v2.2.5)
+
+Rétrograder un administrateur via le panneau déclenche une révocation **différée de 7 jours** plutôt qu'une rétrogradation immédiate :
+
+- `POST /revoquer-admin` : positionne `revocation_admin_le = now() + 7 jours`, envoie un email de préavis à l'admin visé, loggue l'action.
+- Un badge « révocation dans X jours » apparaît sur la carte de l'utilisateur.
+- `DELETE /revoquer-admin` : annule la révocation (remet `revocation_admin_le` à `NULL`).
+- **Garde** : impossible de révoquer le seul admin restant (409). Impossible de se révoquer soi-même (400).
+- Un job Quartz horaire (`revoquer:admins`) exécute le changement de rôle effectif quand la date est dépassée.
+- `GET /api/admin/utilisateurs` expose `revocationAdminLe` (ISO 8601, `null` si aucune révocation en cours).
 
 ## Quota Ticketmaster — seuils
 
