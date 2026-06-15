@@ -29,6 +29,7 @@ Migrations actuelles :
 | `V19__concerts_salle_cle.sql`           | Colonne générée `salle_cle` sur `concerts` + index (sargable, matching salle)    |
 | `V20__concerts_index_audit.sql`         | Index d'audit sur `concerts` (source/url/date)                                   |
 | `V21__fetch_jobs_historique.sql`        | Table `fetch_jobs_historique` — historique glissant 7 jours des exécutions       |
+| `V22__revocation_admin.sql`             | Colonne `revocation_admin_le TIMESTAMPTZ` sur `users` — révocation admin différée |
 
 ---
 

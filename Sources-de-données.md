@@ -11,6 +11,16 @@
 | Bandsintown               | API gratuite                      | Abandonné — HTTP 401 depuis 2026-04-10. API free tier inaccessible sans contrat partenaire. (issue #65)                                                              |
 | Fnac Spectacles           | —                                 | Abandonné — Cloudflare JS challenge, timeout même Playwright                                                                                                         |
 | Shotgun.live              | —                                 | Abandonné — hors scope. Décision #19 : TM + Eventim suffisants, pas de nouvelle source.                                                                              |
+| SeeTickets / Digitick     | —                                 | Évalué juin 2026 — voir [section dédiée](#seetickets--infoconcert)                                                                                                   |
+| Infoconcert               | —                                 | Évalué juin 2026 — voir [section dédiée](#seetickets--infoconcert)                                                                                                   |
+| Digitick direct           | Scraping `web.digitick.com`       | Validé juin 2026 — accessible sans auth, 13 concerts extraits pour L'Empreinte, ticket #610                                                                          |
+| AgendaCulturel.fr         | RSS sans auth                     | Validé juin 2026 — flux RSS par salle fonctionnel, limitation : date concert dans description texte (non structurée)                                                 |
+| Sowprog                   | API REST OAuth2                   | Documenté, non testé — auth requise, contact `contact@sowprog.com`                                                                                                   |
+| Songkick                  | API officielle                    | Écarté — payant, accord partenariat obligatoire, refus explicite projets non-commerciaux                                                                             |
+| OpenAgenda                | API REST gratuite                 | Écarté pour l'instant — couvre événements culturels publics (musées, patrimoine), pas billetterie commerciale                                                        |
+| Spotify                   | —                                 | Écarté — pas d'endpoint concerts public dans l'API Web (feature présente dans l'app mais non exposée)                                                                |
+| Last.fm                   | —                                 | Écarté — endpoints events supprimés de l'API                                                                                                                         |
+| Setlist.fm                | API REST gratuite (clé)           | Hors scope — données rétrospectives uniquement (setlists passées), pas d'agenda à venir                                                                              |
 
 ## Ticketmaster Discovery v2
 
@@ -82,6 +92,116 @@ Utilisé exclusivement dans la page `/artistes` pour proposer des suggestions lo
 - Complémente la recherche en base : si la base retourne moins de 3 résultats, Deezer est interrogé pour compléter
 
 **Classe Java** : `fr.strapontin.sources.deezer.DeezerClient`
+
+## SeeTickets / Infoconcert
+
+Exploré en juin 2026 suite au constat que L'Empreinte (Savigny-le-Temple, 77) n'est pas couverte par TM Discovery v2 — ses billets passent par SeeTickets/Digitick.
+
+### Contexte
+
+- **SeeTickets** (ex-Digitick) : billetterie principale pour les salles françaises de taille moyenne. Références : L'Olympia, Vieilles Charrues, Solidays, Accor Arena, ~10 000 organisateurs.
+- **Infoconcert** (`infoconcert.com`) : agrégateur de concerts appartenant au groupe Digitick/SeeTickets, hébergé sur `statics-infoconcert.digitick.com`.
+- **ticketmaster.fr** : affiche les salles SeeTickets comme agrégateur partenaire grand public, mais ces événements ne remontent **pas** dans l'API TM Discovery v2.
+
+### Ce qui a été testé
+
+| Piste                                                                             | Résultat                                                                                        |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| API TM Discovery v2 venues/events pour L'Empreinte                                | Retourne `venueId=rZFSnyZdFvA` et 11 concerts — salle indexée via **Trium** (système TM France) |
+| Page ticketmaster.fr (`/fr/salle/empreinte-savigny-le-temple/idsite/2572`)        | Affiche les concerts, bouton "Informations" uniquement — pas d'achat (Trium = vitrine)          |
+| `ep.cd_entity_platform=trium` (analytics TM.fr)                                   | Confirme que L'Empreinte est dans Trium, pas dans la billetterie TM globale                     |
+| Page artiste Krashkarma TM (`/fr/manifestation/krashkarma-billet/idmanif/651795`) | Affiché mais sans `attractionId` dans Discovery — `FetchArtisteJob` ne peut pas le détecter     |
+| Programme affilié SeeTickets (`seetickets.com/fr/content/affiliation/`)           | Redirige vers Kwanko — programme marketing (commission sur ventes), pas accès données           |
+| Endpoints iCal/RSS SeeTickets (6 patterns testés)                                 | HTTP 403 — anti-bot CDN bloque tout curl                                                        |
+| Page artiste SeeTickets.com (`/fr/tg/tour/muse/27554`)                            | Bloquée depuis Mac ET depuis LXC prod — "Unusual Traffic Detected", IP blacklistée              |
+| Page artiste `web.digitick.com` (slug artiste, param `artiste=`)                  | 404 / "URL ERROR" — **Digitick n'a pas de pages artiste**, strictement par salle                |
+| Page salle Digitick (`web.digitick.com/index-css5-lempreinte-pg1.html`)           | **HTTP 200 depuis LXC prod** — 13 concerts extraits, URLs d'achat directes                      |
+| Infoconcert (`/salle/lempreinte-a-savigny-le-temple-6027/concerts`)               | HTTP 200 depuis LXC prod — données SSR, API interne non identifiée                              |
+
+### Trium — système TM France
+
+**Trium** est la plateforme de billetterie propre à TM France. Les salles partenaires françaises (dont celles Digitick) y font remonter leurs événements :
+
+- TM Discovery v2 indexe ces événements (venueId accessible, concerts récupérables)
+- TM.fr les affiche avec bouton "Informations" uniquement — la transaction reste chez Digitick
+- L'URL Discovery pointe vers TM.fr (vitrine), pas vers Digitick (achat réel)
+
+**Conséquence** : pour les salles Trium/Digitick, TM Discovery fournit les données mais pas l'URL d'achat. L'URL d'achat réelle vient de `web.digitick.com/.evenementReserver`.
+
+### Digitick — scraping direct par salle
+
+`web.digitick.com/index-css5-[slug]-pg1.html` est accessible sans authentification **depuis le LXC prod**.
+
+- Slug : nom de salle normalisé (minuscules, sans apostrophes, sans espaces) — ex. `lempreinte`, `lacigale`
+- **Pas de page artiste** — Digitick est strictement organisé par salle
+- 13 concerts extraits pour L'Empreinte via endpoint AJAX : `web.digitick.com/ext/billetterie5/index.php?site=[slug]&action=ajax&op=1`
+- Classes DOM : `.evenementNom` (ALL CAPS + entités HTML), `.evenementJour`, `.evenementTarifsChoix`, `.evenementReserver` (URL d'achat directe)
+- `.evenementSalleNom` retourne `L&#039;Empreinte` (décodage HTML nécessaire)
+- Données nécessitant traitement : `StringEscapeUtils.unescapeHtml4()` + `normaliserCasse()` + filtre non-concerts (adhésions)
+- Ticket d'intégration : **#610** (jalon 2.3.0)
+
+### SeeTickets.com vs web.digitick.com
+
+| Plateforme         | Pages artiste                  | Pages salle                         | Accessibilité LXC          |
+| ------------------ | ------------------------------ | ----------------------------------- | -------------------------- |
+| `seetickets.com`   | Oui (`/fr/tg/tour/artiste/ID`) | —                                   | ❌ Bloqué (IP blacklistée) |
+| `web.digitick.com` | ❌ Inexistantes                | Oui (`/index-css5-[slug]-pg1.html`) | ✅ Accessible              |
+
+### Bugs découverts
+
+- **#609** (jalon 2.2.5) : recherche salle avec apostrophe — `WHERE salle ILIKE '%l''empreinte%'` ne matche pas `LEMPREINTE SAVIGNY LE TEMPLE CEDEX`. Fix : `salle_cle LIKE '%lempreinte%'` avec terme normalisé.
+
+## AgendaCulturel.fr
+
+Agrégateur culturel régional couvrant les 95 départements métropolitains.
+
+- Site : `[dept].agendaculturel.fr` (ex. `77.agendaculturel.fr`)
+- Données : concerts Digitick/SeeTickets + autres sources locales
+- **Aucune clé, aucune auth**
+
+### Flux RSS disponibles
+
+| URL                                                     | Périmètre          |
+| ------------------------------------------------------- | ------------------ |
+| `https://[dept].agendaculturel.fr/rss/concert/[ville]/` | Concerts par ville |
+| `https://[dept].agendaculturel.fr/[slug-salle]/rss`     | Concerts par salle |
+
+Testé et validé pour L'Empreinte (Savigny-le-Temple, 77) — liste 10+ concerts à venir.
+
+### Structure d'un item RSS
+
+```xml
+<item>
+  <title>Anvil Killer</title>
+  <description><![CDATA[... Ce concert se déroule le vendredi 9 octobre 2026 à 20h00 à l'Empreinte à Savigny-le-Temple.]]></description>
+  <pubDate>Wed, 20 May 2026 00:52:53 +0200</pubDate>  <!-- date de publication, PAS date du concert -->
+  <link>https://77.agendaculturel.fr/concert/savigny-le-temple/anvil-killer.html</link>
+  <enclosure type="image/jpeg" url="..."/>
+</item>
+```
+
+**Limitation** : la date du concert n'est pas dans un champ XML structuré — elle est dans la description texte ("le vendredi 9 octobre 2026 à 20h00"). `pubDate` est la date d'ajout de l'annonce. Le parsing par regex `le (lundi|mardi|...) (\d{1,2} \w+ \d{4}) à (\d{2}h\d{2})` est faisable mais fragile.
+
+**Cloudflare** : les pages HTML individuelles (`/concert/[ville]/[slug].html`) sont protégées par Cloudflare (challenge JS). Les flux RSS passent sans protection.
+
+### Statut
+
+À évaluer comme source complémentaire pour les salles non couvertes par TM/Eventim. Ticket **#610** (Digitick direct) reste prioritaire car données plus fiables.
+
+## Sowprog
+
+Plateforme de gestion et diffusion d'agenda culturel — ~10 000 salles et festivals partenaires en France.
+
+- Site : `sowprog.com`
+- API REST documentée : `https://agenda.sowprog.com/docs/v1_2/`
+- Format : JSON ou XML (header `Accept: application/json`)
+- **Authentification OAuth2 requise** — pas d'accès public sans credentials
+- Endpoints : `ArtistsResource`, `LocationsResource`, `ScheduledEventsResource` (avec `modifiedSince`)
+- Contact pour accès : `contact@sowprog.com`
+
+### Statut
+
+API propre et bien documentée, mais l'accès nécessite un partenariat ou une inscription. À contacter si une intégration large des salles françaises est souhaitée.
 
 ## Dédoublonnage inter-sources (`java/core`)
 

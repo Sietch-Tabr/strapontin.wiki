@@ -121,11 +121,14 @@ Depuis **Aide** (`/aide`) :
 
 Depuis `/admin` :
 
-- **Créer un compte** : saisis le nom, l'identifiant et l'email du nouvel utilisateur → un mot de passe temporaire est généré et affiché, un email d'invitation est envoyé si Resend est configuré
-- **Lister les comptes** : voir tous les utilisateurs enregistrés
-- **Modifier un compte** : nom et email
+- **Créer un compte** : saisis l'email du nouvel utilisateur → un email d'invitation est envoyé (lien valable 7 jours). Sans Resend configuré, le lien est affiché dans le dialog pour transmission manuelle.
+- **Lister les comptes** : voir tous les utilisateurs enregistrés avec leur rôle et leur statut
+- **Modifier un compte** : nom d'affichage, email et rôle. Tout changement de rôle déclenche un dialog de confirmation.
+- **Promouvoir administrateur** : le nouvel admin reçoit un email de notification automatique.
+- **Rétrograder un administrateur** : la rétrogradation est différée de 7 jours ; l'admin concerné reçoit un email de préavis. La révocation peut être annulée pendant ce délai depuis la liste des utilisateurs. Impossible de rétrograder le seul administrateur restant.
 - **Réinitialiser le mot de passe** : envoie un lien de reset par email (ou l'affiche si Resend non configuré)
-- **Supprimer un compte** : supprime l'utilisateur et toutes ses données associées (cascade)
+- **Réinitialiser la 2FA** : permet de débloquer un compte dont l'application TOTP est inaccessible
+- **Supprimer un compte** : supprime l'utilisateur et toutes ses données associées (cascade) — un email de notification est envoyé à l'utilisateur supprimé
 - **Quota Ticketmaster** : consulte l'état du quota API (disponible / total / date de reset)
 - **Configuration** : modifier les clés API depuis l'IHM (TICKETMASTER_API_KEY, RESEND_API_KEY, VAPID…)
 - **Logs système** : consulter les 200 derniers événements (auth, admin, worker)
