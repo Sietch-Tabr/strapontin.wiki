@@ -255,10 +255,10 @@ Clé de conflit : `(artiste_norm, date, salle_norm)`. En cas de doublon :
 
 La passe fuzzy du `Deduplicateur` (artiste ≥ 0.85) ne s'applique qu'aux concerts d'un même fetch. Entre deux fetches (ex. TM republie un événement avec un nom légèrement différent), `PersisterConcerts` réconcilie les valeurs `salleNorm` puis `artisteNorm` du lot entrant avec celles déjà en base, avant l'upsert :
 
-| Réconciliation | Regroupement                          | Similarité Levenshtein | Containment (long. min.) |
-| --------------- | -------------------------------------- | ----------------------- | -------------------------- |
-| Salle           | `(artisteNorm, date)`                  | ≥ 0.5                    | 4 caractères                |
-| Artiste         | `(date, salleNorm)` — déjà canonique  | ≥ 0.85                   | 10 caractères                |
+| Réconciliation | Regroupement                         | Similarité Levenshtein | Containment (long. min.) |
+| -------------- | ------------------------------------ | ---------------------- | ------------------------ |
+| Salle          | `(artisteNorm, date)`                | ≥ 0.5                  | 4 caractères             |
+| Artiste        | `(date, salleNorm)` — déjà canonique | ≥ 0.85                 | 10 caractères            |
 
 Le seuil de containment plus élevé pour l'artiste évite de fusionner à tort des artistes distincts au nom proche (ex. un nom court contenu dans un nom plus long type tribute band). Les deux passes opèrent en deux temps : intra-lot, puis contre les valeurs déjà persistées en base pour la même clé de regroupement. La valeur déjà en base est conservée comme canonique lors d'un match inter-fetch ; intra-lot, la chaîne la plus longue est choisie.
 
