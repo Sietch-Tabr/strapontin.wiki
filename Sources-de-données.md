@@ -82,6 +82,12 @@ Le champ `name` retourné par Eventim est le **titre de l'événement** (ex. `"C
 - Pour `fetchArtiste` : le nom recherché est utilisé directement
 - Pour `fetchRegion` : `extraireNomArtiste(titre)` tronque le titre avant le premier séparateur `-` ou `:`
 
+### Ville Eventim — correction petite couronne
+
+`dept` est dérivé de manière fiable du code postal (`extraireDept`), mais le champ `city` d'Eventim renvoie parfois `"Paris"` comme libellé régional/marketing pour des salles de la petite couronne (ex. La Seine Musicale à Boulogne-Billancourt, Stade de France à Saint-Denis) alors que le département réel n'est pas 75.
+
+`corrigerVilleEventim(ville, dept, salle)` détecte l'incohérence (`dept != 75` et `ville == "Paris"`) et tente d'extraire la commune depuis le nom de la salle, de forme `"Salle - Commune"` (ex. `"La Seine Musicale - Boulogne Billancourt"` → `"Boulogne Billancourt"`). Si le nom de la salle ne contient pas ce séparateur, la ville reçue est conservée et un avertissement est journalisé.
+
 ## Deezer Search API — autocomplete artiste
 
 Utilisé exclusivement dans la page `/artistes` pour proposer des suggestions lors de la saisie (≥ 2 caractères).
@@ -244,6 +250,19 @@ Clé de conflit : `(artiste_norm, date, salle_norm)`. En cas de doublon :
 
 - **`artiste`** : version avec diacritiques préférée
 - **`salle`** : casse mixte préférée sur tout-majuscule
+
+### Réconciliation inter-fetch (salle et artiste)
+
+La passe fuzzy du `Deduplicateur` (artiste ≥ 0.85) ne s'applique qu'aux concerts d'un même fetch. Entre deux fetches (ex. TM republie un événement avec un nom légèrement différent), `PersisterConcerts` réconcilie les valeurs `salleNorm` puis `artisteNorm` du lot entrant avec celles déjà en base, avant l'upsert :
+
+| Réconciliation | Regroupement                          | Similarité Levenshtein | Containment (long. min.) |
+| --------------- | -------------------------------------- | ----------------------- | -------------------------- |
+| Salle           | `(artisteNorm, date)`                  | ≥ 0.5                    | 4 caractères                |
+| Artiste         | `(date, salleNorm)` — déjà canonique  | ≥ 0.85                   | 10 caractères                |
+
+Le seuil de containment plus élevé pour l'artiste évite de fusionner à tort des artistes distincts au nom proche (ex. un nom court contenu dans un nom plus long type tribute band). Les deux passes opèrent en deux temps : intra-lot, puis contre les valeurs déjà persistées en base pour la même clé de regroupement. La valeur déjà en base est conservée comme canonique lors d'un match inter-fetch ; intra-lot, la chaîne la plus longue est choisie.
+
+**Méthodes** : `estDoublonSalle`, `estDoublonArtiste` (déléguant à `estDoublonTexte`), `reconcilierSalles`, `reconcilierArtistes`.
 
 ### Nettoyage des doublons par URL
 
