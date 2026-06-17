@@ -135,7 +135,7 @@ Les boutons **Réinit. MDP** et **Réinit. 2FA** ouvrent un dialog de confirmati
 
 La **suppression** d'un compte envoie un email de notification à l'utilisateur supprimé (depuis v2.2.5). Le log admin `warn/admin/compte supprimé` est toujours produit.
 
-Un admin ne peut pas modifier, supprimer ou réinitialiser son propre compte.
+Un admin ne peut pas modifier, supprimer ou réinitialiser son propre compte depuis le panneau admin. Il peut supprimer son compte depuis `/parametres` sauf s'il est le seul administrateur de l'instance (409, message d'erreur explicite).
 
 #### Révocation admin différée (depuis v2.2.5)
 

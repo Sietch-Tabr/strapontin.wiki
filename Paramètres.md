@@ -173,6 +173,8 @@ Réponse 200 → toast `"X artistes et Y salles importés"`.
 
 `<dialog>` HTML natif. Confirmation via saisie du mot "supprimer". Bouton activé uniquement si le texte saisi correspond exactement. `DELETE /api/user` → redirect `/login`.
 
+**Garde dernier admin** : si l'utilisateur est le seul administrateur de l'instance, `DELETE /api/user` retourne 409 et affiche un message d'erreur — la suppression est bloquée.
+
 ## Page TOTP enrollment (`/parametres/totp`)
 
 **Chargement** : `GET /api/totp/setup` → affiche QR code SVG + code Base32 (saisie manuelle) + lien `otpauth://`.
