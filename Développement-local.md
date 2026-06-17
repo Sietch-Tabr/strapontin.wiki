@@ -130,7 +130,9 @@ npx playwright test
 E2E_ADMIN_MOT_DE_PASSE=... E2E_USER_MOT_DE_PASSE=... npx playwright test
 ```
 
-Le token d'invitation prédéfini (`e2e-invite-token-2026`) est **à usage unique** : relancer `seed-e2e.sh` avant chaque suite complète, sinon le test `invitation_tokenValide` échoue. Ce test ne tourne que sur chromium (le token ne peut être consommé qu'une fois).
+Le test `invitation_tokenValide` **crée sa propre invitation** via `POST /api/admin/utilisateurs` au moment de l'exécution — il ne dépend plus du token pré-seedé. Il ne tourne que sur chromium.
+
+`global-setup.ts` réinitialise automatiquement les buckets de rate-limiting avant chaque suite (via `DELETE /api/salles/rate-limits/signalement`, actif uniquement sur le profil `dev`).
 
 ## Premier compte et initialisation dev
 
@@ -143,7 +145,7 @@ En environnement vierge :
 bash scripts/seed-e2e.sh root@192.168.20.78
 ```
 
-Ce script insère directement en SQL (via `su - postgres`) les trois comptes E2E : `e2eadmin` (admin), `e2euser` (user) et un compte d'invitation en attente (`e2e-invite@test.local`) accompagné de son token prédéfini dans `verifications`. Idempotent : il supprime puis recrée les comptes à chaque exécution. À relancer avant chaque suite complète (le token d'invitation est consommé à chaque run). Les mots de passe sont définis dans le script.
+Ce script insère directement en SQL (via `su - postgres`) les deux comptes E2E : `e2eadmin` (admin) et `e2euser` (user). Idempotent. Les mots de passe sont définis dans le script. Il n'est plus nécessaire de le relancer entre chaque suite — `global-setup.ts` gère l'état de rate-limiting.
 
 ## Provisioning (première fois)
 
