@@ -163,6 +163,20 @@ Quatrième usage de Resend : le formulaire "Signaler un problème" dans `/aide` 
 
 Champs validés côté serveur : `type` (bug / suggestion / question), `message` (non vide). L'email de l'expéditeur est récupéré depuis la session (`UtilisateurDetails`). L'email est envoyé à l'adresse résolue dans cet ordre : `CONTACT_EMAIL` (app_config) → email du premier admin créé (table `users`) → `admin@strapontin.kwaite.fr` (repli ultime codé en dur).
 
+## Signalement de salle manquante (/salles)
+
+Quand une recherche de salle retourne 0 résultat, un bouton « Signaler cette salle » s'affiche. Un dialog formulaire s'ouvre avec 4 champs : nom (pré-rempli avec le terme recherché, requis), ville/CP, URL site/billetterie, commentaire libre.
+
+**Classe** : `fr.strapontin.web.email.EmailService` → `envoyerSignalementSalleManquante()`  
+**Action** : `fr.strapontin.web.salle.SalleController.signalerManquante()` — `POST /api/salles/signaler`
+
+Deux emails sont envoyés :
+
+1. **À l'admin** (`CONTACT_EMAIL`) — reply-to = email de l'utilisateur, contient nom salle, ville, URL, commentaire
+2. **À l'utilisateur** — confirmation « Votre signalement a été transmis »
+
+Validation côté serveur : `nom` requis (max 200 car.), `ville` max 100 car., `urlSite` max 500 car., `commentaire` max 1000 car. Rate-limit 3 signalements/heure par IP (bucket4j/Caffeine, identique à `/api/aide/signalement`).
+
 ## Détection des bounces (webhooks Resend)
 
 Un bounce se produit quand le serveur destinataire rejette définitivement un email (adresse inexistante, boîte pleine de façon permanente, domaine invalide).
