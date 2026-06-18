@@ -154,6 +154,7 @@ eventim → attractionId="12345"        ─┘
 ### Flux de persistance (UUID-first)
 
 `PersisterConcerts.persisterConcerts` :
+
 1. Convertit `List<ConcertBrut>` → `List<ValeurConcert>` (avec `salleSourceId`/`artisteSourceId`)
 2. **`resoudreIdentitesSources`** : consulte `salle_sources`/`artiste_sources`, enrichit les `ValeurConcert` avec `salleUuid`/`artisteId`. Absorbe les renommages (`UPDATE salles SET nom = :nom` si UUID connu).
 3. `reconcilierSalles` / `reconcilierArtistes` : fallback flou pour les nouvelles entrées
@@ -162,6 +163,7 @@ eventim → attractionId="12345"        ─┘
 ### Flux de matching (UUID + fallback texte)
 
 `RecalculerMatchesService.rechercherConcertsParSalles` :
+
 ```sql
 SELECT DISTINCT id::text FROM concerts
 WHERE (salle_uuid::text IN (:salleUuids) OR salle_cle IN (:salleNorms))

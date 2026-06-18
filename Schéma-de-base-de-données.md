@@ -6,30 +6,30 @@ Schéma défini via **Flyway 12** dans `java/web/src/main/resources/db/migration
 
 Migrations actuelles :
 
-| Fichier                                 | Contenu                                                                           |
-| --------------------------------------- | --------------------------------------------------------------------------------- |
-| `V1__schema_complet.sql`                | Schéma initial v2 (toutes les tables)                                             |
-| `V2__verifications.sql`                 | Table `verifications` (tokens reset MDP)                                          |
-| `V3__spring_session.sql`                | Tables Spring Session JDBC                                                        |
-| `V4__logs_admin.sql`                    | Tables `logs_admin` et `fetch_jobs` (stats jobs)                                  |
-| `V5__supprimer_index_redondants.sql`    | Suppression d'index redondants                                                    |
-| `V6__totp_secret.sql`                   | Colonne `totp_secret` sur `accounts`                                              |
-| `V7__attraction_id_artiste.sql`         | Colonne `attraction_id` sur `user_artistes` (cache TM persisté)                   |
-| `V8__presale_concert.sql`               | Colonnes `presale_debut` et `presale_nom` sur `concerts`                          |
-| `V9__presale_disponible.sql`            | Colonne `presale_disponible` sur `concerts`                                       |
-| `V10__statut_notifie.sql`               | Colonne `statut_notifie` sur `user_matches`                                       |
-| `V11__pending_email.sql`                | Colonne `pending_email` sur `users`                                               |
-| `V12__index_gin_trigram.sql`            | Index GIN trigram pour la recherche textuelle                                     |
-| `V13__changelog_version_vue.sql`        | Table `changelog_version_vue`                                                     |
-| `V14__vu_le_et_renommage_notifie.sql`   | Renommage `notifie_le` → `notification_envoyee_le`, ajout `vu_le`                 |
-| `V15__notif_push_artistes_salles.sql`   | Colonnes `notif_artistes_push` et `notif_salles_push` sur `user_config` (v2.1.3)  |
-| `V16__notif_defaults_false.sql`         | Valeurs par défaut `false` sur `notif_artistes` et `notif_salles`                 |
-| `V17__index_masque_le.sql`              | Index partiel `idx_user_matches_non_masques (user_id) WHERE masque_le IS NULL`    |
-| `V18__supprimer_colonne_name_users.sql` | Suppression de la colonne `name` sur `users`                                      |
-| `V19__concerts_salle_cle.sql`           | Colonne générée `salle_cle` sur `concerts` + index (sargable, matching salle)     |
-| `V20__concerts_index_audit.sql`         | Index d'audit sur `concerts` (source/url/date)                                    |
-| `V21__fetch_jobs_historique.sql`        | Table `fetch_jobs_historique` — historique glissant 7 jours des exécutions        |
-| `V22__revocation_admin.sql`             | Colonne `revocation_admin_le TIMESTAMPTZ` sur `users` — révocation admin différée |
+| Fichier                                  | Contenu                                                                                                                                                                    |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `V1__schema_complet.sql`                 | Schéma initial v2 (toutes les tables)                                                                                                                                      |
+| `V2__verifications.sql`                  | Table `verifications` (tokens reset MDP)                                                                                                                                   |
+| `V3__spring_session.sql`                 | Tables Spring Session JDBC                                                                                                                                                 |
+| `V4__logs_admin.sql`                     | Tables `logs_admin` et `fetch_jobs` (stats jobs)                                                                                                                           |
+| `V5__supprimer_index_redondants.sql`     | Suppression d'index redondants                                                                                                                                             |
+| `V6__totp_secret.sql`                    | Colonne `totp_secret` sur `accounts`                                                                                                                                       |
+| `V7__attraction_id_artiste.sql`          | Colonne `attraction_id` sur `user_artistes` (cache TM persisté)                                                                                                            |
+| `V8__presale_concert.sql`                | Colonnes `presale_debut` et `presale_nom` sur `concerts`                                                                                                                   |
+| `V9__presale_disponible.sql`             | Colonne `presale_disponible` sur `concerts`                                                                                                                                |
+| `V10__statut_notifie.sql`                | Colonne `statut_notifie` sur `user_matches`                                                                                                                                |
+| `V11__pending_email.sql`                 | Colonne `pending_email` sur `users`                                                                                                                                        |
+| `V12__index_gin_trigram.sql`             | Index GIN trigram pour la recherche textuelle                                                                                                                              |
+| `V13__changelog_version_vue.sql`         | Table `changelog_version_vue`                                                                                                                                              |
+| `V14__vu_le_et_renommage_notifie.sql`    | Renommage `notifie_le` → `notification_envoyee_le`, ajout `vu_le`                                                                                                          |
+| `V15__notif_push_artistes_salles.sql`    | Colonnes `notif_artistes_push` et `notif_salles_push` sur `user_config` (v2.1.3)                                                                                           |
+| `V16__notif_defaults_false.sql`          | Valeurs par défaut `false` sur `notif_artistes` et `notif_salles`                                                                                                          |
+| `V17__index_masque_le.sql`               | Index partiel `idx_user_matches_non_masques (user_id) WHERE masque_le IS NULL`                                                                                             |
+| `V18__supprimer_colonne_name_users.sql`  | Suppression de la colonne `name` sur `users`                                                                                                                               |
+| `V19__concerts_salle_cle.sql`            | Colonne générée `salle_cle` sur `concerts` + index (sargable, matching salle)                                                                                              |
+| `V20__concerts_index_audit.sql`          | Index d'audit sur `concerts` (source/url/date)                                                                                                                             |
+| `V21__fetch_jobs_historique.sql`         | Table `fetch_jobs_historique` — historique glissant 7 jours des exécutions                                                                                                 |
+| `V22__revocation_admin.sql`              | Colonne `revocation_admin_le TIMESTAMPTZ` sur `users` — révocation admin différée                                                                                          |
 | `V23__identite_stable_salle_artiste.sql` | UUID stable `salle_uuid` sur `salles` ; tables `artistes`, `salle_sources`, `artiste_sources` ; colonnes UUID sur `concerts`, `user_artistes`, `user_salles` (ticket #621) |
 
 ---
@@ -111,8 +111,8 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 | `disponible`     | `boolean GENERATED ALWAYS` | non      | `true` si `statut IS NULL OR statut = 'onsale'` — colonne calculée. Détermine l'affichage dans le chip « Indisponibles » de `/spectacles`.            |
 | `presale_debut`  | `timestamptz`              | **oui**  | Date d'ouverture de la prévente (TM uniquement). Affiche un badge dans `/spectacles` si dans le futur.                                                |
 | `presale_nom`    | `text`                     | **oui**  | Nom de la prévente TM (ex. `"Fan Presale"`)                                                                                                           |
-| `salle_uuid`     | `uuid`                     | **oui**  | FK → `salles.salle_uuid` — UUID stable de la salle (rempli par `PersisterConcerts` + backfill #621). `NULL` transitoire pendant la migration.        |
-| `artiste_id`     | `uuid`                     | **oui**  | FK → `artistes.id` — UUID stable de l'artiste (rempli par `PersisterConcerts` + backfill #621). `NULL` transitoire.                                  |
+| `salle_uuid`     | `uuid`                     | **oui**  | FK → `salles.salle_uuid` — UUID stable de la salle (rempli par `PersisterConcerts` + backfill #621). `NULL` transitoire pendant la migration.         |
+| `artiste_id`     | `uuid`                     | **oui**  | FK → `artistes.id` — UUID stable de l'artiste (rempli par `PersisterConcerts` + backfill #621). `NULL` transitoire.                                   |
 | `first_seen`     | `timestamptz`              | non      | Date de première insertion en base                                                                                                                    |
 | `updated_at`     | `timestamptz`              | non      | Date de dernière mise à jour                                                                                                                          |
 
@@ -141,11 +141,11 @@ Référentiel des salles. Alimenté par le worker lors de la persistance des con
 
 Référentiel global des artistes (tous utilisateurs confondus). Alimenté par `ArtisteService.ajouter` et `PersisterConcerts`.
 
-| Colonne    | Type   | Nullable | Description                                                      |
-| ---------- | ------ | -------- | ---------------------------------------------------------------- |
-| `id`       | `uuid` | non      | PK UUID stable, généré à l'insertion                             |
-| `nom`      | `text` | non      | Nom d'affichage — mis à jour en cas de renommage source (#621)   |
-| `nom_norm` | `text` | non      | Nom normalisé — contrainte unique `uq_artistes_nom_norm`         |
+| Colonne    | Type   | Nullable | Description                                                    |
+| ---------- | ------ | -------- | -------------------------------------------------------------- |
+| `id`       | `uuid` | non      | PK UUID stable, généré à l'insertion                           |
+| `nom`      | `text` | non      | Nom d'affichage — mis à jour en cas de renommage source (#621) |
+| `nom_norm` | `text` | non      | Nom normalisé — contrainte unique `uq_artistes_nom_norm`       |
 
 ---
 
@@ -153,10 +153,10 @@ Référentiel global des artistes (tous utilisateurs confondus). Alimenté par `
 
 Correspondance source externe → salle interne. Peuplée par `SalleService.ajouter` (TM) et `scripts/backfill-621.sql`.
 
-| Colonne               | Type   | Nullable | Description                                          |
-| --------------------- | ------ | -------- | ---------------------------------------------------- |
-| `salle_id`            | `uuid` | non      | PK + FK → `salles.salle_uuid` (cascade delete)       |
-| `source`              | `text` | non      | PK — nom de la source (ex. `"ticketmaster"`)         |
+| Colonne               | Type   | Nullable | Description                                         |
+| --------------------- | ------ | -------- | --------------------------------------------------- |
+| `salle_id`            | `uuid` | non      | PK + FK → `salles.salle_uuid` (cascade delete)      |
+| `source`              | `text` | non      | PK — nom de la source (ex. `"ticketmaster"`)        |
 | `identifiant_externe` | `text` | non      | PK — ID dans la source externe (ex. `"KovZpaZGFe"`) |
 
 **Clé primaire composite** : `(source, identifiant_externe)`.
@@ -167,11 +167,11 @@ Correspondance source externe → salle interne. Peuplée par `SalleService.ajou
 
 Correspondance source externe → artiste interne. Peuplée par `scripts/backfill-621.sql`.
 
-| Colonne               | Type   | Nullable | Description                                            |
-| --------------------- | ------ | -------- | ------------------------------------------------------ |
-| `artiste_id`          | `uuid` | non      | PK + FK → `artistes.id` (cascade delete)               |
-| `source`              | `text` | non      | PK — nom de la source (ex. `"ticketmaster"`)           |
-| `identifiant_externe` | `text` | non      | PK — ID dans la source externe (ex. `"K8vZ91713p0"`)  |
+| Colonne               | Type   | Nullable | Description                                          |
+| --------------------- | ------ | -------- | ---------------------------------------------------- |
+| `artiste_id`          | `uuid` | non      | PK + FK → `artistes.id` (cascade delete)             |
+| `source`              | `text` | non      | PK — nom de la source (ex. `"ticketmaster"`)         |
+| `identifiant_externe` | `text` | non      | PK — ID dans la source externe (ex. `"K8vZ91713p0"`) |
 
 **Clé primaire composite** : `(source, identifiant_externe)`.
 
@@ -181,14 +181,14 @@ Correspondance source externe → artiste interne. Peuplée par `scripts/backfil
 
 Artistes suivis par utilisateur.
 
-| Colonne             | Type          | Nullable | Description                                                               |
-| ------------------- | ------------- | -------- | ------------------------------------------------------------------------- |
-| `user_id`           | `text`        | non      | PK + FK → `users.id` (cascade delete)                                     |
-| `artiste_normalise` | `text`        | non      | PK — forme normalisée, utilisée pour matcher avec `concerts.artiste_norm` |
-| `artiste_affiche`   | `text`        | non      | Nom d'affichage canonique                                                 |
-| `attraction_id`     | `text`        | oui      | ID TM persisté (évite un appel API par fetch) — V7                        |
+| Colonne             | Type          | Nullable | Description                                                                            |
+| ------------------- | ------------- | -------- | -------------------------------------------------------------------------------------- |
+| `user_id`           | `text`        | non      | PK + FK → `users.id` (cascade delete)                                                  |
+| `artiste_normalise` | `text`        | non      | PK — forme normalisée, utilisée pour matcher avec `concerts.artiste_norm`              |
+| `artiste_affiche`   | `text`        | non      | Nom d'affichage canonique                                                              |
+| `attraction_id`     | `text`        | oui      | ID TM persisté (évite un appel API par fetch) — V7                                     |
 | `artiste_id`        | `uuid`        | **oui**  | FK → `artistes.id` — UUID stable (rempli par `ArtisteService.ajouter` + backfill #621) |
-| `created_at`        | `timestamptz` | non      | Date d'ajout                                                              |
+| `created_at`        | `timestamptz` | non      | Date d'ajout                                                                           |
 
 **Clé primaire composite** : `(user_id, artiste_normalise)`.
 
@@ -200,13 +200,13 @@ Artistes suivis par utilisateur.
 
 Salles suivies par utilisateur.
 
-| Colonne       | Type          | Nullable | Description                                        |
-| ------------- | ------------- | -------- | -------------------------------------------------- |
-| `user_id`     | `text`        | non      | PK + FK → `users.id` (cascade delete)                                                                    |
-| `salle_id`    | `text`        | non      | PK + FK → `salles.id` (cascade delete)                                                                    |
-| `tm_venue_id` | `text`        | **oui**  | ID Ticketmaster — `null` si salle saisie librement                                                        |
+| Colonne       | Type          | Nullable | Description                                                                                                    |
+| ------------- | ------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
+| `user_id`     | `text`        | non      | PK + FK → `users.id` (cascade delete)                                                                          |
+| `salle_id`    | `text`        | non      | PK + FK → `salles.id` (cascade delete)                                                                         |
+| `tm_venue_id` | `text`        | **oui**  | ID Ticketmaster — `null` si salle saisie librement                                                             |
 | `salle_uuid`  | `uuid`        | **oui**  | FK → `salles.salle_uuid` (ON DELETE CASCADE) — UUID stable (rempli par `SalleService.ajouter` + backfill #621) |
-| `created_at`  | `timestamptz` | non      | Date d'ajout                                                                                              |
+| `created_at`  | `timestamptz` | non      | Date d'ajout                                                                                                   |
 
 **Clé primaire composite** : `(user_id, salle_id)`.
 
