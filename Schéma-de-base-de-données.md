@@ -30,6 +30,7 @@ Migrations actuelles :
 | `V20__concerts_index_audit.sql`         | Index d'audit sur `concerts` (source/url/date)                                    |
 | `V21__fetch_jobs_historique.sql`        | Table `fetch_jobs_historique` — historique glissant 7 jours des exécutions        |
 | `V22__revocation_admin.sql`             | Colonne `revocation_admin_le TIMESTAMPTZ` sur `users` — révocation admin différée |
+| `V23__identite_stable_salle_artiste.sql` | UUID stable `salle_uuid` sur `salles` ; tables `artistes`, `salle_sources`, `artiste_sources` ; colonnes UUID sur `concerts`, `user_artistes`, `user_salles` (ticket #621) |
 
 ---
 
@@ -110,6 +111,8 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 | `disponible`     | `boolean GENERATED ALWAYS` | non      | `true` si `statut IS NULL OR statut = 'onsale'` — colonne calculée. Détermine l'affichage dans le chip « Indisponibles » de `/spectacles`.            |
 | `presale_debut`  | `timestamptz`              | **oui**  | Date d'ouverture de la prévente (TM uniquement). Affiche un badge dans `/spectacles` si dans le futur.                                                |
 | `presale_nom`    | `text`                     | **oui**  | Nom de la prévente TM (ex. `"Fan Presale"`)                                                                                                           |
+| `salle_uuid`     | `uuid`                     | **oui**  | FK → `salles.salle_uuid` — UUID stable de la salle (rempli par `PersisterConcerts` + backfill #621). `NULL` transitoire pendant la migration.        |
+| `artiste_id`     | `uuid`                     | **oui**  | FK → `artistes.id` — UUID stable de l'artiste (rempli par `PersisterConcerts` + backfill #621). `NULL` transitoire.                                  |
 | `first_seen`     | `timestamptz`              | non      | Date de première insertion en base                                                                                                                    |
 | `updated_at`     | `timestamptz`              | non      | Date de dernière mise à jour                                                                                                                          |
 
@@ -123,13 +126,54 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 
 ### `salles`
 
-Référentiel des salles (clé naturelle `salle_norm`). Alimenté par le worker lors de la persistance des concerts.
+Référentiel des salles. Alimenté par le worker lors de la persistance des concerts et par `SalleService.ajouter`.
 
-| Colonne    | Type   | Nullable | Description                     |
-| ---------- | ------ | -------- | ------------------------------- |
-| `id`       | `text` | non      | PK — égal à `salle_norm`        |
-| `nom`      | `text` | non      | Nom d'affichage                 |
-| `nom_norm` | `text` | non      | Nom normalisé (clé de matching) |
+| Colonne      | Type   | Nullable | Description                                                                                                    |
+| ------------ | ------ | -------- | -------------------------------------------------------------------------------------------------------------- |
+| `id`         | `text` | non      | PK — clé naturelle normalisée (ex. `"olympia"`) — sera remplacée par `uuid` après nettoyage post-backfill #628 |
+| `nom`        | `text` | non      | Nom d'affichage — mis à jour par `PersisterConcerts` en cas de renommage (même `salle_uuid`)                   |
+| `nom_norm`   | `text` | non      | Nom normalisé (clé de matching)                                                                                |
+| `salle_uuid` | `uuid` | non      | UUID stable, généré une fois à l'insertion (`DEFAULT gen_random_uuid()`). Résiste aux renommages (ticket #621) |
+
+---
+
+### `artistes`
+
+Référentiel global des artistes (tous utilisateurs confondus). Alimenté par `ArtisteService.ajouter` et `PersisterConcerts`.
+
+| Colonne    | Type   | Nullable | Description                                                      |
+| ---------- | ------ | -------- | ---------------------------------------------------------------- |
+| `id`       | `uuid` | non      | PK UUID stable, généré à l'insertion                             |
+| `nom`      | `text` | non      | Nom d'affichage — mis à jour en cas de renommage source (#621)   |
+| `nom_norm` | `text` | non      | Nom normalisé — contrainte unique `uq_artistes_nom_norm`         |
+
+---
+
+### `salle_sources`
+
+Correspondance source externe → salle interne. Peuplée par `SalleService.ajouter` (TM) et `scripts/backfill-621.sql`.
+
+| Colonne               | Type   | Nullable | Description                                          |
+| --------------------- | ------ | -------- | ---------------------------------------------------- |
+| `salle_id`            | `uuid` | non      | PK + FK → `salles.salle_uuid` (cascade delete)       |
+| `source`              | `text` | non      | PK — nom de la source (ex. `"ticketmaster"`)         |
+| `identifiant_externe` | `text` | non      | PK — ID dans la source externe (ex. `"KovZpaZGFe"`) |
+
+**Clé primaire composite** : `(source, identifiant_externe)`.
+
+---
+
+### `artiste_sources`
+
+Correspondance source externe → artiste interne. Peuplée par `scripts/backfill-621.sql`.
+
+| Colonne               | Type   | Nullable | Description                                            |
+| --------------------- | ------ | -------- | ------------------------------------------------------ |
+| `artiste_id`          | `uuid` | non      | PK + FK → `artistes.id` (cascade delete)               |
+| `source`              | `text` | non      | PK — nom de la source (ex. `"ticketmaster"`)           |
+| `identifiant_externe` | `text` | non      | PK — ID dans la source externe (ex. `"K8vZ91713p0"`)  |
+
+**Clé primaire composite** : `(source, identifiant_externe)`.
 
 ---
 
@@ -143,11 +187,12 @@ Artistes suivis par utilisateur.
 | `artiste_normalise` | `text`        | non      | PK — forme normalisée, utilisée pour matcher avec `concerts.artiste_norm` |
 | `artiste_affiche`   | `text`        | non      | Nom d'affichage canonique                                                 |
 | `attraction_id`     | `text`        | oui      | ID TM persisté (évite un appel API par fetch) — V7                        |
+| `artiste_id`        | `uuid`        | **oui**  | FK → `artistes.id` — UUID stable (rempli par `ArtisteService.ajouter` + backfill #621) |
 | `created_at`        | `timestamptz` | non      | Date d'ajout                                                              |
 
 **Clé primaire composite** : `(user_id, artiste_normalise)`.
 
-**Index** : `artiste_normalise`.
+**Index** : `artiste_normalise`, `artiste_id` (partiel WHERE NOT NULL).
 
 ---
 
@@ -157,12 +202,15 @@ Salles suivies par utilisateur.
 
 | Colonne       | Type          | Nullable | Description                                        |
 | ------------- | ------------- | -------- | -------------------------------------------------- |
-| `user_id`     | `text`        | non      | PK + FK → `users.id` (cascade delete)              |
-| `salle_id`    | `text`        | non      | PK + FK → `salles.id` (cascade delete)             |
-| `tm_venue_id` | `text`        | **oui**  | ID Ticketmaster — `null` si salle saisie librement |
-| `created_at`  | `timestamptz` | non      | Date d'ajout                                       |
+| `user_id`     | `text`        | non      | PK + FK → `users.id` (cascade delete)                                                                    |
+| `salle_id`    | `text`        | non      | PK + FK → `salles.id` (cascade delete)                                                                    |
+| `tm_venue_id` | `text`        | **oui**  | ID Ticketmaster — `null` si salle saisie librement                                                        |
+| `salle_uuid`  | `uuid`        | **oui**  | FK → `salles.salle_uuid` (ON DELETE CASCADE) — UUID stable (rempli par `SalleService.ajouter` + backfill #621) |
+| `created_at`  | `timestamptz` | non      | Date d'ajout                                                                                              |
 
 **Clé primaire composite** : `(user_id, salle_id)`.
+
+**Index** : `salle_uuid` (partiel WHERE NOT NULL).
 
 ---
 

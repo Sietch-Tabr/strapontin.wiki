@@ -131,6 +131,50 @@ interface SourceConcerts {
 
 Tous les appels vers TM et Eventim portent un timeout de 15 s. Un appel suspendu sine die est interrompu au bout de 15 s.
 
+## Identité stable salle/artiste (v2.3.0 — ticket #621)
+
+### Problème
+
+`salles.id` était une clé textuelle dérivée du nom (`normaliserSalleCle`). Un renommage de salle (ex. Paris La Défense Arena → Plenitude Arena) génère une clé différente : les abonnements des utilisateurs ne matchent plus silencieusement.
+
+### Solution : UUID stables + tables de correspondance
+
+Chaque salle reçoit un `salle_uuid uuid` stable, jamais modifié. Les artistes sont centralisés dans une table `artistes`. Les correspondances sources externes → internes sont stockées dans `salle_sources` et `artiste_sources`.
+
+```
+ticketmaster → venueId="KovZp..."  ─┐
+                                     ├─ salle_sources → salles.salle_uuid (UUID stable)
+eventim → (pas de venueId stable)  ─┘
+
+ticketmaster → attractionId="K8vZ..." ─┐
+                                        ├─ artiste_sources → artistes.id (UUID stable)
+eventim → attractionId="12345"        ─┘
+```
+
+### Flux de persistance (UUID-first)
+
+`PersisterConcerts.persisterConcerts` :
+1. Convertit `List<ConcertBrut>` → `List<ValeurConcert>` (avec `salleSourceId`/`artisteSourceId`)
+2. **`resoudreIdentitesSources`** : consulte `salle_sources`/`artiste_sources`, enrichit les `ValeurConcert` avec `salleUuid`/`artisteId`. Absorbe les renommages (`UPDATE salles SET nom = :nom` si UUID connu).
+3. `reconcilierSalles` / `reconcilierArtistes` : fallback flou pour les nouvelles entrées
+4. `upsertLot` : INSERT avec `salle_uuid`, `artiste_id` inclus ; ON CONFLICT préserve les UUID existants via `COALESCE`
+
+### Flux de matching (UUID + fallback texte)
+
+`RecalculerMatchesService.rechercherConcertsParSalles` :
+```sql
+SELECT DISTINCT id::text FROM concerts
+WHERE (salle_uuid::text IN (:salleUuids) OR salle_cle IN (:salleNorms))
+  AND date >= :aujourdhui
+```
+
+La condition OR garantit la continuité pendant la période de transition (avant backfill complet).
+
+### Backfill
+
+`scripts/backfill-621.sql` — à exécuter en dry-run puis COMMIT après vérification du rapport de couverture.
+Le ticket #628 planifie le nettoyage post-backfill (suppression des colonnes transitoires).
+
 ## Architecture module web — couche service/repository (v2.1.0)
 
 ### Pattern 3-couches
