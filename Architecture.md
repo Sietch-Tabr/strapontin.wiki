@@ -156,8 +156,8 @@ eventim → attractionId="12345"        ─┘
 `PersisterConcerts.persisterConcerts` :
 
 1. Convertit `List<ConcertBrut>` → `List<ValeurConcert>` (avec `salleSourceId`/`artisteSourceId`)
-2. **`resoudreIdentitesSources`** : consulte `salle_sources`/`artiste_sources`, enrichit les `ValeurConcert` avec `salleUuid`/`artisteId`. Absorbe les renommages (`UPDATE salles SET nom = :nom` si UUID connu).
-3. `reconcilierSalles` / `reconcilierArtistes` : fallback flou pour les nouvelles entrées
+2. **`resoudreIdentitesSources`** : consulte `salle_sources`/`artiste_sources`, enrichit les `ValeurConcert` avec `salleUuid`/`artisteId`. Absorbe les renommages (`UPDATE salles SET nom = :nom` si UUID connu). Pour les salles TM dont le `venueId` est absent de `salle_sources`, effectue un upsert automatique dans `salles` + `salle_sources` (ticket #633) — un UUID stable est attribué dès le premier fetch, indépendamment du suivi utilisateur.
+3. `reconcilierSalles` / `reconcilierArtistes` : fallback flou pour les nouvelles entrées. Les `salleUuid`/`artisteId` déjà résolus sont propagés dans ces passes (ticket #632).
 4. `upsertLot` : INSERT avec `salle_uuid`, `artiste_id` inclus ; ON CONFLICT préserve les UUID existants via `COALESCE`
 
 ### Flux de matching (UUID + fallback texte)
