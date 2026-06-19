@@ -29,6 +29,19 @@ Migration complète du backend Node.js vers Java 25 / Spring Boot 4. Voir [[ADR#
 
 ---
 
+## v2.3.0 — En cours
+
+Sources de données admin, interface orchestrateur, identité stable salle/artiste.
+
+| #    | Item                                                                                   |
+| ---- | -------------------------------------------------------------------------------------- |
+| #612 | Interface `SourceConcerts` + `SourceAvecFetchLot` — orchestrateur source-agnostique   |
+| #613 | Onglet admin « Sources » — statut TM/Eventim/Deezer/Digitick + config slugs par salle |
+| #632 | Propagation `salleUuid`/`artisteId` dans les passes de réconciliation                 |
+| #633 | Upsert automatique salles inconnues dans `salle_sources`                               |
+
+---
+
 ## v2.2.0 — En cours
 
 Migration de la couche frontend : remplacement de Thymeleaf + HTMX par Vue 3 (Vite).
