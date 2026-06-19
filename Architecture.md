@@ -137,10 +137,10 @@ interface SourceAvecFetchLot extends SourceConcerts {
 
 Implémentations :
 
-| Classe               | Interface            | Préfixe identifiant salle |
-| -------------------- | -------------------- | ------------------------- |
-| `TicketmasterSource` | `SourceAvecFetchLot` | `"tm:"`                   |
-| `EventimSource`      | `SourceConcerts`     | aucun (pas de fetch salle)|
+| Classe               | Interface            | Préfixe identifiant salle  |
+| -------------------- | -------------------- | -------------------------- |
+| `TicketmasterSource` | `SourceAvecFetchLot` | `"tm:"`                    |
+| `EventimSource`      | `SourceConcerts`     | aucun (pas de fetch salle) |
 
 Les identifiants de salle sont préfixés par la source (`"tm:rZFSnyZdFvA"`). `FetchSalleJob` reçoit une liste virgule-séparée (`CLE_IDENTIFIANTS`) et `WorkerService.executerFetchSalle` dispatche par `accepteIdentifiantSalle`.
 
