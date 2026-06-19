@@ -115,17 +115,36 @@ Chaque exécution de job enregistre ses stats dans la table `fetch_jobs` :
 | `nb_mis_a_jour` | Concerts mis à jour                        |
 | `erreur`        | Message d'erreur si échec (null si succès) |
 
-## Interface sources (`core`)
+## Interface sources (`sources`) — v2.3.1 / ticket #612
+
+`WorkerService` est source-agnostique depuis v2.3.1 : ajouter une source = créer une classe + déclarer un bean Spring, sans toucher l'orchestrateur.
 
 ```java
+// contrat minimal — toutes les méthodes ont une implémentation default vide
 interface SourceConcerts {
-    List<ConcertBrut> fetchArtiste(String nom);
-    List<ConcertBrut> fetchRegion(List<String> depts, List<String> classifs);
-    List<ConcertBrut> fetchSalle(String venueId); // optionnel — TM uniquement
+    String nom();                                                     // ex. "ticketmaster"
+    default List<ConcertBrut> fetchArtiste(String nom) { … }
+    default boolean accepteIdentifiantSalle(String id) { return false; }
+    default List<ConcertBrut> fetchSalle(String identifiant) { … }   // identifiant préfixé ex. "tm:rZFSnyZdFvA"
+    default List<ConcertBrut> fetchRegion(List<String> depts, List<String> classifs) { … }
+}
+
+// extension pour le fetch groupé TM (×20 d'économie de quota)
+interface SourceAvecFetchLot extends SourceConcerts {
+    List<ConcertBrut> fetchArtistesLot(List<String> attractionIds);
 }
 ```
 
-`ConcertBrut` et `SourceConcerts` sont définis dans `core` — ils appartiennent au domaine partagé. `sources` implémente ces interfaces.
+Implémentations :
+
+| Classe               | Interface            | Préfixe identifiant salle |
+| -------------------- | -------------------- | ------------------------- |
+| `TicketmasterSource` | `SourceAvecFetchLot` | `"tm:"`                   |
+| `EventimSource`      | `SourceConcerts`     | aucun (pas de fetch salle)|
+
+Les identifiants de salle sont préfixés par la source (`"tm:rZFSnyZdFvA"`). `FetchSalleJob` reçoit une liste virgule-séparée (`CLE_IDENTIFIANTS`) et `WorkerService.executerFetchSalle` dispatche par `accepteIdentifiantSalle`.
+
+`ConcertBrut` est défini dans `core`. `SourceConcerts` / `SourceAvecFetchLot` sont définis dans `sources`.
 
 ### Résilience réseau
 
