@@ -1,12 +1,13 @@
 # Administration
 
-La page `/admin` est réservée aux utilisateurs avec le rôle `admin`. Elle regroupe cinq sections accessibles par onglets.
+La page `/admin` est réservée aux utilisateurs avec le rôle `admin`. Elle regroupe six sections accessibles par onglets.
 
 ## Sections
 
 | Ancre            | Titre           | Contenu                                                                           |
 | ---------------- | --------------- | --------------------------------------------------------------------------------- |
 | `#jobs`          | Tableau de bord | Quota Ticketmaster, statistiques des jobs Quartz, état du worker, bouton relancer |
+| `#sources`       | Sources         | État des sources de données + configuration des slugs Digitick par salle          |
 | `#logs`          | Logs            | Les 200 derniers événements admin (auth, jobs, config…) avec filtres              |
 | `#configuration` | Configuration   | Clés API (Ticketmaster, Resend, VAPID, URLs) + régénération VAPID                 |
 | `#banniere`      | Bannière        | Publier ou effacer un message visible de tous les utilisateurs                    |

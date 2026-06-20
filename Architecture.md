@@ -215,7 +215,7 @@ Les contrôleurs ne contiennent plus aucun `NamedParameterJdbcTemplate` direct.
 | Service            | Responsabilité                                                                                            |
 | ------------------ | --------------------------------------------------------------------------------------------------------- |
 | `AdminService`     | Gestion utilisateurs, configuration, monitoring jobs                                                      |
-| `SourcesService`   | Onglet admin « Sources » — statut TM/Eventim/Deezer/Digitick, quota TM, config slugs Digitick par salle  |
+| `SourcesService`   | Onglet admin « Sources » — statut TM/Eventim/Deezer/Digitick, quota TM, config slugs Digitick par salle   |
 | `VapidService`     | Génération clés VAPID EC P-256 (extrait d'`AdminService` en v2.2.0)                                       |
 | `SpectacleService` | Liste paginée des concerts avec filtres — COUNT et filtres disponibles en parallèle (`CompletableFuture`) |
 | `EmailService`     | Envoi emails transactionnels (Resend)                                                                     |
