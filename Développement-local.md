@@ -145,7 +145,15 @@ En environnement vierge :
 bash scripts/seed-e2e.sh root@192.168.20.78
 ```
 
-Ce script insère directement en SQL (via `su - postgres`) les deux comptes E2E : `e2eadmin` (admin) et `e2euser` (user). Idempotent. Les mots de passe sont définis dans le script. Il n'est plus nécessaire de le relancer entre chaque suite — `global-setup.ts` gère l'état de rate-limiting.
+Ce script insère directement en SQL (via `su - postgres`) les deux comptes E2E : `e2eadmin` (admin) et `e2euser` (user). Il insère aussi un artiste avec concerts à venir dans les favoris de `e2euser` (et les entrées `user_matches` correspondantes) — précondition du test de masquage d'accueil.
+
+**Idempotent** — à relancer si les comptes ont été supprimés ou si la base a été réinitialisée. Après relancement, supprimer les sessions en cache pour forcer la reconnexion :
+
+```bash
+rm -f e2e/tests/e2e/.auth-admin.json e2e/tests/e2e/.auth-user.json
+```
+
+Entre les suites normales, il n'est pas nécessaire de relancer le seed — `global-setup.ts` réutilise les sessions existantes et réinitialise les buckets de rate-limiting.
 
 ## Provisioning (première fois)
 
