@@ -255,14 +255,18 @@ Clé de conflit : `(artiste_norm, date, salle_norm)`. En cas de doublon :
 
 La passe fuzzy du `Deduplicateur` (artiste ≥ 0.85) ne s'applique qu'aux concerts d'un même fetch. Entre deux fetches (ex. TM republie un événement avec un nom légèrement différent), `PersisterConcerts` réconcilie les valeurs `salleNorm` puis `artisteNorm` du lot entrant avec celles déjà en base, avant l'upsert :
 
-| Réconciliation | Regroupement                         | Similarité Levenshtein | Containment (long. min.) |
-| -------------- | ------------------------------------ | ---------------------- | ------------------------ |
-| Salle          | `(artisteNorm, date)`                | ≥ 0.5                  | 4 caractères             |
-| Artiste        | `(date, salleNorm)` — déjà canonique | ≥ 0.85                 | 10 caractères            |
+| Réconciliation | Regroupement                         | Similarité Levenshtein | Containment — longueur min. | Containment — ratio court/long |
+| -------------- | ------------------------------------ | ---------------------- | --------------------------- | ------------------------------ |
+| Salle          | `(artisteNorm, date)`                | ≥ 0.75                 | 4 caractères                | ≥ 0.50                         |
+| Artiste        | `(date, salleNorm)` — déjà canonique | ≥ 0.85                 | 4 caractères                | ≥ 0.65                         |
 
-Le seuil de containment plus élevé pour l'artiste évite de fusionner à tort des artistes distincts au nom proche (ex. un nom court contenu dans un nom plus long type tribute band). Les deux passes opèrent en deux temps : intra-lot, puis contre les valeurs déjà persistées en base pour la même clé de regroupement. La valeur déjà en base est conservée comme canonique lors d'un match inter-fetch ; intra-lot, la chaîne la plus longue est choisie.
+Deux critères alternatifs : Levenshtein suffisant OU containment (un des deux noms contenu dans l'autre, avec les deux seuils satisfaits). Le ratio court/long évite de fusionner à tort des noms très asymétriques (ex. « Lomepal » contenu dans « Lomepal Sch » : ratio 0.636 < 0.65, rejeté). Les deux passes opèrent en deux temps : intra-lot, puis contre les valeurs déjà persistées en base pour la même clé de regroupement. La valeur déjà en base est conservée comme canonique lors d'un match inter-fetch ; intra-lot, la chaîne la plus longue est choisie.
 
-**Méthodes** : `estDoublonSalle`, `estDoublonArtiste` (déléguant à `estDoublonTexte`), `reconcilierSalles`, `reconcilierArtistes`.
+**Transitivité** : si A→B et B→C sont détectés dans le même lot, `resoudreChaines` remonte les chaînes pour unifier A, B, C vers un seul canonique — sans nécessiter qu'A et C soient directement similaires.
+
+**Ordre des passes** : 1. `reconcilierSalles`, 2. `reconcilierArtistes`, 3. `reconcilierSalles` (seconde passe). La seconde passe salle couvre le cas où le nom de salle et le nom d'artiste varient simultanément entre deux fetches, ce qui empêchait la première passe d'identifier le concert déjà en base.
+
+**Méthodes** : `estDoublonSalle`, `estDoublonArtiste` (déléguant à `estDoublonTexte`), `reconcilierSalles`, `reconcilierArtistes`, `resoudreChaines`.
 
 ### Nettoyage des doublons par URL
 
