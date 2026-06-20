@@ -25,7 +25,7 @@
 - Les mots de passe sont hashés par `BCryptPasswordEncoder` (facteur par défaut) avant stockage
 - `BetterAuthPasswordEncoder` : re-hash transparent scrypt → bcrypt au premier login pour les comptes migrés depuis v1
 - Les sessions sont validées à chaque requête via Spring Security
-- Cookie de session `SESSION` — HTTP-only, `SameSite=Strict`
+- Cookie de session `SESSION` — HTTP-only, `SameSite=Lax` (Strict causait la perte de session sur Safari lors de toute navigation entrante — lien email, barre d'adresse depuis un autre site)
 - `APP_CONFIG_SECRET` : secret dérivé de `BETTER_AUTH_SECRET` v1, utilisé pour le chiffrement AES-256-GCM de `app_config`. **Fail-fast** : le serveur refuse de démarrer si cette variable est absente
 
 ### Rate limiting login
@@ -47,7 +47,7 @@ L'adresse IP est lue exclusivement depuis `request.getRemoteAddr()`. Les headers
 
 ## Protection CSRF
 
-CSRF désactivé dans Spring Security. Mitigation équivalente : sessions avec cookie `SameSite=Strict` — les requêtes cross-origin ne peuvent pas inclure le cookie SESSION.
+CSRF désactivé dans Spring Security. Mitigation équivalente : sessions avec cookie `SameSite=Lax` — les requêtes cross-site non-GET (POST, PATCH, DELETE) ne peuvent pas inclure le cookie SESSION. `Lax` (vs Strict) autorise en plus les navigations GET entrantes, ce qui corrige la perte de session sur Safari sans affaiblir la protection CSRF.
 
 ## Blocage accès direct IP
 

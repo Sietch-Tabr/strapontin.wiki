@@ -39,6 +39,7 @@ Sources de données admin, interface orchestrateur, identité stable salle/artis
 | #613 | Onglet admin « Sources » — statut TM/Eventim/Deezer/Digitick + config slugs par salle |
 | #632 | Propagation `salleUuid`/`artisteId` dans les passes de réconciliation                 |
 | #633 | Upsert automatique salles inconnues dans `salle_sources`                              |
+| #641 | Safari : SameSite=Lax, no-cache index.html, cache reload CSS                          |
 
 ---
 
