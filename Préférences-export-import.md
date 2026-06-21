@@ -10,7 +10,7 @@
   "salles": [
     {
       "salleId": "salle-pleyel",
-      "tmVenueId": "KovZpZAEAJeA",
+      "tmVenueId": null,
       "nom": "Salle Pleyel"
     }
   ],
@@ -78,9 +78,11 @@ Paramètres :
 
 ### Comportement des salles
 
-Les salles sont référencées par `salleId` (clé naturelle dans la table `salles`). Si une salle du fichier n'existe pas en base, elle est créée (`INSERT … ON CONFLICT DO UPDATE` pour mettre à jour le nom). Le `tmVenueId` est préservé pour permettre au job `FetchSalleJob` de récupérer les concerts associés.
+Les salles sont référencées par `salleId` (= `salles.salle_cle`, clé naturelle normalisée). Si une salle du fichier n'existe pas en base, elle est créée (`INSERT INTO salles (salle_cle, nom, nom_norm) … ON CONFLICT (salle_cle) DO UPDATE` pour mettre à jour le nom). L'UUID interne est résolu automatiquement et inséré dans `user_salles`.
 
-> **Note v1 → v2** : dans les exports v1, `salleId` contient le nom affiché (ex. `"Accor Arena"`), pas un identifiant normalisé. L'import crée la salle avec ce nom comme clé — les jobs de fetch utilisent le `tmVenueId` pour la réconciliation côté Ticketmaster.
+> `tmVenueId` est ignoré lors de l'import depuis V24 (#628) — la colonne `tm_venue_id` a été supprimée de `user_salles`. Les anciens exports contenant un `tmVenueId` restent compatibles (le champ est lu mais non persisté dans `user_salles`).
+>
+> **Note : exports produits depuis V24** : `tmVenueId` vaut toujours `null` dans le fichier exporté. Les anciens exports v1 avec un `tmVenueId` non-null sont toujours importables (le champ est ignoré silencieusement).
 
 ### Caps et troncature
 
