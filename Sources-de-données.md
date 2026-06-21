@@ -66,21 +66,46 @@ Avant chaque `FetchArtistesBatchJob` et `FetchRegionJob`, le quota TM est lu dep
 
 ## Eventim France
 
-- API publique, aucune clé nécessaire
+- API publique, aucune clé nécessaire — `webId=web__eventim-fr`
+- Endpoint base : `https://public-api.eventim.com/websearch/search/api/exploration`
 - Recherche artiste en 2 étapes :
-  1. `/attractions?search_term=nom` → récupère l'`attractionId`
-  2. `/products?attraction_ids=id` → récupère les événements
-- Fetch région également supporté
+  1. `/v1/attractions?search_term=nom` → récupère l'`attractionId` (correspondance exacte normalisée obligatoire — pas de fallback sur le premier résultat)
+  2. `/v1/products?attraction_ids=id` → récupère les événements
+- Fetch région : `/v1/products?city_names=Ville` (paramètre géo testé et validé) ou `query=dept` (filtrage côté Java ensuite)
 - Timeout réseau : 15 s par appel
 
-**Classe Java** : `fr.strapontin.sources.eventim.EventimClient`
+**Classe Java** : `fr.strapontin.sources.EventimSource`
+
+### Paramètres API Eventim testés et validés
+
+| Paramètre | Valeurs | Fonctionnel |
+|---|---|---|
+| `categories` | `"Concerts & Festivals"`, `"Classique & Danse"` | ✅ — les libellés TM (`music`, `opera`) retournent 0 résultats |
+| `city_names` | ex. `Lyon`, `Paris` | ✅ — vrai filtre géo par ville (336 résultats Lyon) |
+| `in_stock` | `true` / `false` | ✅ — filtre billetterie ouverte |
+| `time_from` / `time_to` | `HH:mm` | ✅ — filtre par heure de début |
+| `date_from` / `date_to` | `yyyy-MM-dd` | ✅ — déjà utilisé |
+| `sort` | `DateAsc`, `Recommendation`, `Rating`, `NameAsc` | ✅ — déjà utilisé |
+
+`categories=music` (valeur Ticketmaster) retourne systématiquement 0 résultats — les catégories Eventim sont des libellés français (`EventimSource.CATEGORIES_REGION`).
+
+### Format `startDate` — heure et timezone
+
+`liveEntertainment.startDate` : `"2026-06-28T16:00:00+02:00"` — heure locale Paris avec offset timezone.
+`parseDateEventim()` extrait les 5 chars après `T` → `"16:00"`. Les concerts sans heure définie retournent `T00:00:00`, mappé à `heure = null`.
 
 ### Nom d'artiste Eventim — extraction depuis le titre
 
 Le champ `name` retourné par Eventim est le **titre de l'événement** (ex. `"Coldplay - Music Of The Spheres World Tour"`). Dans `mapProduit()` :
 
-- Pour `fetchArtiste` : le nom recherché est utilisé directement
+- Pour `fetchArtiste` : le nom recherché est utilisé directement (`artisteFallback`)
 - Pour `fetchRegion` : `extraireNomArtiste(titre)` tronque le titre avant le premier séparateur `-` ou `:`
+
+Les concerts de festival multi-artistes (ex. `name = "POSITIV Lyon Invite la Kermesse Festival"`) ne permettent pas d'extraire un artiste précis depuis le titre — seul le fetch artiste par `attraction_ids` garantit l'attribution correcte.
+
+### `rechercherAttractionId` — correspondance exacte uniquement
+
+Si la recherche `/v1/attractions?search_term=nom` ne trouve aucune correspondance normalisée exacte, la méthode retourne `null` et journalise un `WARN` avec le premier résultat retourné. Le fallback sur `attractions.get(0)` a été supprimé (ticket #626) — il causait des associations incorrectes (ex. `"Shy'm"` mappé sur l'attraction `"Shy"` id=808333).
 
 ### Ville Eventim — correction petite couronne
 
