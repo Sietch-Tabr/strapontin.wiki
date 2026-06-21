@@ -6,31 +6,31 @@ Schéma défini via **Flyway 12** dans `java/web/src/main/resources/db/migration
 
 Migrations actuelles :
 
-| Fichier                                  | Contenu                                                                                                                                                                    |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `V1__schema_complet.sql`                 | Schéma initial v2 (toutes les tables)                                                                                                                                      |
-| `V2__verifications.sql`                  | Table `verifications` (tokens reset MDP)                                                                                                                                   |
-| `V3__spring_session.sql`                 | Tables Spring Session JDBC                                                                                                                                                 |
-| `V4__logs_admin.sql`                     | Tables `logs_admin` et `fetch_jobs` (stats jobs)                                                                                                                           |
-| `V5__supprimer_index_redondants.sql`     | Suppression d'index redondants                                                                                                                                             |
-| `V6__totp_secret.sql`                    | Colonne `totp_secret` sur `accounts`                                                                                                                                       |
-| `V7__attraction_id_artiste.sql`          | Colonne `attraction_id` sur `user_artistes` (cache TM persisté)                                                                                                            |
-| `V8__presale_concert.sql`                | Colonnes `presale_debut` et `presale_nom` sur `concerts`                                                                                                                   |
-| `V9__presale_disponible.sql`             | Colonne `presale_disponible` sur `concerts`                                                                                                                                |
-| `V10__statut_notifie.sql`                | Colonne `statut_notifie` sur `user_matches`                                                                                                                                |
-| `V11__pending_email.sql`                 | Colonne `pending_email` sur `users`                                                                                                                                        |
-| `V12__index_gin_trigram.sql`             | Index GIN trigram pour la recherche textuelle                                                                                                                              |
-| `V13__changelog_version_vue.sql`         | Table `changelog_version_vue`                                                                                                                                              |
-| `V14__vu_le_et_renommage_notifie.sql`    | Renommage `notifie_le` → `notification_envoyee_le`, ajout `vu_le`                                                                                                          |
-| `V15__notif_push_artistes_salles.sql`    | Colonnes `notif_artistes_push` et `notif_salles_push` sur `user_config` (v2.1.3)                                                                                           |
-| `V16__notif_defaults_false.sql`          | Valeurs par défaut `false` sur `notif_artistes` et `notif_salles`                                                                                                          |
-| `V17__index_masque_le.sql`               | Index partiel `idx_user_matches_non_masques (user_id) WHERE masque_le IS NULL`                                                                                             |
-| `V18__supprimer_colonne_name_users.sql`  | Suppression de la colonne `name` sur `users`                                                                                                                               |
-| `V19__concerts_salle_cle.sql`            | Colonne générée `salle_cle` sur `concerts` + index (sargable, matching salle)                                                                                              |
-| `V20__concerts_index_audit.sql`          | Index d'audit sur `concerts` (source/url/date)                                                                                                                             |
-| `V21__fetch_jobs_historique.sql`         | Table `fetch_jobs_historique` — historique glissant 7 jours des exécutions                                                                                                 |
-| `V22__revocation_admin.sql`              | Colonne `revocation_admin_le TIMESTAMPTZ` sur `users` — révocation admin différée                                                                                          |
-| `V23__identite_stable_salle_artiste.sql` | UUID stable `salle_uuid` sur `salles` ; tables `artistes`, `salle_sources`, `artiste_sources` ; colonnes UUID sur `concerts`, `user_artistes`, `user_salles` (ticket #621) |
+| Fichier                                  | Contenu                                                                                                                                                                                                                                          |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `V1__schema_complet.sql`                 | Schéma initial v2 (toutes les tables)                                                                                                                                                                                                            |
+| `V2__verifications.sql`                  | Table `verifications` (tokens reset MDP)                                                                                                                                                                                                         |
+| `V3__spring_session.sql`                 | Tables Spring Session JDBC                                                                                                                                                                                                                       |
+| `V4__logs_admin.sql`                     | Tables `logs_admin` et `fetch_jobs` (stats jobs)                                                                                                                                                                                                 |
+| `V5__supprimer_index_redondants.sql`     | Suppression d'index redondants                                                                                                                                                                                                                   |
+| `V6__totp_secret.sql`                    | Colonne `totp_secret` sur `accounts`                                                                                                                                                                                                             |
+| `V7__attraction_id_artiste.sql`          | Colonne `attraction_id` sur `user_artistes` (cache TM persisté)                                                                                                                                                                                  |
+| `V8__presale_concert.sql`                | Colonnes `presale_debut` et `presale_nom` sur `concerts`                                                                                                                                                                                         |
+| `V9__presale_disponible.sql`             | Colonne `presale_disponible` sur `concerts`                                                                                                                                                                                                      |
+| `V10__statut_notifie.sql`                | Colonne `statut_notifie` sur `user_matches`                                                                                                                                                                                                      |
+| `V11__pending_email.sql`                 | Colonne `pending_email` sur `users`                                                                                                                                                                                                              |
+| `V12__index_gin_trigram.sql`             | Index GIN trigram pour la recherche textuelle                                                                                                                                                                                                    |
+| `V13__changelog_version_vue.sql`         | Table `changelog_version_vue`                                                                                                                                                                                                                    |
+| `V14__vu_le_et_renommage_notifie.sql`    | Renommage `notifie_le` → `notification_envoyee_le`, ajout `vu_le`                                                                                                                                                                                |
+| `V15__notif_push_artistes_salles.sql`    | Colonnes `notif_artistes_push` et `notif_salles_push` sur `user_config` (v2.1.3)                                                                                                                                                                 |
+| `V16__notif_defaults_false.sql`          | Valeurs par défaut `false` sur `notif_artistes` et `notif_salles`                                                                                                                                                                                |
+| `V17__index_masque_le.sql`               | Index partiel `idx_user_matches_non_masques (user_id) WHERE masque_le IS NULL`                                                                                                                                                                   |
+| `V18__supprimer_colonne_name_users.sql`  | Suppression de la colonne `name` sur `users`                                                                                                                                                                                                     |
+| `V19__concerts_salle_cle.sql`            | Colonne générée `salle_cle` sur `concerts` + index (sargable, matching salle)                                                                                                                                                                    |
+| `V20__concerts_index_audit.sql`          | Index d'audit sur `concerts` (source/url/date)                                                                                                                                                                                                   |
+| `V21__fetch_jobs_historique.sql`         | Table `fetch_jobs_historique` — historique glissant 7 jours des exécutions                                                                                                                                                                       |
+| `V22__revocation_admin.sql`              | Colonne `revocation_admin_le TIMESTAMPTZ` sur `users` — révocation admin différée                                                                                                                                                                |
+| `V23__identite_stable_salle_artiste.sql` | UUID stable `salle_uuid` sur `salles` ; tables `artistes`, `salle_sources`, `artiste_sources` ; colonnes UUID sur `concerts`, `user_artistes`, `user_salles` (ticket #621)                                                                       |
 | `V24__nettoyage_schema_uuid.sql`         | Nettoyage post-backfill #628 : suppression colonnes transitoires (`salle_id`, `tm_venue_id`, `artiste_normalise`, `attraction_id`, `concerts.salle_cle`) ; nouvelles PK UUID ; renommage `salles.id` → `salle_cle` et `salles.salle_uuid` → `id` |
 
 ---
@@ -90,31 +90,31 @@ erDiagram
 
 Source de vérité pour tous les concerts, toutes sources confondues et dédoublonnés.
 
-| Colonne          | Type                       | Nullable | Description                                                                                                                                           |
-| ---------------- | -------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`             | `uuid`                     | non      | Clé primaire, générée par `gen_random_uuid()`                                                                                                         |
-| `artiste`        | `text`                     | non      | Nom d'artiste tel que fourni par la source                                                                                                            |
-| `artiste_norm`   | `text`                     | non      | Nom normalisé (minuscules, sans accents) — clé de dédoublonnage                                                                                       |
-| `date`           | `date`                     | non      | Date du concert                                                                                                                                       |
-| `heure`          | `time`                     | **oui**  | Heure de début (non fournie par toutes les sources)                                                                                                   |
-| `salle`          | `text`                     | non      | Nom de la salle tel que fourni par la source                                                                                                          |
-| `salle_norm`     | `text`                     | non      | Nom de salle normalisé — clé de dédoublonnage                                                                                                         |
-| `ville`          | `text`                     | **oui**  | Ville                                                                                                                                                 |
-| `dept`           | `varchar(3)`               | **oui**  | Code département (ex. `"75"`, `"2A"`)                                                                                                                 |
-| `prix_min`       | `numeric(8,2)`             | **oui**  | Prix minimum en euros                                                                                                                                 |
-| `prix_max`       | `numeric(8,2)`             | **oui**  | Prix maximum en euros                                                                                                                                 |
-| `url`            | `text`                     | **oui**  | Lien de billetterie                                                                                                                                   |
-| `source`         | `source_concert` (ENUM)    | non      | Source d'origine : `ticketmaster` ou `eventim`                                                                                                        |
-| `classification` | `text`                     | **oui**  | Segment TM : `musique`, `arts et théâtre`, `sports`, `film`… (valeurs libres de l'API)                                                                |
-| `genre`          | `text`                     | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (TM uniquement)                                                                                                     |
-| `statut`         | `text`                     | **oui**  | Statut brut TM : `onsale`, `offsale`, `cancelled`, `postponed`, `rescheduled`. `NULL` pour Eventim.                                                   |
-| `disponible`     | `boolean GENERATED ALWAYS` | non      | `true` si `statut IS NULL OR statut = 'onsale'` — colonne calculée. Détermine l'affichage dans le chip « Indisponibles » de `/spectacles`.            |
-| `presale_debut`  | `timestamptz`              | **oui**  | Date d'ouverture de la prévente (TM uniquement). Affiche un badge dans `/spectacles` si dans le futur.                                                |
-| `presale_nom`    | `text`                     | **oui**  | Nom de la prévente TM (ex. `"Fan Presale"`)                                                                                                           |
-| `salle_uuid`     | `uuid`                     | **oui**  | FK → `salles.id` — UUID stable de la salle (rempli par `PersisterConcerts`). `NULL` si la salle n'est pas en base (rare).                             |
-| `artiste_id`     | `uuid`                     | **oui**  | FK → `artistes.id` — UUID stable de l'artiste (rempli par `PersisterConcerts`). `NULL` si l'artiste n'est pas en base (rare).                         |
-| `first_seen`     | `timestamptz`              | non      | Date de première insertion en base                                                                                                                    |
-| `updated_at`     | `timestamptz`              | non      | Date de dernière mise à jour                                                                                                                          |
+| Colonne          | Type                       | Nullable | Description                                                                                                                                |
+| ---------------- | -------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`             | `uuid`                     | non      | Clé primaire, générée par `gen_random_uuid()`                                                                                              |
+| `artiste`        | `text`                     | non      | Nom d'artiste tel que fourni par la source                                                                                                 |
+| `artiste_norm`   | `text`                     | non      | Nom normalisé (minuscules, sans accents) — clé de dédoublonnage                                                                            |
+| `date`           | `date`                     | non      | Date du concert                                                                                                                            |
+| `heure`          | `time`                     | **oui**  | Heure de début (non fournie par toutes les sources)                                                                                        |
+| `salle`          | `text`                     | non      | Nom de la salle tel que fourni par la source                                                                                               |
+| `salle_norm`     | `text`                     | non      | Nom de salle normalisé — clé de dédoublonnage                                                                                              |
+| `ville`          | `text`                     | **oui**  | Ville                                                                                                                                      |
+| `dept`           | `varchar(3)`               | **oui**  | Code département (ex. `"75"`, `"2A"`)                                                                                                      |
+| `prix_min`       | `numeric(8,2)`             | **oui**  | Prix minimum en euros                                                                                                                      |
+| `prix_max`       | `numeric(8,2)`             | **oui**  | Prix maximum en euros                                                                                                                      |
+| `url`            | `text`                     | **oui**  | Lien de billetterie                                                                                                                        |
+| `source`         | `source_concert` (ENUM)    | non      | Source d'origine : `ticketmaster` ou `eventim`                                                                                             |
+| `classification` | `text`                     | **oui**  | Segment TM : `musique`, `arts et théâtre`, `sports`, `film`… (valeurs libres de l'API)                                                     |
+| `genre`          | `text`                     | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (TM uniquement)                                                                                          |
+| `statut`         | `text`                     | **oui**  | Statut brut TM : `onsale`, `offsale`, `cancelled`, `postponed`, `rescheduled`. `NULL` pour Eventim.                                        |
+| `disponible`     | `boolean GENERATED ALWAYS` | non      | `true` si `statut IS NULL OR statut = 'onsale'` — colonne calculée. Détermine l'affichage dans le chip « Indisponibles » de `/spectacles`. |
+| `presale_debut`  | `timestamptz`              | **oui**  | Date d'ouverture de la prévente (TM uniquement). Affiche un badge dans `/spectacles` si dans le futur.                                     |
+| `presale_nom`    | `text`                     | **oui**  | Nom de la prévente TM (ex. `"Fan Presale"`)                                                                                                |
+| `salle_uuid`     | `uuid`                     | **oui**  | FK → `salles.id` — UUID stable de la salle (rempli par `PersisterConcerts`). `NULL` si la salle n'est pas en base (rare).                  |
+| `artiste_id`     | `uuid`                     | **oui**  | FK → `artistes.id` — UUID stable de l'artiste (rempli par `PersisterConcerts`). `NULL` si l'artiste n'est pas en base (rare).              |
+| `first_seen`     | `timestamptz`              | non      | Date de première insertion en base                                                                                                         |
+| `updated_at`     | `timestamptz`              | non      | Date de dernière mise à jour                                                                                                               |
 
 **Contrainte unique** : `(artiste_norm, date, salle_norm)` — empêche les doublons inter-sources.
 
@@ -128,12 +128,12 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 
 Référentiel des salles. Alimenté par le worker lors de la persistance des concerts et par `SalleService.ajouter`.
 
-| Colonne     | Type   | Nullable | Description                                                                                                       |
-| ----------- | ------ | -------- | ----------------------------------------------------------------------------------------------------------------- |
+| Colonne     | Type   | Nullable | Description                                                                                                      |
+| ----------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------- |
 | `id`        | `uuid` | non      | **Nouvelle PK UUID** — stable, généré à l'insertion (`DEFAULT gen_random_uuid()`). Résiste aux renommages (#621) |
 | `salle_cle` | `text` | non      | Clé naturelle normalisée (ex. `"olympia"`) — contrainte UNIQUE. Ancienne PK text renommée en V24 (#628)          |
 | `nom`       | `text` | non      | Nom d'affichage — mis à jour par `PersisterConcerts` en cas de renommage (même `id`)                             |
-| `nom_norm`  | `text` | non      | Nom normalisé (clé de matching)                                                                                   |
+| `nom_norm`  | `text` | non      | Nom normalisé (clé de matching)                                                                                  |
 
 ---
 
@@ -181,12 +181,12 @@ Correspondance source externe → artiste interne. Peuplée par `scripts/backfil
 
 Artistes suivis par utilisateur.
 
-| Colonne           | Type          | Nullable | Description                                                            |
-| ----------------- | ------------- | -------- | ---------------------------------------------------------------------- |
-| `user_id`         | `text`        | non      | PK + FK → `users.id` (cascade delete)                                  |
+| Colonne           | Type          | Nullable | Description                                                              |
+| ----------------- | ------------- | -------- | ------------------------------------------------------------------------ |
+| `user_id`         | `text`        | non      | PK + FK → `users.id` (cascade delete)                                    |
 | `artiste_id`      | `uuid`        | non      | PK + FK → `artistes(id)` — UUID stable de l'artiste (#621, NOT NULL V24) |
-| `artiste_affiche` | `text`        | non      | Nom d'affichage canonique                                              |
-| `created_at`      | `timestamptz` | non      | Date d'ajout                                                           |
+| `artiste_affiche` | `text`        | non      | Nom d'affichage canonique                                                |
+| `created_at`      | `timestamptz` | non      | Date d'ajout                                                             |
 
 **Clé primaire composite** : `(user_id, artiste_id)`.
 
