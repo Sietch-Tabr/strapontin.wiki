@@ -78,14 +78,14 @@ Avant chaque `FetchArtistesBatchJob` et `FetchRegionJob`, le quota TM est lu dep
 
 ### Paramètres API Eventim testés et validés
 
-| Paramètre | Valeurs | Fonctionnel |
-|---|---|---|
-| `categories` | `"Concerts & Festivals"`, `"Classique & Danse"` | ✅ — les libellés TM (`music`, `opera`) retournent 0 résultats |
-| `city_names` | ex. `Lyon`, `Paris` | ✅ — vrai filtre géo par ville (336 résultats Lyon) |
-| `in_stock` | `true` / `false` | ✅ — filtre billetterie ouverte |
-| `time_from` / `time_to` | `HH:mm` | ✅ — filtre par heure de début |
-| `date_from` / `date_to` | `yyyy-MM-dd` | ✅ — déjà utilisé |
-| `sort` | `DateAsc`, `Recommendation`, `Rating`, `NameAsc` | ✅ — déjà utilisé |
+| Paramètre               | Valeurs                                          | Fonctionnel                                                    |
+| ----------------------- | ------------------------------------------------ | -------------------------------------------------------------- |
+| `categories`            | `"Concerts & Festivals"`, `"Classique & Danse"`  | ✅ — les libellés TM (`music`, `opera`) retournent 0 résultats |
+| `city_names`            | ex. `Lyon`, `Paris`                              | ✅ — vrai filtre géo par ville (336 résultats Lyon)            |
+| `in_stock`              | `true` / `false`                                 | ✅ — filtre billetterie ouverte                                |
+| `time_from` / `time_to` | `HH:mm`                                          | ✅ — filtre par heure de début                                 |
+| `date_from` / `date_to` | `yyyy-MM-dd`                                     | ✅ — déjà utilisé                                              |
+| `sort`                  | `DateAsc`, `Recommendation`, `Rating`, `NameAsc` | ✅ — déjà utilisé                                              |
 
 `categories=music` (valeur Ticketmaster) retourne systématiquement 0 résultats — les catégories Eventim sont des libellés français (`EventimSource.CATEGORIES_REGION`).
 
@@ -102,6 +102,10 @@ Le champ `name` retourné par Eventim est le **titre de l'événement** (ex. `"C
 - Pour `fetchRegion` : `extraireNomArtiste(titre)` tronque le titre avant le premier séparateur `-` ou `:`
 
 Les concerts de festival multi-artistes (ex. `name = "POSITIV Lyon Invite la Kermesse Festival"`) ne permettent pas d'extraire un artiste précis depuis le titre — seul le fetch artiste par `attraction_ids` garantit l'attribution correcte.
+
+### ID venue — non disponible
+
+L'objet `location` retourné par `/v1/products` ne contient que `city`, `name`, `postalCode`, et `geoLocation`. Aucun identifiant de salle stable n'est exposé (`venueId`, `locationId`, etc.). `ConcertBrut.salleSourceId` reste `null` côté Eventim — `salle_sources` ne peut pas être peuplée depuis cette source (ticket #629).
 
 ### `rechercherAttractionId` — correspondance exacte uniquement
 
