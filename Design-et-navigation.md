@@ -165,6 +165,31 @@ ParametresPage.vue
 - `KeepAlive` préserve l'état (formulaires en cours) lors des allers-retours entre onglets.
 - Chaque `<section class="admin-section">` / `<section class="parametres-section">` porte un `id` correspondant à l'ancre (ex. `id="jobs"`) pour les tests E2E.
 
+## Indicateur de chargement
+
+Composant `front/src/components/EtatChargement.vue` — spinner SVG + prop `texte` (défaut : `Chargement…`). Attributs `role="status"` + `aria-live="polite"` pour l'accessibilité.
+
+Pattern appliqué dans toutes les pages et composants qui fetchent dans `onMounted` :
+
+```js
+const chargement = ref(true)
+
+async function charger() {
+  try { … }
+  finally { chargement.value = false }
+}
+onMounted(charger)
+```
+
+```vue
+<EtatChargement v-if="chargement" />
+<template v-else>…contenu chargé…</template>
+```
+
+Style : `.etat-chargement` + `.etat-chargement .spinner` dans `components.css` — animation `@keyframes tourner` définie dans `pages.css`.
+
+Couverture : toutes les pages principales (Accueil, Artistes, Salles, Spectacles, Découverte, TOTP) et tous les onglets admin/paramètres.
+
 ## Architecture Vue 3 — navigation inter-pages
 
 Navigation via **Vue Router 5** — `front/src/router/`. Transitions entre pages via **View Transitions API** (`useNavigation.js`) avec fallback `router.push()` si non supporté.
