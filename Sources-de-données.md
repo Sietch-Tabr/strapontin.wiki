@@ -71,7 +71,7 @@ Avant chaque `FetchArtistesBatchJob` et `FetchRegionJob`, le quota TM est lu dep
 - Recherche artiste en 2 étapes :
   1. `/v1/attractions?search_term=nom` → récupère l'`attractionId` (correspondance exacte normalisée obligatoire — pas de fallback sur le premier résultat)
   2. `/v1/products?attraction_ids=id` → récupère les événements
-- Fetch région : `/v1/products?city_names=Ville` (paramètre géo testé et validé) ou `query=dept` (filtrage côté Java ensuite)
+- Fetch région : `/v1/products?query=dept` + filtrage côté Java par code postal — `city_names=Ville` existe (testé, filtre par ville) mais inutilisable pour un découpage par département
 - Timeout réseau : 15 s par appel
 
 **Classe Java** : `fr.strapontin.sources.EventimSource`
