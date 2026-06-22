@@ -109,7 +109,9 @@ L'objet `location` retourné par `/v1/products` ne contient que `city`, `name`, 
 
 ### `rechercherAttractionId` — correspondance exacte uniquement
 
-Si la recherche `/v1/attractions?search_term=nom` ne trouve aucune correspondance normalisée exacte, la méthode retourne `null` et journalise un `WARN` avec le premier résultat retourné. Le fallback sur `attractions.get(0)` a été supprimé (ticket #626) — il causait des associations incorrectes (ex. `"Shy'm"` mappé sur l'attraction `"Shy"` id=808333).
+Ticketmaster : la recherche `/attractions.json?keyword=nom&size=10` retourne jusqu'à 10 attractions. La méthode itère sur tous les résultats et retourne l'`id` de la première attraction dont le nom normalisé correspond exactement. Si aucune correspondance n'est trouvée dans les 10 premiers résultats, `null` est retourné et un `WARN` est journalisé (ticket #654 — `size=1` manquait "Shy'm" si TM triait "Shy" en premier par popularité).
+
+Eventim : même logique sur `/v1/attractions?search_term=nom`. Si le premier résultat ne correspond pas exactement, la méthode retourne `null` sans fallback (ticket #626 — "Shy'm" mappé sur "Shy" id=808333).
 
 ### Ville Eventim — correction petite couronne
 
