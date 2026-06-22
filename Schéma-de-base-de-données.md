@@ -32,6 +32,7 @@ Migrations actuelles :
 | `V22__revocation_admin.sql`              | Colonne `revocation_admin_le TIMESTAMPTZ` sur `users` — révocation admin différée                                                                                                                                                                |
 | `V23__identite_stable_salle_artiste.sql` | UUID stable `salle_uuid` sur `salles` ; tables `artistes`, `salle_sources`, `artiste_sources` ; colonnes UUID sur `concerts`, `user_artistes`, `user_salles` (ticket #621)                                                                       |
 | `V24__nettoyage_schema_uuid.sql`         | Nettoyage post-backfill #628 : suppression colonnes transitoires (`salle_id`, `tm_venue_id`, `artiste_normalise`, `attraction_id`, `concerts.salle_cle`) ; nouvelles PK UUID ; renommage `salles.id` → `salle_cle` et `salles.salle_uuid` → `id` |
+| `V25__heure_cle_conflit_concerts.sql`    | #640 : remplace `uq_concerts_artiste_date_salle` par `uq_concerts_artiste_date_heure_salle UNIQUE NULLS NOT DISTINCT (artiste_norm, date, heure, salle_norm)` — deux séances distinctes coexistent, deux concerts sans heure fusionnent             |
 
 ---
 
@@ -116,7 +117,7 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 | `first_seen`     | `timestamptz`              | non      | Date de première insertion en base                                                                                                         |
 | `updated_at`     | `timestamptz`              | non      | Date de dernière mise à jour                                                                                                               |
 
-**Contrainte unique** : `(artiste_norm, date, salle_norm)` — empêche les doublons inter-sources.
+**Contrainte unique** : `uq_concerts_artiste_date_heure_salle` — `UNIQUE NULLS NOT DISTINCT (artiste_norm, date, heure, salle_norm)` (v2.3.1, V25). Deux séances avec des heures différentes coexistent (matinée + soirée). Deux concerts sans heure (`NULL`) pour le même (artiste, date, salle) fusionnent.
 
 **ENUM `source_concert`** : `'ticketmaster'`, `'eventim'` (Bandsintown supprimé en v2).
 

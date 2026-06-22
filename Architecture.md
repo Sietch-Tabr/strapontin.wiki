@@ -179,6 +179,20 @@ eventim → attractionId="12345"        ─┘
 3. `reconcilierSalles` (1re passe) / `reconcilierArtistes` / `reconcilierSalles` (2e passe) : fallback flou pour les nouvelles entrées. Les `salleUuid`/`artisteId` déjà résolus sont propagés dans ces passes (ticket #632). La 2e passe salle couvre le cas où artiste_norm et salle_norm varient simultanément. Les remplacements intra-lot suivent les chaînes transitives via `resoudreChaines`. `absorberRenommagesSalles` détermine le meilleur nom par UUID (score basé sur les diacritiques et la casse).
 4. `upsertLot` : INSERT avec `salle_uuid`, `artiste_id` inclus ; ON CONFLICT préserve les UUID existants via `COALESCE`
 
+### Clé de conflit concerts (v2.3.1)
+
+La contrainte UNIQUE est `uq_concerts_artiste_date_heure_salle` :
+
+```sql
+UNIQUE NULLS NOT DISTINCT (artiste_norm, date, heure, salle_norm)
+```
+
+- **Deux séances distinctes** (même artiste, date, salle — heures différentes) : pas de conflit → deux lignes coexistent (ex. matinée + soirée, comédie musicale en résidence).
+- **Deux concerts sans heure** (heure = NULL) : `NULLS NOT DISTINCT` → NULL = NULL → conflit → fusion. Évite les doublons inter-sources quand aucune source ne fournit l'heure.
+- **Normalisation des heures "00:00"** : Eventim et Ticketmaster retournent minuit (`T00:00:00` / `"00:00:00"`) pour les événements sans heure précise. Les deux sources normalisent cette valeur en `null` (`parseDateEventim`, `parseDateTM`).
+- La déduplication applicative (`deduplicerParCleConflit`, `deduplicerLotReconcilie`) utilise la même clé `(artiste_norm, date, heure, salle_norm)`.
+- `supprimerDoublonsParUrl` utilise `heure IS NOT DISTINCT FROM` pour comparer les heures, cohérent avec la contrainte.
+
 ### Flux de matching (UUID + fallback texte)
 
 `RecalculerMatchesService.rechercherConcertsParSalles` :
