@@ -108,11 +108,11 @@ Les concerts de festival multi-artistes (ex. `name = "POSITIV Lyon Invite la Ker
 
 L'objet `location` retourné par `/v1/products` ne contient que `city`, `name`, `postalCode`, et `geoLocation`. Aucun identifiant de salle stable n'est exposé (`venueId`, `locationId`, etc.). `ConcertBrut.salleSourceId` reste `null` côté Eventim — `salle_sources` ne peut pas être peuplée depuis cette source (ticket #629).
 
-### `rechercherAttractionId` — correspondance exacte uniquement
+### `rechercherAttractionId` — correspondance exacte + containment Eventim
 
 Ticketmaster : la recherche `/attractions.json?keyword=nom&size=10` retourne jusqu'à 10 attractions. La méthode itère sur tous les résultats et retourne l'`id` de la première attraction dont le nom normalisé correspond exactement. Si aucune correspondance n'est trouvée dans les 10 premiers résultats, `null` est retourné et un `WARN` est journalisé (ticket #654 — `size=1` manquait "Shy'm" si TM triait "Shy" en premier par popularité).
 
-Eventim : même logique sur `/v1/attractions?search_term=nom`. Si le premier résultat ne correspond pas exactement, la méthode retourne `null` sans fallback (ticket #626 — "Shy'm" mappé sur "Shy" id=808333).
+Eventim : même logique sur `/v1/attractions?search_term=nom`. Si aucune correspondance exacte n'est trouvée, un second passage cherche une **correspondance par containment** : si `normaliserTexte(résultat).contains(normaliserTexte(terme))` et `terme.length() >= 2` (longueur brute), l'attraction est acceptée (ticket #661 — couvre le cas `-M-` retourné comme `-M- Matthieu Chedid` par Eventim). Si ni l'exact ni le containment ne réussissent, la méthode retourne `null` et un `WARN` est journalisé (ticket #626 — garde contre les faux positifs comme "Shy'm" → "Shy").
 
 ### Ville Eventim — correction petite couronne
 

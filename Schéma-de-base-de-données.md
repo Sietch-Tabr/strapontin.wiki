@@ -33,6 +33,9 @@ Migrations actuelles :
 | `V23__identite_stable_salle_artiste.sql` | UUID stable `salle_uuid` sur `salles` ; tables `artistes`, `salle_sources`, `artiste_sources` ; colonnes UUID sur `concerts`, `user_artistes`, `user_salles` (ticket #621)                                                                       |
 | `V24__nettoyage_schema_uuid.sql`         | Nettoyage post-backfill #628 : suppression colonnes transitoires (`salle_id`, `tm_venue_id`, `artiste_normalise`, `attraction_id`, `concerts.salle_cle`) ; nouvelles PK UUID ; renommage `salles.id` → `salle_cle` et `salles.salle_uuid` → `id` |
 | `V25__heure_cle_conflit_concerts.sql`    | #640 : remplace `uq_concerts_artiste_date_salle` par `uq_concerts_artiste_date_heure_salle UNIQUE NULLS NOT DISTINCT (artiste_norm, date, heure, salle_norm)` — deux séances distinctes coexistent, deux concerts sans heure fusionnent          |
+| `V26__corriger_statut_presale_eventim.sql` | #645 : `inStock=false` Eventim ne mappe plus vers `"presale"` (statut → `null`) ; migration nettoie 11 enregistrements existants                                                                                                               |
+| `V27__fusionner_doublons_salles_eventim_tm.sql` | #659 : fusion de 7 doublons de salles Eventim/TM via fonction PL/pgSQL idempotente (Zénith de Nantes, Brest Arena, Château de Chambord…)                                                                                                  |
+| `V28__fusionner_doublon_artiste_krashkarma.sql` | #660 : fusion de l'artiste doublon Krashkarma dans Krash Karma (canonique) par `nom_norm` ; concerts, `user_artistes` et `artiste_sources` mis à jour                                                                                     |
 
 ---
 
