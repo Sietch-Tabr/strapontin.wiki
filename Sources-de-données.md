@@ -286,10 +286,10 @@ Clé de conflit : `(artiste_norm, date, salle_norm)`. En cas de doublon :
 
 La passe fuzzy du `Deduplicateur` (artiste ≥ 0.85) ne s'applique qu'aux concerts d'un même fetch. Entre deux fetches (ex. TM republie un événement avec un nom légèrement différent), `PersisterConcerts` réconcilie les valeurs `salleNorm` puis `artisteNorm` du lot entrant avec celles déjà en base, avant l'upsert :
 
-| Réconciliation | Regroupement                         | Algorithme de similarité | Seuil | Containment — longueur min. | Containment — ratio court/long |
-| -------------- | ------------------------------------ | ------------------------ | ----- | --------------------------- | ------------------------------ |
-| Salle          | `(artisteNorm, date)`                | Levenshtein normalisé    | ≥ 0.75 | 4 caractères               | ≥ 0.50                         |
-| Artiste        | `(date, salleNorm)` — déjà canonique | **Jaro** (ticket #668)   | ≥ 0.95 | 4 caractères               | ≥ 0.65                         |
+| Réconciliation | Regroupement                         | Algorithme de similarité | Seuil  | Containment — longueur min. | Containment — ratio court/long |
+| -------------- | ------------------------------------ | ------------------------ | ------ | --------------------------- | ------------------------------ |
+| Salle          | `(artisteNorm, date)`                | Levenshtein normalisé    | ≥ 0.75 | 4 caractères                | ≥ 0.50                         |
+| Artiste        | `(date, salleNorm)` — déjà canonique | **Jaro** (ticket #668)   | ≥ 0.95 | 4 caractères                | ≥ 0.65                         |
 
 Deux critères alternatifs : similarité suffisante OU containment (un des deux noms contenu dans l'autre, avec les deux seuils satisfaits). Le ratio court/long évite de fusionner à tort des noms très asymétriques (ex. « Lomepal » contenu dans « Lomepal Sch » : ratio 0.636 < 0.65, rejeté).
 
