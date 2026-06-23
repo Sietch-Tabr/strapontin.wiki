@@ -72,6 +72,7 @@ Avant chaque `FetchArtistesBatchJob` et `FetchRegionJob`, le quota TM est lu dep
   1. `/v1/attractions?search_term=nom` → récupère l'`attractionId` (correspondance exacte normalisée obligatoire — pas de fallback sur le premier résultat)
   2. `/v1/products?attraction_ids=id` → récupère les événements
 - Fetch région : `/v1/products?query=dept&in_stock=true` + filtrage côté Java par code postal — `city_names=Ville` existe (testé, filtre par ville) mais inutilisable pour un découpage par département. `in_stock=true` exclut les sold out (~10 % de réduction du volume). Non ajouté au fetch artiste : l'utilisateur suit l'artiste et doit être informé même d'une prévente non ouverte
+- **Statut des concerts Eventim** : l'API ne distingue pas « prévente non ouverte » et « complet » — les deux cas renvoient `inStock=false`. Aucun statut n'est donc stocké pour les concerts Eventim (`statut=null`). Les badges Prévente/Complet viennent uniquement de Ticketmaster.
 - Timeout réseau : 15 s par appel
 
 **Classe Java** : `fr.strapontin.sources.EventimSource`
