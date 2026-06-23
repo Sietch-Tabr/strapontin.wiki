@@ -286,18 +286,24 @@ Clé de conflit : `(artiste_norm, date, salle_norm)`. En cas de doublon :
 
 La passe fuzzy du `Deduplicateur` (artiste ≥ 0.85) ne s'applique qu'aux concerts d'un même fetch. Entre deux fetches (ex. TM republie un événement avec un nom légèrement différent), `PersisterConcerts` réconcilie les valeurs `salleNorm` puis `artisteNorm` du lot entrant avec celles déjà en base, avant l'upsert :
 
-| Réconciliation | Regroupement                         | Similarité Levenshtein | Containment — longueur min. | Containment — ratio court/long |
-| -------------- | ------------------------------------ | ---------------------- | --------------------------- | ------------------------------ |
-| Salle          | `(artisteNorm, date)`                | ≥ 0.75                 | 4 caractères                | ≥ 0.50                         |
-| Artiste        | `(date, salleNorm)` — déjà canonique | ≥ 0.85                 | 4 caractères                | ≥ 0.65                         |
+| Réconciliation | Regroupement                         | Algorithme de similarité | Seuil | Containment — longueur min. | Containment — ratio court/long |
+| -------------- | ------------------------------------ | ------------------------ | ----- | --------------------------- | ------------------------------ |
+| Salle          | `(artisteNorm, date)`                | Levenshtein normalisé    | ≥ 0.75 | 4 caractères               | ≥ 0.50                         |
+| Artiste        | `(date, salleNorm)` — déjà canonique | **Jaro** (ticket #668)   | ≥ 0.95 | 4 caractères               | ≥ 0.65                         |
 
-Deux critères alternatifs : Levenshtein suffisant OU containment (un des deux noms contenu dans l'autre, avec les deux seuils satisfaits). Le ratio court/long évite de fusionner à tort des noms très asymétriques (ex. « Lomepal » contenu dans « Lomepal Sch » : ratio 0.636 < 0.65, rejeté). Les deux passes opèrent en deux temps : intra-lot, puis contre les valeurs déjà persistées en base pour la même clé de regroupement. La valeur déjà en base est conservée comme canonique lors d'un match inter-fetch ; intra-lot, la chaîne la plus longue est choisie.
+Deux critères alternatifs : similarité suffisante OU containment (un des deux noms contenu dans l'autre, avec les deux seuils satisfaits). Le ratio court/long évite de fusionner à tort des noms très asymétriques (ex. « Lomepal » contenu dans « Lomepal Sch » : ratio 0.636 < 0.65, rejeté).
+
+**Choix Jaro pour les artistes** : Jaro (sans pondération Winkler du préfixe) est empiriquement meilleur que Levenshtein pour les noms propres courts. Avec Levenshtein 0.85, « julien dore » et « julien morel » (deux artistes distincts) auraient pu être fusionnés (sim ≈ 0.83, juste sous le seuil) ; avec Jaro pur, leur score est 0.914 < 0.95. À l'inverse, « krash karma » / « krashkarma » donne Jaro 0.97 ≥ 0.95 — cas problématique avec l'ancienne métrique. Les troncatures TM (« aliz »/« alizee », « fawn »/« fawnn ») passent par le containment.
+
+Les deux passes opèrent en deux temps : intra-lot, puis contre les valeurs déjà persistées en base pour la même clé de regroupement. La valeur déjà en base est conservée comme canonique lors d'un match inter-fetch ; intra-lot, la chaîne la plus longue est choisie.
+
+**Propagation `artiste_id` (ticket #670)** : lors de la réconciliation inter-fetch d'artiste, si le concert entrant n'a pas d'`artiste_id` mais que le concert existant en base en a un, l'`artiste_id` est propagé vers l'entrant avant l'upsert.
 
 **Transitivité** : si A→B et B→C sont détectés dans le même lot, `resoudreChaines` remonte les chaînes pour unifier A, B, C vers un seul canonique — sans nécessiter qu'A et C soient directement similaires.
 
 **Ordre des passes** : 1. `reconcilierSalles`, 2. `reconcilierArtistes`, 3. `reconcilierSalles` (seconde passe). La seconde passe salle couvre le cas où le nom de salle et le nom d'artiste varient simultanément entre deux fetches, ce qui empêchait la première passe d'identifier le concert déjà en base.
 
-**Méthodes** : `estDoublonSalle`, `estDoublonArtiste` (déléguant à `estDoublonTexte`), `reconcilierSalles`, `reconcilierArtistes`, `resoudreChaines`.
+**Méthodes** : `estDoublonSalle`, `estDoublonArtiste`, `reconcilierSalles`, `reconcilierArtistes`, `resoudreChaines`.
 
 ### Nettoyage des doublons par URL
 
