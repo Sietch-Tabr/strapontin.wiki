@@ -294,6 +294,8 @@ La passe fuzzy du `Deduplicateur` (artiste ≥ 0.85) ne s'applique qu'aux concer
 
 Deux critères alternatifs : similarité suffisante OU containment (un des deux noms contenu dans l'autre, avec les deux seuils satisfaits). Le ratio court/long évite de fusionner à tort des noms très asymétriques (ex. « Lomepal » contenu dans « Lomepal Sch » : ratio 0.636 < 0.65, rejeté).
 
+**3ème critère salle — Jaccard tokens (ticket #669)** : en complément du Levenshtein et du containment, `estDoublonSalle` détecte les réordonnancements de mots inter-sources via un coefficient de Jaccard sur les tokens (insensible à l'ordre). Seuil strict > 0.5. Les tokens < 3 caractères sont filtrés (articles « le », « de », « la »…) pour éviter les faux positifs. Exemple : « zenith europe strasbourg » ↔ « zenith de strasbourg europe » → Jaccard = 1.0. Exemple contre-exemple : « zenith » ↔ « zenith bordeaux » → Jaccard = 0.5 exact → rejeté (seuil strict).
+
 **Choix Jaro pour les artistes** : Jaro (sans pondération Winkler du préfixe) est empiriquement meilleur que Levenshtein pour les noms propres courts. Avec Levenshtein 0.85, « julien dore » et « julien morel » (deux artistes distincts) auraient pu être fusionnés (sim ≈ 0.83, juste sous le seuil) ; avec Jaro pur, leur score est 0.914 < 0.95. À l'inverse, « krash karma » / « krashkarma » donne Jaro 0.97 ≥ 0.95 — cas problématique avec l'ancienne métrique. Les troncatures TM (« aliz »/« alizee », « fawn »/« fawnn ») passent par le containment.
 
 Les deux passes opèrent en deux temps : intra-lot, puis contre les valeurs déjà persistées en base pour la même clé de regroupement. La valeur déjà en base est conservée comme canonique lors d'un match inter-fetch ; intra-lot, la chaîne la plus longue est choisie.
