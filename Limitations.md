@@ -18,9 +18,9 @@ HTTP 401 depuis 2026-04-10. API free tier inaccessible sans contrat partenaire. 
 
 L'API Eventim ne supporte pas la recherche par `venueId`. Les concerts Eventim d'une salle suivie n'arrivent en base que via `FetchArtisteJob` (si l'artiste est suivi) ou `FetchRegionJob` (si la salle est dans le bon département).
 
-### MusicBrainz — bloqué
+### MusicBrainz — bloqué et code supprimé
 
-IP SFR blacklistée par Cloudflare depuis avril 2026 (dommage collatéral bots IA). Remplacé par Deezer pour l'autocomplete artiste. Les concerts issus uniquement de TM ne bénéficient plus de la résolution du nom canonique via MusicBrainz.
+IP SFR blacklistée par Cloudflare depuis avril 2026 (dommage collatéral bots IA). Le code `rechercherMBArtiste` / `rechercherMBSalle` ajoutait 1,1 s de latence inutile à chaque résolution de nom — supprimé en v2.3.2 (#667). La résolution du nom canonique passe directement par Deezer (similarité ≥ 0.7).
 
 ### Concerts sans URL de billetterie
 
