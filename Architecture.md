@@ -39,6 +39,8 @@ flowchart LR
 | `FetchSalleJob`         | Ajout salle + cron 2h   | Fetch TM par `venueId`                                                           |
 | `RecalculerMatchesJob`  | Après fetch             | Recalcule `user_matches` en parallèle (threads virtuels, 1 transaction par user) |
 | `PurgerConcertsJob`     | Cron quotidien (minuit) | Supprime concerts passés depuis > 7 jours                                        |
+| `PurgerSallesJob`       | Cron quotidien (0h05)   | Supprime salles orphelines (sans concerts futurs, sans users, sans slug Digitick) |
+| `PurgerArtistesJob`     | Cron quotidien (0h06)   | Supprime artistes orphelins (sans concerts futurs ni users)                      |
 
 ```mermaid
 flowchart TD
@@ -49,6 +51,8 @@ flowchart TD
     C2H --> FRJ[FetchRegionJob]
     MAN[Manuel] --> FRJ
     CMIN[Cron minuit] --> PCJ[PurgerConcertsJob]
+    PCJ --> PSJ[PurgerSallesJob]
+    PSJ --> PAJ[PurgerArtistesJob]
     FAJ --> RMJ[RecalculerMatchesJob]
     FABJ --> RMJ
     FSJ --> RMJ
