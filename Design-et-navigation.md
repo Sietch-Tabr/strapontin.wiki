@@ -4,7 +4,7 @@
 
 - **CSS vanilla** — variables CSS pour le thème clair/sombre, dans `java/web/src/main/resources/static/css/` (`base.css` : variables et reset ; `layout.css` : sidebar, contenu, nav mobile ; `components.css` : composants UI ; `pages.css` : styles par page)
 - **Vue 3 + Vite** — SPA, templates dans `front/src/`
-- **Typo** : police Luciole (CC BY 4.0, Laurent Bourcellier & Jonathan Perez — woff2 auto-hébergé, conçue pour les malvoyants — `Luciole-Regular.woff2` weight 400, `Luciole-Bold.woff2` weight 700)
+- **Typo** : police système (`system-ui, -apple-system, sans-serif`) — pas de police web embarquée
 - Pas de framework CSS externe (Tailwind, Bootstrap…) — CSS BEM en français
 
 ## Logo et favicon
@@ -62,12 +62,12 @@ Les champs `purpose` doivent être des entrées distinctes (`"any"` et `"maskabl
 Stratégie de cache :
 
 - **Images et icônes** : précachées à l'installation + stale-while-revalidate
-- **Polices Luciole** (`/fonts/Luciole-Regular.woff2`, `/fonts/Luciole-Bold.woff2`) : précachées à l'installation. Servies avec `Cache-Control: max-age=31536000, immutable` (WebMvcConfig `/fonts/**`).
+- Aucune police web — pas d'asset `/fonts/**` à précacher.
 - **CSS** (`/css/**`) : non précachés — network-first avec `{ cache: "reload" }`. Servis avec `Cache-Control: no-cache, must-revalidate` par Spring (WebMvcConfig). Les noms de fichiers sont fixes (pas de fingerprinting dans l'URL).
 - **Bundles Vite** (`/assets/**`) : network-first — noms hashés, `max-age=31536000` côté Spring.
 - **Pages HTML** : réseau en priorité via **NavigationPreload**, fallback sur une page offline inlinée dans le service worker après 6 s.
 
-`CACHE_NOM` est généré automatiquement par `front/scripts/versionner-sw.mjs` après chaque build Vite : empreinte SHA-256 des 7 assets précachés + `index.html`. Aucun bump manuel requis.
+`CACHE_NOM` est généré automatiquement par `front/scripts/versionner-sw.mjs` après chaque build Vite : empreinte SHA-256 des 5 assets précachés + `index.html`. Aucun bump manuel requis.
 
 ## Thème
 
