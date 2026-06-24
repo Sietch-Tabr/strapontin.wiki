@@ -57,16 +57,17 @@ Raccourcis d'application (`shortcuts`, depuis v2.2.2) — accessibles par appui 
 
 Les champs `purpose` doivent être des entrées distinctes (`"any"` et `"maskable"` séparément) — la valeur combinée `"any maskable"` est invalide au sens des tests Lighthouse et Playwright.
 
-`/sw.js` — service worker pour le cache offline et les notifications push. Version de cache : `strapontin-v25`.
+`/sw.js` — service worker pour le cache offline et les notifications push.
 
 Stratégie de cache :
 
 - **Images et icônes** : précachées à l'installation + stale-while-revalidate
 - **Police Geist** (`/fonts/geist-variable.woff2`) : précachée à l'installation
-- **CSS et JS** : non précachés (fingerprinting Vite → URLs hashées, incompatibles avec un précachage par chemin fixe) ; gérés en **network-first** par le handler `fetch`
-- **Pages HTML** : réseau en priorité via **NavigationPreload** (requête lancée en parallèle du démarrage du SW), fallback sur une page offline inlinée dans le service worker après 6 s
+- **CSS** (`/css/**`) : non précachés — network-first avec `{ cache: "reload" }`. Servis avec `Cache-Control: no-cache, must-revalidate` par Spring (WebMvcConfig). Les noms de fichiers sont fixes (pas de fingerprinting dans l'URL).
+- **Bundles Vite** (`/assets/**`) : network-first — noms hashés, `max-age=31536000` côté Spring.
+- **Pages HTML** : réseau en priorité via **NavigationPreload**, fallback sur une page offline inlinée dans le service worker après 6 s.
 
-Incrémenter `CACHE_NOM` (`strapontin-vN`) dans `sw.js` si les ressources précachées changent (images, police, `sw.js` lui-même).
+`CACHE_NOM` est généré automatiquement par `front/scripts/versionner-sw.mjs` après chaque build Vite : empreinte SHA-256 des 6 assets précachés + `index.html`. Aucun bump manuel requis.
 
 ## Thème
 
