@@ -4,14 +4,14 @@ La page `/admin` est réservée aux utilisateurs avec le rôle `admin`. Elle reg
 
 ## Sections
 
-| Ancre            | Titre           | Contenu                                                                           |
-| ---------------- | --------------- | --------------------------------------------------------------------------------- |
+| Ancre            | Titre           | Contenu                                                                                                |
+| ---------------- | --------------- | ------------------------------------------------------------------------------------------------------ |
 | `#jobs`          | Tableau de bord | Statistiques des jobs Quartz en deux sections (Fetches + Maintenance), état du worker, bouton relancer |
 | `#sources`       | Sources         | État des sources de données + liste salles sans source (TM ni Eventim) + configuration slugs Digitick  |
-| `#logs`          | Logs            | Les 200 derniers événements admin (auth, jobs, config…) avec filtres              |
-| `#configuration` | Configuration   | Clés API (Ticketmaster, Resend, VAPID, URLs) + régénération VAPID                 |
-| `#banniere`      | Bannière        | Publier ou effacer un message visible de tous les utilisateurs                    |
-| `#utilisateurs`  | Utilisateurs    | Créer, modifier, réinitialiser le mot de passe ou supprimer des comptes           |
+| `#logs`          | Logs            | Les 200 derniers événements admin (auth, jobs, config…) avec filtres                                   |
+| `#configuration` | Configuration   | Clés API (Ticketmaster, Resend, VAPID, URLs) + régénération VAPID                                      |
+| `#banniere`      | Bannière        | Publier ou effacer un message visible de tous les utilisateurs                                         |
+| `#utilisateurs`  | Utilisateurs    | Créer, modifier, réinitialiser le mot de passe ou supprimer des comptes                                |
 
 ## API REST (rôle admin requis)
 
