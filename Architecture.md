@@ -5,7 +5,7 @@
 ```
 strapontin/
 ├── java/
-│   ├── pom.xml          ← parent BOM (Java 25, Spring Boot 4.0.6)
+│   ├── pom.xml          ← parent BOM (Java 25, Spring Boot 4.1.0)
 │   ├── core/            ← normalisation, dédoublonnage, types partagés
 │   ├── sources/         ← clients Ticketmaster, Eventim, Deezer
 │   ├── web/             ← Spring Boot REST API + Vue 3 SPA (port 8080)
@@ -22,6 +22,7 @@ strapontin/
 flowchart LR
     TM[Ticketmaster API] -->|fetch| W
     EV[Eventim France] -->|fetch| W
+    DT[web.digitick.com] -->|scraping HTML| W
     W["Worker (Quartz)\nnormalisation · dédoublonnage\nrecalcul matches"] --> DB[(PostgreSQL)]
     DB --> API["API REST (Spring Boot)"]
     API --> FE["Frontend Vue 3 SPA\njamais d'appel API tiers direct"]
@@ -36,7 +37,7 @@ flowchart LR
 | `FetchArtisteJob`       | Ajout artiste + cron 2h | Fetch TM + Eventim par nom artiste                                                |
 | `FetchArtistesBatchJob` | Cron 2h                 | Fetch TM en lots de 20 attractionIds                                              |
 | `FetchRegionJob`        | Cron 2h + manuel        | Fetch TM + Eventim par département                                                |
-| `FetchSalleJob`         | Ajout salle + cron 2h   | Fetch TM par `venueId`                                                            |
+| `FetchSalleJob`         | Ajout salle + cron 2h   | Fetch TM par `venueId` + Digitick par slug (source-agnostique via `SourceConcerts`) |
 | `RecalculerMatchesJob`  | Après fetch             | Recalcule `user_matches` en parallèle (threads virtuels, 1 transaction par user)  |
 | `PurgerConcertsJob`     | Cron quotidien (minuit) | Supprime concerts passés depuis > 7 jours                                         |
 | `PurgerSallesJob`       | Cron quotidien (0h05)   | Supprime salles orphelines (sans concerts futurs, sans users, sans slug Digitick) |

@@ -13,7 +13,7 @@
 | Shotgun.live              | —                                 | Abandonné — hors scope. Décision #19 : TM + Eventim suffisants, pas de nouvelle source.                                                     |
 | SeeTickets / Digitick     | —                                 | Évalué juin 2026 — voir [section dédiée](#seetickets--infoconcert)                                                                          |
 | Infoconcert               | —                                 | Évalué juin 2026 — voir [section dédiée](#seetickets--infoconcert)                                                                          |
-| Digitick direct           | Scraping `web.digitick.com`       | Validé juin 2026 — accessible sans auth, 13 concerts extraits pour L'Empreinte, ticket #610                                                 |
+| Digitick direct           | Scraping `web.digitick.com`       | **Actif — Core (v2.4.0, #610)** — `DigitickSource`, slug par salle dans `salle_sources`, filtre genre=Concert + CP présent                  |
 | AgendaCulturel.fr         | RSS sans auth                     | Validé juin 2026 — flux RSS par salle fonctionnel, limitation : date concert dans description texte (non structurée)                        |
 | Sowprog                   | API REST OAuth2                   | Documenté, non testé — auth requise, contact `contact@sowprog.com`                                                                          |
 | Songkick                  | API officielle                    | Écarté — payant, accord partenariat obligatoire, refus explicite projets non-commerciaux                                                    |
@@ -166,17 +166,47 @@ Exploré en juin 2026 suite au constat que L'Empreinte (Savigny-le-Temple, 77) n
 
 **Conséquence** : pour les salles Trium/Digitick, TM Discovery fournit les données mais pas l'URL d'achat. L'URL d'achat réelle vient de `web.digitick.com/.evenementReserver`.
 
-### Digitick — scraping direct par salle
+### Digitick — scraping direct par salle (v2.4.0, #610)
 
-`web.digitick.com/index-css5-[slug]-pg1.html` est accessible sans authentification **depuis le LXC prod**.
+**Implémenté** — `fr.strapontin.sources.DigitickSource`. Accessible sans authentification depuis le LXC.
 
-- Slug : nom de salle normalisé (minuscules, sans apostrophes, sans espaces) — ex. `lempreinte`, `lacigale`
-- **Pas de page artiste** — Digitick est strictement organisé par salle
-- 13 concerts extraits pour L'Empreinte via endpoint AJAX : `web.digitick.com/ext/billetterie5/index.php?site=[slug]&action=ajax&op=1`
-- Classes DOM : `.evenementNom` (ALL CAPS + entités HTML), `.evenementJour`, `.evenementTarifsChoix`, `.evenementReserver` (URL d'achat directe)
-- `.evenementSalleNom` retourne `L&#039;Empreinte` (décodage HTML nécessaire)
-- Données nécessitant traitement : `StringEscapeUtils.unescapeHtml4()` + `normaliserCasse()` + filtre non-concerts (adhésions)
-- Ticket d'intégration : **#610** (jalon 2.3.0)
+#### Endpoint
+
+`https://web.digitick.com/ext/billetterie5/index.php?site={slug}&action=ajax&op=1`
+
+Encodage : **ISO-8859-1** (déclaré dans le Content-Type HTTP). Jsoup décode automatiquement les entités HTML (`L&#039;Empreinte` → `L'Empreinte`).
+
+#### Slug
+
+Nom de salle normalisé (minuscules, sans apostrophes, sans espaces) — ex. `lempreinte`, `lacigale`. Stocké dans `salle_sources` avec `source = 'digitick'`. Identifiant salle : `"digitick:{slug}"`.
+
+Configuration depuis l'onglet Sources admin (`PUT /api/admin/salles/{uuid}/digitick-slug`). Test de validité : `POST /api/admin/salles/{uuid}/tester-digitick`.
+
+#### Filtres appliqués
+
+| Condition                                                 | Raison                                       |
+| --------------------------------------------------------- | -------------------------------------------- |
+| `genre = 'Concert'` (sélecteur `div[itemprop=eventType]`) | Exclut "Carte Adhésion" (genre='Carte')      |
+| `evenementSalleCodePostal` présent                        | Exclut les packs multi-dates sans salle fixe |
+
+#### Structure DOM
+
+| Champ                     | Sélecteur CSS                                            |
+| ------------------------- | -------------------------------------------------------- |
+| Artiste (ALL CAPS)        | `a.evenementNom` → `normaliserCasse()`                   |
+| Date/heure                | `time[datetime]` — attribut ISO 8601                     |
+| Heure null si `T00:00:00` | —                                                        |
+| Salle                     | `span.evenementSalleNom`                                 |
+| Ville                     | `span.evenementSalleVille` (2ème occurrence, sans tiret) |
+| Code postal               | `span.evenementSalleCodePostal`                          |
+| URL achat                 | `a.evenementReserver`                                    |
+| Genre                     | `div[itemprop=eventType]`                                |
+
+#### Normalisation `normaliserCasse`
+
+Digitick retourne les noms en TOUT MAJUSCULE. `DigitickSource.normaliserCasse()` applique un title-case français : minuscules globales + capitalisation après tout caractère non-lettre (espace, tiret, apostrophe, `+`, `:`).
+
+Exemples : `"RONNIE ROMERO + GUS G"` → `"Ronnie Romero + Gus G"`, `"BLACK STAR-RIDERS"` → `"Black Star-Riders"`.
 
 ### SeeTickets.com vs web.digitick.com
 
