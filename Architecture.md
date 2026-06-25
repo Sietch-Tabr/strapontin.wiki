@@ -32,16 +32,16 @@ flowchart LR
 
 ## Jobs Quartz
 
-| Job                     | Déclenchement           | Description                                                                       |
-| ----------------------- | ----------------------- | --------------------------------------------------------------------------------- |
-| `FetchArtisteJob`       | Ajout artiste + cron 2h | Fetch TM + Eventim par nom artiste                                                |
-| `FetchArtistesBatchJob` | Cron 2h                 | Fetch TM en lots de 20 attractionIds                                              |
-| `FetchRegionJob`        | Cron 2h + manuel        | Fetch TM + Eventim par département                                                |
+| Job                     | Déclenchement           | Description                                                                         |
+| ----------------------- | ----------------------- | ----------------------------------------------------------------------------------- |
+| `FetchArtisteJob`       | Ajout artiste + cron 2h | Fetch TM + Eventim par nom artiste                                                  |
+| `FetchArtistesBatchJob` | Cron 2h                 | Fetch TM en lots de 20 attractionIds                                                |
+| `FetchRegionJob`        | Cron 2h + manuel        | Fetch TM + Eventim par département                                                  |
 | `FetchSalleJob`         | Ajout salle + cron 2h   | Fetch TM par `venueId` + Digitick par slug (source-agnostique via `SourceConcerts`) |
-| `RecalculerMatchesJob`  | Après fetch             | Recalcule `user_matches` en parallèle (threads virtuels, 1 transaction par user)  |
-| `PurgerConcertsJob`     | Cron quotidien (minuit) | Supprime concerts passés depuis > 7 jours                                         |
-| `PurgerSallesJob`       | Cron quotidien (0h05)   | Supprime salles orphelines (sans concerts futurs, sans users, sans slug Digitick) |
-| `PurgerArtistesJob`     | Cron quotidien (0h06)   | Supprime artistes orphelins (sans concerts futurs ni users)                       |
+| `RecalculerMatchesJob`  | Après fetch             | Recalcule `user_matches` en parallèle (threads virtuels, 1 transaction par user)    |
+| `PurgerConcertsJob`     | Cron quotidien (minuit) | Supprime concerts passés depuis > 7 jours                                           |
+| `PurgerSallesJob`       | Cron quotidien (0h05)   | Supprime salles orphelines (sans concerts futurs, sans users, sans slug Digitick)   |
+| `PurgerArtistesJob`     | Cron quotidien (0h06)   | Supprime artistes orphelins (sans concerts futurs ni users)                         |
 
 ```mermaid
 flowchart TD
