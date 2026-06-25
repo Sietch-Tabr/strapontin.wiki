@@ -105,8 +105,6 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 | `salle_norm`     | `text`                     | non      | Nom de salle normalisé — clé de dédoublonnage                                                                                              |
 | `ville`          | `text`                     | **oui**  | Ville                                                                                                                                      |
 | `dept`           | `varchar(3)`               | **oui**  | Code département (ex. `"75"`, `"2A"`)                                                                                                      |
-| `prix_min`       | `numeric(8,2)`             | **oui**  | Prix minimum en euros                                                                                                                      |
-| `prix_max`       | `numeric(8,2)`             | **oui**  | Prix maximum en euros                                                                                                                      |
 | `url`            | `text`                     | **oui**  | Lien de billetterie                                                                                                                        |
 | `source`         | `source_concert` (ENUM)    | non      | Source d'origine : `ticketmaster` ou `eventim`                                                                                             |
 | `classification` | `text`                     | **oui**  | Segment TM : `musique`, `arts et théâtre`, `sports`, `film`… (valeurs libres de l'API)                                                     |

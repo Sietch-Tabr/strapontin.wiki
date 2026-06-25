@@ -259,7 +259,7 @@ Index secondaire sur `(date, salle_normalisée)` pour les cas où TM et Eventim 
 
 ### Sélection du meilleur représentant
 
-Quand plusieurs doublons sont fusionnés, le concert retenu est celui avec le meilleur score de complétude (prix, heure, ville renseignés). L'artiste et la salle sont choisis **indépendamment** parmi tous les candidats du groupe : la valeur avec le plus de diacritiques est préférée dans les deux cas.
+Quand plusieurs doublons sont fusionnés, le concert retenu est celui avec le meilleur score de complétude (heure, ville, dept, url renseignés). L'artiste et la salle sont choisis **indépendamment** parmi tous les candidats du groupe : la valeur avec le plus de diacritiques est préférée dans les deux cas.
 
 **Classe Java** : `fr.strapontin.core.dedup.Deduplicateur`
 
