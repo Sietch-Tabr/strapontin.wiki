@@ -165,9 +165,9 @@ Tous les appels vers TM et Eventim portent un timeout de 15 s. Un appel suspendu
 Chaque salle reçoit un `salle_uuid uuid` stable, jamais modifié. Les artistes sont centralisés dans une table `artistes`. Les correspondances sources externes → internes sont stockées dans `salle_sources` et `artiste_sources`.
 
 ```
-ticketmaster → venueId="KovZp..."  ─┐
-                                     ├─ salle_sources → salles.salle_uuid (UUID stable)
-eventim → (pas de venueId stable)  ─┘
+ticketmaster → venueId="KovZp..."                    ─┐
+                                                         ├─ salle_sources → salles.id (UUID stable)
+eventim → "eventim:internal:<nom_norm>" (synthétique) ─┘
 
 ticketmaster → attractionId="K8vZ..." ─┐
                                         ├─ artiste_sources → artistes.id (UUID stable)
@@ -182,8 +182,11 @@ eventim → attractionId="12345"        ─┘
 2. **`resoudreIdentitesSources`** : consulte `salle_sources`/`artiste_sources`, enrichit les `ValeurConcert` avec `salleUuid`/`artisteId`. Absorbe les renommages (`UPDATE salles SET nom = :nom` si UUID connu). Pour les salles TM dont le `venueId` est absent de `salle_sources`, effectue un upsert automatique dans `salles` + `salle_sources` (ticket #633) — un UUID stable est attribué dès le premier fetch, indépendamment du suivi utilisateur.
    - **Lookup `nom_norm` (ticket #658)** : pour les concerts sans `artisteId` après résolution via `artiste_sources` (cas Eventim dont les IDs ne sont pas encore dans la table), `resoudreArtisteParNomNorm` effectue un batch lookup `SELECT id, nom_norm FROM artistes WHERE nom_norm IN (...)`. Les mappings trouvés sont persistés dans `artiste_sources` (ON CONFLICT DO NOTHING, ticket #662) pour que les fetches suivants résolvent directement par UUID.
    - **`upsertSalleSource` + détection Jaccard (#659)** : avant de créer une nouvelle salle, cherche d'abord par égalité exacte `unaccent(lower(nom))`, puis par le premier token significatif (≥ 3 chars) dans `nom_norm` et applique `estDoublonSalle` pour détecter les doublons inter-sources avec réordonnancement de mots. Évite la création de doublons comme "Zénith de Nantes Métropole" (Eventim) / "Zenith Nantes Metropole" (TM).
+   - **Identifiant interne Eventim (#689)** : l'API Eventim ne fournissant pas de venueId stable, `EventimSource` génère un `salleSourceId` synthétique de la forme `"eventim:internal:<nom_norm>"`. Cet identifiant déclenche `upsertSalleSource` normalement ; en cas de collision (même `nom_norm`) il est ignoré (`ON CONFLICT DO NOTHING`) et la salle existante est réutilisée. S'il existe un vrai identifiant Eventim ultérieurement, le champ `identifiant_externe` est écrasable via `ON CONFLICT DO UPDATE`. Les salles TM sans venueId restent orphelines de source.
 3. `reconcilierSalles` (1re passe) / `reconcilierArtistes` / `reconcilierSalles` (2e passe) : fallback flou pour les nouvelles entrées. Les `salleUuid`/`artisteId` déjà résolus sont propagés dans ces passes (ticket #632). `reconcilierUnArtiste` propage également l'`artiste_id` de l'existant DB vers l'entrant null quand les deux sont réconciliés (#670). La 2e passe salle couvre le cas où artiste_norm et salle_norm varient simultanément. Les remplacements intra-lot suivent les chaînes transitives via `resoudreChaines`. `absorberRenommagesSalles` détermine le meilleur nom par UUID (score basé sur les diacritiques et la casse).
-4. `upsertLot` : INSERT avec `salle_uuid`, `artiste_id` inclus ; ON CONFLICT préserve les UUID existants via `COALESCE`
+4. **`raccrocherSallesParNomNorm` (#691)** : après les deux passes de réconciliation, les concerts dont `salle_uuid` est encore null malgré une salle existante avec le même `nom_norm` sont rattachés via un batch SELECT. Couvre les concerts Eventim dont le `salleSourceId` interne n'a pas encore été enregistré dans `salle_sources` (premier fetch avant V30).
+5. `upsertLot` : INSERT avec `salle_uuid`, `artiste_id` inclus ; ON CONFLICT préserve les UUID existants via `COALESCE`
+6. **`supprimerDoublonsParSalleUuid` (#690)** : en fin de `persisterConcerts`, supprime les doublons TM+Eventim partageant le même `(artiste_id, date, heure, salle_uuid)` — conserve TM, supprime Eventim. Couvre les cas où les `salle_norm` diffèrent légèrement (ex. "zenith d auvergne" TM vs "zenith dauvergne clermont ferrand" Eventim) mais pointent vers la même `salle_uuid` après résolution.
 
 ### Clé de conflit concerts (v2.3.1)
 
