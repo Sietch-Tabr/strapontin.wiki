@@ -2,7 +2,7 @@
 
 ## Design system
 
-- **CSS vanilla** — variables CSS pour le thème clair/sombre, dans `java/web/src/main/resources/static/css/` (`base.css` : variables et reset ; `layout.css` : sidebar, contenu, nav mobile ; `components.css` : composants UI ; `pages.css` : styles par page)
+- **CSS vanilla** — variables CSS pour le thème clair/sombre, dans `front/src/styles/` (`base.css` : variables et reset ; `layout.css` : sidebar, contenu, nav mobile ; `components.css` : composants UI ; `pages.css` : styles par page). Importés dans `main.js` → fingerprinting Vite vers `/assets/index-*.css`
 - **Vue 3 + Vite** — SPA, templates dans `front/src/`
 - **Typo** : police système (`system-ui, -apple-system, sans-serif`) — pas de police web embarquée
 - Pas de framework CSS externe (Tailwind, Bootstrap…) — CSS BEM en français
@@ -16,7 +16,7 @@ Fichiers statiques dans `java/web/src/main/resources/static/images/` :
 | `favicon.png`  | Onglet navigateur (`<link rel="icon">`) — S bois 3D, fond transparent, 351×400 |
 | `icon-192.png` | Icône PWA 192×192 — générée depuis `favicon.png` via `sips` (fond blanc)       |
 | `icon-512.png` | Icône PWA 512×512 — générée depuis `favicon.png` via `sips`                    |
-| `logo.png`     | Pages auth (login, setup) — S sable + cercles concentriques, 639×543           |
+| `logo.webp`    | Pages auth (login, setup) — S sable + cercles concentriques, 639×543           |
 
 Régénérer les icônes PWA après modification de `favicon.png` :
 
@@ -57,17 +57,21 @@ Raccourcis d'application (`shortcuts`, depuis v2.2.2) — accessibles par appui 
 
 Les champs `purpose` doivent être des entrées distinctes (`"any"` et `"maskable"` séparément) — la valeur combinée `"any maskable"` est invalide au sens des tests Lighthouse et Playwright.
 
-`/sw.js` — service worker pour le cache offline et les notifications push.
+`/sw.js` — service worker compilé par `vite-plugin-pwa` (mode `injectManifest`) depuis `front/src/sw.js`. Artifact de build gitignored, régénéré à chaque `npm run build`.
 
-Stratégie de cache :
+Stratégie de cache (3 couches cohérentes) :
 
-- **Images et icônes** : précachées à l'installation + stale-while-revalidate
-- Aucune police web — pas d'asset `/fonts/**` à précacher.
-- **CSS** (`/css/**`) : non précachés — network-first avec `{ cache: "reload" }`. Servis avec `Cache-Control: no-cache, must-revalidate` par Spring (WebMvcConfig). Les noms de fichiers sont fixes (pas de fingerprinting dans l'URL).
-- **Bundles Vite** (`/assets/**`) : network-first — noms hashés, `max-age=31536000` côté Spring.
-- **Pages HTML** : réseau en priorité via **NavigationPreload**, fallback sur une page offline inlinée dans le service worker après 6 s.
+| Asset | Cache HTTP (Spring) | Cache SW (Workbox) |
+| --- | --- | --- |
+| `/assets/**` (JS/CSS fingerprinted) | `max-age=31536000, immutable` | Workbox précache (22 entrées, hash MD5) |
+| `/images/**` | `max-age=604800, public` (7 j) | Workbox précache (hash MD5) |
+| `/icons/**` | `max-age=604800, public` (7 j) | Workbox précache (hash MD5) |
+| `/sw.js`, `/index.html` | `no-cache, must-revalidate` | — |
+| Pages HTML | réseau (NetworkPreload) | Offline inlinée après 6 s |
 
-`CACHE_NOM` est généré automatiquement par `front/scripts/versionner-sw.mjs` après chaque build Vite : empreinte SHA-256 des 5 assets précachés + `index.html`. Aucun bump manuel requis.
+Le précache Workbox est injecté automatiquement via `self.__WB_MANIFEST` : hashes de contenu pour images/icônes (URLs stables), hash dans l'URL pour les assets Vite. Aucun bump manuel requis — Workbox détecte les changements à chaque build.
+
+Aucune police web — pas d'asset `/fonts/**` à précacher.
 
 ## Thème
 
