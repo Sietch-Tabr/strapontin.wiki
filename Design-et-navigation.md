@@ -61,13 +61,13 @@ Les champs `purpose` doivent être des entrées distinctes (`"any"` et `"maskabl
 
 Stratégie de cache (3 couches cohérentes) :
 
-| Asset | Cache HTTP (Spring) | Cache SW (Workbox) |
-| --- | --- | --- |
-| `/assets/**` (JS/CSS fingerprinted) | `max-age=31536000, immutable` | Workbox précache (22 entrées, hash MD5) |
-| `/images/**` | `max-age=604800, public` (7 j) | Workbox précache (hash MD5) |
-| `/icons/**` | `max-age=604800, public` (7 j) | Workbox précache (hash MD5) |
-| `/sw.js`, `/index.html` | `no-cache, must-revalidate` | — |
-| Pages HTML | réseau (NetworkPreload) | Offline inlinée après 6 s |
+| Asset                               | Cache HTTP (Spring)            | Cache SW (Workbox)                      |
+| ----------------------------------- | ------------------------------ | --------------------------------------- |
+| `/assets/**` (JS/CSS fingerprinted) | `max-age=31536000, immutable`  | Workbox précache (22 entrées, hash MD5) |
+| `/images/**`                        | `max-age=604800, public` (7 j) | Workbox précache (hash MD5)             |
+| `/icons/**`                         | `max-age=604800, public` (7 j) | Workbox précache (hash MD5)             |
+| `/sw.js`, `/index.html`             | `no-cache, must-revalidate`    | —                                       |
+| Pages HTML                          | réseau (NetworkPreload)        | Offline inlinée après 6 s               |
 
 Le précache Workbox est injecté automatiquement via `self.__WB_MANIFEST` : hashes de contenu pour images/icônes (URLs stables), hash dans l'URL pour les assets Vite. Aucun bump manuel requis — Workbox détecte les changements à chaque build.
 
