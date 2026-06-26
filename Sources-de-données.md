@@ -176,11 +176,25 @@ Exploré en juin 2026 suite au constat que L'Empreinte (Savigny-le-Temple, 77) n
 
 Encodage : **ISO-8859-1** (déclaré dans le Content-Type HTTP). Jsoup décode automatiquement les entités HTML (`L&#039;Empreinte` → `L'Empreinte`).
 
-#### Slug
+#### Slug et paradigme admin-curé (v2.4.0, #697)
 
-Nom de salle normalisé (minuscules, sans apostrophes, sans espaces) — ex. `lempreinte`, `lacigale`. Stocké dans `salle_sources` avec `source = 'digitick'`. Identifiant salle : `"digitick:{slug}"`.
+Les salles Digitick sont **gérées exclusivement par l'admin** — elles ne sont pas découvertes par les utilisateurs. L'admin crée, modifie et supprime les salles Digitick depuis l'onglet Sources (`/admin`, vue "Avec Digitick").
 
-Configuration depuis l'onglet Sources admin (`PUT /api/admin/salles/{uuid}/digitick-slug`). Test de validité : `POST /api/admin/salles/{uuid}/tester-digitick`.
+Slug : nom normalisé (minuscules, sans apostrophes, sans espaces) — ex. `lempreinte`, `lacigale`. Stocké dans `salle_sources` avec `source = 'digitick'`. Identifiant salle : `"digitick:{slug}"`.
+
+Le formulaire de création accepte une URL Digitick complète — `extraireSlugDepuisUrl()` extrait le slug automatiquement (format `index-css5-{slug}-pg1.html` ou paramètre `?site={slug}`).
+
+**Test avant création** : bouton "Tester" dans le formulaire d'ajout — `POST /api/admin/salles/00000000-.../tester-digitick` fait un GET réel et retourne `{ accessible, nbConcerts }`. Affiche "✓ N concerts" ou "✓ aucun concert" ou "404 ✗".
+
+**Compatibilité TM/Eventim** : si une salle Digitick est ensuite indexée par TM ou Eventim, `upsertSalle` ON CONFLICT sur `salle_cle` retrouve le même UUID et `enregistrerSalleSource` ajoute la nouvelle source — transparent.
+
+**Recherche utilisateur** : les salles Digitick configurées apparaissent dans les résultats de `/salles` même sans concerts en base (UNION avec `salle_sources WHERE source='digitick'`). Badge "Digitick" affiché dans les résultats et dans "Mes salles".
+
+CRUD admin :
+
+- `POST /api/admin/digitick-salles` — créer (nom + slug requis, ville + département optionnels)
+- `PATCH /api/admin/digitick-salles/{uuid}` — modifier nom/ville/département
+- `DELETE /api/admin/digitick-salles/{uuid}` — supprimer (409 si suivie par un utilisateur ou a des concerts)
 
 #### Filtres appliqués
 
