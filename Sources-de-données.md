@@ -170,6 +170,8 @@ Exploré en juin 2026 suite au constat que L'Empreinte (Savigny-le-Temple, 77) n
 
 **Implémenté** — `fr.strapontin.sources.DigitickSource`. Accessible sans authentification depuis le LXC.
 
+**Client HTTP** : `SimpleClientHttpRequestFactory` (HTTP/1.1 forcé via `HttpURLConnection`). Le client JDK par défaut (`JdkClientHttpRequestFactory`, HTTP/2) provoque un EOF immédiat sur le CDN Digitick depuis le LXC — curl confirme que HTTP/1.1 et HTTP/2 passent, mais le client HTTP/2 de la JVM est incompatible.
+
 #### Endpoint
 
 `https://web.digitick.com/ext/billetterie5/index.php?site={slug}&action=ajax&op=1`
