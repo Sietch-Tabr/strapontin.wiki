@@ -1,27 +1,5 @@
 # Roadmap
 
-## En cours
-
-### v2.4.0 — deadline 28 juin 2026
-
-Source Digitick, correctifs fetch cron et déduplication festivals.
-
-| #    | Item                                                                                  |
-| ---- | ------------------------------------------------------------------------------------- |
-| #697 | Source Digitick : scraping HTML par salle, slug dans `salle_sources`, CRUD admin ✅   |
-| #709 | Nommage manuel des salles par l'admin ✅                                              |
-| #702 | `estDoublonSalle` : critère pivot (token ≥ 7 chars, Jaccard > 0.3) ✅                 |
-| #703 | `normaliserTexte` : `$` supprimé sans espace, `&` → `and` ✅                          |
-| #707 | TM : nommage corrompu des salles — normalisation à la réception                       |
-| #708 | Recherche salle : inclure les salles connues avec concerts dans les suggestions       |
-| #719 | Notifications répétées pour festivals multi-artistes Eventim                          |
-| #720 | FetchSalleJob : cron périodique manquant — Digitick jamais re-fetchée automatiquement |
-| #721 | Cron fetch adaptatif : 2 h en journée (07 h–23 h), 4 h la nuit                        |
-| —    | Spring Boot 4.1.0 / Framework 7.0.8 / Security 7.1.0 ✅                               |
-| —    | JVM : -Xmx768m + ZGC web / -Xmx384m + ZGC worker ; PG shared_buffers 400 MB ✅        |
-
----
-
 ## À venir
 
 ### v2.4.1 — 5 juillet 2026
@@ -83,6 +61,24 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 ---
 
 ## Historique
+
+### v2.4.0 — 2026-06-28 ✅
+
+Source Digitick, correctifs fetch cron et déduplication festivals.
+
+| #    | Item                                                                                  |
+| ---- | ------------------------------------------------------------------------------------- |
+| #697 | Source Digitick : scraping HTML par salle, slug dans `salle_sources`, CRUD admin      |
+| #709 | Nommage manuel des salles par l'admin                                                 |
+| #702 | `estDoublonSalle` : critère pivot (token ≥ 7 chars, Jaccard > 0.3)                   |
+| #703 | `normaliserTexte` : `$` supprimé sans espace, `&` → `and`                            |
+| #707 | TM : nommage corrompu des salles — normalisation à la réception                       |
+| #708 | Recherche salle : salles connues avec concerts incluses dans les suggestions locales   |
+| #719 | Notifications répétées pour festivals multi-artistes Eventim — corrigé                |
+| #720 | `FetchSallesAllJob` : fetch périodique de toutes les salles avec sources configurées  |
+| #721 | Cron adaptatif : `0 0 1,5,7,9,11,13,15,17,19,21,23 * * ?` — 11 cycles/jour           |
+| —    | Spring Boot 4.1.0 / Framework 7.0.8 / Security 7.1.0                                 |
+| —    | JVM : -Xmx768m + ZGC web / -Xmx384m + ZGC worker ; PG shared_buffers 400 MB          |
 
 ### v2.3.1 — 2026-06-25 ✅
 
