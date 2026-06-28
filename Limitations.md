@@ -32,7 +32,10 @@ La colonne `concerts.url` est nullable. Quand une source ne fournit pas de lien 
 
 ### Doublons résiduels
 
-Le dédoublonnage fuzzy avec un seuil de similarité à 0.85 peut laisser passer des doublons si les noms d'artistes divergent fortement entre les sources (variations de caractères spéciaux, parenthèses, feat.). À l'inverse, un seuil trop bas génèrerait de faux positifs.
+Le dédoublonnage fuzzy peut laisser passer des doublons si les noms divergent trop entre les sources. Cas connus non résolus :
+
+- **Noms de salle Eventim trop reformulés** : le critère pivot (token commun ≥ 7 caractères, tickets #702) couvre les variantes de type « Grand Kursaal » ↔ « Kursaal Besancon », mais pas les reformulations profondes (« Casino d'Arras - La Grand'Scène » ↔ « Casino Arras », « Palais d'Auron » ↔ « Palais Dauron Bourges »).
+- **Artistes avec caractères stylistiques** : le signe `$` est supprimé sans espace pour éviter les artiste_norm parasités (#703) mais le résultat reste légèrement différent du nom corrigé (« Chri$tian » → « chritian », pas « christian »). La réconciliation Jaro ≥ 0.95 couvre ces cas résiduels.
 
 ### Salles multi-villes
 

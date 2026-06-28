@@ -1,68 +1,137 @@
 # Roadmap
 
-## v2.0.0 — MEP 2026-05-23
+## En cours
 
-Migration complète du backend Node.js vers Java 25 / Spring Boot 4. Voir [[ADR#ADR-007]].
+### v2.4.0 — deadline 28 juin 2026
 
-### Stack v2
-
-- Spring Boot 4.0.6 + Thymeleaf (SSR) — remplace SvelteKit
-- Spring Security 7 + Spring Session JDBC — remplace Better-Auth
-- Quartz Scheduler — remplace BullMQ + Redis
-- Flyway 12 — remplace Drizzle
-- Monorepo Maven (core, sources, web, worker)
-
-### Fonctionnalités implémentées en v2
-
-- Toutes les pages v1 portées en Thymeleaf (accueil, spectacles, decouverte, artistes, salles, parametres, admin, aide, changelog, setup, first-login)
-- Export / Import préférences JSON (modes fusionner / écraser) — `POST /api/preferences/importer`
-- Signalement depuis `/aide` (formulaire → email via EmailService)
-- Bannière département avec tooltip de dernière synchro (depuis `concerts.updated_at`)
-- Chip "Indisponibles" dans `/spectacles` lié au modèle (`concerts.disponible`)
-- Chip "15 prochains jours" (`quinzaine`) lié au modèle
-- Logs admin dans table `logs_admin` (remplace Redis)
-- Stats jobs dans table `fetch_jobs` (remplace Redis)
-- Quota TM persisté dans `app_config.TM_QUOTA_JSON` (remplace Redis)
-- TOTP 2FA optionnel per-user (`/parametres/totp`)
-- Navigation mobile responsive (drawer, container queries, bottom nav)
-- Centrage contenu sur grands écrans (≥ 24")
-
----
-
-## v2.3.0 — En cours
-
-Sources de données admin, interface orchestrateur, identité stable salle/artiste.
+Source Digitick, correctifs fetch cron et déduplication festivals.
 
 | #    | Item                                                                                  |
 | ---- | ------------------------------------------------------------------------------------- |
-| #612 | Interface `SourceConcerts` + `SourceAvecFetchLot` — orchestrateur source-agnostique   |
-| #613 | Onglet admin « Sources » — statut TM/Eventim/Deezer/Digitick + config slugs par salle |
-| #632 | Propagation `salleUuid`/`artisteId` dans les passes de réconciliation                 |
-| #633 | Upsert automatique salles inconnues dans `salle_sources`                              |
-| #641 | Safari : SameSite=Lax, no-cache index.html, cache reload CSS                          |
+| #697 | Source Digitick : scraping HTML par salle, slug dans `salle_sources`, CRUD admin ✅   |
+| #709 | Nommage manuel des salles par l'admin ✅                                              |
+| #702 | `estDoublonSalle` : critère pivot (token ≥ 7 chars, Jaccard > 0.3) ✅                 |
+| #703 | `normaliserTexte` : `$` supprimé sans espace, `&` → `and` ✅                          |
+| #707 | TM : nommage corrompu des salles — normalisation à la réception                       |
+| #708 | Recherche salle : inclure les salles connues avec concerts dans les suggestions       |
+| #719 | Notifications répétées pour festivals multi-artistes Eventim                          |
+| #720 | FetchSalleJob : cron périodique manquant — Digitick jamais re-fetchée automatiquement |
+| #721 | Cron fetch adaptatif : 2 h en journée (07 h–23 h), 4 h la nuit                        |
+| —    | Spring Boot 4.1.0 / Framework 7.0.8 / Security 7.1.0 ✅                               |
+| —    | JVM : -Xmx768m + ZGC web / -Xmx384m + ZGC worker ; PG shared_buffers 400 MB ✅        |
 
 ---
 
-## v2.2.0 — En cours
+## À venir
 
-Migration de la couche frontend : remplacement de Thymeleaf + HTMX par Vue 3 (Vite).
-Le backend Spring Boot REST est inchangé. Voir [[Migration-Vue-2.2.0]] pour le plan complet.
+### v2.4.1 — 5 juillet 2026
 
-## v2.1.3 — Déployé (release en attente confirmation utilisateur)
+Améliorations légères post-2.4.0.
 
-Sprint notifications et correctifs push/email.
+| #    | Item                                                                      |
+| ---- | ------------------------------------------------------------------------- |
+| #712 | Identifiant : autoriser point et tiret (`[a-zA-Z0-9._-]+`)                |
+| #713 | Lien Signal configurable dans `app_config`                                |
+| #714 | Admin : afficher le nombre de salles et d'artistes suivis par utilisateur |
+| #715 | Bug : `fetchArtiste(keyword)` retourne des concerts d'artistes homonymes  |
 
-| #    | Item                                                              |
-| ---- | ----------------------------------------------------------------- |
-| #490 | Fix notifications push, email digest et graphique paramètres      |
-| #491 | Fix bruit logs `InvalidStateError` View Transition                |
-| #492 | Découplage email/push pour artistes et salles                     |
-| —    | Cookie session persistant, fonts publiques, logo WebP             |
-| —    | Observabilité réseau erreurs HTMX client                          |
-| —    | Timeout health check `update.sh` 30s → 60s                        |
-| —    | Tests E2E : multi-navigateurs, PWA, push API, cookie session (66) |
+### v2.5.0 — 5 juillet 2026
 
-## v2.1.2 — 2026-06-02 ✅
+UI/UX, audit de code, sécurité, performances, accessibilité. Tickets à définir.
+
+### v2.6.0 — 9 août 2026
+
+IDs internes stables : enrichissement Wikidata+OSM, validation TM P6262, job de réconciliation nocturne, admin référentiel.
+
+| #    | Item                                                                     |
+| ---- | ------------------------------------------------------------------------ |
+| #711 | Enrichissement Wikidata+OSM : noms canoniques, Deezer ID artistes        |
+| #716 | Wikidata P6262 : valider et compléter les `attractionId` TM des artistes |
+| #706 | Job nocturne de réconciliation des sources : salles et artistes          |
+| #710 | Admin : menu de gestion du référentiel salles et artistes                |
+
+### v2.6.1 — 16 août 2026
+
+Correctifs post-2.6.0.
+
+### v2.7.0 — 30 août 2026
+
+Refonte de l'ajout artiste et salle par l'utilisateur.
+
+| #    | Item                                                                                             |
+| ---- | ------------------------------------------------------------------------------------------------ |
+| #717 | Artistes : Wikidata Search + résolution P2722 (Deezer ID) à l'ajout — désambiguïsation dans l'UI |
+| #718 | Salles : Nominatim (OSM) comme source de recherche à l'ajout — `osm_id` + `wikidata_id` stockés  |
+
+### v2.7.1 — 6 septembre 2026
+
+Correctifs post-2.7.0.
+
+### v2.8.0 — 27 septembre 2026
+
+Ajout de nouvelles sources.
+
+| #    | Item                                                            |
+| ---- | --------------------------------------------------------------- |
+| #614 | Exploration Infoconcert comme source de données pour les salles |
+| #671 | Évaluation et intégration de la source Sowprog                  |
+
+### v2.9.0 — 18 octobre 2026
+
+Analyse de la fiabilité des données de prod. Tickets à définir.
+
+---
+
+## Historique
+
+### v2.3.1 — 2026-06-25 ✅
+
+Correctifs post-2.3.0.
+
+| #    | Item                                                                   |
+| ---- | ---------------------------------------------------------------------- |
+| #640 | Audit de la prise en compte de l'heure dans la clé de conflit concerts |
+| #639 | Surveillance de la recréation de doublons de salles post-nettoyage     |
+
+### v2.3.0 — 2026-06-20 ✅
+
+Rework orchestrateur, préparation de l'ajout de nouvelles sources, identité stable salle/artiste.
+
+| #    | Item                                                                                |
+| ---- | ----------------------------------------------------------------------------------- |
+| #612 | Interface `SourceConcerts` + `SourceAvecFetchLot` — orchestrateur source-agnostique |
+| #613 | Onglet admin « Sources » — statut sources + config slugs par salle                  |
+| #621 | Identité stable salle/artiste : UUID-first, résistance aux renommages externes      |
+| #628 | Nettoyage post-backfill : `salles.id` PK uuid, suppression colonnes transitoires    |
+| #632 | Propagation `salleUuid`/`artisteId` dans les passes de réconciliation               |
+| #633 | Upsert automatique des salles inconnues dans `salle_sources`                        |
+| #662 | IDs Eventim dans `artiste_sources`                                                  |
+| #664 | Purge des salles et artistes orphelins                                              |
+| #668 | Jaro-Winkler pour le matching artiste (remplace Levenshtein)                        |
+| #669 | `estDoublonSalle` : Jaccard tokens comme 3e critère                                 |
+| #672 | Export iCal des concerts découverts (`GET /api/concerts/ical`)                      |
+| #673 | Suggestions d'artistes similaires via Deezer `/artist/{id}/related`                 |
+| #687 | Police Luciole (accessibilité)                                                      |
+| —    | Nombreux correctifs déduplication inter-sources (#656–#691)                         |
+
+### v2.2.0–v2.2.5 — 2026-06-06 au 2026-06-14 ✅
+
+Migration frontend Vue 3 + Vite. Voir [[Migration-Vue-2.2.0]].
+
+| Version | Date       | Contenu principal                                                                |
+| ------- | ---------- | -------------------------------------------------------------------------------- |
+| 2.2.0   | 2026-06-06 | Vue 3 + Vite 8 SPA, suppression Thymeleaf + HTMX, Spring Boot 4.1.0              |
+| 2.2.1   | 2026-06-11 | Sécurité host header, XSS email, push URL/badge, 429 login, invitation 7 j       |
+| 2.2.2   | 2026-06-11 | Lien invitation conditionnel, rate limiter getRemoteAddr, QR TOTP, refonte E2E   |
+| 2.2.3   | 2026-06-11 | Refactor AdminService → BanniereService / WorkerProxyService / GenerateurSecrets |
+| 2.2.4   | 2026-06-12 | Préventes TM/Eventim, systemd 143, observabilité logs, cache PWA, TOTP complet   |
+| 2.2.5   | 2026-06-14 | EmailTemplates, design tokens, révocation admin différée, `RevoquerAdminsJob`    |
+
+### v2.1.3 — skippée
+
+Montée directe de v2.1.2 à v2.2.0.
+
+### v2.1.2 — 2026-06-01 ✅
 
 Sprint notifications push et qualité navigation.
 
@@ -75,7 +144,7 @@ Sprint notifications push et qualité navigation.
 | —    | Fix CSS : tokens sémantiques, `px`→`rem`, `focus-visible`           |
 | —    | SW : timeout 6 s + précache `offline.html`                          |
 
-## v2.1.1 — 2026-06-01 ✅
+### v2.1.1 — 2026-05-31 ✅
 
 Jalon correctif + améliorations infrastructure.
 
@@ -91,7 +160,7 @@ Jalon correctif + améliorations infrastructure.
 | —    | Alerte email en cas d'échec du backup nocturne (`/api/interne/backup-alerte`)                     |
 | —    | Tests worker Testcontainers ajoutés dans la pipeline Woodpecker (docker.sock)                     |
 
-## v2.1.0 — 2026-05-30 ✅
+### v2.1.0 — 2026-05-30 ✅
 
 Sprint architecture service/repository, sécurité pentest, toasts et bannière système.
 
@@ -107,7 +176,7 @@ Sprint architecture service/repository, sécurité pentest, toasts et bannière 
 | —    | PWA : page offline intégrée dans `sw.js`, fixes thème + iOS                 |
 | —    | Pipeline : déploiement atomique + backup DB avant déploiement               |
 
-## v2.0.5 — 2026-05-29 ✅
+### v2.0.5 — 2026-05-29 ✅
 
 Sprint audit qualité pages utilisateur.
 
@@ -118,7 +187,7 @@ Sprint audit qualité pages utilisateur.
 | —    | SW : `network-first` pour JS/CSS, élimination cache stale         |
 | —    | Fix onglets page vide + doubles listeners après suppression Turbo |
 
-## v2.0.4 — 2026-05-28 ✅
+### v2.0.4 — 2026-05-28 ✅
 
 Sprint audit onglets paramètres et push.
 
@@ -132,7 +201,7 @@ Sprint audit onglets paramètres et push.
 | —    | Fix badge — compte uniquement les matches artiste                  |
 | —    | Fix accueil — inclure concerts des salles suivies + filtre Nouveau |
 
-## v2.0.3 — 2026-05-29 ✅
+### v2.0.3 — 2026-05-27 ✅
 
 Sprint qualité admin + préventes TM.
 
@@ -146,7 +215,7 @@ Sprint qualité admin + préventes TM.
 | #381 | Admin Logs : sources corrigées (`web`, `push`), limite 200, rafraîchissement  |
 | #382 | Admin Configuration : aide VAPID, confirmation régénération, validation email |
 
-## v2.0.2 — 2026-05-26 ✅
+### v2.0.2 — 2026-05-26 ✅
 
 Sprint qualité accueil, navigation, notifications et Ticketmaster.
 
@@ -162,14 +231,41 @@ Sprint qualité accueil, navigation, notifications et Ticketmaster.
 | #365 | Fix Ticketmaster : locale `fr,en,*`, `startDateTime`, `NB_PAGES_MAX` = 6               |
 | #383 | Fix admin utilisateurs : URL PATCH corrigée, `lienReset` dans la réponse REST          |
 
-## v2.0.1 — 2026-05-24 ✅
+### v2.0.1 — 2026-05-24 ✅
 
 | Item                                                                                                                                        |
 | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fix session timeout : `spring.session.timeout` ignoré par Spring Session 4 — durée 30j via `SessionRepositoryCustomizer`                    |
+| Fix session timeout : `spring.session.timeout` ignoré par Spring Session 4 — durée 30 j via `SessionRepositoryCustomizer`                   |
 | Log TOTP (activation/désactivation) dans `logs_admin` via `LogAdminService`                                                                 |
 | Tests : `TotpServiceTest` (11), `RecalculerMatchesServiceIntegrationTest` (7, Testcontainers), `NotificationDigestServiceTest` (6, Mockito) |
 | CI Woodpecker : module `web` inclus dans le step test (`-pl core,sources,web -am`)                                                          |
+
+### v2.0.0 — 2026-05-23 ✅
+
+Migration complète du backend Node.js vers Java 25 / Spring Boot 4. Voir [[ADR#ADR-007]].
+
+#### Stack v2
+
+- Spring Boot 4.0.6 + Thymeleaf (SSR) — remplace SvelteKit
+- Spring Security 7 + Spring Session JDBC — remplace Better-Auth
+- Quartz Scheduler — remplace BullMQ + Redis
+- Flyway 12 — remplace Drizzle
+- Monorepo Maven (core, sources, web, worker)
+
+#### Fonctionnalités implémentées en v2
+
+- Toutes les pages v1 portées en Thymeleaf (accueil, spectacles, decouverte, artistes, salles, parametres, admin, aide, changelog, setup, first-login)
+- Export / Import préférences JSON (modes fusionner / écraser) — `POST /api/preferences/importer`
+- Signalement depuis `/aide` (formulaire → email via EmailService)
+- Bannière département avec tooltip de dernière synchro (depuis `concerts.updated_at`)
+- Chip "Indisponibles" dans `/spectacles` lié au modèle (`concerts.disponible`)
+- Chip "15 prochains jours" (`quinzaine`) lié au modèle
+- Logs admin dans table `logs_admin` (remplace Redis)
+- Stats jobs dans table `fetch_jobs` (remplace Redis)
+- Quota TM persisté dans `app_config.TM_QUOTA_JSON` (remplace Redis)
+- TOTP 2FA optionnel per-user (`/parametres/totp`)
+- Navigation mobile responsive (drawer, container queries, bottom nav)
+- Centrage contenu sur grands écrans (≥ 24")
 
 ---
 
@@ -191,7 +287,7 @@ La v1 SvelteKit/Node.js est remplacée par la v2 Java lors de la Phase 9 (bascul
 
 - Suivi d'artistes (recherche Deezer + DB)
 - Suivi de salles (recherche Ticketmaster + saisie libre)
-- Fetch automatique au suivi + cron toutes les 2h
+- Fetch automatique au suivi + cron toutes les 2 h
 - Purge quotidienne des concerts passés (> 7 jours)
 - Bouton "Masquer" sur l'accueil
 - Statuts concerts — badges Complet / Annulé / Reporté

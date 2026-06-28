@@ -73,6 +73,12 @@ Le précache Workbox est injecté automatiquement via `self.__WB_MANIFEST` : has
 
 Aucune police web — pas d'asset `/fonts/**` à précacher.
 
+### Mise à jour du service worker
+
+`sw.js` appelle `self.skipWaiting()` dans l'événement `install` → le nouveau SW prend le contrôle immédiatement sans attendre la fermeture des onglets. `activate` appelle `clients.claim()` pour prendre le contrôle des clients existants.
+
+Quand le nouveau SW prend le contrôle (`controllerchange`), `App.vue` affiche un overlay plein écran (fond `var(--bg)`, icône `icon-192.png` avec animation de pulsation, texte "Mise à jour en cours…") puis recharge via `window.location.href = window.location.href` — plus fiable que `reload()` sur iOS en mode standalone. L'overlay masque la transition de cache qui produisait un écran blanc.
+
 ## Thème
 
 Trois options : `auto` (suit les préférences système), `clair`, `sombre`.
