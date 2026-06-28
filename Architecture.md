@@ -32,32 +32,42 @@ flowchart LR
 
 ## Jobs Quartz
 
-| Job                     | Déclenchement           | Description                                                                         |
-| ----------------------- | ----------------------- | ----------------------------------------------------------------------------------- |
-| `FetchArtisteJob`       | Ajout artiste + cron 2h | Fetch TM + Eventim par nom artiste                                                  |
-| `FetchArtistesBatchJob` | Cron 2h                 | Fetch TM en lots de 20 attractionIds                                                |
-| `FetchRegionJob`        | Cron 2h + manuel        | Fetch TM + Eventim par département                                                  |
-| `FetchSalleJob`         | Ajout salle + cron 2h   | Fetch TM par `venueId` + Digitick par slug (source-agnostique via `SourceConcerts`) |
-| `RecalculerMatchesJob`  | Après fetch             | Recalcule `user_matches` en parallèle (threads virtuels, 1 transaction par user)    |
-| `PurgerConcertsJob`     | Cron quotidien (minuit) | Supprime concerts passés depuis > 7 jours                                           |
-| `PurgerSallesJob`       | Cron quotidien (0h05)   | Supprime salles orphelines (sans concerts futurs, sans users, sans slug Digitick)   |
-| `PurgerArtistesJob`     | Cron quotidien (0h06)   | Supprime artistes orphelins (sans concerts futurs ni users)                         |
+| Job                     | Déclenchement                   | Description                                                                         |
+| ----------------------- | ------------------------------- | ----------------------------------------------------------------------------------- |
+| `FetchArtisteJob`       | Ajout artiste + cron adaptatif  | Fetch TM + Eventim par nom artiste                                                  |
+| `FetchArtistesBatchJob` | Cron adaptatif (H:00)           | Fetch TM en lots de 20 attractionIds                                                |
+| `FetchRegionJob`        | Cron adaptatif (H:30) + manuel  | Fetch TM + Eventim par département                                                  |
+| `FetchSallesAllJob`     | Cron adaptatif (H:30)           | Fetch périodique de **toutes** les salles avec sources configurées (v2.4.0, #720)   |
+| `FetchSalleJob`         | Ajout salle + déclenchement API | Fetch TM par `venueId` + Digitick par slug (source-agnostique via `SourceConcerts`) |
+| `RecalculerMatchesJob`  | Cron adaptatif (H:00)           | Recalcule `user_matches` en parallèle (threads virtuels, 1 transaction par user)    |
+| `PurgerConcertsJob`     | Cron quotidien (minuit)         | Supprime concerts passés depuis > 7 jours                                           |
+| `PurgerSallesJob`       | Cron quotidien (0h05)           | Supprime salles orphelines (sans concerts futurs, sans users, sans slug Digitick)   |
+| `PurgerArtistesJob`     | Cron quotidien (0h06)           | Supprime artistes orphelins (sans concerts futurs ni users)                         |
+
+**Cron adaptatif (v2.4.0, #721)** — expression Quartz : `0 0 1,5,7,9,11,13,15,17,19,21,23 * * ?`
+
+- **Nuit (00h-07h)** : 01h, 05h — 2 cycles (~4h d'intervalle)
+- **Journée (07h-23h)** : toutes les 2h (07h, 09h, 11h, 13h, 15h, 17h, 19h, 21h, 23h)
+
+Total : 11 cycles/jour (vs 12 en rythme fixe 2h). Aligné sur les heures de publication TM/Eventim.
 
 ```mermaid
 flowchart TD
     UA[Ajout artiste] --> FAJ[FetchArtisteJob]
     US[Ajout salle] --> FSJ[FetchSalleJob]
-    C2H[Cron 2h] --> FAJ
-    C2H --> FABJ[FetchArtistesBatchJob]
-    C2H --> FRJ[FetchRegionJob]
+    CADAPT["Cron adaptatif\n(11 cycles/jour)"] -->|H:00| FABJ[FetchArtistesBatchJob]
+    CADAPT -->|H:30| FRJ[FetchRegionJob]
+    CADAPT -->|H:30| FSAJ[FetchSallesAllJob]
+    CADAPT -->|H:00| RMJ[RecalculerMatchesJob]
     MAN[Manuel] --> FRJ
     CMIN[Cron minuit] --> PCJ[PurgerConcertsJob]
     PCJ --> PSJ[PurgerSallesJob]
     PSJ --> PAJ[PurgerArtistesJob]
-    FAJ --> RMJ[RecalculerMatchesJob]
+    FAJ --> RMJ
     FABJ --> RMJ
     FSJ --> RMJ
     FRJ --> RMJ
+    FSAJ --> RMJ
 ```
 
 ### Concurrence
@@ -184,6 +194,7 @@ eventim → attractionId="12345"        ─┘
    - **Lookup `nom_norm` (ticket #658)** : pour les concerts sans `artisteId` après résolution via `artiste_sources` (cas Eventim dont les IDs ne sont pas encore dans la table), `resoudreArtisteParNomNorm` effectue un batch lookup `SELECT id, nom_norm FROM artistes WHERE nom_norm IN (...)`. Les mappings trouvés sont persistés dans `artiste_sources` (ON CONFLICT DO NOTHING, ticket #662) pour que les fetches suivants résolvent directement par UUID.
    - **`upsertSalleSource` + détection Jaccard (#659)** : avant de créer une nouvelle salle, cherche d'abord par égalité exacte `unaccent(lower(nom))`, puis par le premier token significatif (≥ 3 chars) dans `nom_norm` et applique `estDoublonSalle` pour détecter les doublons inter-sources avec réordonnancement de mots. Évite la création de doublons comme "Zénith de Nantes Métropole" (Eventim) / "Zenith Nantes Metropole" (TM).
    - **Identifiant interne Eventim (#689)** : l'API Eventim ne fournissant pas de venueId stable, `EventimSource` génère un `salleSourceId` synthétique de la forme `"eventim:internal:<nom_norm>"`. Cet identifiant déclenche `upsertSalleSource` normalement ; en cas de collision (même `nom_norm`) il est ignoré (`ON CONFLICT DO NOTHING`) et la salle existante est réutilisée. S'il existe un vrai identifiant Eventim ultérieurement, le champ `identifiant_externe` est écrasable via `ON CONFLICT DO UPDATE`. Les salles TM sans venueId restent orphelines de source.
+2b. **`resoudreParUrl` (#719)** : pour les pages festival Eventim dont l'artiste exposé varie selon le fetch (ex. "Yael Naim" au cycle H:00, "Solidays 2026" au cycle H:30 pour la même URL), recherche en base les concerts partageant `(source, url, date, heure)` et propage l'`artiste_norm` + `artiste_id` existants au concert entrant. Ainsi l'ON CONFLICT met à jour la ligne existante au lieu d'en créer une nouvelle. Élimine le cycle de suppression dans `supprimerDoublonsParUrl` et les notifications répétées qui en découlaient.
 3. `reconcilierSalles` (1re passe) / `reconcilierArtistes` / `reconcilierSalles` (2e passe) : fallback flou pour les nouvelles entrées. Les `salleUuid`/`artisteId` déjà résolus sont propagés dans ces passes (ticket #632). `reconcilierUnArtiste` propage également l'`artiste_id` de l'existant DB vers l'entrant null quand les deux sont réconciliés (#670). La 2e passe salle couvre le cas où artiste_norm et salle_norm varient simultanément. Les remplacements intra-lot suivent les chaînes transitives via `resoudreChaines`. `absorberRenommagesSalles` détermine le meilleur nom par UUID (score basé sur les diacritiques et la casse).
 4. **`raccrocherSallesParNomNorm` (#691)** : après les deux passes de réconciliation, les concerts dont `salle_uuid` est encore null malgré une salle existante avec le même `nom_norm` sont rattachés via un batch SELECT. Couvre les concerts Eventim dont le `salleSourceId` interne n'a pas encore été enregistré dans `salle_sources` (premier fetch avant V30).
 5. `upsertLot` : INSERT avec `salle_uuid`, `artiste_id` inclus ; ON CONFLICT préserve les UUID existants via `COALESCE`
