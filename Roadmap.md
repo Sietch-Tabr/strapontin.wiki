@@ -26,14 +26,6 @@ Tickets lourds issus de l'audit 2.5.0.
 | #737 | `DecouverteService` : requêtes séquentielles → `CompletableFuture` |
 | #750 | Audit CVE dépendances Maven + mise à jour stack technique          |
 
-### v2.5.4 — 15 juillet 2026
-
-| #    | Item                                                         |
-| ---- | ------------------------------------------------------------ |
-| #743 | `SpectacleService` : 11 paramètres → record `FiltreConcerts` |
-| #744 | `ParametresRestController` : violation pattern 3-couches     |
-| #746 | Push notifications découplées de la fréquence email          |
-
 ### v2.6.0 — 9 août 2026
 
 IDs internes stables : enrichissement Wikidata+OSM, validation TM P6262, job de réconciliation nocturne, admin référentiel.
@@ -78,6 +70,16 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 ---
 
 ## Historique
+
+### v2.5.4 — 2026-06-29 ✅
+
+Refactorings qualité issus de l'audit 2.5.0 : record critères, extraction service, découplage push.
+
+| #    | Item                                                         |
+| ---- | ------------------------------------------------------------ |
+| #743 | `SpectacleService` : 11 paramètres → record `FiltreConcerts` |
+| #744 | `ParametresRestController` : extraction `ParametresService`  |
+| #746 | Push notifications découplées de la fréquence email          |
 
 ### v2.5.3 — 2026-07-12 ✅
 
