@@ -94,6 +94,16 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
+### v2.5.2 — 2026-06-29 ✅
+
+BDD : index manquants recréés, casts `::text` sur UUID supprimés, contrainte UNIQUE concerts migrée sur `salle_uuid`.
+
+| #    | Item                                                                   |
+| ---- | ---------------------------------------------------------------------- |
+| #735 | Cast `::text` sur UUID invalide les index partiels                     |
+| #736 | Index `user_artistes.artiste_id` manquant : 69 000+ sequential scans   |
+| #738 | Contrainte UNIQUE concerts sur `salle_norm` → migrer vers `salle_uuid` |
+
 ### v2.5.1 — 2026-06-29 ✅
 
 Sécurité : 3 vulnérabilités corrigées issues de l'audit 2.5.0.
