@@ -34,21 +34,6 @@ Tickets lourds issus de l'audit 2.5.0.
 | #744 | `ParametresRestController` : violation pattern 3-couches     |
 | #746 | Push notifications découplées de la fréquence email          |
 
-### v2.5.3 — 12 juillet 2026
-
-| #    | Item                                                                          |
-| ---- | ----------------------------------------------------------------------------- |
-| #741 | Accessibilité WCAG BLOQUANT : lien d'évitement invisible, `h1`, erreur AT     |
-| #742 | Accessibilité WCAG : `aria-current`, `aria-modal`, contraste, cibles tactiles |
-
-### v2.5.2 — 2026-06-29 ✅
-
-| #    | Item                                                                   |
-| ---- | ---------------------------------------------------------------------- |
-| #735 | Cast `::text` sur UUID invalide les index partiels                     |
-| #736 | Index `user_artistes.artiste_id` manquant : 69 000+ sequential scans   |
-| #738 | Contrainte UNIQUE concerts sur `salle_norm` → migrer vers `salle_uuid` |
-
 ### v2.6.0 — 9 août 2026
 
 IDs internes stables : enrichissement Wikidata+OSM, validation TM P6262, job de réconciliation nocturne, admin référentiel.
@@ -93,6 +78,15 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 ---
 
 ## Historique
+
+### v2.5.3 — 2026-07-12 ✅
+
+Accessibilité WCAG 2.1 AA : 9 violations corrigées dans la navigation, la page de connexion et les composants UI (contraste, `aria-current`, `aria-modal`, focus indicators, cibles tactiles 44 px).
+
+| #    | Item                                                                                       |
+| ---- | ------------------------------------------------------------------------------------------ |
+| #741 | Lien d'évitement invisible, page connexion sans `h1`, erreur login non lue par les AT      |
+| #742 | `aria-current`, `aria-modal`, contraste `.btn-texte`, focus inputs, cibles tactiles drawer |
 
 ### v2.5.2 — 2026-06-29 ✅
 

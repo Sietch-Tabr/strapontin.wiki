@@ -267,13 +267,20 @@ Tous les `<button>` hors contexte de formulaire portent `type="button"`. Les bou
 - Les champs `<input>` et `<select>` ont un `<label>` associé par `for`/`id`
 - Les icônes décoratives portent `aria-hidden="true"`
 - Les `<nav>` principaux portent `aria-label="Navigation principale"`
+- Les liens de navigation actifs portent `:aria-current="estActif ? 'page' : undefined"` (v2.5.3) — `SidebarNav`, `BottomNav`, `DrawerNav`
 - Les chips de filtre actifs portent `aria-current="true"`
-- Les messages d'erreur portent `role="alert"` pour être annoncés par les lecteurs d'écran
+- Les messages d'erreur portent `role="alert" aria-live="assertive"` pour être annoncés immédiatement par les lecteurs d'écran
+- Les messages de confirmation portent `role="status"` (annonce polie)
 - Les tables utilisent `<thead>` + `<th scope="col">`
+- `LoginPage` contient un `<h1 class="sr-only">Connexion</h1>` (v2.5.3, WCAG 2.4.6)
+- `DrawerNav` : `aria-modal="true"` sur le `<dialog>` mobile (v2.5.3, WCAG 4.1.2)
+- Cibles tactiles dans le drawer : `min-height: 44px` (v2.5.3, WCAG 2.5.5)
+- `.btn-texte` : couleur `var(--fg-muted)` — ratio ≥ 4,5:1 (v2.5.3, WCAG 1.4.3)
+- Focus des inputs : `outline: 2px solid var(--primary); outline-offset: 2px` (v2.5.3, WCAG 1.4.11)
 
 ### Lien d'évitement (skip link)
 
-Le `<main>` dans `App.vue` porte `id="contenu-principal"`. Depuis v2.2.2, `App.vue` rend en première position un lien d'évitement `<a href="#contenu-principal" class="lien-evitement">Aller au contenu</a>`, visuellement masqué (`position: absolute; left: -9999px`) et révélé au focus clavier (`.lien-evitement:focus`). Il permet de sauter la navigation pour atteindre directement le contenu (WCAG 2.4.1).
+Le `<main>` dans `App.vue` porte `id="contenu-principal"`. Depuis v2.2.2, `App.vue` rend en première position un lien d'évitement `<a href="#contenu-principal" class="lien-evitement">Aller au contenu</a>`, visuellement masqué (`position: absolute; left: -9999px`) et révélé au focus clavier (`.lien-evitement:focus`). Il permet de sauter la navigation pour atteindre directement le contenu (WCAG 2.4.1). Depuis v2.5.3, le contour de focus utilise `var(--primary)` (ratio > 12:1) au lieu de `var(--accent)` (ratio 1:1).
 
 ### Taille de police respectant la préférence navigateur
 
