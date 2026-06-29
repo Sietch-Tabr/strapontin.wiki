@@ -49,29 +49,6 @@ Tickets lourds issus de l'audit 2.5.0.
 | #736 | Index `user_artistes.artiste_id` manquant : 69 000+ sequential scans   |
 | #738 | Contrainte UNIQUE concerts sur `salle_norm` → migrer vers `salle_uuid` |
 
-### v2.5.1 — 7 juillet 2026
-
-| #    | Item                                                                         |
-| ---- | ---------------------------------------------------------------------------- |
-| #727 | Host Header Injection : URL malveillante dans les emails de reset/invitation |
-| #728 | Sessions actives non révoquées après reset de mot de passe                   |
-| #729 | Bearer backup non constant-time + emails PII dans les logs                   |
-
-### v2.5.0 — 5 juillet 2026
-
-Audit 360° : sécurité, performances, accessibilité, qualité code, UX, ops, qualité données. 24 tickets créés (#727–#750), répartis sur 8 jalons 2.5.x.
-
-Corrections rapides incluses dans ce jalon :
-
-| #    | Item                                                                         |
-| ---- | ---------------------------------------------------------------------------- |
-| #730 | Cookie de logout sans flag `Secure` ni `SameSite`                            |
-| #733 | Header `Permissions-Policy` manquant                                         |
-| #734 | `/api/auth/reset-password` sans rate limiting                                |
-| #740 | `PurgerVerificationsJob` manquant                                            |
-| #747 | `AidePage` : suppression compte incorrecte + pattern identifiant périmé      |
-| #749 | Métriques HikariCP/Quartz non exposées + access logs sans rotation + clé SSH |
-
 ### v2.6.0 — 9 août 2026
 
 IDs internes stables : enrichissement Wikidata+OSM, validation TM P6262, job de réconciliation nocturne, admin référentiel.
@@ -116,6 +93,29 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 ---
 
 ## Historique
+
+### v2.5.1 — 2026-06-29 ✅
+
+Sécurité : 3 vulnérabilités corrigées issues de l'audit 2.5.0.
+
+| #    | Item                                                                               |
+| ---- | ---------------------------------------------------------------------------------- |
+| #727 | Host Header Injection : `PUBLIC_BASE_URL` obligatoire — `ErreurMetier` si absente  |
+| #728 | Sessions actives révoquées après reset de mot de passe                             |
+| #729 | Bearer backup comparaison constant-time + adresses email anonymisées dans les logs |
+
+### v2.5.0 — 2026-06-29 ✅
+
+Audit 360° : sécurité, performances, accessibilité, qualité code, UX, ops, qualité données. 24 tickets créés (#727–#750).
+
+| #    | Item                                                                         |
+| ---- | ---------------------------------------------------------------------------- |
+| #730 | Cookie de logout sans flag `Secure` ni `SameSite`                            |
+| #733 | Header `Permissions-Policy` manquant                                         |
+| #734 | `/api/auth/reset-password` sans rate limiting                                |
+| #740 | `PurgerVerificationsJob` manquant                                            |
+| #747 | `AidePage` : suppression compte incorrecte + pattern identifiant périmé      |
+| #749 | Métriques HikariCP/Quartz non exposées + access logs sans rotation + clé SSH |
 
 ### v2.4.1 — 2026-06-29 ✅
 

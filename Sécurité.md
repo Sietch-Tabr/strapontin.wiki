@@ -27,6 +27,7 @@
 - Les sessions sont validées à chaque requête via Spring Security
 - Cookie de session `SESSION` — HTTP-only, `SameSite=Lax` (Strict causait la perte de session sur Safari lors de toute navigation entrante — lien email, barre d'adresse depuis un autre site)
 - `APP_CONFIG_SECRET` : secret dérivé de `BETTER_AUTH_SECRET` v1, utilisé pour le chiffrement AES-256-GCM de `app_config`. **Fail-fast** : le serveur refuse de démarrer si cette variable est absente
+- **Révocation de sessions après reset de mot de passe** (v2.5.1, #728) : `AuthService.reinitialiserMotDePasse()` invalide toutes les sessions JDBC actives de l'utilisateur via `FindByIndexNameSessionRepository`. Si un compte est compromis, le changement de mot de passe coupe immédiatement l'accès aux sessions existantes.
 
 ### Rate limiting login
 
@@ -83,7 +84,7 @@ Le fichier `java/web/.env` est dans `.gitignore`. Les clés applicatives (TM, Re
 - Logger **SLF4J + Logback** — aucune donnée sensible ne doit apparaître dans les logs
 - Règles appliquées :
   - Pas de log de mot de passe, token, ou clé API
-  - Pas de log de données personnelles (email, nom) sauf en `DEBUG` local
+  - Pas de log de données personnelles (email, nom) — les adresses email sont remplacées par leur `hashCode()` Java dans tous les logs SLF4J (v2.5.1, #729)
 - Événements loggés dans la table `logs_admin` (connexions réussies/échouées, actions admin, accès API non authentifiés/refusés, erreurs 500)
 - Données collectées dans `logs_admin.meta` selon le type d'événement :
   - 401 (accès API non authentifié) : `chemin`, `ip` (adresse IP cliente), `userAgent` (tronqué à 200 chars)
@@ -151,26 +152,29 @@ L'import JSON (`/parametres/importer`) vérifie le solde disponible avant d'ins�
 
 L'application tourne dans un LXC privé, derrière Nginx Proxy Manager, sur un réseau VLAN isolé.
 
-| Vecteur                      | Mitigation                                                                                |
-| ---------------------------- | ----------------------------------------------------------------------------------------- |
-| Accès non authentifié        | Spring Security — toutes les routes protégées sauf lista blanche explicite                |
-| Élévation de privilèges      | `.hasRole("ADMIN")` dans `SecurityConfiguration` sur `/admin` et `/api/admin/**`          |
-| Injection SQL                | `NamedParameterJdbcTemplate` — requêtes paramétrées, jamais de SQL par concaténation      |
-| DoS via recherche ILIKE      | Paramètre `q` borné, index sur `artiste_norm`                                             |
-| Abus de quota TM             | Cap 500 artistes / 200 salles par utilisateur                                             |
-| Flood `push_abonnements`     | Cap 10 abonnements par utilisateur (HTTP 429) + validation longueur endpoint/clés         |
-| HTML injection email         | Champs utilisateur échappés via `HtmlUtils.htmlEscape()` dans `EmailTemplates.java`       |
-| Exposition des secrets       | `.env` hors git, clés applicatives chiffrées dans `app_config`                            |
-| Accès SSH non autorisé       | Clé dédiée Woodpecker, `authorized_keys` restreint sur le LXC                             |
-| Clickjacking / MIME          | Headers de sécurité HTTP sur toutes les réponses                                          |
-| Contournement proxy (IP LXC) | `BloquerAccesDirectIpFilter` — vérifie le header `Host`, rejette si ≠ `PUBLIC_BASE_URL`   |
-| Account takeover via admin   | `modifierCompte` : vérification unicité email + unicité identifiant avant modification    |
-| Brute force login/reset      | Rate limiting 5 tentatives / 15 min par IP (Bucket4j) — login, API login, forgot-password |
-| Fixation de session          | Session invalidée avant création lors de l'authentification (form login et API)           |
-| Tokens de reset exposés      | Tokens SHA-256 en DB + namespacing reset:/invite: — token en clair uniquement en email    |
-| Import malveillant           | Import JSON : renormalisation serveur, validation salleId, cap 500/200 vérifiés           |
-| Port worker exposé           | Worker (port 8081) bind sur 127.0.0.1 — inaccessible depuis l'extérieur                   |
-| Race condition setup         | `POST /api/setup` en transaction SERIALIZABLE — protège contre la création simultanée     |
+| Vecteur                      | Mitigation                                                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Accès non authentifié        | Spring Security — toutes les routes protégées sauf lista blanche explicite                                   |
+| Élévation de privilèges      | `.hasRole("ADMIN")` dans `SecurityConfiguration` sur `/admin` et `/api/admin/**`                             |
+| Injection SQL                | `NamedParameterJdbcTemplate` — requêtes paramétrées, jamais de SQL par concaténation                         |
+| DoS via recherche ILIKE      | Paramètre `q` borné, index sur `artiste_norm`                                                                |
+| Abus de quota TM             | Cap 500 artistes / 200 salles par utilisateur                                                                |
+| Flood `push_abonnements`     | Cap 10 abonnements par utilisateur (HTTP 429) + validation longueur endpoint/clés                            |
+| HTML injection email         | Champs utilisateur échappés via `HtmlUtils.htmlEscape()` dans `EmailTemplates.java`                          |
+| Exposition des secrets       | `.env` hors git, clés applicatives chiffrées dans `app_config`                                               |
+| Accès SSH non autorisé       | Clé dédiée Woodpecker, `authorized_keys` restreint sur le LXC                                                |
+| Clickjacking / MIME          | Headers de sécurité HTTP sur toutes les réponses                                                             |
+| Contournement proxy (IP LXC) | `BloquerAccesDirectIpFilter` — vérifie le header `Host`, rejette si ≠ `PUBLIC_BASE_URL`                      |
+| Host Header Injection email  | `PUBLIC_BASE_URL` obligatoire pour envoyer un reset/invitation — `ErreurMetier` si absente (v2.5.1, #727)    |
+| Timing attack Bearer backup  | Comparaison `MessageDigest.isEqual()` (constant-time) pour le secret `BACKUP_INTERNAL_SECRET` (v2.5.1, #729) |
+| Account takeover session     | Sessions révoquées après reset de mot de passe via `FindByIndexNameSessionRepository` (v2.5.1, #728)         |
+| Account takeover via admin   | `modifierCompte` : vérification unicité email + unicité identifiant avant modification                       |
+| Brute force login/reset      | Rate limiting 5 tentatives / 15 min par IP (Bucket4j) — login, API login, forgot-password                    |
+| Fixation de session          | Session invalidée avant création lors de l'authentification (form login et API)                              |
+| Tokens de reset exposés      | Tokens SHA-256 en DB + namespacing reset:/invite: — token en clair uniquement en email                       |
+| Import malveillant           | Import JSON : renormalisation serveur, validation salleId, cap 500/200 vérifiés                              |
+| Port worker exposé           | Worker (port 8081) bind sur 127.0.0.1 — inaccessible depuis l'extérieur                                      |
+| Race condition setup         | `POST /api/setup` en transaction SERIALIZABLE — protège contre la création simultanée                        |
 
 ---
 
