@@ -2,17 +2,6 @@
 
 ## À venir
 
-### v2.4.1 — 5 juillet 2026
-
-Améliorations légères post-2.4.0.
-
-| #    | Item                                                                      |
-| ---- | ------------------------------------------------------------------------- |
-| #712 | Identifiant : autoriser point et tiret (`[a-zA-Z0-9._-]+`)                |
-| #713 | Lien Signal configurable dans `app_config`                                |
-| #714 | Admin : afficher le nombre de salles et d'artistes suivis par utilisateur |
-| #715 | Bug : `fetchArtiste(keyword)` retourne des concerts d'artistes homonymes  |
-
 ### v2.5.0 — 5 juillet 2026
 
 UI/UX, audit de code, sécurité, performances, accessibilité. Tickets à définir.
@@ -61,6 +50,18 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 ---
 
 ## Historique
+
+### v2.4.1 — 2026-06-29 ✅
+
+Améliorations légères post-2.4.0.
+
+| #    | Item                                                                      |
+| ---- | ------------------------------------------------------------------------- |
+| #712 | Identifiant : autoriser point et tiret (`[a-zA-Z0-9._-]+`)                |
+| #713 | Lien Signal configurable dans `app_config`                                |
+| #714 | Admin : afficher le nombre de salles et d'artistes suivis par utilisateur |
+| #715 | Bug : `fetchArtiste(keyword)` retourne des concerts d'artistes homonymes  |
+| #723 | PWA : overlay « Mise à jour en cours » bloqué sur Chrome/Safari — corrigé |
 
 ### v2.4.0 — 2026-06-28 ✅
 
