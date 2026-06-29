@@ -100,7 +100,7 @@ Sécurité : 3 vulnérabilités corrigées issues de l'audit 2.5.0.
 
 | #    | Item                                                                               |
 | ---- | ---------------------------------------------------------------------------------- |
-| #727 | Host Header Injection : `PUBLIC_BASE_URL` obligatoire — `ErreurMetier` si absente  |
+| #727 | Host Header Injection : log `WARN` si `PUBLIC_BASE_URL` absente lors de la construction de l'URL |
 | #728 | Sessions actives révoquées après reset de mot de passe                             |
 | #729 | Bearer backup comparaison constant-time + adresses email anonymisées dans les logs |
 
