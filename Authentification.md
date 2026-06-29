@@ -136,11 +136,11 @@ Cookie `SESSION` : `HttpOnly`, `SameSite=Strict`, `Path=/`, `Max-Age=2592000` (3
 
 Rate limiting via `RateLimitingLoginFilter` (Bucket4j) — limites par IP :
 
-| Endpoint | Limite |
-|---|---|
-| `POST /api/auth/login` | 15 tentatives / 15 min |
+| Endpoint                         | Limite                 |
+| -------------------------------- | ---------------------- |
+| `POST /api/auth/login`           | 15 tentatives / 15 min |
 | `POST /api/auth/forgot-password` | 15 tentatives / 15 min |
-| `POST /api/auth/reset-password` | 30 tentatives / heure |
+| `POST /api/auth/reset-password`  | 30 tentatives / heure  |
 
 Accès direct par IP bloqué via `BloquerAccesDirectIpFilter` — vérifie le header `Host`, rejette (403) si c'est une adresse IPv4 ou IPv6. Ignoré en profil `dev`.
 
