@@ -36,6 +36,15 @@ Migrations actuelles :
 | `V26__corriger_statut_presale_eventim.sql`      | #645 : `inStock=false` Eventim ne mappe plus vers `"presale"` (statut → `null`) ; migration nettoie 11 enregistrements existants                                                                                                                 |
 | `V27__fusionner_doublons_salles_eventim_tm.sql` | #659 : fusion de 7 doublons de salles Eventim/TM via fonction PL/pgSQL idempotente (Zénith de Nantes, Brest Arena, Château de Chambord…)                                                                                                         |
 | `V28__fusionner_doublon_artiste_krashkarma.sql` | #660 : fusion de l'artiste doublon Krashkarma dans Krash Karma (canonique) par `nom_norm` ; concerts, `user_artistes` et `artiste_sources` mis à jour                                                                                            |
+| `V29__backfill_salle_uuid_eventim.sql`          | Backfill `salle_uuid` sur les concerts Eventim via `salle_sources` (v2.3.0)                                                                                                                                                                      |
+| `V30__backfill_salle_sources_eventim.sql`       | Upsert des salles Eventim dans `salle_sources` (v2.3.0)                                                                                                                                                                                          |
+| `V31__supprimer_doublons_concerts_tm_eventim.sql` | Suppression des doublons TM/Eventim par `(artiste_id, salle_uuid, date, heure)` — conserve TM (v2.3.0)                                                                                                                                          |
+| `V32__rattacher_concerts_salle_uuid_null.sql`   | Rattachement des concerts sans `salle_uuid` via `salle_sources` (v2.3.0)                                                                                                                                                                         |
+| `V33__supprimer_prix_concerts.sql`              | Suppression des colonnes `prix_min` et `prix_max` sur `concerts` (jamais utilisées)                                                                                                                                                              |
+| `V34__digitick_enum_et_salles_ville_cp.sql`     | Ajout de `digitick` à l'ENUM `source_concert` ; colonnes `ville` et `cp` sur `salles` (v2.4.0, #610)                                                                                                                                            |
+| `V35__renommer_cp_en_dept.sql`                  | Renommage `salles.cp` → `salles.dept` (varchar 5 → varchar 5) — alignement avec `concerts.dept`                                                                                                                                                  |
+| `V36__index_user_artistes_et_matches.sql`       | #736 : Recréation de `idx_user_artistes_artiste_id` (supprimé en V24) ; ajout de `idx_user_matches_concert` sur `concert_id` — corrige 69 000+ sequential scans en prod (v2.5.2)                                                                |
+| `V37__corriger_contrainte_unique_concerts.sql`  | #738 : Dédoublonnage des concerts par `(artiste_norm, date, heure, salle_uuid)` ; remplacement de `uq_concerts_artiste_date_heure_salle` de `salle_norm` vers `salle_uuid` — corrige les doublons inter-sources sur une même salle (v2.5.2)      |
 
 ---
 
@@ -118,7 +127,7 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 | `first_seen`     | `timestamptz`              | non      | Date de première insertion en base                                                                                                         |
 | `updated_at`     | `timestamptz`              | non      | Date de dernière mise à jour                                                                                                               |
 
-**Contrainte unique** : `uq_concerts_artiste_date_heure_salle` — `UNIQUE NULLS NOT DISTINCT (artiste_norm, date, heure, salle_norm)` (v2.3.1, V25). Deux séances avec des heures différentes coexistent (matinée + soirée). Deux concerts sans heure (`NULL`) pour le même (artiste, date, salle) fusionnent.
+**Contrainte unique** : `uq_concerts_artiste_date_heure_salle` — `UNIQUE NULLS NOT DISTINCT (artiste_norm, date, heure, salle_uuid)` (v2.5.2, V37). Deux séances avec des heures différentes coexistent. Deux concerts sans heure (`NULL`) pour le même (artiste, date, `salle_uuid`) fusionnent. La contrainte portait sur `salle_norm` (V25) — depuis V37 elle porte sur `salle_uuid` pour éviter les doublons inter-sources sur une même salle physique.
 
 **ENUM `source_concert`** : `'ticketmaster'`, `'eventim'` (Bandsintown supprimé en v2).
 
@@ -192,6 +201,8 @@ Artistes suivis par utilisateur.
 
 **Clé primaire composite** : `(user_id, artiste_id)`.
 
+**Index** : `idx_user_artistes_artiste_id` sur `artiste_id` — requêtes `WHERE artiste_id = ?` de `RecalculerMatchesService` (#736, V36 — index supprimé en V24 puis recréé).
+
 > V24 (#628) : suppression de `artiste_normalise` (ancienne PK text), `attraction_id` (cache TM désormais dans `artiste_sources`).
 
 ---
@@ -250,6 +261,7 @@ Index de matching concerts ↔ utilisateurs. Calculé par le worker, jamais écr
 - `idx_user_matches_user` sur `user_id` — requêtes de listing
 - `idx_user_matches_non_masques` sur `(user_id) WHERE masque_le IS NULL` — requête principale de `SpectacleService` (V17)
 - `idx_user_matches_non_vus` sur `(user_id) WHERE notification_envoyee_le IS NULL` — index partiel pour les concerts non encore notifiés
+- `idx_user_matches_concert` sur `concert_id` — DELETE CASCADE de `PurgerConcertsJob` (#736, V36)
 
 ---
 

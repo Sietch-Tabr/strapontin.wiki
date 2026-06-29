@@ -41,7 +41,7 @@ Tickets lourds issus de l'audit 2.5.0.
 | #741 | Accessibilité WCAG BLOQUANT : lien d'évitement invisible, `h1`, erreur AT     |
 | #742 | Accessibilité WCAG : `aria-current`, `aria-modal`, contraste, cibles tactiles |
 
-### v2.5.2 — 10 juillet 2026
+### v2.5.2 — 2026-06-29 ✅
 
 | #    | Item                                                                   |
 | ---- | ---------------------------------------------------------------------- |
