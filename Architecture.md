@@ -247,15 +247,15 @@ Les contrôleurs ne contiennent plus aucun `NamedParameterJdbcTemplate` direct.
 
 ### Services notables du module web
 
-| Service              | Responsabilité                                                                                            |
-| -------------------- | --------------------------------------------------------------------------------------------------------- |
-| `AdminService`       | Gestion utilisateurs, configuration, monitoring jobs                                                      |
-| `SourcesService`     | Onglet admin « Sources » — statut TM/Eventim/Deezer/Digitick, quota TM, config slugs Digitick par salle   |
-| `VapidService`       | Génération clés VAPID EC P-256 (extrait d'`AdminService` en v2.2.0)                                       |
-| `SpectacleService`   | Liste paginée des concerts avec filtres — COUNT et filtres disponibles en parallèle (`CompletableFuture`) |
-| `ParametresService`  | Logique métier des paramètres utilisateur : stats, flux changement email avec confirmation (v2.5.4, #744) |
-| `EmailService`       | Envoi emails transactionnels (Resend)                                                                     |
-| `ConfigService`      | Config chiffrée AES-256-GCM avec cache Caffeine 5 min                                                     |
+| Service             | Responsabilité                                                                                            |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| `AdminService`      | Gestion utilisateurs, configuration, monitoring jobs                                                      |
+| `SourcesService`    | Onglet admin « Sources » — statut TM/Eventim/Deezer/Digitick, quota TM, config slugs Digitick par salle   |
+| `VapidService`      | Génération clés VAPID EC P-256 (extrait d'`AdminService` en v2.2.0)                                       |
+| `SpectacleService`  | Liste paginée des concerts avec filtres — COUNT et filtres disponibles en parallèle (`CompletableFuture`) |
+| `ParametresService` | Logique métier des paramètres utilisateur : stats, flux changement email avec confirmation (v2.5.4, #744) |
+| `EmailService`      | Envoi emails transactionnels (Resend)                                                                     |
+| `ConfigService`     | Config chiffrée AES-256-GCM avec cache Caffeine 5 min                                                     |
 
 ### Conventions
 
@@ -267,17 +267,17 @@ Les contrôleurs ne contiennent plus aucun `NamedParameterJdbcTemplate` direct.
 
 `@Transactional` est posé sur les méthodes de service qui orchestrent ≥ 2 opérations JDBC. Exemples :
 
-| Méthode                                       | Opérations                                                     |
-| --------------------------------------------- | -------------------------------------------------------------- |
-| `AdminService.creerUtilisateur`               | INSERT users + INSERT accounts + INSERT verifications          |
-| `AuthService.motDePasseOublie`                | DELETE verifications + INSERT verifications + envoi email      |
-| `AuthService.reinitialiserMotDePasse`         | SELECT + UPDATE accounts + UPDATE users + DELETE verifications |
-| `ArtisteService.ajouter`                      | SELECT (cap check) + INSERT user_artistes                      |
-| `SalleService.ajouter`                        | SELECT (cap check) + INSERT salles + INSERT user_salles        |
-| `PreferencesService.importer`                 | DELETE + INSERT artistes + INSERT salles + INSERT config       |
-| `SetupService.initialiser`                    | INSERT users + INSERT accounts + config VAPID                  |
-| `ParametresService.demanderChangementEmail`   | DELETE verifications + INSERT verifications + UPDATE users     |
-| `ParametresService.confirmerEmail`            | SELECT + UPDATE users + DELETE verifications                   |
+| Méthode                                     | Opérations                                                     |
+| ------------------------------------------- | -------------------------------------------------------------- |
+| `AdminService.creerUtilisateur`             | INSERT users + INSERT accounts + INSERT verifications          |
+| `AuthService.motDePasseOublie`              | DELETE verifications + INSERT verifications + envoi email      |
+| `AuthService.reinitialiserMotDePasse`       | SELECT + UPDATE accounts + UPDATE users + DELETE verifications |
+| `ArtisteService.ajouter`                    | SELECT (cap check) + INSERT user_artistes                      |
+| `SalleService.ajouter`                      | SELECT (cap check) + INSERT salles + INSERT user_salles        |
+| `PreferencesService.importer`               | DELETE + INSERT artistes + INSERT salles + INSERT config       |
+| `SetupService.initialiser`                  | INSERT users + INSERT accounts + config VAPID                  |
+| `ParametresService.demanderChangementEmail` | DELETE verifications + INSERT verifications + UPDATE users     |
+| `ParametresService.confirmerEmail`          | SELECT + UPDATE users + DELETE verifications                   |
 
 ### Gestion des exceptions
 
