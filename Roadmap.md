@@ -19,13 +19,6 @@ Tickets lourds issus de l'audit 2.5.0.
 | #731 | Rate limiting login persisté en PostgreSQL (Caffeine → bucket4j-postgresql) |
 | #732 | Compteur d'échecs TOTP persisté en DB (`users.totp_echecs`)                 |
 
-### v2.5.5 — 22 juillet 2026
-
-| #    | Item                                                               |
-| ---- | ------------------------------------------------------------------ |
-| #737 | `DecouverteService` : requêtes séquentielles → `CompletableFuture` |
-| #750 | Audit CVE dépendances Maven + mise à jour stack technique          |
-
 ### v2.6.0 — 9 août 2026
 
 IDs internes stables : enrichissement Wikidata+OSM, validation TM P6262, job de réconciliation nocturne, admin référentiel.
@@ -70,6 +63,16 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 ---
 
 ## Historique
+
+### v2.5.5 — 2026-06-30 ✅
+
+Performances et maintenance stack.
+
+| #    | Item                                                                              |
+| ---- | --------------------------------------------------------------------------------- |
+| #737 | `DecouverteService` : 7 requêtes séquentielles → `CompletableFuture` (parallèle)  |
+| —    | Migration V38 : index GIN trigram sur `concerts.artiste` (`ILIKE` optimisé)       |
+| #750 | Audit CVE : toutes les dépendances directes à jour ; Vite 8.0.16 → 8.1.0         |
 
 ### v2.5.4 — 2026-06-29 ✅
 
