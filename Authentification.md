@@ -134,7 +134,13 @@ Cookie `SESSION` : `HttpOnly`, `SameSite=Strict`, `Path=/`, `Max-Age=2592000` (3
 
 **Timeout d'inactivité** : 30 jours (`setDefaultMaxInactiveInterval(Duration.ofDays(30))`), réinitialisé à chaque requête. Configurable via `SessionRepositoryCustomizer<JdbcIndexedSessionRepository>` dans `SecurityConfiguration` — `spring.session.timeout` n'est pas pris en compte par Spring Session 4.
 
-Rate limiting via `RateLimitingLoginFilter` (Bucket4j) sur `POST /api/auth/login` et `POST /api/auth/forgot-password`.
+Rate limiting via `RateLimitingLoginFilter` (Bucket4j) — limites par IP :
+
+| Endpoint | Limite |
+|---|---|
+| `POST /api/auth/login` | 15 tentatives / 15 min |
+| `POST /api/auth/forgot-password` | 15 tentatives / 15 min |
+| `POST /api/auth/reset-password` | 30 tentatives / heure |
 
 Accès direct par IP bloqué via `BloquerAccesDirectIpFilter` — vérifie le header `Host`, rejette (403) si c'est une adresse IPv4 ou IPv6. Ignoré en profil `dev`.
 
