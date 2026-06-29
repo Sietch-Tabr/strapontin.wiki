@@ -6,54 +6,54 @@
 
 Tickets lourds issus de l'audit 2.5.0.
 
-| #    | Item                                                              |
-| ---- | ----------------------------------------------------------------- |
-| #739 | 847 concerts futurs sans `artiste_id` : backfill Digitick + TM   |
+| #    | Item                                                               |
+| ---- | ------------------------------------------------------------------ |
+| #739 | 847 concerts futurs sans `artiste_id` : backfill Digitick + TM     |
 | #745 | `PersisterConcerts` 1350 lignes → découper en services spécialisés |
-| #748 | Test automatique de restore backup (Woodpecker hebdomadaire)      |
+| #748 | Test automatique de restore backup (Woodpecker hebdomadaire)       |
 
 ### v2.5.6 — 27 juillet 2026
 
-| #    | Item                                                              |
-| ---- | ----------------------------------------------------------------- |
+| #    | Item                                                                        |
+| ---- | --------------------------------------------------------------------------- |
 | #731 | Rate limiting login persisté en PostgreSQL (Caffeine → bucket4j-postgresql) |
-| #732 | Compteur d'échecs TOTP persisté en DB (`users.totp_echecs`)       |
+| #732 | Compteur d'échecs TOTP persisté en DB (`users.totp_echecs`)                 |
 
 ### v2.5.5 — 22 juillet 2026
 
-| #    | Item                                                              |
-| ---- | ----------------------------------------------------------------- |
+| #    | Item                                                               |
+| ---- | ------------------------------------------------------------------ |
 | #737 | `DecouverteService` : requêtes séquentielles → `CompletableFuture` |
-| #750 | Audit CVE dépendances Maven + mise à jour stack technique         |
+| #750 | Audit CVE dépendances Maven + mise à jour stack technique          |
 
 ### v2.5.4 — 15 juillet 2026
 
-| #    | Item                                                              |
-| ---- | ----------------------------------------------------------------- |
-| #743 | `SpectacleService` : 11 paramètres → record `FiltreConcerts`      |
-| #744 | `ParametresRestController` : violation pattern 3-couches          |
-| #746 | Push notifications découplées de la fréquence email              |
+| #    | Item                                                         |
+| ---- | ------------------------------------------------------------ |
+| #743 | `SpectacleService` : 11 paramètres → record `FiltreConcerts` |
+| #744 | `ParametresRestController` : violation pattern 3-couches     |
+| #746 | Push notifications découplées de la fréquence email          |
 
 ### v2.5.3 — 12 juillet 2026
 
-| #    | Item                                                                      |
-| ---- | ------------------------------------------------------------------------- |
-| #741 | Accessibilité WCAG BLOQUANT : lien d'évitement invisible, `h1`, erreur AT |
+| #    | Item                                                                          |
+| ---- | ----------------------------------------------------------------------------- |
+| #741 | Accessibilité WCAG BLOQUANT : lien d'évitement invisible, `h1`, erreur AT     |
 | #742 | Accessibilité WCAG : `aria-current`, `aria-modal`, contraste, cibles tactiles |
 
 ### v2.5.2 — 10 juillet 2026
 
-| #    | Item                                                                          |
-| ---- | ----------------------------------------------------------------------------- |
-| #735 | Cast `::text` sur UUID invalide les index partiels                            |
-| #736 | Index `user_artistes.artiste_id` manquant : 69 000+ sequential scans         |
-| #738 | Contrainte UNIQUE concerts sur `salle_norm` → migrer vers `salle_uuid`        |
+| #    | Item                                                                   |
+| ---- | ---------------------------------------------------------------------- |
+| #735 | Cast `::text` sur UUID invalide les index partiels                     |
+| #736 | Index `user_artistes.artiste_id` manquant : 69 000+ sequential scans   |
+| #738 | Contrainte UNIQUE concerts sur `salle_norm` → migrer vers `salle_uuid` |
 
 ### v2.5.1 — 7 juillet 2026
 
-| #    | Item                                                                          |
-| ---- | ----------------------------------------------------------------------------- |
-| #727 | Host Header Injection : URL malveillante dans les emails de reset/invitation  |
+| #    | Item                                                                         |
+| ---- | ---------------------------------------------------------------------------- |
+| #727 | Host Header Injection : URL malveillante dans les emails de reset/invitation |
 | #728 | Sessions actives non révoquées après reset de mot de passe                   |
 | #729 | Bearer backup non constant-time + emails PII dans les logs                   |
 
@@ -63,13 +63,13 @@ Audit 360° : sécurité, performances, accessibilité, qualité code, UX, ops, 
 
 Corrections rapides incluses dans ce jalon :
 
-| #    | Item                                                              |
-| ---- | ----------------------------------------------------------------- |
-| #730 | Cookie de logout sans flag `Secure` ni `SameSite`                |
-| #733 | Header `Permissions-Policy` manquant                             |
-| #734 | `/api/auth/reset-password` sans rate limiting                    |
-| #740 | `PurgerVerificationsJob` manquant                                |
-| #747 | `AidePage` : suppression compte incorrecte + pattern identifiant périmé |
+| #    | Item                                                                         |
+| ---- | ---------------------------------------------------------------------------- |
+| #730 | Cookie de logout sans flag `Secure` ni `SameSite`                            |
+| #733 | Header `Permissions-Policy` manquant                                         |
+| #734 | `/api/auth/reset-password` sans rate limiting                                |
+| #740 | `PurgerVerificationsJob` manquant                                            |
+| #747 | `AidePage` : suppression compte incorrecte + pattern identifiant périmé      |
 | #749 | Métriques HikariCP/Quartz non exposées + access logs sans rotation + clé SSH |
 
 ### v2.6.0 — 9 août 2026
