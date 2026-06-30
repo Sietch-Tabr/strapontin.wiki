@@ -16,11 +16,11 @@ Tickets lourds issus de l'audit 2.5.0.
 
 Sécurité : TOTP verrouillage persistant + rate limiting documenté. Correction bug `purger:logs-admin`.
 
-| #    | Item                                                                                            |
-| ---- | ----------------------------------------------------------------------------------------------- |
-| —    | Bugfix : `purger:logs-admin` — colonne `expire_le` inexistante → `expires_at`                  |
+| #    | Item                                                                                             |
+| ---- | ------------------------------------------------------------------------------------------------ |
+| —    | Bugfix : `purger:logs-admin` — colonne `expire_le` inexistante → `expires_at`                    |
 | #731 | Rate limiting login : buckets Caffeine documentés (perte au restart acceptable pour invite-only) |
-| #732 | Compteur d'échecs TOTP persisté en DB (`users.totp_failure_count`) — verrouillage persistant    |
+| #732 | Compteur d'échecs TOTP persisté en DB (`users.totp_failure_count`) — verrouillage persistant     |
 
 ### v2.6.0 — 9 août 2026
 
