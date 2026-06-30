@@ -12,12 +12,15 @@ Tickets lourds issus de l'audit 2.5.0.
 | #745 | `PersisterConcerts` 1350 lignes → découper en services spécialisés |
 | #748 | Test automatique de restore backup (Woodpecker hebdomadaire)       |
 
-### v2.5.6 — 27 juillet 2026
+### v2.5.6 — 27 juillet 2026 ✅
 
-| #    | Item                                                                        |
-| ---- | --------------------------------------------------------------------------- |
-| #731 | Rate limiting login persisté en PostgreSQL (Caffeine → bucket4j-postgresql) |
-| #732 | Compteur d'échecs TOTP persisté en DB (`users.totp_echecs`)                 |
+Sécurité : TOTP verrouillage persistant + rate limiting documenté. Correction bug `purger:logs-admin`.
+
+| #    | Item                                                                                            |
+| ---- | ----------------------------------------------------------------------------------------------- |
+| —    | Bugfix : `purger:logs-admin` — colonne `expire_le` inexistante → `expires_at`                  |
+| #731 | Rate limiting login : buckets Caffeine documentés (perte au restart acceptable pour invite-only) |
+| #732 | Compteur d'échecs TOTP persisté en DB (`users.totp_failure_count`) — verrouillage persistant    |
 
 ### v2.6.0 — 9 août 2026
 
@@ -68,10 +71,10 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 Performances et maintenance stack.
 
-| #    | Item                                                                              |
-| ---- | --------------------------------------------------------------------------------- |
-| #737 | `DecouverteService` : 7 requêtes séquentielles → `CompletableFuture` (parallèle)  |
-| —    | Migration V38 : index GIN trigram sur `concerts.artiste` (`ILIKE` optimisé)       |
+| #    | Item                                                                             |
+| ---- | -------------------------------------------------------------------------------- |
+| #737 | `DecouverteService` : 7 requêtes séquentielles → `CompletableFuture` (parallèle) |
+| —    | Migration V38 : index GIN trigram sur `concerts.artiste` (`ILIKE` optimisé)      |
 | #750 | Audit CVE : toutes les dépendances directes à jour ; Vite 8.0.16 → 8.1.0         |
 
 ### v2.5.4 — 2026-06-29 ✅

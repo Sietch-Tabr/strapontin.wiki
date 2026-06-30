@@ -142,6 +142,8 @@ Rate limiting via `RateLimitingLoginFilter` (Bucket4j) — limites par IP :
 | `POST /api/auth/forgot-password` | 15 tentatives / 15 min |
 | `POST /api/auth/reset-password`  | 30 tentatives / heure  |
 
+Les buckets sont stockés en mémoire Caffeine : les compteurs sont perdus au redémarrage de l'application. Les tentatives bloquées (HTTP 429) sont loguées dans `logs_admin` (source `auth`, niveau `warn`). Le risque résiduel est acceptable pour un système invite-only.
+
 Accès direct par IP bloqué via `BloquerAccesDirectIpFilter` — vérifie le header `Host`, rejette (403) si c'est une adresse IPv4 ou IPv6. Ignoré en profil `dev`.
 
 ## Double authentification TOTP (2FA)
@@ -154,7 +156,7 @@ Optionnelle pour tous les utilisateurs. Chaque utilisateur peut l'activer depuis
 - **Anti-rejeu** : un code valide ne peut être accepté qu'une seule fois par fenêtre de 90 s (cache Caffeine TTL=90 s, clé `secret:pas`)
 - **Secret** : 20 octets aléatoires (`SecureRandom`), encodés en Base32
 - **QR code** : généré côté serveur en SVG via OkapiBarcode — compatible Google Authenticator, Aegis, 1Password, etc.
-- **Stockage** : colonne `two_factor_secret TEXT` sur la table `users` ; `two_factor_enabled BOOLEAN`
+- **Stockage** : colonne `two_factor_secret TEXT` sur la table `users` ; `two_factor_enabled BOOLEAN` ; `totp_failure_count INT DEFAULT 0` (compteur d'échecs persisté — v2.5.6)
 
 ### Enrollment
 
@@ -169,13 +171,13 @@ Dès qu'un utilisateur a `two_factor_enabled = true`, chaque connexion réussie 
 
 1. `TotpSuccessHandler` pose `TOTP_EN_ATTENTE=true` en session et redirige vers `/auth/totp`
 2. `TotpGuardFilter` bloque toutes les routes (sauf `/auth/totp`, `/logout`, assets statiques) tant que le challenge n'est pas validé
-3. Après 5 échecs consécutifs, la session est invalidée → retour `/login`
+3. Après 5 échecs consécutifs, la session est invalidée et le compte est **verrouillé de façon persistante** (`totp_failure_count ≥ 5` en base) — un admin doit réinitialiser la 2FA pour déverrouiller
 
-Après un challenge validé, le front recharge la session (`chargerSession()`) **avant** de naviguer ; sans cela, le garde de route renverrait vers `/login` malgré l'authentification réussie. Les succès et échecs de challenge TOTP sont consignés dans `logs_admin` (source `auth`).
+Après un challenge validé, le compteur `totp_failure_count` est remis à 0 en base. Le front recharge la session (`chargerSession()`) **avant** de naviguer ; sans cela, le garde de route renverrait vers `/login` malgré l'authentification réussie. Les succès et échecs de challenge TOTP sont consignés dans `logs_admin` (source `auth`).
 
 ### Réinitialisation par l'admin
 
-Si un utilisateur perd l'accès à son application d'authentification (ou que son secret se désynchronise), un admin réinitialise sa 2FA depuis `/admin` → onglet **Utilisateurs** → bouton « Réinit. 2FA » (`POST /api/admin/utilisateurs/{id}/reset-totp`). Le secret est effacé et `two_factor_enabled` repasse à `false` : l'utilisateur peut se reconnecter sans code, puis ré-enrôler.
+Si un utilisateur perd l'accès à son application d'authentification, si son secret se désynchronise, ou si son compte est verrouillé (trop d'échecs TOTP), un admin réinitialise sa 2FA depuis `/admin` → onglet **Utilisateurs** → bouton « Réinit. 2FA » (`POST /api/admin/utilisateurs/{id}/reset-totp`). Le secret est effacé, `two_factor_enabled` repasse à `false` et `totp_failure_count` est remis à 0 : l'utilisateur peut se reconnecter sans code, puis ré-enrôler.
 
 ```mermaid
 flowchart TD
@@ -186,11 +188,11 @@ flowchart TD
     PAGE --> SAISIE[Utilisateur saisit le code TOTP]
     SAISIE --> VALID{Code valide ?}
     VALID -- Oui --> ACCUEIL
-    VALID -- Non --> ECHECS[TOTP_ECHECS++]
+    VALID -- Non --> ECHECS[totp_failure_count++ en DB]
     ECHECS --> MAX{≥ 5 échecs ?}
     MAX -- Non --> PAGE
-    MAX -- Oui --> INVALIDE[Session invalidée]
-    INVALIDE --> LOGIN_PAGE[redirect /login]
+    MAX -- Oui --> INVALIDE[Session invalidée\nCompte verrouillé en DB]
+    INVALIDE --> LOGIN_PAGE[redirect /login\nreset-totp admin requis]
 ```
 
 ### Désactivation
@@ -199,4 +201,4 @@ L'utilisateur peut désactiver le TOTP depuis `/parametres` en saisissant un cod
 
 ### Rate limiting
 
-5 tentatives max avant invalidation de session (compteur `TOTP_ECHECS` en session).
+5 tentatives max avant verrouillage persistant (compteur `totp_failure_count` en base — v2.5.6). Un admin doit faire un reset-totp pour déverrouiller. Le compteur est remis à 0 après un code valide.

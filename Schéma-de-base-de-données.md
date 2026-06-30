@@ -45,6 +45,8 @@ Migrations actuelles :
 | `V35__renommer_cp_en_dept.sql`                    | Renommage `salles.cp` → `salles.dept` (varchar 5 → varchar 5) — alignement avec `concerts.dept`                                                                                                                                                  |
 | `V36__index_user_artistes_et_matches.sql`         | #736 : Recréation de `idx_user_artistes_artiste_id` (supprimé en V24) ; ajout de `idx_user_matches_concert` sur `concert_id` — corrige 69 000+ sequential scans en prod (v2.5.2)                                                                 |
 | `V37__corriger_contrainte_unique_concerts.sql`    | #738 : Dédoublonnage des concerts par `(artiste_norm, date, heure, salle_uuid)` ; remplacement de `uq_concerts_artiste_date_heure_salle` de `salle_norm` vers `salle_uuid` — corrige les doublons inter-sources sur une même salle (v2.5.2)      |
+| `V38__index_artiste_trgm.sql`                     | #750 : Index GIN `pg_trgm` sur `artistes.nom_normalise` — améliore les performances de recherche floue (v2.5.5)                                                                                                                                   |
+| `V39__totp_failure_count.sql`                     | #732 : Colonne `totp_failure_count INT DEFAULT 0` sur `users` — compteur d'échecs TOTP persisté en base (remplace `SESSION_ECHECS_TOTP` en session HTTP) ; verrouillage persistant dès 5 échecs (v2.5.6)                                         |
 
 ---
 
@@ -363,7 +365,9 @@ Configuration applicative chiffrée. Modifiable par l'admin depuis `/admin`. Tou
 | `role`                    | `role_utilisateur` (ENUM) | non      | `user` \| `admin`                                |
 | `username`                | `text`                    | **oui**  | Identifiant de connexion unique (minuscules)     |
 | `display_username`        | `text`                    | **oui**  | Identifiant pour l'affichage                     |
-| `two_factor_enabled`      | `boolean`                 | non      | TOTP activé (non encore utilisé)                 |
+| `two_factor_enabled`      | `boolean`                 | non      | TOTP activé                                      |
+| `two_factor_secret`       | `text`                    | **oui**  | Secret TOTP Base32 — `NULL` si non configuré     |
+| `totp_failure_count`      | `int`                     | non      | Compteur d'échecs TOTP persisté (v2.5.6, V39)    |
 | `must_change_credentials` | `boolean`                 | non      | `true` à la création par l'admin — premier login |
 | `created_at`              | `timestamptz`             | non      | —                                                |
 | `updated_at`              | `timestamptz`             | non      | —                                                |
