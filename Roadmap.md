@@ -12,7 +12,7 @@ Tickets lourds issus de l'audit 2.5.0.
 | #745 | `PersisterConcerts` 1350 lignes → découper en services spécialisés |
 | #748 | Test automatique de restore backup (Woodpecker hebdomadaire)       |
 
-### v2.5.6 — 27 juillet 2026 ✅
+### v2.5.6 — 2026-06-30 ✅
 
 Sécurité : TOTP verrouillage persistant + rate limiting documenté. Correction bug `purger:logs-admin`.
 
