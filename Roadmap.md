@@ -2,26 +2,6 @@
 
 ## À venir
 
-### v2.5.7 — 3 août 2026
-
-Tickets lourds issus de l'audit 2.5.0.
-
-| #    | Item                                                               |
-| ---- | ------------------------------------------------------------------ |
-| #739 | 847 concerts futurs sans `artiste_id` : backfill Digitick + TM     |
-| #745 | `PersisterConcerts` 1350 lignes → découper en services spécialisés |
-| #748 | Test automatique de restore backup (Woodpecker hebdomadaire)       |
-
-### v2.5.6 — 2026-06-30 ✅
-
-Sécurité : TOTP verrouillage persistant + rate limiting documenté. Correction bug `purger:logs-admin`.
-
-| #    | Item                                                                                             |
-| ---- | ------------------------------------------------------------------------------------------------ |
-| —    | Bugfix : `purger:logs-admin` — colonne `expire_le` inexistante → `expires_at`                    |
-| #731 | Rate limiting login : buckets Caffeine documentés (perte au restart acceptable pour invite-only) |
-| #732 | Compteur d'échecs TOTP persisté en DB (`users.totp_failure_count`) — verrouillage persistant     |
-
 ### v2.6.0 — 9 août 2026
 
 IDs internes stables : enrichissement Wikidata+OSM, validation TM P6262, job de réconciliation nocturne, admin référentiel.
@@ -66,6 +46,26 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 ---
 
 ## Historique
+
+### v2.5.7 — 2026-07-01 ✅
+
+Qualité données et refactoring worker : résolution `artiste_id` Digitick, découpage `PersisterConcerts`, test restore backup.
+
+| #    | Item                                                                                           |
+| ---- | ---------------------------------------------------------------------------------------------- |
+| #739 | Concerts Digitick sans `artiste_id` : backfill V40 + résolution par `nom_norm` à chaque fetch |
+| #745 | `PersisterConcerts` 1 350 lignes → 3 services spécialisés (`ReconciliateurSalles`, `ReconciliateurArtistes`, `PersisteurConcertsDb`) |
+| #748 | Test automatique de restore backup : pipeline Woodpecker hebdomadaire (clone LXC prod → restore → health check → destroy) |
+
+### v2.5.6 — 2026-06-30 ✅
+
+Sécurité : TOTP verrouillage persistant + rate limiting documenté. Correction bug `purger:logs-admin`.
+
+| #    | Item                                                                                             |
+| ---- | ------------------------------------------------------------------------------------------------ |
+| —    | Bugfix : `purger:logs-admin` — colonne `expire_le` inexistante → `expires_at`                    |
+| #731 | Rate limiting login : buckets Caffeine documentés (perte au restart acceptable pour invite-only) |
+| #732 | Compteur d'échecs TOTP persisté en DB (`users.totp_failure_count`) — verrouillage persistant     |
 
 ### v2.5.5 — 2026-06-30 ✅
 
