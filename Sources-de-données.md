@@ -14,6 +14,7 @@
 | SeeTickets / Digitick     | —                                 | Évalué juin 2026 — voir [section dédiée](#seetickets--infoconcert)                                                                          |
 | Infoconcert               | —                                 | Évalué juin 2026 — voir [section dédiée](#seetickets--infoconcert)                                                                          |
 | Digitick direct           | Scraping `web.digitick.com`       | **Actif — Core (v2.4.0, #610)** — `DigitickSource`, slug par salle dans `salle_sources`, filtre genre=Concert + CP présent                  |
+| Wikidata (SPARQL) + OSM (Overpass) | API publique, sans clé  | **Actif — Enrichissement (v2.6.0, #711/#716)** — voir [section dédiée](#wikidata--osm--enrichissement-v260)                                |
 | AgendaCulturel.fr         | RSS sans auth                     | Validé juin 2026 — flux RSS par salle fonctionnel, limitation : date concert dans description texte (non structurée)                        |
 | Sowprog                   | API REST OAuth2                   | Documenté, non testé — auth requise, contact `contact@sowprog.com`                                                                          |
 | Songkick                  | API officielle                    | Écarté — payant, accord partenariat obligatoire, refus explicite projets non-commerciaux                                                    |
@@ -130,6 +131,18 @@ Utilisé exclusivement dans la page `/artistes` pour proposer des suggestions lo
 - Complémente la recherche en base : si la base retourne moins de 3 résultats, Deezer est interrogé pour compléter
 
 **Classe Java** : `fr.strapontin.sources.deezer.DeezerClient`
+
+## Wikidata + OSM — enrichissement (v2.6.0)
+
+Enrichissement du référentiel salles/artistes (noms canoniques, IDs tiers) — pas une source de concerts. Voir [Architecture — Enrichissement Wikidata/OSM/Deezer](Architecture#enrichissement-wikidataosmdeezer-et-réconciliation-nocturne-v260--706711716) pour l'architecture complète (interfaces, orchestration, job nocturne).
+
+- **Overpass (OSM)** : `https://overpass.karte.io/api/interpreter` (pas `overpass.openstreetmap.fr`, mort depuis 2024). Découverte initiale des salles par nom, tags `amenity=music_venue|arts_centre|theatre`. Batch 25 salles/requête, 500ms entre requêtes.
+- **Wikidata SPARQL** : `https://query.wikidata.org/sparql`. User-Agent obligatoire (`Strapontin/2.6.0 (https://codeberg.org/Kwaite/strapontin; kwaite@hotmail.fr) SpringBoot/4.1` — Wikimedia bloque les requêtes sans User-Agent identifiable). Batch `VALUES` ≤ 50 Q-IDs, cache applicatif 24h, timeout 60s, retry 429 (Retry-After + backoff exponentiel) et 503 (×3).
+- **Découverte artiste sans Q-ID connu** : `SERVICE wikibase:mwapi` (recherche indexée Elasticsearch, différent du `wbsearchentities` classique qui ne permet pas de contraintes logiques) combiné à un filtre de type SPARQL (`P31/P106` humain+musicien, ou `P31=Q215380` groupe) — désambiguïsation sans dépendre de Ticketmaster.
+- **P6262 (Ticketmaster Attraction ID)** : cross-validation indépendante de TM (#716). Absent de `artiste_sources` → insertion automatique ; différent d'un lien existant → log seul, correction manuelle via l'admin (jamais d'écrasement automatique d'un lien déjà établi).
+- **Couverture estimée** : Wikidata référence 30-40 grandes salles françaises ; OSM comble une partie des petites salles (couverture locale meilleure, mais noms moins canoniques). Artistes : bonne couverture Top 1000, en dessous le nom brut de la source reste affiché.
+
+**Classes Java** (`fr.strapontin.sources`) : `OverpassSalleSource`, `WikidataSalleSource`, `WikidataArtisteSource`, `DeezerArtisteSource`, `ClientSparqlWikidata` (client SPARQL partagé, package-private).
 
 ## SeeTickets / Infoconcert
 

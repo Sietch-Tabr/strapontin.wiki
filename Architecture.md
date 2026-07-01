@@ -43,6 +43,7 @@ flowchart LR
 | `PurgerConcertsJob`     | Cron quotidien (minuit)         | Supprime concerts passés depuis > 7 jours                                           |
 | `PurgerSallesJob`       | Cron quotidien (0h05)           | Supprime salles orphelines (sans concerts futurs, sans users, sans slug Digitick)   |
 | `PurgerArtistesJob`     | Cron quotidien (0h06)           | Supprime artistes orphelins (sans concerts futurs ni users)                         |
+| `ReconciliationNocturneJob` | Cron quotidien (3h)         | Health-check/redécouverte des IDs TM suspects + enrichissement Wikidata/OSM/Deezer (v2.6.0, #706) |
 
 **Cron adaptatif (v2.4.0, #721)** — expression Quartz : `0 0 1,5,7,9,11,13,15,17,19,21,23 * * ?`
 
@@ -233,6 +234,64 @@ La condition OR garantit la continuité pendant la période de transition (avant
 
 `scripts/backfill-621.sql` — à exécuter en dry-run puis COMMIT après vérification du rapport de couverture.
 Le ticket #628 planifie le nettoyage post-backfill (suppression des colonnes transitoires).
+
+## Enrichissement Wikidata/OSM/Deezer et réconciliation nocturne (v2.6.0 — #706/#711/#716)
+
+### Contexte
+
+Aucune source (TM, Eventim, Digitick) ne fournit d'IDs externes stables ni de noms canoniques. Le référentiel interne (`salles`/`artistes`, UUID stables depuis #621) est enrichi par des sources tierces faisant autorité — Wikidata (SPARQL) et OSM (Overpass) — plutôt que par du matching flou sur les noms bruts des sources de concerts.
+
+**Décision d'architecture** : Wikidata fait autorité pour l'identité d'un artiste, indépendamment de TM. La découverte du Q-ID se fait par recherche de nom + types intrinsèques Wikidata (`P31`/`P106`), jamais validée contre l'attractionId TM existant. Le P6262 (attractionId TM porté par le Q-ID) sert ensuite à corriger notre lien vers TM — jamais l'inverse : absent → insertion automatique, présent et différent → log seul (pas d'écrasement d'un lien déjà établi, correction manuelle via l'admin).
+
+### Interfaces d'enrichissement (module `sources`)
+
+Même pattern extensible que `SourceConcerts` (#612) : ajouter une source d'enrichissement = créer une implémentation + un bean Spring, sans modifier l'orchestrateur.
+
+```java
+interface SourceEnrichissementSalle {
+    String nom();                                                        // "overpass", "wikidata"
+    Map<UUID, EnrichissementSalle> enrichirLot(List<SalleAEnrichir> salles);
+}
+
+interface SourceEnrichissementArtiste {
+    String nom();                                                        // "wikidata", "deezer"
+    Map<UUID, EnrichissementArtiste> enrichirLot(List<ArtisteAEnrichir> artistes);
+}
+```
+
+| Classe                  | Interface                     | Rôle |
+| ----------------------- | ------------------------------ | ---- |
+| `OverpassSalleSource`   | `SourceEnrichissementSalle`    | Découverte initiale par nom (`overpass.karte.io`, tags `amenity=music_venue\|arts_centre\|theatre`), fournit le Q-ID via le tag `wikidata=` si présent |
+| `WikidataSalleSource`   | `SourceEnrichissementSalle`    | Enrichissement par Q-ID connu (SPARQL `VALUES`, labels.fr, P131 commune) |
+| `WikidataArtisteSource` | `SourceEnrichissementArtiste`  | Batch par Q-ID connu (P2722, P6262) **ou** découverte par nom via `SERVICE wikibase:mwapi` + filtre type (`P31/P106` musicien ou groupe) |
+| `DeezerArtisteSource`   | `SourceEnrichissementArtiste`  | Confirmation du nom canonique par `deezerId` (GET direct, ne fait pas de recherche floue — différent de `ResolveurNomCanonique` utilisé par le flux temps réel) |
+
+`ClientSparqlWikidata` (package-private, `sources`) : client SPARQL partagé — User-Agent obligatoire (`Strapontin/2.6.0 (...)`), timeout 60s, retry 429 (Retry-After + backoff exponentiel) et 503 (×3).
+
+Orchestration côté worker (package `enrichissement`) : `EnrichissementSallesService`/`EnrichissementArtistesService` bouclent sur `List<SourceEnrichissementSalle>`/`List<SourceEnrichissementArtiste>` injectées, plafonnées à 500 candidats/nuit (`wikidata_id IS NULL`, priorisées par nb concerts). L'ordre de déclaration des beans dans `EnrichissementConfiguration` importe : Overpass avant Wikidata (le Q-ID découvert est propagé aux sources suivantes dans la même passe), Wikidata avant Deezer (le `deezerId` P2722 est propagé de même). `nom_affiche` n'est jamais écrasé s'il est déjà présent (`COALESCE` — override manuel admin prioritaire).
+
+### Santé des sources et réconciliation nocturne (package `sante`, worker)
+
+`SuiviSanteSourcesService` : chaque fetch (salle ou lot d'artistes TM) enregistre son résultat — 0 concert incrémente `nb_zero_consecutifs`, un résultat positif le remet à 0. Au 3e échec consécutif (~6h à la cadence 11 fetch/jour), `suspect_depuis = now()`.
+
+`ReconciliationNocturneService` (job `ReconciliationNocturneJob`, 3h, `@DisallowConcurrentExecution`) :
+
+1. **Health-check** : pour chaque identifiant TM `suspect_depuis IS NOT NULL`, `GET /venues/{id}.json` ou `/attractions/{id}.json` — 404 = mort.
+2. **Redécouverte active** (salles) : `rechercherVenuesParNom` + validation `compterEventsVenue > 0` + anti-doublon (candidat absent de `salle_sources` pour une autre salle). 1 candidat valide → update auto ; 0 ou ≥2 → log `logs_admin` (source `reconciliation-nocturne`) pour correction manuelle via l'admin. Pour les artistes, réutilise `TicketmasterSource.rechercherAttractionId` (déjà exact-match, #715).
+3. **Digitick** : alerte agrégée seule (pas de redécouverte auto, slugs gérés manuellement). **Eventim** : ignoré (IDs synthétiques).
+4. Phase 2 : délègue à `EnrichissementSallesService`/`EnrichissementArtistesService`.
+
+Statut `vivant`/`suspect`/`mort` (admin, #710), dérivé sans nouvelle colonne : `suspect_depuis IS NULL` → vivant ; `< now() - 24h` → mort ; sinon → suspect.
+
+**Redécouverte passive non implémentée** : le pipeline temps réel existant (`ReconciliateurSalles.upsertSalleSource`, exécuté à chaque fetch) réalise déjà l'association par correspondance de nom ; `concerts` ne conserve pas l'identifiant brut une fois résolu — un scan nocturne dédié ne découvrirait rien de plus.
+
+`LogsAdminWorker` : petit service dédié aux nouveaux appelants du jalon 2.6.0 (le worker écrit déjà directement en SQL dans `logs_admin` ailleurs, pattern non refactoré). Sources : `enrichissement-wikidata` (discordance P6262), `reconciliation-nocturne` (redécouverte, alerte Digitick).
+
+### Admin référentiel (web, #710)
+
+`ReferentielSallesService`/`ReferentielArtistesService` (package `admin`) : liste paginée (CTE d'agrégation par salle/artiste — nb concerts, sources liées, statut), édition `nom_affiche`, fusion de doublons.
+
+Fusion (`@Transactional`) — porte en service runtime le gabarit historique (`V27__fusionner_doublons_salles_eventim_tm.sql`, `V28__fusionner_doublon_artiste_krashkarma.sql`) : réassignation des concerts (avec dédoublonnage préalable des conflits pour les salles — la contrainte unique porte sur `salle_uuid`), puis des abonnements utilisateurs (suppression des doublons avant réassignation), puis des sources externes, récupération des métadonnées #711 par `COALESCE`, puis suppression de l'entité source. Pas de dédoublonnage préalable nécessaire pour les artistes : la contrainte unique porte sur `artiste_norm`, jamais en conflit lors d'un remapping `artiste_id`.
 
 ## Architecture module web — couche service/repository (v2.1.0)
 

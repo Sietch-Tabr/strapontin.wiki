@@ -2,17 +2,6 @@
 
 ## À venir
 
-### v2.6.0 — 9 août 2026
-
-IDs internes stables : enrichissement Wikidata+OSM, validation TM P6262, job de réconciliation nocturne, admin référentiel.
-
-| #    | Item                                                                     |
-| ---- | ------------------------------------------------------------------------ |
-| #711 | Enrichissement Wikidata+OSM : noms canoniques, Deezer ID artistes        |
-| #716 | Wikidata P6262 : valider et compléter les `attractionId` TM des artistes |
-| #706 | Job nocturne de réconciliation des sources : salles et artistes          |
-| #710 | Admin : menu de gestion du référentiel salles et artistes                |
-
 ### v2.6.1 — 16 août 2026
 
 Correctifs post-2.6.0.
@@ -47,15 +36,26 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
+### v2.6.0 — 2026-07-01 ✅
+
+IDs internes stables : enrichissement Wikidata+OSM, validation TM P6262, job de réconciliation nocturne, admin référentiel.
+
+| #    | Item                                                                     |
+| ---- | ------------------------------------------------------------------------ |
+| #711 | Enrichissement Wikidata+OSM : noms canoniques, Deezer ID artistes        |
+| #716 | Wikidata P6262 : valider et compléter les `attractionId` TM des artistes |
+| #706 | Job nocturne de réconciliation des sources : salles et artistes          |
+| #710 | Admin : menu de gestion du référentiel salles et artistes                |
+
 ### v2.5.7 — 2026-07-01 ✅
 
 Qualité données, refactoring worker, test restore backup, correction bug déduplication prod.
 
-| #    | Item                                                                                                                                 |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| #739 | Concerts Digitick sans `artiste_id` : backfill V40 + résolution par `nom_norm` à chaque fetch                                        |
-| #745 | `PersisterConcerts` 1 350 lignes → 3 services spécialisés (`ReconciliateurSalles`, `ReconciliateurArtistes`, `PersisteurConcertsDb`) |
-| #748 | Test automatique de restore backup : pipeline Woodpecker hebdomadaire (clone LXC prod → restore → health check → destroy)            |
+| #    | Item                                                                                                                                                                               |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #739 | Concerts Digitick sans `artiste_id` : backfill V40 + résolution par `nom_norm` à chaque fetch                                                                                      |
+| #745 | `PersisterConcerts` 1 350 lignes → 3 services spécialisés (`ReconciliateurSalles`, `ReconciliateurArtistes`, `PersisteurConcertsDb`)                                               |
+| #748 | Test automatique de restore backup : pipeline Woodpecker hebdomadaire (clone LXC prod → restore → health check → destroy)                                                          |
 | #759 | Bugfix prod : `ON CONFLICT DO UPDATE command cannot affect row a second time` — clé dedup alignée sur `salle_uuid` (V37) ; couverture tests `fetch:salles:all` + `revoquer:admins` |
 
 ### v2.5.6 — 2026-06-30 ✅

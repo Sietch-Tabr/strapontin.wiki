@@ -4,6 +4,8 @@ Schéma défini via **Flyway 12** dans `java/web/src/main/resources/db/migration
 
 ⚠️ **Convention** : ne jamais modifier le schéma à la main. Créer une nouvelle migration `V{N}__description.sql`. L'application applique les migrations au démarrage via Flyway.
 
+⚠️ **Le worker (`java/worker/src/main/resources/db/migration/`) a son propre jeu de migrations, numéroté indépendamment** (les deux appliquent le même schéma en pratique, mais V23 web ≠ V23 worker). Le tableau ci-dessous documente le jeu **web** ; le worker mirrore chaque migration avec ses propres numéros (ex. V41-43 web ⇔ V16-18 worker pour le jalon 2.6.0, #706/#711).
+
 Migrations actuelles :
 
 | Fichier                                           | Contenu                                                                                                                                                                                                                                          |
@@ -47,6 +49,10 @@ Migrations actuelles :
 | `V37__corriger_contrainte_unique_concerts.sql`    | #738 : Dédoublonnage des concerts par `(artiste_norm, date, heure, salle_uuid)` ; remplacement de `uq_concerts_artiste_date_heure_salle` de `salle_norm` vers `salle_uuid` — corrige les doublons inter-sources sur une même salle (v2.5.2)      |
 | `V38__index_artiste_trgm.sql`                     | #750 : Index GIN `pg_trgm` sur `artistes.nom_normalise` — améliore les performances de recherche floue (v2.5.5)                                                                                                                                  |
 | `V39__totp_failure_count.sql`                     | #732 : Colonne `totp_failure_count INT DEFAULT 0` sur `users` — compteur d'échecs TOTP persisté en base (remplace `SESSION_ECHECS_TOTP` en session HTTP) ; verrouillage persistant dès 5 échecs (v2.5.6)                                         |
+| `V40__backfill_artiste_id_concerts_futurs.sql`    | Backfill `artiste_id` sur les concerts futurs sans artiste résolu (v2.5.7, #739)                                                                                                                                                                 |
+| `V41__sante_sources_health_check.sql`             | #706 : Colonnes `nb_zero_consecutifs`/`suspect_depuis` sur `salle_sources`/`artiste_sources` — suivi de santé des identifiants externes (v2.6.0)                                                                                                 |
+| `V42__enrichissement_salles.sql`                  | #711 : Colonnes `wikidata_id`/`nom_affiche` sur `salles`, index unique partiel sur `wikidata_id` (v2.6.0)                                                                                                                                        |
+| `V43__enrichissement_artistes.sql`                | #711/#716 : Colonnes `wikidata_id`/`deezer_id`/`nom_affiche` sur `artistes`, index unique partiel sur `wikidata_id` (v2.6.0)                                                                                                                     |
 
 ---
 
@@ -141,12 +147,16 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 
 Référentiel des salles. Alimenté par le worker lors de la persistance des concerts et par `SalleService.ajouter`.
 
-| Colonne     | Type   | Nullable | Description                                                                                                      |
-| ----------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------- |
-| `id`        | `uuid` | non      | **Nouvelle PK UUID** — stable, généré à l'insertion (`DEFAULT gen_random_uuid()`). Résiste aux renommages (#621) |
-| `salle_cle` | `text` | non      | Clé naturelle normalisée (ex. `"olympia"`) — contrainte UNIQUE. Ancienne PK text renommée en V24 (#628)          |
-| `nom`       | `text` | non      | Nom d'affichage — mis à jour par `PersisterConcerts` en cas de renommage (même `id`)                             |
-| `nom_norm`  | `text` | non      | Nom normalisé (clé de matching)                                                                                  |
+| Colonne       | Type          | Nullable | Description                                                                                                      |
+| ------------- | ------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
+| `id`          | `uuid`        | non      | **Nouvelle PK UUID** — stable, généré à l'insertion (`DEFAULT gen_random_uuid()`). Résiste aux renommages (#621) |
+| `salle_cle`   | `text`        | non      | Clé naturelle normalisée (ex. `"olympia"`) — contrainte UNIQUE. Ancienne PK text renommée en V24 (#628)          |
+| `nom`         | `text`        | non      | Nom d'affichage — mis à jour par `PersisterConcerts` en cas de renommage (même `id`)                             |
+| `nom_norm`    | `text`        | non      | Nom normalisé (clé de matching)                                                                                  |
+| `ville`       | `text`        | oui      | Commune connue (V34, #610)                                                                                       |
+| `dept`        | `varchar(5)`  | oui      | Département (V34/V35, renommé depuis `cp`)                                                                       |
+| `wikidata_id` | `text`        | oui      | Q-ID Wikidata (V42, #711) — index unique partiel `WHERE wikidata_id IS NOT NULL`                                 |
+| `nom_affiche` | `text`        | oui      | Nom canonique (enrichissement auto Wikidata/OSM ou override manuel admin #710, V42) — jamais écrasé s'il est déjà présent |
 
 ---
 
@@ -154,11 +164,14 @@ Référentiel des salles. Alimenté par le worker lors de la persistance des con
 
 Référentiel global des artistes (tous utilisateurs confondus). Alimenté par `ArtisteService.ajouter` et `PersisterConcerts`.
 
-| Colonne    | Type   | Nullable | Description                                                    |
-| ---------- | ------ | -------- | -------------------------------------------------------------- |
-| `id`       | `uuid` | non      | PK UUID stable, généré à l'insertion                           |
-| `nom`      | `text` | non      | Nom d'affichage — mis à jour en cas de renommage source (#621) |
-| `nom_norm` | `text` | non      | Nom normalisé — contrainte unique `uq_artistes_nom_norm`       |
+| Colonne       | Type   | Nullable | Description                                                    |
+| ------------- | ------ | -------- | -------------------------------------------------------------- |
+| `id`          | `uuid` | non      | PK UUID stable, généré à l'insertion                           |
+| `nom`         | `text` | non      | Nom d'affichage — mis à jour en cas de renommage source (#621) |
+| `nom_norm`    | `text` | non      | Nom normalisé — contrainte unique `uq_artistes_nom_norm`       |
+| `wikidata_id` | `text` | oui      | Q-ID Wikidata (V43, #711) — index unique partiel `WHERE wikidata_id IS NOT NULL` |
+| `deezer_id`   | `text` | oui      | ID Deezer (P2722 Wikidata, ou confirmé par Deezer, V43, #711)   |
+| `nom_affiche` | `text` | oui      | Nom canonique (enrichissement auto Wikidata/Deezer ou override manuel admin #710, V43) — jamais écrasé s'il est déjà présent |
 
 ---
 
@@ -171,6 +184,8 @@ Correspondance source externe → salle interne. Peuplée par `SalleService.ajou
 | `salle_id`            | `uuid` | non      | PK + FK → `salles(id)` (cascade delete)             |
 | `source`              | `text` | non      | PK — nom de la source (ex. `"ticketmaster"`)        |
 | `identifiant_externe` | `text` | non      | PK — ID dans la source externe (ex. `"KovZpaZGFe"`) |
+| `nb_zero_consecutifs` | `int`  | non      | Compteur d'échecs consécutifs (0 concert), reset à 0 dès succès (`DEFAULT 0`, V41, #706) |
+| `suspect_depuis`      | `timestamptz` | **oui** | Posé au 3e échec consécutif (~6h) ; `NULL` = vivant (V41, #706)                    |
 
 **Clé primaire composite** : `(source, identifiant_externe)`.
 
@@ -185,6 +200,8 @@ Correspondance source externe → artiste interne. Peuplée par `scripts/backfil
 | `artiste_id`          | `uuid` | non      | PK + FK → `artistes.id` (cascade delete)             |
 | `source`              | `text` | non      | PK — nom de la source (ex. `"ticketmaster"`)         |
 | `identifiant_externe` | `text` | non      | PK — ID dans la source externe (ex. `"K8vZ91713p0"`) |
+| `nb_zero_consecutifs` | `int`  | non      | Compteur d'échecs consécutifs (0 concert), reset à 0 dès succès (`DEFAULT 0`, V41, #706) |
+| `suspect_depuis`      | `timestamptz` | **oui** | Posé au 3e échec consécutif (~6h) ; `NULL` = vivant (V41, #706)                    |
 
 **Clé primaire composite** : `(source, identifiant_externe)`.
 
