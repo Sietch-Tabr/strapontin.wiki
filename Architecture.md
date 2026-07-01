@@ -200,18 +200,21 @@ eventim → attractionId="12345"        ─┘
 5. `upsertLot` : INSERT avec `salle_uuid`, `artiste_id` inclus ; ON CONFLICT préserve les UUID existants via `COALESCE`
 6. **`supprimerDoublonsParSalleUuid` (#690)** : en fin de `persisterConcerts`, supprime les doublons TM+Eventim partageant le même `(artiste_id, date, heure, salle_uuid)` — conserve TM, supprime Eventim. Couvre les cas où les `salle_norm` diffèrent légèrement (ex. "zenith d auvergne" TM vs "zenith dauvergne clermont ferrand" Eventim) mais pointent vers la même `salle_uuid` après résolution.
 
-### Clé de conflit concerts (v2.3.1)
+### Clé de conflit concerts (v2.5.2 — migration V37)
 
 La contrainte UNIQUE est `uq_concerts_artiste_date_heure_salle` :
 
 ```sql
-UNIQUE NULLS NOT DISTINCT (artiste_norm, date, heure, salle_norm)
+UNIQUE NULLS NOT DISTINCT (artiste_norm, date, heure, salle_uuid)
 ```
+
+`salle_norm` a été remplacé par `salle_uuid` en v2.5.2 (migration V37, ticket #738).
 
 - **Deux séances distinctes** (même artiste, date, salle — heures différentes) : pas de conflit → deux lignes coexistent (ex. matinée + soirée, comédie musicale en résidence).
 - **Deux concerts sans heure** (heure = NULL) : `NULLS NOT DISTINCT` → NULL = NULL → conflit → fusion. Évite les doublons inter-sources quand aucune source ne fournit l'heure.
+- **Deux concerts sans salle_uuid** (null + null) : `NULLS NOT DISTINCT` → NULL = NULL → conflit → fusion sur `(artiste_norm, date, heure)`. Évite les doublons quand la salle n'est pas encore résolue.
 - **Normalisation des heures "00:00"** : Eventim et Ticketmaster retournent minuit (`T00:00:00` / `"00:00:00"`) pour les événements sans heure précise. Les deux sources normalisent cette valeur en `null` (`parseDateEventim`, `parseDateTM`).
-- La déduplication applicative (`deduplicerParCleConflit`, `deduplicerLotReconcilie`) utilise la même clé `(artiste_norm, date, heure, salle_norm)`.
+- **Déduplication applicative** : `deduplicerParCleConflit` utilise `(artiste_norm, date, heure, salle_norm)` (avant résolution UUID) ; `deduplicerLotReconcilie` utilise `(artiste_norm, date, heure, salle_uuid)` avec fallback sur `salle_norm` si null (#759). `deduplicerLotReconcilie` est appelé **après** `raccrocherSallesParNomNorm` pour que tous les `salle_uuid` soient résolus avant déduplication, évitant `ON CONFLICT DO UPDATE command cannot affect row a second time` (bug prod 2026-07-01).
 - `supprimerDoublonsParUrl` utilise `heure IS NOT DISTINCT FROM` pour comparer les heures, cohérent avec la contrainte.
 
 ### Flux de matching (UUID + fallback texte)

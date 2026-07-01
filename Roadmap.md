@@ -49,13 +49,14 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ### v2.5.7 — 2026-07-01 ✅
 
-Qualité données et refactoring worker : résolution `artiste_id` Digitick, découpage `PersisterConcerts`, test restore backup.
+Qualité données, refactoring worker, test restore backup, correction bug déduplication prod.
 
-| #    | Item                                                                                           |
-| ---- | ---------------------------------------------------------------------------------------------- |
-| #739 | Concerts Digitick sans `artiste_id` : backfill V40 + résolution par `nom_norm` à chaque fetch |
+| #    | Item                                                                                                                                 |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| #739 | Concerts Digitick sans `artiste_id` : backfill V40 + résolution par `nom_norm` à chaque fetch                                        |
 | #745 | `PersisterConcerts` 1 350 lignes → 3 services spécialisés (`ReconciliateurSalles`, `ReconciliateurArtistes`, `PersisteurConcertsDb`) |
-| #748 | Test automatique de restore backup : pipeline Woodpecker hebdomadaire (clone LXC prod → restore → health check → destroy) |
+| #748 | Test automatique de restore backup : pipeline Woodpecker hebdomadaire (clone LXC prod → restore → health check → destroy)            |
+| #759 | Bugfix prod : `ON CONFLICT DO UPDATE command cannot affect row a second time` — clé dedup alignée sur `salle_uuid` (V37) ; couverture tests `fetch:salles:all` + `revoquer:admins` |
 
 ### v2.5.6 — 2026-06-30 ✅
 
