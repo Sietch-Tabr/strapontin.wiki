@@ -32,18 +32,18 @@ flowchart LR
 
 ## Jobs Quartz
 
-| Job                     | Déclenchement                   | Description                                                                         |
-| ----------------------- | ------------------------------- | ----------------------------------------------------------------------------------- |
-| `FetchArtisteJob`       | Ajout artiste + cron adaptatif  | Fetch TM + Eventim par nom artiste                                                  |
-| `FetchArtistesBatchJob` | Cron adaptatif (H:00)           | Fetch TM en lots de 20 attractionIds                                                |
-| `FetchRegionJob`        | Cron adaptatif (H:30) + manuel  | Fetch TM + Eventim par département                                                  |
-| `FetchSallesAllJob`     | Cron adaptatif (H:30)           | Fetch périodique de **toutes** les salles avec sources configurées (v2.4.0, #720)   |
-| `FetchSalleJob`         | Ajout salle + déclenchement API | Fetch TM par `venueId` + Digitick par slug (source-agnostique via `SourceConcerts`) |
-| `RecalculerMatchesJob`  | Cron adaptatif (H:00)           | Recalcule `user_matches` en parallèle (threads virtuels, 1 transaction par user)    |
-| `PurgerConcertsJob`     | Cron quotidien (minuit)         | Supprime concerts passés depuis > 7 jours                                           |
-| `PurgerSallesJob`       | Cron quotidien (0h05)           | Supprime salles orphelines (sans concerts futurs, sans users, sans slug Digitick)   |
-| `PurgerArtistesJob`     | Cron quotidien (0h06)           | Supprime artistes orphelins (sans concerts futurs ni users)                         |
-| `ReconciliationNocturneJob` | Cron quotidien (3h)         | Health-check/redécouverte des IDs TM suspects + enrichissement Wikidata/OSM/Deezer (v2.6.0, #706) |
+| Job                         | Déclenchement                   | Description                                                                                       |
+| --------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `FetchArtisteJob`           | Ajout artiste + cron adaptatif  | Fetch TM + Eventim par nom artiste                                                                |
+| `FetchArtistesBatchJob`     | Cron adaptatif (H:00)           | Fetch TM en lots de 20 attractionIds                                                              |
+| `FetchRegionJob`            | Cron adaptatif (H:30) + manuel  | Fetch TM + Eventim par département                                                                |
+| `FetchSallesAllJob`         | Cron adaptatif (H:30)           | Fetch périodique de **toutes** les salles avec sources configurées (v2.4.0, #720)                 |
+| `FetchSalleJob`             | Ajout salle + déclenchement API | Fetch TM par `venueId` + Digitick par slug (source-agnostique via `SourceConcerts`)               |
+| `RecalculerMatchesJob`      | Cron adaptatif (H:00)           | Recalcule `user_matches` en parallèle (threads virtuels, 1 transaction par user)                  |
+| `PurgerConcertsJob`         | Cron quotidien (minuit)         | Supprime concerts passés depuis > 7 jours                                                         |
+| `PurgerSallesJob`           | Cron quotidien (0h05)           | Supprime salles orphelines (sans concerts futurs, sans users, sans slug Digitick)                 |
+| `PurgerArtistesJob`         | Cron quotidien (0h06)           | Supprime artistes orphelins (sans concerts futurs ni users)                                       |
+| `ReconciliationNocturneJob` | Cron quotidien (3h)             | Health-check/redécouverte des IDs TM suspects + enrichissement Wikidata/OSM/Deezer (v2.6.0, #706) |
 
 **Cron adaptatif (v2.4.0, #721)** — expression Quartz : `0 0 1,5,7,9,11,13,15,17,19,21,23 * * ?`
 
@@ -259,12 +259,12 @@ interface SourceEnrichissementArtiste {
 }
 ```
 
-| Classe                  | Interface                     | Rôle |
-| ----------------------- | ------------------------------ | ---- |
-| `OverpassSalleSource`   | `SourceEnrichissementSalle`    | Découverte initiale par nom (`overpass-api.de`, tags `amenity=music_venue\|arts_centre\|theatre`), fournit le Q-ID via le tag `wikidata=` si présent |
-| `WikidataSalleSource`   | `SourceEnrichissementSalle`    | Batch par Q-ID connu (SPARQL `VALUES`, labels.fr, P131 commune) **ou**, si Overpass n'a rien trouvé, découverte par nom via `SERVICE wikibase:mwapi` — **sans filtre de type** (voir note ci-dessous) |
-| `WikidataArtisteSource` | `SourceEnrichissementArtiste`  | Batch par Q-ID connu (P2722, P6262) **ou** découverte par nom via `SERVICE wikibase:mwapi` + filtre type (`P31/P106` musicien ou groupe) |
-| `DeezerArtisteSource`   | `SourceEnrichissementArtiste`  | Confirmation du nom canonique par `deezerId` (GET direct) **ou**, si absent, découverte par nom (`/search/artist?q=`, correspondance exacte de nom normalisé) — indépendant du P2722 Wikidata, fréquemment absent en pratique (constaté sur Yelle, Mademoiselle K, Ycare) |
+| Classe                  | Interface                     | Rôle                                                                                                                                                                                                                                                                      |
+| ----------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OverpassSalleSource`   | `SourceEnrichissementSalle`   | Découverte initiale par nom (`overpass-api.de`, tags `amenity=music_venue\|arts_centre\|theatre`), fournit le Q-ID via le tag `wikidata=` si présent                                                                                                                      |
+| `WikidataSalleSource`   | `SourceEnrichissementSalle`   | Batch par Q-ID connu (SPARQL `VALUES`, labels.fr, P131 commune) **ou**, si Overpass n'a rien trouvé, découverte par nom via `SERVICE wikibase:mwapi` — **sans filtre de type** (voir note ci-dessous)                                                                     |
+| `WikidataArtisteSource` | `SourceEnrichissementArtiste` | Batch par Q-ID connu (P2722, P6262) **ou** découverte par nom via `SERVICE wikibase:mwapi` + filtre type (`P31/P106` musicien ou groupe)                                                                                                                                  |
+| `DeezerArtisteSource`   | `SourceEnrichissementArtiste` | Confirmation du nom canonique par `deezerId` (GET direct) **ou**, si absent, découverte par nom (`/search/artist?q=`, correspondance exacte de nom normalisé) — indépendant du P2722 Wikidata, fréquemment absent en pratique (constaté sur Yelle, Mademoiselle K, Ycare) |
 
 `ClientSparqlWikidata` (package-private, `sources`) : client SPARQL partagé — User-Agent obligatoire (`Strapontin/2.6.0 (...)`), timeout 60s, retry 429 (Retry-After + backoff exponentiel) et 503 (×3).
 
@@ -275,6 +275,8 @@ interface SourceEnrichissementArtiste {
 ⚠️ **Overpass est une infrastructure publique instable en 2026** (trafic de scraping IA signalé, cf. wiki.openstreetmap.org/wiki/Overpass_API) : 504/timeouts fréquents et attendus sur l'instance officielle `overpass-api.de` comme sur les miroirs (`overpass.kumi.systems`/`overpass.private.coffee`, tous deux inaccessibles lors des tests de juillet 2026). `OverpassSalleSource` utilise une bounding box (`41.0,-5.5,51.5,10.0`, France métropolitaine) plutôt que `area["ISO3166-1"="FR"][admin_level=2]` : le calcul de polygone administratif exact est l'une des opérations les plus coûteuses d'Overpass et reste bloqué bien au-delà de son propre timeout déclaré sous la charge actuelle, alors qu'une bbox échoue proprement dans les temps. `OverpassSalleSource` n'implémente **pas** de retry (l'étiquette Overpass demande de la retenue, pas plus de sollicitations sur un service déjà saturé) — un lot en échec revient vide sans bloquer le reste du job, et la salle reste candidate pour les cycles suivants (ainsi que pour la découverte Wikidata directe par nom, indépendante d'Overpass). Pour cette raison, `ReconciliationNocturneService.executer()` traite l'enrichissement **artistes avant salles** : un Overpass indisponible ne doit pas retarder l'enrichissement Wikidata/Deezer des artistes, indépendant d'Overpass.
 
 Orchestration côté worker (package `enrichissement`) : `EnrichissementSallesService`/`EnrichissementArtistesService` bouclent sur `List<SourceEnrichissementSalle>`/`List<SourceEnrichissementArtiste>` injectées, plafonnées à 500 candidats/nuit (`wikidata_id IS NULL`, priorisées par nb concerts). L'ordre de déclaration des beans dans `EnrichissementConfiguration` importe : Overpass avant Wikidata (le Q-ID découvert est propagé aux sources suivantes dans la même passe), Wikidata avant Deezer (le `deezerId` P2722 est propagé de même). `nom_affiche` n'est jamais écrasé s'il est déjà présent (`COALESCE` — override manuel admin prioritaire).
+
+⚠️ **Persistance par lot de 25, pas en un seul bloc final** : avec Overpass en incident de surcharge, un cycle complet (500 candidats) peut prendre plusieurs dizaines de minutes — persister uniquement à la toute fin perdrait tout le travail déjà résolu en cas d'interruption (redéploiement, crash, arrêt du job) avant la fin du cycle. `EnrichissementSallesService.enrichir()`/`EnrichissementArtistesService.enrichir()` découpent `candidats` en lots de 25 et persistent après chaque lot. Le même motif s'applique aux jobs de fetch existants (`WorkerService.executerFetchArtistesBatch` — lots de 20 artistes, `executerFetchRegion` — lots de 5 départements, `executerFetchSallesAll` — lots de 20 salles) : le dédoublonnage cross-sources (`Dedoublonner`, fuzzy sur l'ensemble passé en paramètre) reste correct à cette granularité, un même concert n'étant jamais rapporté par deux sources pour deux artistes/départements/salles différents.
 
 ### Santé des sources et réconciliation nocturne (package `sante`, worker)
 

@@ -2,26 +2,26 @@
 
 ## Tableau des sources
 
-| Source                    | Méthode                           | Statut                                                                                                                                      |
-| ------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ticketmaster Discovery v2 | API officielle (clé `app_config`) | Actif — Core                                                                                                                                |
-| Eventim France            | API publique reverse-engineered   | Actif — Core                                                                                                                                |
-| Deezer Search API         | API publique, sans clé            | Actif — autocomplete artiste (`/artistes`), classement par `nb_fan`                                                                         |
-| MusicBrainz               | API officielle                    | Bloqué — IP SFR (`109.7.245.24`) blacklistée par Cloudflare depuis avril 2026 (dommage collatéral bots IA). Code supprimé en v2.3.2 (#667). |
-| Bandsintown               | API gratuite                      | Abandonné — HTTP 401 depuis 2026-04-10. API free tier inaccessible sans contrat partenaire. (issue #65)                                     |
-| Fnac Spectacles           | —                                 | Abandonné — Cloudflare JS challenge, timeout même Playwright                                                                                |
-| Shotgun.live              | —                                 | Abandonné — hors scope. Décision #19 : TM + Eventim suffisants, pas de nouvelle source.                                                     |
-| SeeTickets / Digitick     | —                                 | Évalué juin 2026 — voir [section dédiée](#seetickets--infoconcert)                                                                          |
-| Infoconcert               | —                                 | Évalué juin 2026 — voir [section dédiée](#seetickets--infoconcert)                                                                          |
-| Digitick direct           | Scraping `web.digitick.com`       | **Actif — Core (v2.4.0, #610)** — `DigitickSource`, slug par salle dans `salle_sources`, filtre genre=Concert + CP présent                  |
-| Wikidata (SPARQL) + OSM (Overpass) | API publique, sans clé  | **Actif — Enrichissement (v2.6.0, #711/#716)** — voir [section dédiée](#wikidata--osm--enrichissement-v260)                                |
-| AgendaCulturel.fr         | RSS sans auth                     | Validé juin 2026 — flux RSS par salle fonctionnel, limitation : date concert dans description texte (non structurée)                        |
-| Sowprog                   | API REST OAuth2                   | Documenté, non testé — auth requise, contact `contact@sowprog.com`                                                                          |
-| Songkick                  | API officielle                    | Écarté — payant, accord partenariat obligatoire, refus explicite projets non-commerciaux                                                    |
-| OpenAgenda                | API REST gratuite                 | Écarté pour l'instant — couvre événements culturels publics (musées, patrimoine), pas billetterie commerciale                               |
-| Spotify                   | —                                 | Écarté — pas d'endpoint concerts public dans l'API Web (feature présente dans l'app mais non exposée)                                       |
-| Last.fm                   | —                                 | Écarté — endpoints events supprimés de l'API                                                                                                |
-| Setlist.fm                | API REST gratuite (clé)           | Hors scope — données rétrospectives uniquement (setlists passées), pas d'agenda à venir                                                     |
+| Source                             | Méthode                           | Statut                                                                                                                                      |
+| ---------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ticketmaster Discovery v2          | API officielle (clé `app_config`) | Actif — Core                                                                                                                                |
+| Eventim France                     | API publique reverse-engineered   | Actif — Core                                                                                                                                |
+| Deezer Search API                  | API publique, sans clé            | Actif — autocomplete artiste (`/artistes`), classement par `nb_fan`                                                                         |
+| MusicBrainz                        | API officielle                    | Bloqué — IP SFR (`109.7.245.24`) blacklistée par Cloudflare depuis avril 2026 (dommage collatéral bots IA). Code supprimé en v2.3.2 (#667). |
+| Bandsintown                        | API gratuite                      | Abandonné — HTTP 401 depuis 2026-04-10. API free tier inaccessible sans contrat partenaire. (issue #65)                                     |
+| Fnac Spectacles                    | —                                 | Abandonné — Cloudflare JS challenge, timeout même Playwright                                                                                |
+| Shotgun.live                       | —                                 | Abandonné — hors scope. Décision #19 : TM + Eventim suffisants, pas de nouvelle source.                                                     |
+| SeeTickets / Digitick              | —                                 | Évalué juin 2026 — voir [section dédiée](#seetickets--infoconcert)                                                                          |
+| Infoconcert                        | —                                 | Évalué juin 2026 — voir [section dédiée](#seetickets--infoconcert)                                                                          |
+| Digitick direct                    | Scraping `web.digitick.com`       | **Actif — Core (v2.4.0, #610)** — `DigitickSource`, slug par salle dans `salle_sources`, filtre genre=Concert + CP présent                  |
+| Wikidata (SPARQL) + OSM (Overpass) | API publique, sans clé            | **Actif — Enrichissement (v2.6.0, #711/#716)** — voir [section dédiée](#wikidata--osm--enrichissement-v260)                                 |
+| AgendaCulturel.fr                  | RSS sans auth                     | Validé juin 2026 — flux RSS par salle fonctionnel, limitation : date concert dans description texte (non structurée)                        |
+| Sowprog                            | API REST OAuth2                   | Documenté, non testé — auth requise, contact `contact@sowprog.com`                                                                          |
+| Songkick                           | API officielle                    | Écarté — payant, accord partenariat obligatoire, refus explicite projets non-commerciaux                                                    |
+| OpenAgenda                         | API REST gratuite                 | Écarté pour l'instant — couvre événements culturels publics (musées, patrimoine), pas billetterie commerciale                               |
+| Spotify                            | —                                 | Écarté — pas d'endpoint concerts public dans l'API Web (feature présente dans l'app mais non exposée)                                       |
+| Last.fm                            | —                                 | Écarté — endpoints events supprimés de l'API                                                                                                |
+| Setlist.fm                         | API REST gratuite (clé)           | Hors scope — données rétrospectives uniquement (setlists passées), pas d'agenda à venir                                                     |
 
 ## Ticketmaster Discovery v2
 

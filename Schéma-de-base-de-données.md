@@ -147,16 +147,16 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 
 Référentiel des salles. Alimenté par le worker lors de la persistance des concerts et par `SalleService.ajouter`.
 
-| Colonne       | Type          | Nullable | Description                                                                                                      |
-| ------------- | ------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
-| `id`          | `uuid`        | non      | **Nouvelle PK UUID** — stable, généré à l'insertion (`DEFAULT gen_random_uuid()`). Résiste aux renommages (#621) |
-| `salle_cle`   | `text`        | non      | Clé naturelle normalisée (ex. `"olympia"`) — contrainte UNIQUE. Ancienne PK text renommée en V24 (#628)          |
-| `nom`         | `text`        | non      | Nom d'affichage — mis à jour par `PersisterConcerts` en cas de renommage (même `id`)                             |
-| `nom_norm`    | `text`        | non      | Nom normalisé (clé de matching)                                                                                  |
-| `ville`       | `text`        | oui      | Commune connue (V34, #610)                                                                                       |
-| `dept`        | `varchar(5)`  | oui      | Département (V34/V35, renommé depuis `cp`)                                                                       |
-| `wikidata_id` | `text`        | oui      | Q-ID Wikidata (V42, #711) — index unique partiel `WHERE wikidata_id IS NOT NULL`                                 |
-| `nom_affiche` | `text`        | oui      | Nom canonique (enrichissement auto Wikidata/OSM ou override manuel admin #710, V42) — jamais écrasé s'il est déjà présent |
+| Colonne       | Type         | Nullable | Description                                                                                                               |
+| ------------- | ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `id`          | `uuid`       | non      | **Nouvelle PK UUID** — stable, généré à l'insertion (`DEFAULT gen_random_uuid()`). Résiste aux renommages (#621)          |
+| `salle_cle`   | `text`       | non      | Clé naturelle normalisée (ex. `"olympia"`) — contrainte UNIQUE. Ancienne PK text renommée en V24 (#628)                   |
+| `nom`         | `text`       | non      | Nom d'affichage — mis à jour par `PersisterConcerts` en cas de renommage (même `id`)                                      |
+| `nom_norm`    | `text`       | non      | Nom normalisé (clé de matching)                                                                                           |
+| `ville`       | `text`       | oui      | Commune connue (V34, #610)                                                                                                |
+| `dept`        | `varchar(5)` | oui      | Département (V34/V35, renommé depuis `cp`)                                                                                |
+| `wikidata_id` | `text`       | oui      | Q-ID Wikidata (V42, #711) — index unique partiel `WHERE wikidata_id IS NOT NULL`                                          |
+| `nom_affiche` | `text`       | oui      | Nom canonique (enrichissement auto Wikidata/OSM ou override manuel admin #710, V42) — jamais écrasé s'il est déjà présent |
 
 ---
 
@@ -164,13 +164,13 @@ Référentiel des salles. Alimenté par le worker lors de la persistance des con
 
 Référentiel global des artistes (tous utilisateurs confondus). Alimenté par `ArtisteService.ajouter` et `PersisterConcerts`.
 
-| Colonne       | Type   | Nullable | Description                                                    |
-| ------------- | ------ | -------- | -------------------------------------------------------------- |
-| `id`          | `uuid` | non      | PK UUID stable, généré à l'insertion                           |
-| `nom`         | `text` | non      | Nom d'affichage — mis à jour en cas de renommage source (#621) |
-| `nom_norm`    | `text` | non      | Nom normalisé — contrainte unique `uq_artistes_nom_norm`       |
-| `wikidata_id` | `text` | oui      | Q-ID Wikidata (V43, #711) — index unique partiel `WHERE wikidata_id IS NOT NULL` |
-| `deezer_id`   | `text` | oui      | ID Deezer (P2722 Wikidata, ou confirmé par Deezer, V43, #711)   |
+| Colonne       | Type   | Nullable | Description                                                                                                                  |
+| ------------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `id`          | `uuid` | non      | PK UUID stable, généré à l'insertion                                                                                         |
+| `nom`         | `text` | non      | Nom d'affichage — mis à jour en cas de renommage source (#621)                                                               |
+| `nom_norm`    | `text` | non      | Nom normalisé — contrainte unique `uq_artistes_nom_norm`                                                                     |
+| `wikidata_id` | `text` | oui      | Q-ID Wikidata (V43, #711) — index unique partiel `WHERE wikidata_id IS NOT NULL`                                             |
+| `deezer_id`   | `text` | oui      | ID Deezer (P2722 Wikidata, ou confirmé par Deezer, V43, #711)                                                                |
 | `nom_affiche` | `text` | oui      | Nom canonique (enrichissement auto Wikidata/Deezer ou override manuel admin #710, V43) — jamais écrasé s'il est déjà présent |
 
 ---
@@ -179,13 +179,13 @@ Référentiel global des artistes (tous utilisateurs confondus). Alimenté par `
 
 Correspondance source externe → salle interne. Peuplée par `SalleService.ajouter` (TM) et `scripts/backfill-621.sql`.
 
-| Colonne               | Type   | Nullable | Description                                         |
-| --------------------- | ------ | -------- | --------------------------------------------------- |
-| `salle_id`            | `uuid` | non      | PK + FK → `salles(id)` (cascade delete)             |
-| `source`              | `text` | non      | PK — nom de la source (ex. `"ticketmaster"`)        |
-| `identifiant_externe` | `text` | non      | PK — ID dans la source externe (ex. `"KovZpaZGFe"`) |
-| `nb_zero_consecutifs` | `int`  | non      | Compteur d'échecs consécutifs (0 concert), reset à 0 dès succès (`DEFAULT 0`, V41, #706) |
-| `suspect_depuis`      | `timestamptz` | **oui** | Posé au 3e échec consécutif (~6h) ; `NULL` = vivant. Remis à `NULL` (avec `nb_zero_consecutifs`) dès que `ReconciliationNocturneService` confirme activement l'identifiant TM vivant — ce compteur passif ne fait que proposer un candidat à vérifier (V41, #706) |
+| Colonne               | Type          | Nullable | Description                                                                                                                                                                                                                                                       |
+| --------------------- | ------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `salle_id`            | `uuid`        | non      | PK + FK → `salles(id)` (cascade delete)                                                                                                                                                                                                                           |
+| `source`              | `text`        | non      | PK — nom de la source (ex. `"ticketmaster"`)                                                                                                                                                                                                                      |
+| `identifiant_externe` | `text`        | non      | PK — ID dans la source externe (ex. `"KovZpaZGFe"`)                                                                                                                                                                                                               |
+| `nb_zero_consecutifs` | `int`         | non      | Compteur d'échecs consécutifs (0 concert), reset à 0 dès succès (`DEFAULT 0`, V41, #706)                                                                                                                                                                          |
+| `suspect_depuis`      | `timestamptz` | **oui**  | Posé au 3e échec consécutif (~6h) ; `NULL` = vivant. Remis à `NULL` (avec `nb_zero_consecutifs`) dès que `ReconciliationNocturneService` confirme activement l'identifiant TM vivant — ce compteur passif ne fait que proposer un candidat à vérifier (V41, #706) |
 
 **Clé primaire composite** : `(source, identifiant_externe)`.
 
@@ -195,13 +195,13 @@ Correspondance source externe → salle interne. Peuplée par `SalleService.ajou
 
 Correspondance source externe → artiste interne. Peuplée par `scripts/backfill-621.sql`.
 
-| Colonne               | Type   | Nullable | Description                                          |
-| --------------------- | ------ | -------- | ---------------------------------------------------- |
-| `artiste_id`          | `uuid` | non      | PK + FK → `artistes.id` (cascade delete)             |
-| `source`              | `text` | non      | PK — nom de la source (ex. `"ticketmaster"`)         |
-| `identifiant_externe` | `text` | non      | PK — ID dans la source externe (ex. `"K8vZ91713p0"`) |
-| `nb_zero_consecutifs` | `int`  | non      | Compteur d'échecs consécutifs (0 concert), reset à 0 dès succès (`DEFAULT 0`, V41, #706) |
-| `suspect_depuis`      | `timestamptz` | **oui** | Posé au 3e échec consécutif (~6h) ; `NULL` = vivant. Remis à `NULL` (avec `nb_zero_consecutifs`) dès que `ReconciliationNocturneService` confirme activement l'identifiant TM vivant — ce compteur passif ne fait que proposer un candidat à vérifier (V41, #706) |
+| Colonne               | Type          | Nullable | Description                                                                                                                                                                                                                                                       |
+| --------------------- | ------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `artiste_id`          | `uuid`        | non      | PK + FK → `artistes.id` (cascade delete)                                                                                                                                                                                                                          |
+| `source`              | `text`        | non      | PK — nom de la source (ex. `"ticketmaster"`)                                                                                                                                                                                                                      |
+| `identifiant_externe` | `text`        | non      | PK — ID dans la source externe (ex. `"K8vZ91713p0"`)                                                                                                                                                                                                              |
+| `nb_zero_consecutifs` | `int`         | non      | Compteur d'échecs consécutifs (0 concert), reset à 0 dès succès (`DEFAULT 0`, V41, #706)                                                                                                                                                                          |
+| `suspect_depuis`      | `timestamptz` | **oui**  | Posé au 3e échec consécutif (~6h) ; `NULL` = vivant. Remis à `NULL` (avec `nb_zero_consecutifs`) dès que `ReconciliationNocturneService` confirme activement l'identifiant TM vivant — ce compteur passif ne fait que proposer un candidat à vérifier (V41, #706) |
 
 **Clé primaire composite** : `(source, identifiant_externe)`.
 
