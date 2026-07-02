@@ -261,12 +261,18 @@ interface SourceEnrichissementArtiste {
 
 | Classe                  | Interface                     | Rôle |
 | ----------------------- | ------------------------------ | ---- |
-| `OverpassSalleSource`   | `SourceEnrichissementSalle`    | Découverte initiale par nom (`overpass.karte.io`, tags `amenity=music_venue\|arts_centre\|theatre`), fournit le Q-ID via le tag `wikidata=` si présent |
-| `WikidataSalleSource`   | `SourceEnrichissementSalle`    | Enrichissement par Q-ID connu (SPARQL `VALUES`, labels.fr, P131 commune) |
+| `OverpassSalleSource`   | `SourceEnrichissementSalle`    | Découverte initiale par nom (`overpass-api.de`, tags `amenity=music_venue\|arts_centre\|theatre`), fournit le Q-ID via le tag `wikidata=` si présent |
+| `WikidataSalleSource`   | `SourceEnrichissementSalle`    | Batch par Q-ID connu (SPARQL `VALUES`, labels.fr, P131 commune) **ou**, si Overpass n'a rien trouvé, découverte par nom via `SERVICE wikibase:mwapi` — **sans filtre de type** (voir note ci-dessous) |
 | `WikidataArtisteSource` | `SourceEnrichissementArtiste`  | Batch par Q-ID connu (P2722, P6262) **ou** découverte par nom via `SERVICE wikibase:mwapi` + filtre type (`P31/P106` musicien ou groupe) |
-| `DeezerArtisteSource`   | `SourceEnrichissementArtiste`  | Confirmation du nom canonique par `deezerId` (GET direct, ne fait pas de recherche floue — différent de `ResolveurNomCanonique` utilisé par le flux temps réel) |
+| `DeezerArtisteSource`   | `SourceEnrichissementArtiste`  | Confirmation du nom canonique par `deezerId` (GET direct) **ou**, si absent, découverte par nom (`/search/artist?q=`, correspondance exacte de nom normalisé) — indépendant du P2722 Wikidata, fréquemment absent en pratique (constaté sur Yelle, Mademoiselle K, Ycare) |
 
 `ClientSparqlWikidata` (package-private, `sources`) : client SPARQL partagé — User-Agent obligatoire (`Strapontin/2.6.0 (...)`), timeout 60s, retry 429 (Retry-After + backoff exponentiel) et 503 (×3).
+
+⚠️ **Filtre de type transitif obligatoire pour la découverte artiste** : le filtre de désambiguïsation groupe utilise `?item wdt:P31/wdt:P279* wd:Q215380` (fermeture transitive des sous-classes), pas `?item wdt:P31 wd:Q215380` (égalité stricte). Un groupe Wikidata est presque toujours instance d'une sous-classe précise de « groupe musical » (ex. Muse est P31=`Q5741069` « groupe de rock », pas directement `Q215380`) — le filtre strict élimine silencieusement la quasi-totalité des groupes réels. Bug constaté en production (dev) sur Muse et Feu! Chatterton (deezerId resté vide) avant correction.
+
+⚠️ **Pas de filtre de type pour la découverte salle** (contrairement aux artistes) : l'ontologie Wikidata des salles de spectacle est hétérogène (ex. « salle de spectacles polyvalente » `Q1763828` est sous-classe P279 de « gymnase » `Q14092`) — un filtre transitif y risquerait de faire correspondre des équipements sportifs. `WikidataSalleSource.decouvrir` retient donc uniquement une correspondance exacte de nom normalisé parmi les candidats mwapi, même prudence que `TicketmasterSource.rechercherAttractionId` (anti-#715 JAIN/ANUV JAIN).
+
+⚠️ **Overpass est une infrastructure publique instable en 2026** (trafic de scraping IA signalé, cf. wiki.openstreetmap.org/wiki/Overpass_API) : 504/timeouts fréquents et attendus sur l'instance officielle `overpass-api.de` comme sur les miroirs (`overpass.kumi.systems`/`overpass.private.coffee`, tous deux inaccessibles lors des tests de juillet 2026). `OverpassSalleSource` utilise une bounding box (`41.0,-5.5,51.5,10.0`, France métropolitaine) plutôt que `area["ISO3166-1"="FR"][admin_level=2]` : le calcul de polygone administratif exact est l'une des opérations les plus coûteuses d'Overpass et reste bloqué bien au-delà de son propre timeout déclaré sous la charge actuelle, alors qu'une bbox échoue proprement dans les temps. `OverpassSalleSource` n'implémente **pas** de retry (l'étiquette Overpass demande de la retenue, pas plus de sollicitations sur un service déjà saturé) — un lot en échec revient vide sans bloquer le reste du job, et la salle reste candidate pour les cycles suivants (ainsi que pour la découverte Wikidata directe par nom, indépendante d'Overpass). Pour cette raison, `ReconciliationNocturneService.executer()` traite l'enrichissement **artistes avant salles** : un Overpass indisponible ne doit pas retarder l'enrichissement Wikidata/Deezer des artistes, indépendant d'Overpass.
 
 Orchestration côté worker (package `enrichissement`) : `EnrichissementSallesService`/`EnrichissementArtistesService` bouclent sur `List<SourceEnrichissementSalle>`/`List<SourceEnrichissementArtiste>` injectées, plafonnées à 500 candidats/nuit (`wikidata_id IS NULL`, priorisées par nb concerts). L'ordre de déclaration des beans dans `EnrichissementConfiguration` importe : Overpass avant Wikidata (le Q-ID découvert est propagé aux sources suivantes dans la même passe), Wikidata avant Deezer (le `deezerId` P2722 est propagé de même). `nom_affiche` n'est jamais écrasé s'il est déjà présent (`COALESCE` — override manuel admin prioritaire).
 
@@ -276,12 +282,12 @@ Orchestration côté worker (package `enrichissement`) : `EnrichissementSallesSe
 
 `ReconciliationNocturneService` (job `ReconciliationNocturneJob`, 3h, `@DisallowConcurrentExecution`) :
 
-1. **Health-check** : pour chaque identifiant TM `suspect_depuis IS NOT NULL`, `GET /venues/{id}.json` ou `/attractions/{id}.json` — 404 = mort.
+1. **Health-check** : pour chaque identifiant TM `suspect_depuis IS NOT NULL`, `GET /venues/{id}.json` ou `/attractions/{id}.json` — 404 = mort. Si l'ID est confirmé **vivant**, le compteur passif est réinitialisé (`nb_zero_consecutifs = 0, suspect_depuis = NULL`) plutôt que simplement ignoré : le compteur passif seul ne peut pas distinguer un ID mort d'une salle/artiste simplement sans concert à venir (situation courante, non problématique) — seule la vérification active fait autorité.
 2. **Redécouverte active** (salles) : `rechercherVenuesParNom` + validation `compterEventsVenue > 0` + anti-doublon (candidat absent de `salle_sources` pour une autre salle). 1 candidat valide → update auto ; 0 ou ≥2 → log `logs_admin` (source `reconciliation-nocturne`) pour correction manuelle via l'admin. Pour les artistes, réutilise `TicketmasterSource.rechercherAttractionId` (déjà exact-match, #715).
 3. **Digitick** : alerte agrégée seule (pas de redécouverte auto, slugs gérés manuellement). **Eventim** : ignoré (IDs synthétiques).
 4. Phase 2 : délègue à `EnrichissementSallesService`/`EnrichissementArtistesService`.
 
-Statut `vivant`/`suspect`/`mort` (admin, #710), dérivé sans nouvelle colonne : `suspect_depuis IS NULL` → vivant ; `< now() - 24h` → mort ; sinon → suspect.
+Statut `vivant`/`suspect`/`mort` (admin, #710), dérivé sans nouvelle colonne : `suspect_depuis IS NULL` → vivant ; `< now() - 24h` → mort ; sinon → suspect. Le compteur passif (`nb_zero_consecutifs`, seuil 3) ne fait que proposer un candidat à vérifier — c'est la vérification active du health-check (point 1) qui confirme ou infirme, jamais le compteur seul.
 
 **Redécouverte passive non implémentée** : le pipeline temps réel existant (`ReconciliateurSalles.upsertSalleSource`, exécuté à chaque fetch) réalise déjà l'association par correspondance de nom ; `concerts` ne conserve pas l'identifiant brut une fois résolu — un scan nocturne dédié ne découvrirait rien de plus.
 
@@ -292,6 +298,8 @@ Statut `vivant`/`suspect`/`mort` (admin, #710), dérivé sans nouvelle colonne :
 `ReferentielSallesService`/`ReferentielArtistesService` (package `admin`) : liste paginée (CTE d'agrégation par salle/artiste — nb concerts, sources liées, statut), édition `nom_affiche`, fusion de doublons.
 
 Fusion (`@Transactional`) — porte en service runtime le gabarit historique (`V27__fusionner_doublons_salles_eventim_tm.sql`, `V28__fusionner_doublon_artiste_krashkarma.sql`) : réassignation des concerts (avec dédoublonnage préalable des conflits pour les salles — la contrainte unique porte sur `salle_uuid`), puis des abonnements utilisateurs (suppression des doublons avant réassignation), puis des sources externes, récupération des métadonnées #711 par `COALESCE`, puis suppression de l'entité source. Pas de dédoublonnage préalable nécessaire pour les artistes : la contrainte unique porte sur `artiste_norm`, jamais en conflit lors d'un remapping `artiste_id`.
+
+`/admin` > Sources affiche désormais Wikidata comme source de métadonnées à part entière (nb de salles et d'artistes avec `wikidata_id` renseigné), au même titre que Ticketmaster/Eventim/Deezer/Digitick — Overpass n'y est pas listé séparément : c'est un mécanisme d'assistance interne à la découverte Wikidata des salles, pas une source de vérité indépendante pour l'utilisateur admin.
 
 ## Architecture module web — couche service/repository (v2.1.0)
 

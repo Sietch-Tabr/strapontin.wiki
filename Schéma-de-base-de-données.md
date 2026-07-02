@@ -185,7 +185,7 @@ Correspondance source externe → salle interne. Peuplée par `SalleService.ajou
 | `source`              | `text` | non      | PK — nom de la source (ex. `"ticketmaster"`)        |
 | `identifiant_externe` | `text` | non      | PK — ID dans la source externe (ex. `"KovZpaZGFe"`) |
 | `nb_zero_consecutifs` | `int`  | non      | Compteur d'échecs consécutifs (0 concert), reset à 0 dès succès (`DEFAULT 0`, V41, #706) |
-| `suspect_depuis`      | `timestamptz` | **oui** | Posé au 3e échec consécutif (~6h) ; `NULL` = vivant (V41, #706)                    |
+| `suspect_depuis`      | `timestamptz` | **oui** | Posé au 3e échec consécutif (~6h) ; `NULL` = vivant. Remis à `NULL` (avec `nb_zero_consecutifs`) dès que `ReconciliationNocturneService` confirme activement l'identifiant TM vivant — ce compteur passif ne fait que proposer un candidat à vérifier (V41, #706) |
 
 **Clé primaire composite** : `(source, identifiant_externe)`.
 
@@ -201,7 +201,7 @@ Correspondance source externe → artiste interne. Peuplée par `scripts/backfil
 | `source`              | `text` | non      | PK — nom de la source (ex. `"ticketmaster"`)         |
 | `identifiant_externe` | `text` | non      | PK — ID dans la source externe (ex. `"K8vZ91713p0"`) |
 | `nb_zero_consecutifs` | `int`  | non      | Compteur d'échecs consécutifs (0 concert), reset à 0 dès succès (`DEFAULT 0`, V41, #706) |
-| `suspect_depuis`      | `timestamptz` | **oui** | Posé au 3e échec consécutif (~6h) ; `NULL` = vivant (V41, #706)                    |
+| `suspect_depuis`      | `timestamptz` | **oui** | Posé au 3e échec consécutif (~6h) ; `NULL` = vivant. Remis à `NULL` (avec `nb_zero_consecutifs`) dès que `ReconciliationNocturneService` confirme activement l'identifiant TM vivant — ce compteur passif ne fait que proposer un candidat à vérifier (V41, #706) |
 
 **Clé primaire composite** : `(source, identifiant_externe)`.
 
