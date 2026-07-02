@@ -312,7 +312,7 @@ Avant le jalon 2.6.0, ces trois couches utilisaient des algorithmes **différent
 3. **Digitick** : alerte agrégée seule (pas de redécouverte auto, slugs gérés manuellement). **Eventim** : ignoré (IDs synthétiques).
 4. Phase 2 : délègue à `EnrichissementSallesService`/`EnrichissementArtistesService`.
 
-Statut `vivant`/`suspect`/`mort` (admin, #710), dérivé sans nouvelle colonne : `suspect_depuis IS NULL` → vivant ; `< now() - 24h` → mort ; sinon → suspect. Le compteur passif (`nb_zero_consecutifs`, seuil 3) ne fait que proposer un candidat à vérifier — c'est la vérification active du health-check (point 1) qui confirme ou infirme, jamais le compteur seul.
+Statut exposé `a_jour`/`a_verifier`/`invalide` (admin, #710, renommé depuis `vivant`/`suspect`/`mort` en v2.6.2 #778 — plus autoporteur pour un admin qui ne connaît pas le mécanisme interne), dérivé sans nouvelle colonne : `suspect_depuis IS NULL` → à jour ; `< now() - 24h` → invalide ; sinon → à vérifier. Le compteur passif (`nb_zero_consecutifs`, seuil 3) ne fait que proposer un candidat à vérifier — c'est la vérification active du health-check (point 1) qui confirme ou infirme, jamais le compteur seul. La terminologie interne du health-check (colonne `suspect_depuis`, vocabulaire "suspect"/"vivant"/"mort" dans le code et les logs du worker) reste inchangée — distincte du statut affiché à l'admin.
 
 **Redécouverte passive non implémentée** : le pipeline temps réel existant (`ReconciliateurSalles.upsertSalleSource`, exécuté à chaque fetch) réalise déjà l'association par correspondance de nom ; `concerts` ne conserve pas l'identifiant brut une fois résolu — un scan nocturne dédié ne découvrirait rien de plus.
 

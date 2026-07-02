@@ -6,7 +6,17 @@
 
 ### v2.6.2
 
-Correctifs post-2.6.1. Jalon vide pour l'instant.
+Correctifs post-2.6.1 — code écrit et testé (270 tests unitaires web/core/sources + 139 worker + suite E2E complète verts), pas encore mergé sur `main` ni déployé en prod.
+
+| #    | Item                                                                                          |
+| ---- | ---------------------------------------------------------------------------------------------- |
+| #775 | Repli automatique des anciennes versions du changelog                                          |
+| #776 | Suppression d'une mention technique superflue sur la carte Wikidata (admin Sources)            |
+| #777 | Nb de salles/artistes suivis harmonisé pour les 4 cartes sources (TM/Eventim/Deezer/Digitick)  |
+| #778 | Statuts admin Salles/Artistes renommés `vivant`/`suspect`/`mort` → `a_jour`/`a_verifier`/`invalide` |
+| #779 | Correctif filtre Nominatim (salles rejetées/bruit accepté à tort, ex. Plenitude Arena)         |
+| #780 | Correctif recherche artiste/salle : "Aucun résultat" trompeur quand déjà suivi(e)              |
+| #781 | Suite de tests unitaires Vue (Vitest) — non traité, reste ouvert dans le jalon                 |
 
 ### v2.7.0
 
