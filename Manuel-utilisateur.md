@@ -16,9 +16,11 @@ Strapontin est invite-only. Pour accéder à l'application :
 Depuis **Mes artistes** dans le menu :
 
 1. Tape le nom de l'artiste dans le champ de recherche
-2. L'application interroge Deezer et la base locale → une liste de suggestions apparaît avec le nom canonique de chaque artiste
+2. L'application interroge la base locale, Wikidata puis Deezer → une liste de suggestions apparaît, avec une description sous le nom (badge « wikidata ») pour t'aider à distinguer les homonymes
 3. Clique sur **Suivre** — les concerts de cet artiste apparaissent dans **Mes spectacles** sous quelques secondes (fetch déclenché immédiatement)
 4. Pour ne plus suivre un artiste, clique sur **Supprimer** dans la liste
+
+Un nom d'attraction de type « hommage à » ou « tribute to » n'est pas accepté à l'ajout — suis directement l'artiste original.
 
 ---
 
@@ -26,7 +28,7 @@ Depuis **Mes artistes** dans le menu :
 
 Depuis **Mes salles** dans le menu :
 
-1. Tape le nom de la salle — l'application propose des correspondances depuis Ticketmaster et la base locale
+1. Tape le nom de la salle — l'application propose des correspondances depuis la base locale, OpenStreetMap (badge « osm ») et Ticketmaster (badge « TM »)
 2. Si ta salle n'apparaît pas, utilise la **saisie libre** pour l'ajouter sans identifiant Ticketmaster (les concerts de cette salle remonteront via les fetches région, pas via un fetch dédié)
 3. Clique sur **Suivre**
 4. Pour retirer une salle, clique sur **Supprimer**

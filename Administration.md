@@ -53,11 +53,15 @@ Réponse `GET /api/admin/jobs` :
 
 `quotaTM` peut être `null` avant le premier fetch TM. `etatQuota` : `ok` / `attention` (< 20 %) / `critique` (< 10 %).
 
+**Job jamais exécuté (v2.6.1, #762)** : `statsJobs` inclut désormais une entrée synthétique (`derniereExec: null`) pour tout job de maintenance planifié (`prochaineExec` connue du worker) mais n'ayant encore jamais tourné — un job de maintenance tout juste ajouté au projet (ex. `reconciliation:nocturne` en v2.6.0, invisible juste après déploiement) est ainsi visible et déclenchable manuellement dès son ajout, sans attendre son premier passage cron.
+
 ### Logs
 
 | Méthode | Route             | Description                 |
 | ------- | ----------------- | --------------------------- |
 | GET     | `/api/admin/logs` | Les 200 derniers logs admin |
+
+**Alerte email automatique (v2.6.1, #765)** : toute nouvelle entrée de niveau `error` dans `logs_admin` déclenche un email digest à `CONTACT_EMAIL` dans les 15 minutes (agrégé — une seule entrée d'erreur ou plusieurs dans la même fenêtre = un seul email). Pas d'action requise côté admin ; le curseur de suivi est interne (`app_config`, clé `ALERTE_LOGS_ADMIN_CURSEUR`).
 
 Réponse :
 

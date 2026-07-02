@@ -2,18 +2,9 @@
 
 ## À venir
 
-### v2.6.1 — 16 août 2026
-
-Correctifs post-2.6.0.
-
 ### v2.7.0 — 30 août 2026
 
-Refonte de l'ajout artiste et salle par l'utilisateur.
-
-| #    | Item                                                                                             |
-| ---- | ------------------------------------------------------------------------------------------------ |
-| #717 | Artistes : Wikidata Search + résolution P2722 (Deezer ID) à l'ajout — désambiguïsation dans l'UI |
-| #718 | Salles : Nominatim (OSM) comme source de recherche à l'ajout — `osm_id` + `wikidata_id` stockés  |
+Jalon vide pour l'instant — #717/#718 déplacés vers 2.6.1 (lien étroit avec l'enrichissement Wikidata/OSM du 2.6.0). À réévaluer.
 
 ### v2.7.1 — 6 septembre 2026
 
@@ -35,6 +26,25 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 ---
 
 ## Historique
+
+### v2.6.1 — 2026-07-02 ✅
+
+Recherche interactive à l'ajout (Wikidata Search, Nominatim), correctifs qualité référentiel Wikidata, alerte email logs admin, correctif PWA hors-ligne, version CI-friendly Maven.
+
+| #    | Item                                                                                                                     |
+| ---- | ------------------------------------------------------------------------------------------------------------------------ |
+| #717 | Artistes : Wikidata Search + résolution P2722 (Deezer ID) à l'ajout — persistance immédiate, sans job nocturne           |
+| #718 | Salles : Nominatim (OSM) comme source de recherche à l'ajout — `osm_id`/`wikidata_id` persistés, fusion avec TM          |
+| #767 | Filtre découverte Wikidata artiste trop strict — humoristes (P106 Q245068) désormais rapprochables                       |
+| #772 | Homonymie groupe/personne Wikidata (ex. Van Halen) : ambiguïté de type détectée → aucun rattachement plutôt que deviner  |
+| #768 | Filtre tribute/hommage à la création d'artiste (`core.FiltreArtiste`) — ajout manuel et import préférences               |
+| #769 | Diagnostic + correctif matching salles Wikidata : containment de tokens asymétrique (alias combinant ancien/nouveau nom) |
+| #761 | Admin Jobs : libellés français manquants (`reconciliation:nocturne`, `purger:logs-admin`, `revoquer:admins`)             |
+| #762 | Admin Jobs : un job jamais exécuté est désormais visible et déclenchable manuellement                                    |
+| #765 | Alerte email digest sur nouvelles entrées `logs_admin` niveau erreur — curseur persisté, 15 min                          |
+| #766 | PWA : écran noir sans message au premier lancement hors-ligne — filet de secours externe (CSP `script-src 'self'`)       |
+| #764 | pom.xml : version dupliquée dans les 4 modules enfants → `${revision}` (CI-friendly versions Maven)                      |
+| #771 | Dépendances npm dépréciées + `inlineDynamicImports` : investigués, documentés non actionnables (dépendance tierce)       |
 
 ### v2.6.0 — 2026-07-01 ✅
 

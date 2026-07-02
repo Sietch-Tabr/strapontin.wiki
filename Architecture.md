@@ -330,6 +330,36 @@ Filtre « Sans Wikidata » (`?wikidataManquant=true` sur `GET /api/admin/salles`
 
 Bouton « Réinitialiser » (`POST /api/admin/salles/{uuid}/reinitialiser-enrichissement`, idem `/artistes`) : efface `wikidata_id`/`nom_affiche`/`ville` (ou `deezer_id` pour les artistes) pour remettre l'entité candidate à une nouvelle découverte au prochain cycle. Nécessaire car l'enrichissement automatique ne peut jamais s'auto-corriger via `COALESCE` — corrige notamment les faux positifs par homonyme international (voir filtre pays ci-dessus).
 
+## Jalon 2.6.1 — recherche interactive, correctifs qualité et observabilité (#717/#718/#761/#762/#765/#766/#767–772)
+
+### Recherche interactive à l'ajout (#717/#718)
+
+`ArtisteService.rechercherWikidata`/`SalleService.rechercherNominatim` (module `web`) sont volontairement **indépendants** des interfaces `SourceEnrichissementSalle`/`SourceEnrichissementArtiste` du job nocturne (section précédente) : recherche synchrone déclenchée par une action utilisateur (bouton « Rechercher »), pas un candidat de lot batché la nuit. Détail des endpoints, filtres et fusion des suggestions : voir [wiki Sources-de-données § Wikidata Search + Nominatim](Sources-de-données#wikidata-search--nominatim--recherche-interactive-v261).
+
+Persistance immédiate à la sélection, réutilisant les repositories existants : `enregistrerArtisteSource`/`enregistrerSalleSource` (déjà utilisés côté `salle_sources` depuis v2.1.0), plus deux nouvelles méthodes `mettreAJourIdsWikidata`/`mettreAJourWikidataId` (`UPDATE ... COALESCE`, jamais d'écrasement d'une valeur déjà résolue par le job nocturne). Le même garde-fou `DuplicateKeyException` que `EnrichissementArtistesService`/`EnrichissementSallesService` (jalon 2.6.0) protège contre un Q-ID déjà attribué à une autre entité — logué, sans faire échouer l'ajout.
+
+**Choix de conception** : le P2722 (Deezer ID) n'est résolu qu'à la sélection (`wbgetentities`, un seul appel), jamais pendant la frappe (`wbsearchentities` seul) — un appel supplémentaire par candidat pour de l'autocomplete interactif serait disproportionné. `ArtisteService.resoudreDeezerId` est délibérément package-private (pas `private`) pour permettre un test par substitution (`Mockito.spy`) sans appel réseau réel en test unitaire — même contrainte que `rechercherDeezer`/`rechercherSallesTM`, jamais mockés directement faute d'injection du `HttpClient`.
+
+### `core.FiltreArtiste` — filtre tribute/hommage (#768)
+
+Nouvelle petite classe utilitaire dans `core` (pas dans `Normalisation`, dédiée à la normalisation de chaînes, pas aux règles métier de détection sémantique) : `estTribute(String nom)`, regex `tribute to`/`hommage à`/`cover of` avec `Pattern.UNICODE_CHARACTER_CLASS` (sans ce flag, `\b` ne reconnaît pas les caractères accentués comme caractères de mot — piège rencontré en test sur « Hommage à Piaf »). Appelée aux deux points de création manuelle d'un artiste : `ArtisteService.ajouter` et l'import de préférences (`PreferencesService.importerArtistes`). Le worker (`ReconciliateurArtistes.resoudreArtisteParNomNorm`) ne crée **jamais** de nouvel artiste automatiquement — seule la résolution par nom déjà existant en base, donc pas de point d'insertion côté fetch automatique à filtrer.
+
+### Correctifs découverte Wikidata artiste/salle (#767/#772/#769)
+
+Détail des trois correctifs (filtre humoriste, ambiguïté groupe/personne, containment de tokens asymétrique) : voir [wiki Sources-de-données](Sources-de-données#wikidata--osm--enrichissement-v260), section mise à jour en place plutôt que dupliquée ici.
+
+### `AlerteLogsAdminService` — digest email erreurs (#765)
+
+Même pattern que `WatchdogWorkerService` (`@Scheduled`, module `web`), mais curseur persisté dans `app_config` (`ALERTE_LOGS_ADMIN_CURSEUR`) plutôt qu'en mémoire — nécessaire pour survivre aux redéploiements fréquents du projet (contrairement au watchdog, où une alerte manquée après redéploiement est sans conséquence). `LogAdminService.lireErreursDepuis(tsDepuis)` complète `lireLogs` existant. Le curseur n'avance qu'après confirmation d'envoi réussi par `EmailService.envoyerAlerteLogsAdmin` (retourne `false` sur absence de `RESEND_API_KEY` **ou** échec d'envoi Resend — les deux cas laissent les erreurs disponibles pour le cycle suivant, pas de perte silencieuse).
+
+### Admin Jobs — jobs jamais exécutés (#761/#762)
+
+`AdminService.completerAvecJobsJamaisExecutes` (méthode statique extraite, testable sans mock JDBC) complète `statsJobs` avec une entrée synthétique (`derniereExec=null`) pour tout `typeJob` connu de `WorkerProxyService.obtenirProchainesExec()` (source de vérité du worker sur les jobs planifiés) mais absent de `fetch_jobs` — le template Vue gérait déjà l'état « pas encore exécuté », il manquait seulement que la carte existe pour afficher le bouton « Relancer ».
+
+### PWA — filet de secours hors-ligne (#766)
+
+`front/public/offline-fallback.js` (fichier statique, copié tel quel par Vite via `public/`) affiche un message si `#app` reste vide 4s après le chargement de `index.html` — couvre le cas où le service worker n'a pas encore eu l'occasion de précacher les assets (premier lancement hors-ligne juste après l'installation PWA). **Piège découvert en testant sur le LXC dev** : un script inline dans `index.html` est bloqué par la CSP `script-src 'self'` de l'application (`SecurityConfiguration`, pas d'`unsafe-inline`) — de même pour un attribut `onclick` inline sur le bouton « Réessayer », également soumis à `script-src`. Le script doit être un fichier externe same-origin, et le bouton doit être câblé via `addEventListener` (construit avec `createElement`, jamais `innerHTML` + `onclick`). `index.html` et `offline-fallback.js` sont désormais tous deux précachés par Workbox (`injectManifest.globPatterns` dans `front/vite.config.js`) avec une révision basée sur le contenu, distincte du hash du bundle JS principal.
+
 ## Architecture module web — couche service/repository (v2.1.0)
 
 ### Pattern 3-couches
