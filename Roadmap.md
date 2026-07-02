@@ -2,15 +2,21 @@
 
 ## À venir
 
-### v2.7.0 — 30 août 2026
+Échéances retirées des jalons ci-dessous (réorganisation du 2 juillet 2026).
 
-Jalon vide pour l'instant — #717/#718 déplacés vers 2.6.1 (lien étroit avec l'enrichissement Wikidata/OSM du 2.6.0). À réévaluer.
+### v2.6.2
 
-### v2.7.1 — 6 septembre 2026
+Correctifs post-2.6.1. Jalon vide pour l'instant.
+
+### v2.7.0
+
+Jalon vide pour l'instant — #717/#718 déplacés vers 2.6.1 (lien étroit avec l'enrichissement Wikidata/OSM du 2.6.0), tous deux livrés. À réévaluer.
+
+### v2.7.1
 
 Correctifs post-2.7.0.
 
-### v2.8.0 — 27 septembre 2026
+### v2.8.0
 
 Ajout de nouvelles sources.
 
@@ -19,7 +25,7 @@ Ajout de nouvelles sources.
 | #614 | Exploration Infoconcert comme source de données pour les salles |
 | #671 | Évaluation et intégration de la source Sowprog                  |
 
-### v2.9.0 — 18 octobre 2026
+### v2.9.0
 
 Analyse de la fiabilité des données de prod. Tickets à définir.
 
