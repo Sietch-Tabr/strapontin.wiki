@@ -4,22 +4,6 @@
 
 Échéances retirées des jalons ci-dessous (réorganisation du 2 juillet 2026).
 
-### v2.6.2
-
-Correctifs post-2.6.1 — code écrit et testé (270 tests unitaires web/core/sources + 139 worker + suite E2E complète verts), pas encore mergé sur `main` ni déployé en prod.
-
-| #    | Item                                                                                                  |
-| ---- | ----------------------------------------------------------------------------------------------------- |
-| #775 | Repli automatique des anciennes versions du changelog                                                 |
-| #776 | Suppression d'une mention technique superflue sur la carte Wikidata (admin Sources)                   |
-| #777 | Nb de salles/artistes suivis harmonisé pour les 4 cartes sources (TM/Eventim/Deezer/Digitick)         |
-| #778 | Statuts admin Salles/Artistes renommés `vivant`/`suspect`/`mort` → `a_jour`/`a_verifier`/`invalide`   |
-| #779 | Correctif filtre Nominatim (salles rejetées/bruit accepté à tort, ex. Plenitude Arena)                |
-| #780 | Correctif recherche artiste/salle : "Aucun résultat" trompeur quand déjà suivi(e)                     |
-| #781 | Suite de tests unitaires Vue (Vitest) pour les fonctions pures des composants admin                   |
-| #774 | PWA mobile : toasts masqués par la bottom nav sur iPhone avec home indicator (safe-area-inset-bottom) |
-| #783 | Enrichissement OSM : apostrophe droite ne matchait pas l'apostrophe typographique OSM                 |
-
 ### v2.7.0
 
 Jalon vide pour l'instant — #717/#718 déplacés vers 2.6.1 (lien étroit avec l'enrichissement Wikidata/OSM du 2.6.0), tous deux livrés. À réévaluer.
@@ -44,6 +28,22 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 ---
 
 ## Historique
+
+### v2.6.2 — 2026-07-03 ✅
+
+Correctifs post-2.6.1 : statuts admin, harmonisation sources, recherche salle/artiste, apostrophes OSM, safe-area toasts mobile, Vitest.
+
+| #    | Item                                                                                                   |
+| ---- | ------------------------------------------------------------------------------------------------------ |
+| #775 | Repli automatique des anciennes versions du changelog                                                  |
+| #776 | Suppression d'une mention technique superflue sur la carte Wikidata (admin Sources)                    |
+| #777 | Nb de salles/artistes suivis harmonisé pour les 4 cartes sources (TM/Eventim/Deezer/Digitick)          |
+| #778 | Statuts admin Salles/Artistes renommés `vivant`/`suspect`/`mort` → `a_jour`/`a_verifier`/`invalide`    |
+| #779 | Correctif filtre Nominatim (salles rejetées/bruit accepté à tort, ex. Plenitude Arena)                 |
+| #780 | Correctif recherche artiste/salle : "Aucun résultat" trompeur quand déjà suivi(e)                      |
+| #781 | Suite de tests unitaires Vue (Vitest) pour les fonctions pures des composants admin (`front/src/utils`) |
+| #774 | PWA mobile : toasts masqués par la bottom nav sur iPhone avec home indicator (safe-area-inset-bottom)  |
+| #783 | Enrichissement OSM : apostrophe droite ne matchait pas l'apostrophe typographique OSM (diagnostiqué en prod, salle « L'Empreinte ») |
 
 ### v2.6.1 — 2026-07-02 ✅
 
