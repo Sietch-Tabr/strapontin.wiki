@@ -114,6 +114,14 @@ mvn -f java/pom.xml -pl web test
 mvn -f java/pom.xml -pl worker -am test
 ```
 
+### Tests unitaires front (Vitest, #781)
+
+Portée volontairement réduite : uniquement les fonctions pures exportées de `front/src/utils/` (mapping statut→libellé/classe, formatage...), sans montage de composant ni jsdom — complémentaire à Playwright (flux utilisateur, rendu réel), pas redondant. Config dédiée (`front/vitest.config.js`), séparée de `vite.config.js` pour ne pas embarquer les plugins Vue/PWA dans l'exécution des tests.
+
+```bash
+cd front && npm run test:unit
+```
+
 ### Tests E2E Playwright
 
 Tests de bout en bout sur l'app déployée sur le LXC dev. Depuis v2.2.2, les tests utilisent **deux comptes dédiés** créés par `seed-e2e.sh` — distincts du compte personnel pour éviter toute pollution de données :
