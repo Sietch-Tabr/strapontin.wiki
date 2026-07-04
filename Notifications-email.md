@@ -66,11 +66,11 @@ Notifie l'utilisateur quand de nouveaux concerts correspondent à ses préféren
 
 **Fréquence choisie par l'utilisateur** dans Paramètres → Notifications :
 
-| Valeur `frequence_notifications` | Comportement                                                |
-| -------------------------------- | ----------------------------------------------------------- |
-| `jamais` (défaut)                | Aucun email                                                 |
+| Valeur `frequence_notifications` | Comportement                                                                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `jamais` (défaut)                | Aucun email                                                                                                                                |
 | `temps_reel`                     | Envoi après chaque cycle de fetch/recalcul — cron adaptatif (11 cycles/jour, intervalle jusqu'à ~4h la nuit), pas un intervalle fixe de 2h |
-| `quotidien`                      | Digest regroupé, envoyé chaque matin à 8h                   |
+| `quotidien`                      | Digest regroupé, envoyé chaque matin à 8h                                                                                                  |
 
 Contenu du digest : liste des concerts (artiste, date, salle, lien billets si disponible).
 

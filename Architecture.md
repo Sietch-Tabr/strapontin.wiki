@@ -32,17 +32,17 @@ flowchart LR
 
 ## Jobs Quartz
 
-| Job                         | Déclenchement                   | Description                                                                                       |
-| --------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Job                         | Déclenchement                         | Description                                                                                                                                                                             |
+| --------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `FetchArtistesBatchJob`     | Ajout artiste + cron adaptatif (H:00) | Fetch TM en lots de 20 attractionIds — l'ajout d'un artiste (`POST /trigger/artiste`) déclenche ce **même** job batch générique, pas un job dédié par artiste (voir section ci-dessous) |
-| `FetchRegionJob`            | Cron adaptatif (H:30) + manuel  | Fetch TM + Eventim par département                                                                |
-| `FetchSallesAllJob`         | Cron adaptatif (H:30)           | Fetch périodique de **toutes** les salles avec sources configurées (v2.4.0, #720)                 |
-| `FetchSalleJob`             | Ajout salle + déclenchement API | Fetch TM par `venueId` + Digitick par slug (source-agnostique via `SourceConcerts`)               |
-| `RecalculerMatchesJob`      | Cron adaptatif (H:00)           | Recalcule `user_matches` en parallèle (threads virtuels, 1 transaction par user)                  |
-| `PurgerConcertsJob`         | Cron quotidien (minuit)         | Supprime concerts passés depuis > 7 jours                                                         |
-| `PurgerSallesJob`           | Cron quotidien (0h05)           | Supprime salles orphelines (sans concerts futurs, sans users, sans slug Digitick)                 |
-| `PurgerArtistesJob`         | Cron quotidien (0h06)           | Supprime artistes orphelins (sans concerts futurs ni users)                                       |
-| `ReconciliationNocturneJob` | Cron quotidien (3h)             | Health-check/redécouverte des IDs TM suspects + enrichissement Wikidata/OSM/Deezer (v2.6.0, #706) |
+| `FetchRegionJob`            | Cron adaptatif (H:30) + manuel        | Fetch TM + Eventim par département                                                                                                                                                      |
+| `FetchSallesAllJob`         | Cron adaptatif (H:30)                 | Fetch périodique de **toutes** les salles avec sources configurées (v2.4.0, #720)                                                                                                       |
+| `FetchSalleJob`             | Ajout salle + déclenchement API       | Fetch TM par `venueId` + Digitick par slug (source-agnostique via `SourceConcerts`)                                                                                                     |
+| `RecalculerMatchesJob`      | Cron adaptatif (H:00)                 | Recalcule `user_matches` en parallèle (threads virtuels, 1 transaction par user)                                                                                                        |
+| `PurgerConcertsJob`         | Cron quotidien (minuit)               | Supprime concerts passés depuis > 7 jours                                                                                                                                               |
+| `PurgerSallesJob`           | Cron quotidien (0h05)                 | Supprime salles orphelines (sans concerts futurs, sans users, sans slug Digitick)                                                                                                       |
+| `PurgerArtistesJob`         | Cron quotidien (0h06)                 | Supprime artistes orphelins (sans concerts futurs ni users)                                                                                                                             |
+| `ReconciliationNocturneJob` | Cron quotidien (3h)                   | Health-check/redécouverte des IDs TM suspects + enrichissement Wikidata/OSM/Deezer (v2.6.0, #706)                                                                                       |
 
 **Cron adaptatif (v2.4.0, #721)** — expression Quartz : `0 0 1,5,7,9,11,13,15,17,19,21,23 * * ?`
 
@@ -92,11 +92,11 @@ Persisté dans `app_config` (clé `TM_QUOTA_JSON`, JSON brut non chiffré — co
 
 Seuils de protection dans le worker :
 
-| Seuil                              | Effet                                                                                                                                                        |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Seuil                              | Effet                                                                                                                                                                                                                                                           |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `dispo < 500` (`SEUIL_QUOTA_CRON`) | Jobs cron (`FetchArtistesBatchJob`, `FetchRegionJob`) suspendus à la planification — l'action utilisateur `FetchSalleJob` continue ; le déclenchement `FetchArtistesBatchJob` à l'ajout d'un artiste est soumis à la même garde de quota que son exécution cron |
-| `dispo < 200` (`SEUIL_QUOTA_WARN`) | Avertissement jaune dans `/admin`, log warn                                                                                                                  |
-| `dispo < 50` (`SEUIL_QUOTA_ABORT`) | Tous les jobs TM annulés à l'exécution, alerte rouge dans `/admin`                                                                                           |
+| `dispo < 200` (`SEUIL_QUOTA_WARN`) | Avertissement jaune dans `/admin`, log warn                                                                                                                                                                                                                     |
+| `dispo < 50` (`SEUIL_QUOTA_ABORT`) | Tous les jobs TM annulés à l'exécution, alerte rouge dans `/admin`                                                                                                                                                                                              |
 
 ```mermaid
 stateDiagram-v2

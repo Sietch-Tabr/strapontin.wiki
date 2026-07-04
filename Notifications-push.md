@@ -124,10 +124,10 @@ Section "Notifications push" affichée uniquement si `'serviceWorker' in navigat
 
 ## Gestion des erreurs
 
-| Code HTTP push service | Action                                                      |
-| ---------------------- | ------------------------------------------------------------ |
-| 2xx                    | Envoi compté comme réussi                                    |
-| 404 / 410              | Abonnement révoqué → suppression auto DB                     |
+| Code HTTP push service        | Action                                                                       |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| 2xx                           | Envoi compté comme réussi                                                    |
+| 404 / 410                     | Abonnement révoqué → suppression auto DB                                     |
 | Autre erreur (400, 429, 5xx…) | Log `warn` — aucun effet sur DB, **pas** compté comme un envoi réussi (#795) |
 
 ## Mise en place initiale

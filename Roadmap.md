@@ -33,36 +33,36 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 Audit sécurité/fiabilité (28 tickets) : race conditions (setup, révocation admin), sessions révoquées au changement de mot de passe/rétrogradation, garde-fous admin (rétrogradation via PATCH, auto-annulation), validation Wikidata (SPARQL/API), webhook Resend, rate-limit fetch découverte, dédoublonnage (heure, ville absente, priorité exact/flou, cross-sources), notifications (marquage par canal, statut push), résilience worker (lots, throttle TM), accueil (badge Nouveau, scroll ancre), 6 corrections de documentation wiki.
 
-| #    | Item                                                                                                          |
-| ---- | --------------------------------------------------------------------------------------------------------------- |
-| #803 | Race condition `POST /api/setup` — isolation SERIALIZABLE + retry                                                |
-| #811 | Race condition `initierRevocationAdmin` — isolation SERIALIZABLE + retry                                         |
+| #    | Item                                                                                                                 |
+| ---- | -------------------------------------------------------------------------------------------------------------------- |
+| #803 | Race condition `POST /api/setup` — isolation SERIALIZABLE + retry                                                    |
+| #811 | Race condition `initierRevocationAdmin` — isolation SERIALIZABLE + retry                                             |
 | #807 | `modifierUtilisateur` (PATCH) contournait les garde-fous de révocation admin — délégation à `initierRevocationAdmin` |
-| #808 | `annulerRevocationAdmin` sans garde anti-auto-annulation                                                         |
-| #809 | Changement de rôle non répercuté sur les sessions déjà ouvertes                                                  |
-| #804 | Changement de mot de passe ne révoquait pas les sessions sur les autres appareils                                |
-| #805 | `PATCH /api/user/profile` permettait de changer l'email sans confirmation — endpoint retiré                     |
-| #787 | `wikidataId` (artiste) non validé/échappé dans l'appel API Wikidata sortant                                      |
-| #812 | `wikidataId` (salle) non validé — variante du précédent côté SPARQL                                              |
-| #810 | `ResendWebhookController` plantait (500) sur un `svix-timestamp` non numérique                                  |
-| #806 | Rate-limit ajouté sur `POST /api/decouverte/fetcher` (déjà `ROLE_ADMIN`, défense en profondeur)                  |
-| #792 | Une exception dans un lot de fetch interrompait tout le cycle sans rattrapage                                    |
-| #789 | Absence de throttle TM lors de la résolution des `attractionId` manquants                                        |
-| #790 | Nettoyage des doublons cross-sources par `salle_uuid` limité à TM/Eventim, généralisé à Digitick                 |
-| #794 | Réconciliation salle/artiste : correspondance floue pouvait l'emporter sur une correspondance exacte             |
-| #793 | `Dedoublonner` fusionnait à tort des concerts distincts (heure/salle absentes de la clé, ville null)             |
-| #791 | Notification marquée envoyée globalement même si un seul des deux canaux avait réussi                           |
-| #795 | `envoyerPush` comptait tout statut HTTP différent de 404/410 comme un envoi réussi                              |
-| #786 | Appel HTTP Wikidata synchrone à l'intérieur de la transaction `ArtisteService.ajouter`                          |
-| #788 | Déclenchement worker avant commit de la transaction d'ajout d'artiste                                            |
-| #799 | `marquerVus` effaçait à tort le badge Nouveau des concerts salle                                                 |
-| #801 | Paramètre `ancre` de l'URL jamais nettoyé — scroll forcé répété au changement de filtre                          |
-| #785 | Documentation Architecture.md — flux d'ajout d'artiste obsolète (`FetchArtisteJob` inexistant)                   |
-| #796 | Documentation Notifications-email.md — architecture obsolète                                                    |
-| #797 | Documentation Notifications-push.md — classe/méthode obsolètes                                                  |
-| #798 | Documentation Sources-de-données.md — classe et clés de dédoublonnage obsolètes                                  |
-| #800 | Documentation Design-et-navigation.md — endpoint du badge de nouveautés obsolète                                 |
-| #802 | Documentation Manuel-utilisateur.md — page d'accueil non documentée                                              |
+| #808 | `annulerRevocationAdmin` sans garde anti-auto-annulation                                                             |
+| #809 | Changement de rôle non répercuté sur les sessions déjà ouvertes                                                      |
+| #804 | Changement de mot de passe ne révoquait pas les sessions sur les autres appareils                                    |
+| #805 | `PATCH /api/user/profile` permettait de changer l'email sans confirmation — endpoint retiré                          |
+| #787 | `wikidataId` (artiste) non validé/échappé dans l'appel API Wikidata sortant                                          |
+| #812 | `wikidataId` (salle) non validé — variante du précédent côté SPARQL                                                  |
+| #810 | `ResendWebhookController` plantait (500) sur un `svix-timestamp` non numérique                                       |
+| #806 | Rate-limit ajouté sur `POST /api/decouverte/fetcher` (déjà `ROLE_ADMIN`, défense en profondeur)                      |
+| #792 | Une exception dans un lot de fetch interrompait tout le cycle sans rattrapage                                        |
+| #789 | Absence de throttle TM lors de la résolution des `attractionId` manquants                                            |
+| #790 | Nettoyage des doublons cross-sources par `salle_uuid` limité à TM/Eventim, généralisé à Digitick                     |
+| #794 | Réconciliation salle/artiste : correspondance floue pouvait l'emporter sur une correspondance exacte                 |
+| #793 | `Dedoublonner` fusionnait à tort des concerts distincts (heure/salle absentes de la clé, ville null)                 |
+| #791 | Notification marquée envoyée globalement même si un seul des deux canaux avait réussi                                |
+| #795 | `envoyerPush` comptait tout statut HTTP différent de 404/410 comme un envoi réussi                                   |
+| #786 | Appel HTTP Wikidata synchrone à l'intérieur de la transaction `ArtisteService.ajouter`                               |
+| #788 | Déclenchement worker avant commit de la transaction d'ajout d'artiste                                                |
+| #799 | `marquerVus` effaçait à tort le badge Nouveau des concerts salle                                                     |
+| #801 | Paramètre `ancre` de l'URL jamais nettoyé — scroll forcé répété au changement de filtre                              |
+| #785 | Documentation Architecture.md — flux d'ajout d'artiste obsolète (`FetchArtisteJob` inexistant)                       |
+| #796 | Documentation Notifications-email.md — architecture obsolète                                                         |
+| #797 | Documentation Notifications-push.md — classe/méthode obsolètes                                                       |
+| #798 | Documentation Sources-de-données.md — classe et clés de dédoublonnage obsolètes                                      |
+| #800 | Documentation Design-et-navigation.md — endpoint du badge de nouveautés obsolète                                     |
+| #802 | Documentation Manuel-utilisateur.md — page d'accueil non documentée                                                  |
 
 ### v2.6.2 — 2026-07-03 ✅
 
