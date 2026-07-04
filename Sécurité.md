@@ -28,6 +28,8 @@
 - Cookie de session `SESSION` — HTTP-only, `SameSite=Lax` (Strict causait la perte de session sur Safari lors de toute navigation entrante — lien email, barre d'adresse depuis un autre site)
 - `APP_CONFIG_SECRET` : secret dérivé de `BETTER_AUTH_SECRET` v1, utilisé pour le chiffrement AES-256-GCM de `app_config`. **Fail-fast** : le serveur refuse de démarrer si cette variable est absente
 - **Révocation de sessions après reset de mot de passe** (v2.5.1, #728) : `AuthService.reinitialiserMotDePasse()` invalide toutes les sessions JDBC actives de l'utilisateur via `FindByIndexNameSessionRepository`. Si un compte est compromis, le changement de mot de passe coupe immédiatement l'accès aux sessions existantes.
+- **Révocation de sessions après changement de mot de passe depuis le compte** (v2.6.3, #804) : `UserController.changerMotDePasse` révoque désormais toutes les sessions de l'utilisateur (pas seulement celle de la requête en cours) via `FindByIndexNameSessionRepository` — une session compromise sur un autre appareil ne survit plus au changement de mot de passe.
+- **Révocation de sessions après rétrogradation admin** (v2.6.3, #809) : quand `RevoquerAdminsJob` (worker) fait passer un compte de `admin` à `user`, ses sessions actives sont supprimées directement dans `SPRING_SESSION` (le module worker n'a pas le bean Spring Session, indisponible côté web uniquement) — sans cela, l'ancien rôle `admin` restait actif dans la session jusqu'à expiration naturelle (30 jours).
 
 ### Rate limiting login
 
@@ -174,7 +176,13 @@ L'application tourne dans un LXC privé, derrière Nginx Proxy Manager, sur un r
 | Tokens de reset exposés      | Tokens SHA-256 en DB + namespacing reset:/invite: — token en clair uniquement en email                       |
 | Import malveillant           | Import JSON : renormalisation serveur, validation salleId, cap 500/200 vérifiés                              |
 | Port worker exposé           | Worker (port 8081) bind sur 127.0.0.1 — inaccessible depuis l'extérieur                                      |
-| Race condition setup         | `POST /api/setup` en transaction SERIALIZABLE — protège contre la création simultanée                        |
+| Race condition setup         | `POST /api/setup` en transaction SERIALIZABLE + retry sur conflit de sérialisation (v2.6.3, #803)             |
+| Race condition révocation admin | `initierRevocationAdmin` en transaction SERIALIZABLE (`REQUIRES_NEW`) + retry — deux révocations mutuelles simultanées ne peuvent plus laisser l'instance sans administrateur (v2.6.3, #811) |
+| Contournement révocation différée | `AdminService.modifierUtilisateur` délègue à `initierRevocationAdmin` (délai 7 jours + garde dernier admin) dès qu'un `PATCH` rétrograde un admin en `user` — un appel direct ne peut plus rétrograder instantanément (v2.6.3, #807) |
+| Auto-annulation de révocation | `annulerRevocationAdmin` refuse désormais qu'un admin annule sa propre révocation en cours (v2.6.3, #808)  |
+| Contournement flux email      | `PATCH /api/user/profile` (sans confirmation) retiré — seul `POST /api/parametres/email-change` (token 24h) peut changer l'email (v2.6.3, #805) |
+| Injection SPARQL Wikidata     | `wikidataId` (artiste et salle) contraint par `@Pattern("Q[0-9]+")` avant persistance/appel sortant (v2.6.3, #787/#812) |
+| Crash webhook Resend          | `svix-timestamp` non numérique intercepté (`catch (Exception)`) → 401 au lieu de 500 (v2.6.3, #810)          |
 
 ---
 

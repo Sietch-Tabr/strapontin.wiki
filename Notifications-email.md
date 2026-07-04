@@ -69,7 +69,7 @@ Notifie l'utilisateur quand de nouveaux concerts correspondent à ses préféren
 | Valeur `frequence_notifications` | Comportement                                                |
 | -------------------------------- | ----------------------------------------------------------- |
 | `jamais` (défaut)                | Aucun email                                                 |
-| `temps_reel`                     | Envoi après chaque recalcul des matches (toutes les 2h max) |
+| `temps_reel`                     | Envoi après chaque cycle de fetch/recalcul — cron adaptatif (11 cycles/jour, intervalle jusqu'à ~4h la nuit), pas un intervalle fixe de 2h |
 | `quotidien`                      | Digest regroupé, envoyé chaque matin à 8h                   |
 
 Contenu du digest : liste des concerts (artiste, date, salle, lien billets si disponible).
@@ -92,37 +92,33 @@ La sélection est une union (OR) par canal : un concert correspondant à l'un ou
 
 > Si la fréquence est non nulle, au moins un canal (email ou push) doit avoir au moins un type coché — l'UI et le serveur rejettent la combinaison "fréquence active + aucun type sur aucun canal".
 
-**Classe** : `fr.strapontin.web.email.EmailService` → `envoyerDigestConcerts()`  
+**Classe** : `fr.strapontin.worker.NotificationDigestService` → `executerDigest(frequence)` (méthodes privées `envoyerEmail`/`envoyerPush` — pas de classe `EmailService`/`PushService` séparée côté worker).
 **Orchestration** :
 
-- Mode `temps_reel` : `RecalculerMatchesJob` → `RecalculerMatchesService` → notifie après recalcul
-- Mode `quotidien` : `NotifierDigestJob` (Quartz, planifié à 8h dans `Planificateur`) → `envoyerDigestConcerts()`
+- Mode `temps_reel` : `WorkerService` enchaîne `notificationDigestService.executerDigest("temps_reel")` en dernière étape de **quatre** types de jobs distincts — `executerFetchArtistesBatch`, `executerFetchRegion`, `executerFetchSallesAll` (chacun après son propre `recalculerMatchesService.recalculerMatches(null)`), et `executerRecalculerMatches` — pas seulement après un recalcul de matchs isolé.
+- Mode `quotidien` : `NotifierDigestJob` (Quartz, planifié à 8h dans `Planificateur`) → `notificationDigestService.executerDigest("quotidien")`
 
-La colonne `user_matches.notification_envoyee_le` (timestamp nullable) trace le dernier envoi par concert. Un match sans `notification_envoyee_le` est "non notifié" — seuls ces concerts sont inclus dans le digest. Le marquage n'est effectué que si l'envoi (email ou push) a réussi ; en cas d'échec total, le match reste "non notifié" et sera retenté au prochain cycle.
+La colonne `user_matches.notification_envoyee_le` (timestamp nullable) trace le dernier envoi par concert. Un match sans `notification_envoyee_le` est "non notifié" — seuls ces concerts sont inclus dans le digest. Le marquage est effectué **séparément par canal réellement délivré** (#791) : si l'utilisateur a l'email pour les artistes et le push pour les salles, et que seul l'un des deux canaux réussit, seuls les concerts de ce canal sont marqués notifiés — les concerts du canal en échec restent "non notifiés" et seront retentés au prochain cycle.
 
 > **Distinct de `vu_le`** : `notification_envoyee_le` concerne uniquement l'envoi externe (email/push). La colonne `vu_le` indique si l'utilisateur a visité l'app depuis la découverte du concert et pilote le badge de navigation.
 
 ```mermaid
 sequenceDiagram
     participant Quartz
-    participant RecalculerMatchesJob
+    participant WorkerService
     participant NotifierDigestJob
     participant RecalculerMatchesService
-    participant EmailService
-    participant PushService
+    participant NotificationDigestService
 
-    Note over Quartz: Cron 2h
-    Quartz->>RecalculerMatchesJob: exécute
-    RecalculerMatchesJob->>RecalculerMatchesService: recalcule tous les matches
-    RecalculerMatchesService->>RecalculerMatchesService: sélection users (fréquence = temps_reel)
-    RecalculerMatchesService->>EmailService: envoyerDigestConcerts()
-    RecalculerMatchesService->>PushService: envoyerPush()
+    Note over Quartz: Cron adaptatif (11 cycles/jour)
+    Quartz->>WorkerService: fetch:artistes:batch / fetch:region / fetch:salles:all / recalculer:matches
+    WorkerService->>RecalculerMatchesService: recalcule les matches
+    WorkerService->>NotificationDigestService: executerDigest("temps_reel")
+    NotificationDigestService->>NotificationDigestService: envoyerEmail() / envoyerPush() par utilisateur
 
     Note over Quartz: Cron 8h quotidien
     Quartz->>NotifierDigestJob: exécute
-    NotifierDigestJob->>RecalculerMatchesService: sélection users (fréquence = quotidien)
-    RecalculerMatchesService->>EmailService: envoyerDigestConcerts()
-    RecalculerMatchesService->>PushService: envoyerPush()
+    NotifierDigestJob->>NotificationDigestService: executerDigest("quotidien")
 ```
 
 ## Garde RESEND_API_KEY

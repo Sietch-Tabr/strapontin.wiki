@@ -319,33 +319,35 @@ API propre et bien documentée, mais l'accès nécessite un partenariat ou une i
 
 ## Dédoublonnage inter-sources (`java/core`)
 
-Les concerts issus de sources différentes sont fusionnés en deux passes.
+Les concerts issus de sources différentes sont fusionnés en trois passes successives, toutes en mémoire, avant tout passage par `PersisterConcerts` (module `worker`).
 
 ### Passe 1 — exacte
 
-Clé : `(artiste_normalisé, date, salle_normalisée)` — contrainte unique en base.
+Clé : `(artiste_normalisé, date, heure, ville_normalisée)`. L'heure fait partie de la clé (#793) : sans elle, deux concerts réellement distincts (matinée + soirée, même artiste/date/ville) fusionnaient à tort dès cette première passe. Une ville absente se replie sur `salle_normalisée` plutôt qu'une chaîne vide partagée par tous les concerts sans ville — sinon deux concerts du même artiste le même jour, dans deux villes réellement différentes mais toutes deux non renseignées, fusionnaient également à tort.
 
 ### Passe 2 — fuzzy
 
-Clé : `(date, salle_normalisée)` avec similarité artiste ≥ 0.85 (SequenceMatcher).
+Clé : `(date, ville_normalisée)` avec similarité artiste ≥ 0.85 (`Normalisation.similarite`). Un garde-fou d'heure (#793) empêche de refusionner deux concerts que la passe 1 vient de distinguer : deux heures renseignées et différentes bloquent la fusion, une heure absente d'un côté (ou des deux) ne l'empêche pas.
 
 ### Fallback salle
 
-Index secondaire sur `(date, salle_normalisée)` pour les cas où TM et Eventim donnent des villes différentes.
+Clé : `(date, salle_normalisée)`, pour les cas où les sources donnent des villes différentes pour la même salle. Même garde-fou d'heure que la passe 2.
 
 ### Sélection du meilleur représentant
 
 Quand plusieurs doublons sont fusionnés, le concert retenu est celui avec le meilleur score de complétude (heure, ville, dept, url renseignés). L'artiste et la salle sont choisis **indépendamment** parmi tous les candidats du groupe : la valeur avec le plus de diacritiques est préférée dans les deux cas.
 
-**Classe Java** : `fr.strapontin.core.dedup.Deduplicateur`
+**Classe Java** : `fr.strapontin.core.Dedoublonner` (racine du package `core`, pas de sous-package `dedup`)
 
 ```mermaid
 flowchart LR
     TM[Ticketmaster] --> CB[ConcertBrut]
     EV[Eventim] --> CB
-    CB --> PE["Passe exacte\n(artiste_norm, date, salle_norm)"]
-    PE --> PF["Passe fuzzy\n(date, salle_norm)\nartiste ≥ 0.85"]
-    PF --> MR["Sélection\nmeilleur représentant"]
+    DG[Digitick] --> CB
+    CB --> PE["Passe exacte\n(artiste_norm, date, heure, ville_norm)"]
+    PE --> PF["Passe fuzzy\n(date, ville_norm)\nartiste ≥ 0.85 + heures compatibles"]
+    PF --> FB["Fallback\n(date, salle_norm)\nmême garde-fou heure"]
+    FB --> MR["Sélection\nmeilleur représentant"]
     MR --> PC[PersisterConcerts\nupsert en base]
     PC --> RMJ[RecalculerMatchesJob]
 ```
@@ -354,14 +356,14 @@ flowchart LR
 
 ### Upsert — préférences en cas de conflit
 
-Clé de conflit : `(artiste_norm, date, salle_norm)`. En cas de doublon :
+Clé de conflit (contrainte `uq_concerts_artiste_date_heure_salle`) : `(artiste_norm, date, heure, salle_uuid)` — `salle_uuid`, pas `salle_norm` : à ce stade, la salle a déjà été résolue en UUID stable (voir Réconciliation inter-fetch ci-dessous), contrairement aux passes textuelles de `Dedoublonner` (module `core`) qui s'exécutent avant cette résolution. En cas de doublon :
 
 - **`artiste`** : version avec diacritiques préférée
 - **`salle`** : casse mixte préférée sur tout-majuscule
 
 ### Réconciliation inter-fetch (salle et artiste)
 
-La passe fuzzy du `Deduplicateur` (artiste ≥ 0.85) ne s'applique qu'aux concerts d'un même fetch. Entre deux fetches (ex. TM republie un événement avec un nom légèrement différent), `PersisterConcerts` réconcilie les valeurs `salleNorm` puis `artisteNorm` du lot entrant avec celles déjà en base, avant l'upsert :
+La passe fuzzy de `Dedoublonner` (artiste ≥ 0.85) ne s'applique qu'aux concerts d'un même fetch. Entre deux fetches (ex. TM republie un événement avec un nom légèrement différent), `PersisterConcerts` réconcilie les valeurs `salleNorm` puis `artisteNorm` du lot entrant avec celles déjà en base, avant l'upsert :
 
 | Réconciliation | Regroupement                         | Algorithme de similarité | Seuil  | Containment — longueur min. | Containment — ratio court/long |
 | -------------- | ------------------------------------ | ------------------------ | ------ | --------------------------- | ------------------------------ |

@@ -91,7 +91,7 @@ Trois options : `auto` (suit les préférences système), `clair`, `sombre`.
 
 ## Navigation — source de vérité
 
-La navigation est déclarée statiquement dans les composants Vue (`SidebarNav.vue`, `BottomNav.vue`). Le badge de nouveautés (`nbNouveau`) est chargé par `App.vue` via `GET /api/user/nouveautes` et propagé aux composants de navigation via prop. Le lien Admin est conditionné par le rôle exposé dans `GET /api/auth/me`.
+La navigation est déclarée statiquement dans les composants Vue (`SidebarNav.vue`, `BottomNav.vue`). Le badge de nouveautés (`nbNouveau`) et le rôle sont chargés par `App.vue` via `GET /api/session` (`fr.strapontin.web.securite.SessionController.session()`, retourne `SessionDto(role, nbNouveau)`) et propagés aux composants de navigation via prop. Il disparaît à la visite de `/`. Le lien Admin est conditionné par ce même rôle.
 
 ## Navigation desktop (≥ 768px)
 

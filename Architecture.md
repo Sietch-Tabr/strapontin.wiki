@@ -34,8 +34,7 @@ flowchart LR
 
 | Job                         | Déclenchement                   | Description                                                                                       |
 | --------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `FetchArtisteJob`           | Ajout artiste + cron adaptatif  | Fetch TM + Eventim par nom artiste                                                                |
-| `FetchArtistesBatchJob`     | Cron adaptatif (H:00)           | Fetch TM en lots de 20 attractionIds                                                              |
+| `FetchArtistesBatchJob`     | Ajout artiste + cron adaptatif (H:00) | Fetch TM en lots de 20 attractionIds — l'ajout d'un artiste (`POST /trigger/artiste`) déclenche ce **même** job batch générique, pas un job dédié par artiste (voir section ci-dessous) |
 | `FetchRegionJob`            | Cron adaptatif (H:30) + manuel  | Fetch TM + Eventim par département                                                                |
 | `FetchSallesAllJob`         | Cron adaptatif (H:30)           | Fetch périodique de **toutes** les salles avec sources configurées (v2.4.0, #720)                 |
 | `FetchSalleJob`             | Ajout salle + déclenchement API | Fetch TM par `venueId` + Digitick par slug (source-agnostique via `SourceConcerts`)               |
@@ -54,9 +53,9 @@ Total : 11 cycles/jour (vs 12 en rythme fixe 2h). Aligné sur les heures de publ
 
 ```mermaid
 flowchart TD
-    UA[Ajout artiste] --> FAJ[FetchArtisteJob]
+    UA[Ajout artiste] --> FABJ[FetchArtistesBatchJob]
     US[Ajout salle] --> FSJ[FetchSalleJob]
-    CADAPT["Cron adaptatif\n(11 cycles/jour)"] -->|H:00| FABJ[FetchArtistesBatchJob]
+    CADAPT["Cron adaptatif\n(11 cycles/jour)"] -->|H:00| FABJ
     CADAPT -->|H:30| FRJ[FetchRegionJob]
     CADAPT -->|H:30| FSAJ[FetchSallesAllJob]
     CADAPT -->|H:00| RMJ[RecalculerMatchesJob]
@@ -64,7 +63,6 @@ flowchart TD
     CMIN[Cron minuit] --> PCJ[PurgerConcertsJob]
     PCJ --> PSJ[PurgerSallesJob]
     PSJ --> PAJ[PurgerArtistesJob]
-    FAJ --> RMJ
     FABJ --> RMJ
     FSJ --> RMJ
     FRJ --> RMJ
@@ -82,12 +80,11 @@ Max 2 jobs simultanés configuré dans le ThreadPool Quartz — 3 provoquait des
 | `concurrency` (ThreadPool)       | 2      | Traitement de 2 jobs en parallèle ; 3 provoquait des 429 TM lors de la collision region + salle                                                                                                   |
 | `TAILLE_LOT` (persisterConcerts) | 500    | Découpe en lots de 500 ; chaque lot fait **un** upsert multi-lignes `INSERT … VALUES (…),(…),… ON CONFLICT … RETURNING` — soit ~3 requêtes d'upsert pour 1 400 concerts (au lieu d'une par ligne) |
 
-### Déduplication des appels API lors de l'ajout d'un artiste
+### Fetch déclenché à l'ajout d'un artiste
 
-Lors de l'ajout d'un artiste, le serveur vérifie si des concerts existent et ont été mis à jour dans les 2 dernières heures (`concerts.updated_at > now() - 2h`) :
+`ArtisteService.ajouter` (module web) appelle `POST http://localhost:8081/trigger/artiste` (asynchrone, après commit de la transaction — voir #786/#788). `TriggerController./trigger/artiste` (module worker) déclenche **le même** `FetchArtistesBatchJob` générique que le cron adaptatif (11 cycles/jour) : celui-ci refetch **tous** les artistes suivis du système, pas seulement celui qui vient d'être ajouté.
 
-- **Données fraîches** : on lance uniquement `RecalculerMatchesJob` pour cet utilisateur — aucun appel TM/Eventim.
-- **Données absentes ou périmées** : on lance `FetchArtisteJob`. Si plusieurs utilisateurs ajoutent le même artiste simultanément, Quartz déduplique sur le `jobKey` (un seul job s'exécute). Après le fetch, `RecalculerMatchesJob` recalcule les matches de **tous** les utilisateurs suivant cet artiste.
+Pas de vérification de fraîcheur (`updated_at`) avant déclenchement, pas de déduplication par artiste — uniquement la garde `@DisallowConcurrentExecution` du job batch entier (deux déclenchements rapprochés ne lancent pas deux exécutions concurrentes, mais n'évitent pas un refetch complet à chaque ajout).
 
 ### Quota Ticketmaster
 
@@ -97,7 +94,7 @@ Seuils de protection dans le worker :
 
 | Seuil                              | Effet                                                                                                                                                        |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `dispo < 500` (`SEUIL_QUOTA_CRON`) | Jobs cron (`FetchArtistesBatchJob`, `FetchRegionJob`) suspendus à la planification — les actions utilisateur (`FetchArtisteJob`, `FetchSalleJob`) continuent |
+| `dispo < 500` (`SEUIL_QUOTA_CRON`) | Jobs cron (`FetchArtistesBatchJob`, `FetchRegionJob`) suspendus à la planification — l'action utilisateur `FetchSalleJob` continue ; le déclenchement `FetchArtistesBatchJob` à l'ajout d'un artiste est soumis à la même garde de quota que son exécution cron |
 | `dispo < 200` (`SEUIL_QUOTA_WARN`) | Avertissement jaune dans `/admin`, log warn                                                                                                                  |
 | `dispo < 50` (`SEUIL_QUOTA_ABORT`) | Tous les jobs TM annulés à l'exécution, alerte rouge dans `/admin`                                                                                           |
 

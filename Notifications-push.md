@@ -15,9 +15,9 @@ Navigateur                      Serveur                        Push Service
   → subscribe()           →     → push_abonnements (DB)
   → envoie endpoint/keys
 
-Worker (NotifierDigestJob)
-  → NotificationPushService →   web-push (bibliothèque Java) → Chrome/Firefox Push Service
-                                (VAPID auth)                   → notification appareil
+Worker (NotifierDigestJob / WorkerService)
+  → NotificationDigestService →   web-push (bibliothèque Java) → Chrome/Firefox Push Service
+    (méthode privée envoyerPush)  (VAPID auth)                   → notification appareil
 ```
 
 ## Clés VAPID
@@ -75,13 +75,13 @@ Fichier : `java/web/src/main/resources/static/sw.js` — servi à `/sw.js`.
 
 ## Envoi (worker)
 
-**Classe** : `fr.strapontin.web.push.NotificationPushService` → `envoyerPushDigest(userId, concerts[])`
+**Classe** : `fr.strapontin.worker.NotificationDigestService` → méthode privée `envoyerPush(userId, concerts)` — même classe que celle qui gère l'email (`envoyerEmail`), pas une classe séparée dédiée au push.
 
-- Lit les clés VAPID depuis `app_config` via `ConfigService`
+- Lit les clés VAPID depuis `app_config` via `ConfigServiceWorker`
 - Récupère tous les `push_abonnements` du user
 - Envoie une notification via la bibliothèque `web-push` Java pour chaque abonnement
 - En cas de code 404 ou 410 (abonnement révoqué) → supprime automatiquement l'abonnement de la DB
-- Appelée depuis `NotifierDigestJob` en parallèle de l'email
+- Appelée séquentiellement (après `envoyerEmail`, pas en parallèle) depuis `envoyerDigest`, elle-même appelée par `executerDigest` — voir [Notifications-email](Notifications-email.md)
 
 > **Prérequis Bouncy Castle** : `web-push` appelle `KeyFactory.getInstance("EC", "BC")` et requiert que Bouncy Castle soit enregistré comme provider JCA au démarrage. Sans cela, chaque envoi échoue avec `NoSuchProviderException: no such provider: BC` même si `bcprov-jdk18on` est sur le classpath. L'enregistrement se fait dans `WorkerApplication.main()` avant `SpringApplication.run()` : `Security.addProvider(new BouncyCastleProvider())`.
 
@@ -124,10 +124,11 @@ Section "Notifications push" affichée uniquement si `'serviceWorker' in navigat
 
 ## Gestion des erreurs
 
-| Code HTTP push service | Action                                   |
-| ---------------------- | ---------------------------------------- |
-| 404 / 410              | Abonnement révoqué → suppression auto DB |
-| Autre erreur           | Log `warn` — aucun effet sur DB          |
+| Code HTTP push service | Action                                                      |
+| ---------------------- | ------------------------------------------------------------ |
+| 2xx                    | Envoi compté comme réussi                                    |
+| 404 / 410              | Abonnement révoqué → suppression auto DB                     |
+| Autre erreur (400, 429, 5xx…) | Log `warn` — aucun effet sur DB, **pas** compté comme un envoi réussi (#795) |
 
 ## Mise en place initiale
 

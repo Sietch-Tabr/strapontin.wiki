@@ -144,13 +144,13 @@ Un admin ne peut pas modifier, supprimer ou réinitialiser son propre compte dep
 
 #### Révocation admin différée (depuis v2.2.5)
 
-Rétrograder un administrateur via le panneau déclenche une révocation **différée de 7 jours** plutôt qu'une rétrogradation immédiate :
+Rétrograder un administrateur déclenche une révocation **différée de 7 jours** plutôt qu'une rétrogradation immédiate — garanti côté serveur depuis v2.6.3 (#807) : `AdminService.modifierUtilisateur` détecte qu'un `PATCH { role: "user" }` cible un compte actuellement `admin` et délègue systématiquement à `initierRevocationAdmin` (mêmes garde-fous), qu'il soit appelé depuis le panneau ou directement en API.
 
-- `POST /revoquer-admin` : positionne `revocation_admin_le = now() + 7 jours`, envoie un email de préavis à l'admin visé, loggue l'action.
+- `POST /revoquer-admin` : positionne `revocation_admin_le = now() + 7 jours` en transaction `SERIALIZABLE` (`REQUIRES_NEW`) avec retry sur conflit (v2.6.3, #811), envoie un email de préavis à l'admin visé, loggue l'action.
 - Un badge « révocation dans X jours » apparaît sur la carte de l'utilisateur.
 - `DELETE /revoquer-admin` : annule la révocation (remet `revocation_admin_le` à `NULL`).
-- **Garde** : impossible de révoquer le seul admin restant (409). Impossible de se révoquer soi-même (400).
-- Un job Quartz horaire (`revoquer:admins`) exécute le changement de rôle effectif quand la date est dépassée.
+- **Garde** : impossible de révoquer le seul admin restant (409). Impossible de se révoquer soi-même (400) — cette garde couvre désormais aussi l'annulation (`DELETE`, v2.6.3, #808), auparavant seul endpoint de gestion utilisateur à ne pas la vérifier.
+- Un job Quartz horaire (`revoquer:admins`) exécute le changement de rôle effectif quand la date est dépassée, puis révoque les sessions actives des comptes rétrogradés (v2.6.3, #809).
 - `GET /api/admin/utilisateurs` expose `revocationAdminLe` (ISO 8601, `null` si aucune révocation en cours).
 
 ## Quota Ticketmaster — seuils

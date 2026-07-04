@@ -11,6 +11,33 @@ Strapontin est invite-only. Pour accéder à l'application :
 
 ---
 
+## Accueil
+
+**Mes prochains concerts** (`/`) est la page de démarrage de l'application. Contrairement à **Mes spectacles**, elle ne montre que les concerts de tes **artistes suivis**, groupés par artiste — jamais les concerts de tes salles suivies (ceux-ci n'apparaissent que sur `/spectacles`).
+
+### Chips
+
+- **Nouveau** : n'affiche que les concerts ajoutés en base depuis moins de 7 jours
+- **Indisponibles** : inclut les concerts complets, annulés ou reportés (mêmes statuts que sur `/spectacles`)
+- **Masqués** : bascule vers la liste des concerts et artistes que tu as masqués, avec un bouton **Réafficher**
+
+### Groupement par artiste
+
+Chaque artiste suivi ayant au moins un concert à venir forme un groupe avec toutes ses dates. Un groupe avec 2 dates ou plus affiche le badge **Tournée**.
+
+### Badges
+
+- **Nouveau** : sur le groupe si au moins une de ses dates est nouvelle, et sur chaque date individuellement
+- **Annulé**, **Reporté**, **Complet**, **Prévente** : mêmes statuts que sur `/spectacles`
+
+### Masquer un concert ou un artiste
+
+- **Masquer** un concert individuel le retire de la liste sans toucher aux autres dates du même artiste
+- **Masquer** un artiste entier (bouton sur l'en-tête du groupe) retire toutes ses dates à venir
+- Le chip **Masqués** permet de retrouver et réafficher ce qui a été masqué
+
+---
+
 ## Suivre des artistes
 
 Depuis **Mes artistes** dans le menu :
