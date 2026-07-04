@@ -14,6 +14,7 @@ Application web personnelle pour suivre les concerts, spectacles et événements
 | [[Glossaire]]                 | Termes du projet : match, tournée, normalisation, salle libre…       |
 | [[Spécifications]]            | Cas d'utilisation, règles métier, contraintes non-fonctionnelles     |
 | [[Manuel-utilisateur]]        | Guide d'utilisation : artistes, salles, concerts, préférences, admin |
+| [[Cas-usage]]                 | Liste exhaustive des cas d'usage (79), suivi documentation/tests     |
 | [[Préférences-export-import]] | Format JSON, modes fusionner/écraser                                 |
 | [[Roadmap]]                   | Fonctionnalités implémentées, historique des versions, v2            |
 
