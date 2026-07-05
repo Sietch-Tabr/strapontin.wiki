@@ -56,6 +56,7 @@ Jalon de durcissement mineur (17 tickets, audit de code du 4 juillet) : très ma
 **Décisions actées avec l'utilisateur avant codage** : #844 (correction du javadoc plutôt qu'implémentation du comportement décrit, `doitChangerCredentials` étant déjà géré par `AuthController`) et #853 (reformulation du libellé plutôt qu'ajout d'une colonne `last_login_at`).
 
 **Investigation flaky E2E approfondie (même session)** : plusieurs runs complets ont montré un flaky différent à chaque fois (4 tests `webkit`/`mobile-safari` sur `/aide`/`/parametres`, puis `admin_creerPuisSupprimerUtilisateur_fluxComplet`, puis `admin_sources_digitick_boutonAjouter_visible_dansVueDigitick`). Deux causes réelles identifiées et corrigées, pas de conclusion hâtive à une instabilité pré-existante :
+
 - Une session de debug Playwright MCP laissée active en parallèle d'un run complet (deux automatisations navigateur simultanées sur la même machine, contre le même serveur) explique le premier run à 23,3 min contre 8,2 min sans interférence — écart de facteur ~3 confirmant la contention, pas un problème d'infrastructure de test.
 - `admin_sources_digitick_boutonAjouter_visible_dansVueDigitick` manquait une attente explicite de visibilité du toggle avant clic, présente dans son test sœur `admin_sources_toggle_digitick` — corrigé.
 

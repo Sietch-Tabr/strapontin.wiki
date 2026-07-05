@@ -35,10 +35,11 @@
 
 Activé via `RateLimitingLoginFilter` (Bucket4j) :
 
-| Route                            | Fenêtre | Tentatives max       | Comportement en cas de dépassement |
-| -------------------------------- | ------- | -------------------- | ---------------------------------- |
-| `POST /api/auth/login`           | 15 min  | 5 par (IP, endpoint) | HTTP 429, message explicite        |
-| `POST /api/auth/forgot-password` | 15 min  | 5 par (IP, endpoint) | HTTP 429                           |
+| Route                            | Fenêtre | Tentatives max        | Comportement en cas de dépassement |
+| -------------------------------- | ------- | --------------------- | ---------------------------------- |
+| `POST /api/auth/login`           | 15 min  | 15 par (IP, endpoint) | HTTP 429, message explicite        |
+| `POST /api/auth/forgot-password` | 15 min  | 15 par (IP, endpoint) | HTTP 429                           |
+| `POST /api/auth/reset-password`  | 1 h     | 30 par (IP, endpoint) | HTTP 429                           |
 
 Stockage en mémoire (Bucket4j + cache Caffeine local — suffisant pour une instance unique).
 

@@ -30,7 +30,7 @@ flowchart TD
 9. Activation du 2FA TOTP (enrollment, QR code, confirmation)
 10. Désactivation du 2FA TOTP
 11. Consultation de son profil
-12. Modification du profil (nom affiché)
+12. Modification du nom affiché d'un utilisateur par un administrateur (`PATCH /api/admin/utilisateurs/{id}`, champ `nom`) — admin-only, pas de self-service contrairement à l'identifiant (cas #13) et l'email (cas #15)
 13. Changement d'identifiant
 14. Changement de mot de passe (invalide les sessions sur les autres appareils)
 15. Changement d'adresse email (demande + confirmation par lien, email en attente affiché tant que non confirmé)
@@ -85,7 +85,7 @@ flowchart TD
 42. Désabonnement des notifications push
 43. Test d'envoi d'une notification push
 44. Export de ses préférences (artistes/salles suivis)
-45. Import de préférences (upload fichier ; variante : vers une autre instance, salles absentes ignorées silencieusement)
+45. Import de préférences (upload fichier ; variante : vers une autre instance, salles absentes créées automatiquement)
 46. Consultation de ses statistiques personnelles
 47. Suppression de compte (accès depuis Paramètres, recoupe #16)
 

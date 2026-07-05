@@ -70,10 +70,14 @@ Depuis **Mes salles** dans le menu :
 
 - **Chips en haut** : basculer entre "Mes artistes" / "Mes salles" / "15 prochains jours" / "Indisponibles"
 - **Tri** : Par date · Nouveautés (concerts ajoutés récemment en base)
-- **Filtres** : classification (musique, théâtre…), genre (Rock, Jazz…), artiste spécifique, mois — chaque sélecteur applique le filtre immédiatement sans cliquer sur un bouton
-- **Bouton "Rechercher"** : déclenche la recherche textuelle sur le nom de l'artiste
+- **Filtres** : classification (musique, théâtre…), genre (Rock, Jazz…), mois, tri — chaque sélecteur applique le filtre immédiatement sans cliquer sur un bouton
+- **Bouton "Filtrer"** : déclenche la recherche textuelle sur le nom de l'artiste (seul le champ texte nécessite une soumission du formulaire)
 
 Le chip **Indisponibles** affiche ou masque les concerts complets (`offsale`), annulés (`cancelled`) et reportés sans date (`postponed`). Il est actif ou non par défaut selon la préférence "Masquer par défaut les concerts indisponibles" dans tes paramètres. Les concerts **reportés avec une nouvelle date** (`rescheduled`) sont toujours visibles car la date reste pertinente.
+
+### Masquer un concert ou un artiste
+
+Même mécanisme que sur l'accueil (voir section "Masquer un concert ou un artiste" ci-dessus) : un concert masqué depuis l'accueil ou depuis `/spectacles` disparaît des deux pages. Le chip **Masqués** bascule vers la liste de ce qui a été masqué, avec un bouton **Réafficher** par concert.
 
 ### Lire un concert
 

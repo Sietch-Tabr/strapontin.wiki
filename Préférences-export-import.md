@@ -61,7 +61,7 @@ Paramètres :
 ```
 
 - `artistes` / `salles` : nombre d'éléments effectivement insérés
-- `rejetes` : éléments ignorés (nom vide ou cap 500 artistes / 200 salles atteint)
+- `rejetes` : éléments ignorés (nom vide, cap 500 artistes / 200 salles atteint, ou artiste identifié comme tribute/hommage — `core.FiltreArtiste.estTribute`, #768). Le compteur agrège les trois motifs sans les distinguer.
 
 ### Mode Fusionner
 

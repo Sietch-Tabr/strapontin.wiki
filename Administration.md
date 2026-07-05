@@ -99,12 +99,18 @@ Réponse `GET /api/admin/info` : `{ "appConfigSecretPresente": true }`.
 
 > Régénérer les clés VAPID invalide tous les abonnements push — les utilisateurs devront se réabonner.
 
+**Format validé (v2.6.5, #850)** : `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` sont désormais validées par `AdminService.validerFormatConfig` comme les autres clés (base64 URL-safe sans padding, 87/43 caractères — longueurs fixes d'une clé EC P-256 générée par `VapidService`). Un appel direct à `PATCH /api/admin/config` avec une valeur mal formée est rejeté (400) plutôt que d'être accepté silencieusement.
+
+**Réponse `POST /api/admin/vapid/generer` (v2.6.5, #851)** : `{ succes, action, clePublique, nbAbonnementsSupprimes }` — le nombre d'abonnements invalidés était auparavant seulement loggé (`logs_admin`), invisible dans la réponse elle-même.
+
 ### Bannière
 
 | Méthode | Route                 | Description                                      |
 | ------- | --------------------- | ------------------------------------------------ |
 | POST    | `/api/admin/banniere` | Publier `{ message, type }` (info/warning/error) |
 | DELETE  | `/api/admin/banniere` | Effacer la bannière                              |
+
+**État courant affiché dans l'onglet Bannière (v2.6.5, #852)** : `AdminBanniere.vue` consomme au montage l'endpoint public existant `GET /api/banniere/json` (celui déjà utilisé par le layout Vue pour tous les utilisateurs) plutôt qu'un nouvel endpoint admin dédié — avant ce correctif, l'onglet n'affichait jamais si un message était déjà publié, lequel, ni de quel type.
 
 La bannière s'affiche en overlay fixe au-dessus du contenu (hors flux, pas de décalage de page) :
 

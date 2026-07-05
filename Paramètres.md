@@ -22,17 +22,16 @@ Navigation par ancres (hash URL). Le composant Vue lit `$route.hash` pour active
 
 ### Profil et compte
 
-| Route                          | Méthode | Corps / Params                          | Réponse                                       |
-| ------------------------------ | ------- | --------------------------------------- | --------------------------------------------- |
-| `/api/user/profile`            | GET     | —                                       | `{id, nom, email, identifiant, pendingEmail}` |
-| `/api/user/profile`            | PATCH   | `{nom?}`                                | `{succes}` ou 400                             |
-| `/api/user/identifiant`        | PATCH   | `{identifiant}`                         | `{succes}` ou 400                             |
-| `/api/user/password`           | POST    | `{motDePasseActuel, motDePasseNouveau}` | `{succes}` + invalidation session             |
-| `/api/parametres/email-change` | POST    | `{email}`                               | `{succes}` ou 400/503                         |
-| `/api/parametres/stats`        | GET     | —                                       | `{nbArtistes, nbSalles}`                      |
-| `/api/user`                    | DELETE  | —                                       | 204 + invalidation session                    |
+| Route                          | Méthode | Corps / Params                          | Réponse                                                  |
+| ------------------------------ | ------- | --------------------------------------- | -------------------------------------------------------- |
+| `/api/user/profile`            | GET     | —                                       | `{id, email, identifiant, pendingEmail, twoFactorActif}` |
+| `/api/user/identifiant`        | PATCH   | `{identifiant}`                         | `{succes}` ou 400                                        |
+| `/api/user/password`           | POST    | `{motDePasseActuel, motDePasseNouveau}` | `{succes}` + invalidation session                        |
+| `/api/parametres/email-change` | POST    | `{email}`                               | `{succes}` ou 400/503                                    |
+| `/api/parametres/stats`        | GET     | —                                       | `{nbArtistes, nbSalles}`                                 |
+| `/api/user`                    | DELETE  | —                                       | 204 + invalidation session                               |
 
-**Changement d'email** (`POST /api/user/email-change`) :
+**Changement d'email** (`POST /api/parametres/email-change`) :
 
 - Déclenche un email de confirmation vers la nouvelle adresse
 - Stocke l'email en attente dans `users.pending_email`
@@ -129,12 +128,13 @@ Le bouton "Activer" est désactivé si `frequenceNotifications === 'jamais'`.
 
 ## Section Compte
 
-### Profil (nom + email)
+### Profil (email)
 
-Formulaire avec 2 champs :
+Formulaire avec un seul champ éditable :
 
-- **Nom** → `PATCH /api/user/profile` avec `{nom}` si non vide
-- **Email** → `POST /api/user/email-change` si différent de l'email courant
+- **Email** → `POST /api/parametres/email-change` si différent de l'email courant
+
+Le nom affiché (`display_username`) n'est pas modifiable en self-service — uniquement par un admin depuis `/admin` (cas d'usage #12).
 
 Si `pendingEmail` renseigné → afficher `"En attente de confirmation : <email>"`.
 
