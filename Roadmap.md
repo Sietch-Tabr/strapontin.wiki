@@ -29,6 +29,43 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
+### v2.6.4 — 2026-07-05 ✅
+
+Audit de code (30 tickets, session du 4 juillet) : sécurité/validation (identifiant, hachage email bounce), pertes de données silencieuses admin (display_username, PATCH combiné rétrogradation, filet de secours reset mdp), fusion/dédoublonnage référentiel (concerts artiste, sélection cross-page, conflit slug Digitick, dédup floue import, algorithme salle unifié), badges/navigation (vu_le unifié, masquage par artiste_id, filtre mois invalide, garde réseau/session), UI (signalement, mailto, bannière auto-masquage), notifications email (plainte spam, durée invitation), notifications push (URL relative, listener SW unique, cap atomique, ciblage abonnement, garde fréquence), badge changelog. Piège découvert en cours de session (documenté dans CLAUDE.md) : une transaction `SERIALIZABLE`/`REQUIRES_NEW` imbriquée dans une transaction déjà ouverte épuise le pool HikariCP — détecté et corrigé sur le flux de rétrogradation admin combinée à une modification nom/email.
+
+| #    | Item                                                                                                                  |
+| ---- | --------------------------------------------------------------------------------------------------------------------- |
+| #813 | Régression #712 — identifiant avec point/tiret rejeté par un contrôle serveur trop strict                             |
+| #831 | Email de bounce loggé en clair dans `logs_admin`                                                                      |
+| #814 | `display_username` personnalisé par un admin écrasé au changement d'identifiant utilisateur                           |
+| #815 | `reinitialiserMdp` sans filet de secours `lienReset` si Resend indisponible                                           |
+| #836 | Log d'audit "artiste supprimé" produit même sur no-op                                                                 |
+| #837 | `relancerJob`/`relancerFetches` masquaient 3 causes d'échec distinctes derrière un 503 générique                      |
+| #838 | Rétrogradation admin combinée à nom/email perdait silencieusement nom/email                                           |
+| #828 | Fusion d'artiste ne dédoublonnait pas les concerts en conflit, contrairement à la fusion de salle                     |
+| #829 | Sélection de fusion salle/artiste cassée entre deux pages de pagination                                               |
+| #830 | Conflit de slug Digitick : vol silencieux (édition) vs échec silencieux (création)                                    |
+| #824 | Import de préférences contournait la dédup floue (égalité stricte sur `nom_norm`/`salle_cle`)                         |
+| #835 | Algorithme de dédoublonnage salle divergent entre suggestions et résolution UUID réelle                               |
+| #816 | Badge "Nouveau" incohérent entre l'accueil (`first_seen`) et `/spectacles` (`vu_le`)                                  |
+| #817 | Badge de navigation `nbNouveau` restreint aux matchs artiste — documenté (pas un bug)                                 |
+| #818 | Masquage/démasquage par artiste opérait sur `artiste_norm` plutôt que `artiste_id`                                    |
+| #819 | `FiltreConcertsBuilder.appliquerMois` plantait (500) sur un mois calendaire invalide                                  |
+| #823 | Garde de navigation confondait coupure réseau transitoire et session expirée                                          |
+| #821 | Confirmation de signalement (`/aide`) jamais visible — dialog fermé avant le rendu Vue                                |
+| #842 | Lien mailto vide si Resend et `CONTACT_EMAIL` tous deux absents                                                       |
+| #834 | Bannière système : l'auto-masquage bloquait la réapparition à la navigation suivante, contrairement à la doc          |
+| #832 | `email.complained` (plainte spam) invisible côté admin, contrairement au bounce                                       |
+| #833 | Durée de validité erronée ("24 heures" au lieu de 7 jours) dans le corps texte brut de l'email d'invitation           |
+| #822 | URL absolue dans le payload push cassait `router.push()` côté service worker                                          |
+| #839 | Double listener service worker pour la navigation par ancre + branche de code mort                                    |
+| #841 | Toast persistant hors-ligne absent si la PWA démarre alors que l'appareil est déjà hors-ligne                         |
+| #840 | Code mort `NotificationPushService.envoyerPushDigest` (module web, jamais appelé)                                     |
+| #825 | Bouton "Activer les notifications push" actif sans garde sur la fréquence "Jamais"                                    |
+| #826 | `/api/push/tester` sélectionnait un abonnement arbitraire plutôt que celui de l'appareil demandeur                    |
+| #827 | Race condition sur le cap de 10 abonnements push (COUNT+INSERT non atomique)                                          |
+| #820 | Mécanisme "changelog lu" entièrement mort (version codée en dur, colonne jamais relue) — complété en badge nouveautés |
+
 ### v2.6.3 — 2026-07-04 ✅
 
 Audit sécurité/fiabilité (28 tickets) : race conditions (setup, révocation admin), sessions révoquées au changement de mot de passe/rétrogradation, garde-fous admin (rétrogradation via PATCH, auto-annulation), validation Wikidata (SPARQL/API), webhook Resend, rate-limit fetch découverte, dédoublonnage (heure, ville absente, priorité exact/flou, cross-sources), notifications (marquage par canal, statut push), résilience worker (lots, throttle TM), accueil (badge Nouveau, scroll ancre), 6 corrections de documentation wiki.

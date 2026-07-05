@@ -77,7 +77,7 @@ Aucune police web — pas d'asset `/fonts/**` à précacher.
 
 `sw.js` appelle `self.skipWaiting()` dans l'événement `install` → le nouveau SW prend le contrôle immédiatement sans attendre la fermeture des onglets. `activate` appelle `clients.claim()` pour prendre le contrôle des clients existants.
 
-Quand le nouveau SW prend le contrôle (`controllerchange`), `App.vue` affiche un overlay plein écran (fond `var(--bg)`, icône `icon-192.png` avec animation de pulsation, texte "Mise à jour en cours…") puis recharge via `window.location.href = window.location.href` — plus fiable que `reload()` sur iOS en mode standalone. L'overlay masque la transition de cache qui produisait un écran blanc.
+Quand le nouveau SW prend le contrôle (`controllerchange`), `App.vue` affiche un overlay plein écran (fond `var(--bg)`, icône `icon-192.png` avec animation de pulsation, texte "Mise à jour en cours…") puis recharge via `window.location.reload()`. L'overlay masque la transition de cache qui produisait un écran blanc.
 
 ## Thème
 
@@ -123,6 +123,8 @@ Le bouton `···` ouvre un **drawer** natif (`<dialog>`) donnant accès à : Ar
 - Fermeture : clic sur le backdrop, touche Echap ou swipe vers le bas (seuil 80 px)
 - Le `<dialog>` natif garantit le piège de focus et l'attribut `aria-modal`
 - Le badge `[N]` sur Accueil (bottom nav mobile **et** sidebar desktop) indique le nombre de concerts non encore vus dans l'app (`user_matches.vu_le IS NULL`). Il disparaît à la visite de `/`.
+  - **Restreint aux matchs artiste** (#817, v2.6.4) : la requête `SessionController.session()` filtre `EXISTS (... user_artistes ...)` — un utilisateur ne suivant que des salles a toujours `nbNouveau = 0`, même avec des concerts jamais vus visibles sur `/spectacles`. Cohérent avec `AccueilService.marquerVus` (même restriction, #799) : l'accueil n'affiche jamais les matchs salle, donc ni le comptage ni le marquage-vu n'incluent cette source. Décision actée : étendre aux salles nécessiterait un mécanisme dédié pour marquer un match salle comme vu (aucun n'existe aujourd'hui), sans quoi le badge resterait bloqué en permanence pour un utilisateur salle-only.
+  - Un badge distinct "nouveautés" (point simple, sans compteur) apparaît sur le lien `/changelog` de la nav quand `user_config.changelog_version_vue` diffère de la version courante de l'application (v2.6.4, #820) — mécanisme indépendant de `nbNouveau`, effacé à la visite de `/changelog` (`POST /api/changelog/marquer-vue`).
 
 ## Responsive mobile — approche technique
 

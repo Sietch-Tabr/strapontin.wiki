@@ -45,13 +45,18 @@ Table `push_abonnements` (migration `V1__schema_complet.sql`) :
 
 ## Routes API
 
-| Route       | Méthode  | Auth requise | Description                                                                                                                                                                                                |
-| ----------- | -------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/api/push` | `GET`    | Non          | Retourne `{ disponible, clePublique }` — si VAPID non configuré, `disponible: false`. Intentionnellement public : le service worker doit récupérer la clé VAPID avant toute session.                       |
-| `/api/push` | `POST`   | Oui          | Enregistre `{ endpoint, keys: { p256dh, auth } }` dans `push_abonnements`. Cap : 10 abonnements par utilisateur (HTTP 429 au-delà). Validation : `endpoint` ≤ 2 048 chars, `p256dh` et `auth` ≤ 256 chars. |
-| `/api/push` | `DELETE` | Oui          | Supprime l'abonnement par `endpoint` pour l'utilisateur connecté.                                                                                                                                          |
+| Route              | Méthode  | Auth requise | Description                                                                                                                                                                                                                                                                                                  |
+| ------------------ | -------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/api/push`        | `GET`    | Non          | Retourne `{ disponible, clePublique }` — si VAPID non configuré, `disponible: false`. Intentionnellement public : le service worker doit récupérer la clé VAPID avant toute session.                                                                                                                         |
+| `/api/push`        | `POST`   | Oui          | Enregistre `{ endpoint, keys: { p256dh, auth } }` dans `push_abonnements`. Cap : 10 abonnements par utilisateur (HTTP 429 au-delà). Validation : `endpoint` ≤ 2 048 chars, `p256dh` et `auth` ≤ 256 chars.                                                                                                   |
+| `/api/push`        | `DELETE` | Oui          | Supprime l'abonnement par `endpoint` pour l'utilisateur connecté.                                                                                                                                                                                                                                            |
+| `/api/push/tester` | `POST`   | Oui          | Envoie une notification de test (cas d'usage #43, bouton "Envoyer une notification de test" dans `/parametres`). Corps optionnel `{ endpoint }` : cible précisément l'abonnement de l'appareil demandeur (v2.6.4, #826) si fourni, sinon repli sur l'abonnement le plus récent (`ORDER BY id DESC LIMIT 1`). |
 
 **Classe** : `fr.strapontin.web.push.PushController` + `fr.strapontin.web.push.NotificationPushService`
+
+**Cap 10 abonnements (v2.6.4, #827)** : `PushService.abonner` isole le COUNT+INSERT dans une transaction `SERIALIZABLE` avec retry (pattern d'auto-injection par setter, comme `AdminService`) — sans cela, deux abonnements concurrents pouvaient tous deux lire un compte sous le cap avant qu'aucun `INSERT` ne soit committé, dépassant la limite documentée comme dure.
+
+**Garde fréquence "Jamais" (v2.6.4, #825)** : le bouton "Activer les notifications push" (`ParametresNotifications.vue`) est désactivé tant que la fréquence de notification (email) est sur "Jamais" — activer le push sans fréquence configurée ne déclencherait jamais d'envoi côté worker, sans indication à l'utilisateur.
 
 ## Service Worker
 

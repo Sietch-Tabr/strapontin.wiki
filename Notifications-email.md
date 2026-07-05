@@ -15,7 +15,7 @@ Déclenché automatiquement lors de la création d'un compte depuis `/admin`.
 
 Contenu :
 
-- Bouton "Créer mon compte →" — lien vers `/reset-password?token=...` (token invite, valable 24 heures)
+- Bouton "Créer mon compte →" — lien vers `/reset-password?token=...` (token invite, valable 7 jours ; le corps texte brut de repli affirmait à tort "24 heures" jusqu'à v2.6.4, #833 — copié par erreur depuis le gabarit de confirmation de changement d'email, qui lui est réellement à 24h)
 - La page détecte le type de token et affiche un formulaire identifiant + mot de passe
 
 Si `PUBLIC_BASE_URL` est absent, l'email n'est pas envoyé mais le compte est créé et le lien est affiché dans `/admin`.
@@ -173,16 +173,16 @@ Deux emails sont envoyés :
 
 Validation côté serveur : `nom` requis (max 200 car.), `ville` max 100 car., `urlSite` max 500 car., `commentaire` max 1000 car. Rate-limit 3 signalements/heure par IP (bucket4j/Caffeine, identique à `/api/aide/signalement`).
 
-## Détection des bounces (webhooks Resend)
+## Détection des bounces et plaintes spam (webhooks Resend)
 
-Un bounce se produit quand le serveur destinataire rejette définitivement un email (adresse inexistante, boîte pleine de façon permanente, domaine invalide).
+Un bounce se produit quand le serveur destinataire rejette définitivement un email (adresse inexistante, boîte pleine de façon permanente, domaine invalide). Une plainte spam (`email.complained`) se produit quand le destinataire signale l'email comme indésirable — menace la réputation d'envoi du domaine au moins autant qu'un bounce.
 
 ### Fonctionnement
 
-Resend envoie des événements webhook (`email.bounced`) via Svix vers l'endpoint public `POST /api/webhooks/resend`. L'application :
+Resend envoie des événements webhook (`email.bounced`, `email.complained`) via Svix vers l'endpoint public `POST /api/webhooks/resend`. Les deux événements reçoivent le même traitement (v2.6.4, #832 — avant cette version, `email.complained` ne produisait qu'un log SLF4J serveur, invisible côté admin) :
 
 1. Vérifie la signature Svix (`svix-id`, `svix-timestamp`, `svix-signature`) avec `RESEND_WEBHOOK_SECRET`
-2. Logue le bounce (`WARN`)
+2. Logue l'incident (`WARN`) — email haché (`logs_admin` inclus, v2.6.4 #831 : l'email y était auparavant en clair, incohérent avec le hachage SLF4J appliqué juste au-dessus dans le même traitement)
 3. Envoie un email de notification à l'adresse admin
 
 **Classe** : `fr.strapontin.web.email.ResendWebhookController`

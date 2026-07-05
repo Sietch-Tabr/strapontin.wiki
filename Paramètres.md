@@ -49,13 +49,13 @@ Navigation par ancres (hash URL). Le composant Vue lit `$route.hash` pour active
 
 ### Configuration
 
-| Route                            | Méthode | Corps                                                                                      | Réponse              |
+| Route | Méthode | Corps | Réponse |
 | -------------------------------- | ------- | ------------------------------------------------------------------------------------------ | -------------------- | ---------- | ----------------- |
-| `/api/user/config`               | GET     | —                                                                                          | `ConfigUtilisateur`  |
-| `/api/user/config/departements`  | PATCH   | `{departements: string}`                                                                   | `{succes, ignores?}` |
-| `/api/user/config/notifications` | PATCH   | `{frequenceNotifications, notifArtistes, notifSalles, notifArtistesPush, notifSallesPush}` | `{succes}`           |
-| `/api/user/config/filtres`       | PATCH   | `{filtreDisponibles: boolean}`                                                             | `{succes}`           |
-| `/api/user/config/theme`         | PATCH   | `{valeur: 'auto'                                                                           | 'clair'              | 'sombre'}` | `{succes, theme}` |
+| `/api/user/config` | GET | — | `ConfigUtilisateur` |
+| `/api/user/config/departements` | PATCH | `{departements: string}` | `{succes, ignores?}` |
+| `/api/user/config/notifications` | PATCH | `{frequenceNotifications, notifArtistes, notifSalles, notifArtistesPush, notifSallesPush}` | `{succes}` |
+| `/api/user/config/filtres` | PATCH | `{filtreDisponibles: boolean}` | `{succes}` |
+| `/api/user/config/theme` | PATCH | `{valeur: 'auto'                                                                           | 'clair'              | 'sombre'}` | `{succes, theme}` |
 
 `ConfigUtilisateur` : `{departements[], filtreDisponibles, frequenceNotifications, notifArtistes, notifSalles, notifArtistesPush, notifSallesPush, resendDisponible, theme}`
 
@@ -140,7 +140,7 @@ Si `pendingEmail` renseigné → afficher `"En attente de confirmation : <email>
 
 ### Identifiant
 
-Champ texte inline. `PATCH /api/user/identifiant`. Contraintes : 3-30 chars, `[a-zA-Z0-9_]+`.
+Champ texte inline. `PATCH /api/user/identifiant`. Contraintes : 3-30 chars, `[a-zA-Z0-9._-]+` (point et tiret autorisés depuis #712, effectivement appliqué côté serveur depuis v2.6.4 #813).
 
 ### TOTP
 

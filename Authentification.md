@@ -11,10 +11,11 @@ L'email est la donnée de contact : il sert au reset de mot de passe et aux noti
 
 ## Identifiant (username)
 
-- 3 à 30 caractères, lettres, chiffres et `_` uniquement
+- 3 à 30 caractères, lettres, chiffres, `.`, `-` et `_` (regex `[a-zA-Z0-9._-]+` — corrigé en v2.6.4 #813 : un second contrôle serveur plus strict, `^[a-zA-Z0-9_]+$`, rejetait à tort point et tiret malgré une validation Bean déjà correcte depuis #712)
 - Normalisé en minuscules à la saisie — `Kwaite`, `kwaite`, `KWAITE` → même compte
 - Stocké dans `users.username` (unique) et `users.display_username`
 - Modifiable dans `/parametres` (section "Identifiant de connexion")
+- **`display_username` personnalisé par un admin préservé (v2.6.4, #814)** : un changement d'identifiant par l'utilisateur (self-service ou activation d'invitation) ne resynchronise `display_username` sur le nouvel identifiant que s'il n'a jamais été personnalisé par un admin (`display_username = username` au moment du changement) — sinon un nom affiché fixé manuellement depuis `/admin` était écrasé silencieusement.
 
 ## Politique de mot de passe
 
@@ -39,7 +40,7 @@ Accessible uniquement si aucun utilisateur n'existe en base :
 ## Flux — invitation par l'admin
 
 1. L'admin accède à `/admin` et saisit uniquement l'**email** du nouvel utilisateur
-2. Le système génère en base un username temporaire (placeholder invisible pour l'invité), un mot de passe temporaire et un token d'invitation valable 24 heures
+2. Le système génère en base un username temporaire (placeholder invisible pour l'invité), un mot de passe temporaire et un token d'invitation valable 7 jours
 3. Un email est envoyé via Resend avec un bouton "Créer mon compte →" (`/reset-password?token=…`)
 4. L'invité clique sur le lien — `/reset-password` détecte le type `invite` via `GET /api/auth/type-token` et affiche un formulaire avec deux champs : **identifiant** et **mot de passe**
 5. À la soumission : `POST /api/auth/reset-password` avec identifiant + mdp → `AuthService.activerCompteInvite()` met à jour `username`, `display_username`, encode le mot de passe et lève `must_change_credentials` — puis une session est ouverte automatiquement (auto-login)
@@ -54,7 +55,7 @@ sequenceDiagram
     actor Utilisateur
 
     Admin->>Web: POST /api/admin/utilisateurs (email)
-    Web->>Web: génère username placeholder + token invite (24h)
+    Web->>Web: génère username placeholder + token invite (7j)
     Web->>EmailService: envoyerInvitation(email, lienReset)
     EmailService->>Resend: POST /emails
     Resend-->>Utilisateur: email — "Créer mon compte →" /reset-password?token=...
@@ -74,7 +75,7 @@ Le badge **"activation en attente"** est visible dans la liste des utilisateurs 
 Accessible depuis `/parametres` (onglet **Compte**) :
 
 - **Adresse email** — modifiable via un flux de confirmation : un email avec un lien valable 24 h est envoyé à la nouvelle adresse. L'email est mis à jour en base uniquement après validation du lien (`GET /parametres/confirmer-email?token=xxx`). L'adresse en attente est stockée dans `users.pending_email` et affichée dans l'UI jusqu'à confirmation
-- **Identifiant (username)** — modifiable (format `[a-z0-9_]+`, 3-30 chars)
+- **Identifiant (username)** — modifiable (format `[a-zA-Z0-9._-]+`, 3-30 chars)
 - **Mot de passe** — changeable avec confirmation du mot de passe actuel (révocation de la session courante + redirection vers `/login`)
 
 **Suppression du compte (RGPD art. 17)** — accessible depuis `/parametres → Données → Supprimer mon compte`. Suppression irréversible de toutes les données via cascade FK (`user_artistes`, `user_salles`, `user_config`, `user_matches`, `SPRING_SESSION`, `accounts`). Confirmation via `<dialog>` HTML natif (pas `window.confirm`).
@@ -83,7 +84,7 @@ Accessible depuis `/parametres` (onglet **Compte**) :
 
 Accessible depuis `/admin` :
 
-- **Créer** — email uniquement → token d'invitation généré (24h), email envoyé avec lien "Créer mon compte →" — l'invité choisit son identifiant et mot de passe en une seule étape
+- **Créer** — email uniquement → token d'invitation généré (7 jours), email envoyé avec lien "Créer mon compte →" — l'invité choisit son identifiant et mot de passe en une seule étape
 - **Modifier** — email (formulaire inline par utilisateur) — l'admin ne peut pas modifier son propre compte via ce formulaire (utiliser `/parametres`)
 - **Réinitialiser le mot de passe** — envoie un lien de reset via Resend à l'adresse email du compte
 - **Supprimer** — confirmation à deux étapes, irréversible

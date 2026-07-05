@@ -134,9 +134,13 @@ Depuis v2.2.2, le lien d'invitation n'est **pas** exposé dans la réponse ni af
 
 Le **PATCH** accepte `{ nom, email, role }` (tous optionnels). Modifier le champ `nom` met à jour `display_username`. Tout changement de rôle dans l'interface déclenche un dialog de confirmation avant l'appel API.
 
+**Rétrogradation combinée à nom/email (v2.6.4, #838)** : le front envoie deux requêtes HTTP séquentielles plutôt qu'un PATCH unique — d'abord `PATCH { nom, email }` (sans `role`), puis `POST /revoquer-admin`. Avant ce correctif, un seul PATCH combinant les trois champs perdait silencieusement nom/email (seule la révocation était appliquée). Les regrouper dans un seul PATCH imbriquant `initierRevocationAdmin` (transaction `SERIALIZABLE`/`REQUIRES_NEW`) dans la transaction déjà ouverte de `modifierUtilisateur` a aussi été tenté puis abandonné : ça épuise le pool de connexions HikariCP (`CannotCreateTransactionException`) car la transaction imbriquée réclame une seconde connexion pendant que la première est encore ouverte sur le même thread.
+
 Si le nouveau rôle est `admin`, un email de promotion est envoyé automatiquement à l'utilisateur promu.
 
 Les boutons **Réinit. MDP** et **Réinit. 2FA** ouvrent un dialog de confirmation affichant l'email de l'utilisateur cible avant tout appel API (depuis v2.2.5).
+
+**Filet de secours Resend indisponible (v2.6.4, #815)** : comme `POST /utilisateurs` (création), `POST /reset-mdp` inclut désormais `lienReset` dans la réponse si `RESEND_API_KEY` n'est pas configuré — avant ce correctif, seule la création de compte avait ce filet de secours ; un admin n'avait aucun moyen de transmettre le lien de réinitialisation à un utilisateur bloqué sans Resend configuré.
 
 La **suppression** d'un compte envoie un email de notification à l'utilisateur supprimé (depuis v2.2.5). Le log admin `warn/admin/compte supprimé` est toujours produit.
 

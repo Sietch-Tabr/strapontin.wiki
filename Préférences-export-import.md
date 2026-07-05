@@ -78,7 +78,7 @@ Paramètres :
 
 ### Comportement des salles
 
-Les salles sont référencées par `salleId` (= `salles.salle_cle`, clé naturelle normalisée). Si une salle du fichier n'existe pas en base, elle est créée (`INSERT INTO salles (salle_cle, nom, nom_norm) … ON CONFLICT (salle_cle) DO UPDATE` pour mettre à jour le nom). L'UUID interne est résolu automatiquement et inséré dans `user_salles`.
+Les salles sont référencées par `salleId` (= `salles.salle_cle`, clé naturelle normalisée). Si une salle du fichier n'existe pas en base, elle est créée. **Dédup floue (v2.6.4, #824)** : la résolution passe désormais par `SalleService.resoudreSalleUuid` (même algorithme, `core.CorrespondanceSalle.estDoublonSalle`, que l'ajout interactif) plutôt qu'un `INSERT … ON CONFLICT (salle_cle) DO UPDATE` strict — avant ce correctif, importer une salle sous une graphie légèrement différente d'une salle déjà suivie (variante orthographique mineure) créait un second UUID de référentiel au lieu de réutiliser l'existant. Même principe côté artistes (`ArtisteService.resoudreArtisteId`, `CorrespondanceArtiste.estDoublonArtiste`) — ex. importer "The Rolling Stones" alors que "Rolling Stones" est déjà suivi réutilise désormais le même artiste.
 
 > `tmVenueId` est ignoré lors de l'import depuis V24 (#628) — la colonne `tm_venue_id` a été supprimée de `user_salles`. Les anciens exports contenant un `tmVenueId` restent compatibles (le champ est lu mais non persisté dans `user_salles`).
 >
