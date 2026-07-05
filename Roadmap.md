@@ -29,6 +29,38 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
+### v2.6.5 — 2026-07-05 ✅
+
+Jalon de durcissement mineur (17 tickets, audit de code du 4 juillet) : très majoritairement des corrections documentaires (javadoc obsolète, wiki en contradiction avec le code) plus quelques garde-fous ciblés. Aucune migration DB.
+
+| #    | Item                                                                                                               |
+| ---- | ------------------------------------------------------------------------------------------------------------------ |
+| #843 | `Sécurité.md` : valeurs de rate-limiting erronées (5→15) et ligne reset-password manquante                         |
+| #844 | Javadoc trompeur dans `UtilisateurDetails.isCredentialsNonExpired()` — corrigé pour refléter `true` inconditionnel |
+| #845 | Race non protégée dans `AuthService.activerCompteInvite` — 500 générique remplacé par un message métier            |
+| #846 | Cas d'usage #12 reformulé en admin-only ; `Paramètres.md` ne documente plus un champ `nom` self-service inexistant |
+| #847 | `Cas-usage.md` : salle absente à l'import créée automatiquement, pas ignorée                                       |
+| #848 | Motif de rejet "tribute" documenté dans `Préférences-export-import.md`                                             |
+| #849 | Limite de taille (1000 car.) sur le champ départements brut, avant découpage                                       |
+| #850 | Validation de format EC P-256 pour `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`                                          |
+| #851 | `POST /api/admin/vapid/generer` expose désormais `clePublique`/`nbAbonnementsSupprimes`                            |
+| #852 | `AdminBanniere.vue` affiche l'état courant de la bannière (`GET /api/banniere/json`)                               |
+| #853 | Libellé "Jamais connecté" → "Aucune session active"                                                                |
+| #854 | Javadoc des contrôleurs référentiel mis à jour post-#778 (statuts `a_jour`/`a_verifier`/`invalide`)                |
+| #855 | Wiki `Design-et-navigation.md` déjà corrigé (mécanisme de rechargement PWA) lors du commit de rattrapage 2.6.4     |
+| #856 | `Manuel-utilisateur.md` : documentation du masquage sur `/spectacles`, libellé "Filtrer" corrigé                   |
+| #857 | Javadoc `AccueilController` corrigée (artistes suivis uniquement, pas les salles)                                  |
+| #858 | Tolérances de test E2E resserrées (204 exact, 400 exact) sur signalement salle et import préférences               |
+| #859 | `ManifestController.id` (PWA) stabilisé via `PUBLIC_BASE_URL` quand configurée                                     |
+
+**Décisions actées avec l'utilisateur avant codage** : #844 (correction du javadoc plutôt qu'implémentation du comportement décrit, `doitChangerCredentials` étant déjà géré par `AuthController`) et #853 (reformulation du libellé plutôt qu'ajout d'une colonne `last_login_at`).
+
+**Investigation flaky E2E approfondie (même session)** : plusieurs runs complets ont montré un flaky différent à chaque fois (4 tests `webkit`/`mobile-safari` sur `/aide`/`/parametres`, puis `admin_creerPuisSupprimerUtilisateur_fluxComplet`, puis `admin_sources_digitick_boutonAjouter_visible_dansVueDigitick`). Deux causes réelles identifiées et corrigées, pas de conclusion hâtive à une instabilité pré-existante :
+- Une session de debug Playwright MCP laissée active en parallèle d'un run complet (deux automatisations navigateur simultanées sur la même machine, contre le même serveur) explique le premier run à 23,3 min contre 8,2 min sans interférence — écart de facteur ~3 confirmant la contention, pas un problème d'infrastructure de test.
+- `admin_sources_digitick_boutonAjouter_visible_dansVueDigitick` manquait une attente explicite de visibilité du toggle avant clic, présente dans son test sœur `admin_sources_toggle_digitick` — corrigé.
+
+Run final propre (sans session concurrente) : **986 passed, 183 skipped, 0 échec, 0 flaky, 8,2 min**.
+
 ### v2.6.4 — 2026-07-05 ✅
 
 Audit de code (30 tickets, session du 4 juillet) : sécurité/validation (identifiant, hachage email bounce), pertes de données silencieuses admin (display_username, PATCH combiné rétrogradation, filet de secours reset mdp), fusion/dédoublonnage référentiel (concerts artiste, sélection cross-page, conflit slug Digitick, dédup floue import, algorithme salle unifié), badges/navigation (vu_le unifié, masquage par artiste_id, filtre mois invalide, garde réseau/session), UI (signalement, mailto, bannière auto-masquage), notifications email (plainte spam, durée invitation), notifications push (URL relative, listener SW unique, cap atomique, ciblage abonnement, garde fréquence), badge changelog. Piège découvert en cours de session (documenté dans CLAUDE.md) : une transaction `SERIALIZABLE`/`REQUIRES_NEW` imbriquée dans une transaction déjà ouverte épuise le pool HikariCP — détecté et corrigé sur le flux de rétrogradation admin combinée à une modification nom/email.
