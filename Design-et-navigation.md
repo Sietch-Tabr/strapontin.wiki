@@ -77,7 +77,7 @@ Aucune police web — pas d'asset `/fonts/**` à précacher.
 
 `sw.js` appelle `self.skipWaiting()` dans l'événement `install` → le nouveau SW prend le contrôle immédiatement sans attendre la fermeture des onglets. `activate` appelle `clients.claim()` pour prendre le contrôle des clients existants.
 
-Quand le nouveau SW prend le contrôle (`controllerchange`), `App.vue` affiche un overlay plein écran (fond `var(--bg)`, icône `icon-192.png` avec animation de pulsation, texte "Mise à jour en cours…") puis recharge via `window.location.reload()`. L'overlay masque la transition de cache qui produisait un écran blanc.
+Quand le nouveau SW prend le contrôle (`controllerchange`), `App.vue` affiche un overlay plein écran (fond `var(--bg)`, icône `icon-192.png` avec animation de pulsation, texte "Mise à jour en cours…") puis recharge via `window.location.reload()`. L'overlay masque la transition de cache qui produisait un écran blanc. Logique extraite dans `front/src/composables/useMiseAJourServiceWorker.js` (v2.6.6) — fonction pure prenant le conteneur service worker en paramètre, testable en Vitest sans jsdom (`navigator.serviceWorker` n'étant jamais disponible en E2E dev, servi en HTTP sur IP privée).
 
 ## Thème
 

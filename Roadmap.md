@@ -29,6 +29,44 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
+### v2.6.6 — 2026-07-05 ✅
+
+Jalon 100% tests — 21 tickets issus de l'audit du 4 juillet (lacunes de couverture), tous « analyse uniquement » à l'origine. Aucun changement fonctionnel volontaire prévu ; 18 tickets traités par de nouveaux tests JUnit/Vitest/E2E, 3 fermés sans code car déjà entièrement couverts par des tests livrés en 2.6.4 (#872 ChangelogRestController, #876 ResendWebhookController, #878 conflit slug Digitick).
+
+| #    | Item                                                                                                                           |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------ |
+| #860 | `SetupController`/`SetupService` : validations, VAPID, repli `PUBLIC_BASE_URL`/`CONTACT_EMAIL`                                 |
+| #861 | `TotpEnrollmentController`/`SessionController` : aucun test existant, couverts intégralement                                   |
+| #862 | `UserController` : `lireProfil`, branches 400 `majIdentifiant`/`changerMotDePasse`                                             |
+| #863 | `AuthService` : `motDePasseOublie`, `estTokenInvite` jamais testés directement                                                 |
+| #864 | `TotpService` anti-rejeu + E2E cycle blocage (5 échecs) → déblocage admin → reconnexion                                        |
+| #865 | `SalleControllerTest` réécrit — testait en réalité `SalleService.normaliserSalleCle` en statique                               |
+| #866 | `DecouverteController`/`DecouverteService` : `decouvrir()` jamais testé globalement                                            |
+| #867 | `AccueilController`/`AccueilService` : zéro test contrôleur, service limité à 2 assertions SQL string-matching                 |
+| #868 | `SpectacleController` : zéro test ; branches manquantes `SpectacleServiceTest` (sourceSalles, filtres, masques)                |
+| #869 | `FiltreConcertsBuilder` : `clauseTri`/`tronquer`/`appliquerGenre`/`appliquerClassification` jamais testés                      |
+| #870 | `UserConfigService`/`PushController` : zéro test Java                                                                          |
+| #871 | `PreferencesService` : cap 500/200, mode écraser, fusion départements, round-trip export/import                                |
+| #872 | _(déjà couvert — fermé sans code)_                                                                                             |
+| #873 | `AideRestController` : `GET /config`, branche 401, repli type invalide, `verify()` sur l'envoi email                           |
+| #874 | `BanniereService`/`BanniereController`/`AdminController` bannière : zéro test dédié                                            |
+| #875 | `WorkerProxyService` : branche `RestClientResponseException` (400 vs 5xx, lié au bug #837)                                     |
+| #876 | _(déjà couvert — fermé sans code)_                                                                                             |
+| #877 | Invitation : token expiré (J+7, DB antidatée via SSH sur donnée de test éphémère), compte jamais activé                        |
+| #878 | _(déjà couvert — fermé sans code)_                                                                                             |
+| #879 | Fusion salle/artiste pilotée par l'IHM (checkboxes + dialog réels) ; flux complet API manquant côté artistes                   |
+| #880 | Manifest `shortcuts`, cycle `controllerchange`, minuteur bannière 20s, garde session 401, filtres/tri/pagination `/spectacles` |
+
+**Extraction de testabilité** : `App.vue` déléguait directement à `navigator.serviceWorker` dans son `onMounted` — logique désormais dans `front/src/composables/useMiseAJourServiceWorker.js` (fonction pure prenant le conteneur service worker en paramètre), testée en Vitest sans jsdom/montage de composant (conforme à la portée Vitest existante depuis #781). Comportement inchangé.
+
+**Faux positif E2E corrigé** : `pwa.e2e.ts` (`sw_enregistre_et_actif_apres_chargement`) utilisait `page.waitForFunction()` avec un prédicat `async`, qui résout dès que la fonction retourne un objet (la Promise elle-même, toujours vraie), sans attendre sa valeur résolue — le test passait en ~100 ms indépendamment de l'état réel du service worker. Corrigé par un polling manuel attendant explicitement la valeur résolue à chaque itération, ce qui révèle que `navigator.serviceWorker` n'existe jamais dans cet environnement de test (LXC dev servi en HTTP sur IP privée, `window.isSecureContext` faux — l'API Service Worker exige HTTPS ou `localhost`). Limitation d'environnement documentée (prod sert en HTTPS), pas un bug applicatif — test désormais `skip` avec message explicite si le contexte n'est pas sécurisé.
+
+**Fusion salle/artiste (#879)** : nouveau test pilotant réellement la sélection (cases à cocher) et le dialog de confirmation dans `AdminSalles.vue` (le bug de sélection cross-page #829 n'était détectable par aucun test existant, tous appelant l'API de fusion directement). Nouveau test « flux complet » API côté artistes (édition nom affiché + fusion), absent jusqu'ici alors qu'il existait déjà côté salles. Test d'intégrité post-fusion avec chevauchement réel de `user_salles` (l'admin suit les deux salles avant fusion, via l'API `/api/salles` normale) — le dédoublonnage des concerts en conflit lors d'une fusion reste testé au niveau service (`ReferentielSallesServiceTest`, JDBC mocké), une fixture DB réelle de concerts en chevauchement n'ayant pas été jugée nécessaire vu cette couverture déjà existante.
+
+**Tests finaux** : 848 tests Java (60 core + 152 sources + 487 web + 149 worker Testcontainers), 14 Vitest, 1029 E2E passés (205 skipped, 0 échec, 0 flaky, ~10.8 min tous navigateurs).
+
+**Investigation flaky (même session)** : un run E2E complet a montré 2 échecs (mon nouveau test de connexion épuisant le rate-limiter login sur mobile-chrome/mobile-safari) puis, sur un run suivant, un échec 429 différent (`reset-password`, 30/h) et un flaky sur un test préexistant non touché (`pwa-offline.e2e.ts`) — tous deux vérifiés à tort comme "propres en isolation" avant d'identifier la vraie cause : un processus **Playwright MCP (Firefox) resté actif en arrière-plan depuis le matin**, en concurrence avec les runs automatisés (facteur ~2-3 sur la durée : 23 min contre 10,8 min, flaky différent à chaque run — même signature que la récidive du 5 juillet 2026 en 2.6.5). Processus fermé (validé par l'utilisateur) puis run complet relancé : 100% propre. Correctif conservé : le test de connexion invitation reste restreint à `chromium` (bonne pratique indépendante du diagnostic, cf. wiki Développement-local).
+
 ### v2.6.5 — 2026-07-05 ✅
 
 Jalon de durcissement mineur (17 tickets, audit de code du 4 juillet) : très majoritairement des corrections documentaires (javadoc obsolète, wiki en contradiction avec le code) plus quelques garde-fous ciblés. Aucune migration DB.
