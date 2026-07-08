@@ -29,10 +29,10 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 Fiabilité fetch/déploiement — 3 tickets issus de la session d'analyse de fiabilité prod du 6-7 juillet.
 
-| #    | Item                                                                                    |
-| ---- | ---------------------------------------------------------------------------------------- |
-| #886 | Perte silencieuse d'un cycle `fetch:region` lors d'un déploiement pendant son exécution |
-| #887 | Absence de timeout HTTP explicite sur `TicketmasterSource`/`EventimSource`              |
+| #    | Item                                                                                           |
+| ---- | ---------------------------------------------------------------------------------------------- |
+| #886 | Perte silencieuse d'un cycle `fetch:region` lors d'un déploiement pendant son exécution        |
+| #887 | Absence de timeout HTTP explicite sur `TicketmasterSource`/`EventimSource`                     |
 | #888 | Statut `suspect`/`a_verifier` non fiable pour les artistes TM (faux positifs à grande échelle) |
 
 **#887** : nouvelle fabrique `sources.ClientHttpFactory` (package-private), évite de dupliquer une 4e fois le pattern `SimpleClientHttpRequestFactory` déjà présent dans `DigitickSource`/`OverpassSalleSource`/`ClientSparqlWikidata`. `TicketmasterSource`/`EventimSource` passent à connexion 10s/lecture 30s (alignées sur Digitick pour la connexion, plus généreuses en lecture qu'Overpass/Wikidata qui sont des API lentes par nature).
