@@ -150,6 +150,8 @@ journalctl -fu strapontin-worker
 systemctl restart strapontin-web strapontin-worker
 ```
 
+**`strapontin-worker.service` — arrêt gracieux des jobs Quartz (v2.7.0, #886)** : `TimeoutStopSec=90` (défini dans `scripts/provision.sh`) laisse le temps à `spring.quartz.wait-for-jobs-to-complete-on-shutdown=true` (`application.properties`) de terminer un cycle `fetch:*` en cours plutôt que de le tuer silencieusement (`RAMJobStore` ne persiste aucun trigger, aucune trace dans `fetch_jobs_historique` sinon). Couplé à `spring.lifecycle.timeout-per-shutdown-phase=80s` (10s de marge sous `TimeoutStopSec` avant le SIGKILL systemd) et au timeout HTTP borné de `TicketmasterSource`/`EventimSource` (connexion 10s/lecture 30s, #887) — sans ce dernier, l'attente pourrait pendre indéfiniment sur un hoquet réseau. ⚠️ Ces valeurs ne s'appliquent qu'à un nouveau provisionnement (`provision.sh`) : un LXC déjà déployé (dev ou prod) nécessite une modification manuelle du fichier `.service` existant + `systemctl daemon-reload` pour en bénéficier.
+
 ## Page de maintenance (NPM)
 
 Fichier `scripts/maintenance.html` — page statique servie par NPM lors d'un redémarrage ou déploiement. Se recharge automatiquement toutes les 5 secondes via `fetch('/')` jusqu'au retour du service.

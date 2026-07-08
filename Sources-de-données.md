@@ -33,7 +33,9 @@
 - Batching : lots de 20 `attractionId` pour `FetchArtistesBatchJob`
 - Clé `app_config` `TM_QUOTA_JSON` : quota TM persisté en JSON brut (non chiffré)
 
-**Classe Java** : `fr.strapontin.sources.ticketmaster.TicketmasterClient`
+**Classe Java** : `fr.strapontin.sources.TicketmasterSource`
+
+**Timeout HTTP (v2.7.0, #887)** : connexion 10s/lecture 30s via `sources.ClientHttpFactory` — seule source du module (avec Eventim) sans timeout jusqu'ici, ce qui risquait de faire pendre indéfiniment un thread Quartz sur un hoquet réseau. Nécessaire pour activer `wait-for-jobs-to-complete-on-shutdown` côté worker sans risquer de bloquer un déploiement (voir wiki Déploiement).
 
 ### Centroïdes et rayons des départements
 
@@ -75,7 +77,7 @@ Avant chaque `FetchArtistesBatchJob` et `FetchRegionJob`, le quota TM est lu dep
   2. `/v1/products?attraction_ids=id` → récupère les événements
 - Fetch région : `/v1/products?query=dept&in_stock=true` + filtrage côté Java par code postal — `city_names=Ville` existe (testé, filtre par ville) mais inutilisable pour un découpage par département. `in_stock=true` exclut les sold out (~10 % de réduction du volume). Non ajouté au fetch artiste : l'utilisateur suit l'artiste et doit être informé même d'une prévente non ouverte
 - **Statut des concerts Eventim** : l'API ne distingue pas « prévente non ouverte » et « complet » — les deux cas renvoient `inStock=false`. Aucun statut n'est donc stocké pour les concerts Eventim (`statut=null`). Les badges Prévente/Complet viennent uniquement de Ticketmaster.
-- Timeout réseau : 15 s par appel
+- **Timeout HTTP (v2.7.0, #887)** : connexion 10s/lecture 30s via `sources.ClientHttpFactory` — corrige une documentation obsolète (« 15s par appel ») : `EventimSource` n'avait en réalité aucun timeout configuré avant #887.
 
 **Classe Java** : `fr.strapontin.sources.EventimSource`
 

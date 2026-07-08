@@ -53,6 +53,7 @@ Migrations actuelles :
 | `V41__sante_sources_health_check.sql`             | #706 : Colonnes `nb_zero_consecutifs`/`suspect_depuis` sur `salle_sources`/`artiste_sources` — suivi de santé des identifiants externes (v2.6.0)                                                                                                 |
 | `V42__enrichissement_salles.sql`                  | #711 : Colonnes `wikidata_id`/`nom_affiche` sur `salles`, index unique partiel sur `wikidata_id` (v2.6.0)                                                                                                                                        |
 | `V43__enrichissement_artistes.sql`                | #711/#716 : Colonnes `wikidata_id`/`deezer_id`/`nom_affiche` sur `artistes`, index unique partiel sur `wikidata_id` (v2.6.0)                                                                                                                     |
+| `V44__necessite_intervention_artiste_sources.sql` | #888 : Colonne `necessite_intervention_le` sur `artiste_sources` — statut binaire Référentiel Artistes (v2.7.0)                                                                                                                                  |
 
 ---
 
@@ -202,6 +203,7 @@ Correspondance source externe → artiste interne. Peuplée par `scripts/backfil
 | `identifiant_externe` | `text`        | non      | PK — ID dans la source externe (ex. `"K8vZ91713p0"`)                                                                                                                                                                                                              |
 | `nb_zero_consecutifs` | `int`         | non      | Compteur d'échecs consécutifs (0 concert), reset à 0 dès succès (`DEFAULT 0`, V41, #706)                                                                                                                                                                          |
 | `suspect_depuis`      | `timestamptz` | **oui**  | Posé au 3e échec consécutif (~6h) ; `NULL` = vivant. Remis à `NULL` (avec `nb_zero_consecutifs`) dès que `ReconciliationNocturneService` confirme activement l'identifiant TM vivant — ce compteur passif ne fait que proposer un candidat à vérifier (V41, #706) |
+| `necessite_intervention_le` | `timestamptz` | **oui** | Posé uniquement par `ReconciliationNocturneService.redecouvrirArtiste` quand la vérification active confirme l'ID mort ET qu'aucun remplaçant n'est trouvé (jamais sur le seul compteur passif, trop de faux positifs — 65% constatés le 06/07/2026). Efface à `NULL` au premier fetch de nouveau positif ou à une fusion admin. Fait foi pour le statut Référentiel Artistes, désormais binaire `a_jour`/`invalide` (V44 web/V19 worker, #888) |
 
 **Clé primaire composite** : `(source, identifiant_externe)`.
 

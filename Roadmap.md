@@ -4,10 +4,6 @@
 
 Échéances retirées des jalons ci-dessous (réorganisation du 2 juillet 2026).
 
-### v2.7.0
-
-Jalon vide pour l'instant — #717/#718 déplacés vers 2.6.1 (lien étroit avec l'enrichissement Wikidata/OSM du 2.6.0), tous deux livrés. À réévaluer.
-
 ### v2.7.1
 
 Correctifs post-2.7.0.
@@ -28,6 +24,26 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 ---
 
 ## Historique
+
+### v2.7.0 — 2026-07-08 ✅
+
+Fiabilité fetch/déploiement — 3 tickets issus de la session d'analyse de fiabilité prod du 6-7 juillet.
+
+| #    | Item                                                                                    |
+| ---- | ---------------------------------------------------------------------------------------- |
+| #886 | Perte silencieuse d'un cycle `fetch:region` lors d'un déploiement pendant son exécution |
+| #887 | Absence de timeout HTTP explicite sur `TicketmasterSource`/`EventimSource`              |
+| #888 | Statut `suspect`/`a_verifier` non fiable pour les artistes TM (faux positifs à grande échelle) |
+
+**#887** : nouvelle fabrique `sources.ClientHttpFactory` (package-private), évite de dupliquer une 4e fois le pattern `SimpleClientHttpRequestFactory` déjà présent dans `DigitickSource`/`OverpassSalleSource`/`ClientSparqlWikidata`. `TicketmasterSource`/`EventimSource` passent à connexion 10s/lecture 30s (alignées sur Digitick pour la connexion, plus généreuses en lecture qu'Overpass/Wikidata qui sont des API lentes par nature).
+
+**#886** : `spring.quartz.wait-for-jobs-to-complete-on-shutdown=true` (worker) — un `systemctl restart` pendant un cycle Quartz en cours (RAMJobStore, aucune persistance de trigger) attend désormais sa fin au lieu de le tuer silencieusement. Découverte en cours de route : `SchedulerFactoryBean` implémente `SmartLifecycle` sans redéfinir `stop(Runnable)`, donc soumis à la temporisation générique `spring.lifecycle.timeout-per-shutdown-phase` (30s historique) — relevée à 80s, avec `TimeoutStopSec=90` côté `strapontin-worker.service` (`scripts/provision.sh`) pour laisser 10s de marge JVM avant le SIGKILL systemd. Les trois valeurs (timeout HTTP #887, temporisation Spring, `TimeoutStopSec`) sont couplées : sans timeout HTTP borné, l'attente pourrait pendre indéfiniment sur un hoquet réseau TM/Eventim. ⚠️ Nécessite une intervention manuelle sur les LXC déjà provisionnés (dev + prod) — `scripts/provision.sh` ne s'applique qu'à un nouveau provisionnement, pas à un service déjà déployé.
+
+**#888** : nouvelle colonne `artiste_sources.necessite_intervention_le` (V44 web / V19 worker) — le compteur passif (`SuiviSanteSourcesService.SEUIL_SUSPECT = 3`, ~6h30 sans concert retourné) avait généré 65% de faux positifs sur des artistes TM manifestement actifs (Harry Styles, Rihanna, Radiohead...), un artiste sans date annoncée pouvant légitimement rester des mois sans que son ID TM soit mort. Le signal fiable existait déjà (log `warn` sur échec de `redecouvrirArtiste`, jamais persisté) : `ReconciliationNocturneService` pose désormais la colonne uniquement quand la vérification active a confirmé l'ID mort ET qu'aucun remplaçant n'a été trouvé par recherche du nom. `SuiviSanteSourcesService` l'efface au premier fetch de nouveau positif (résolution naturelle, sans attendre le cycle nocturne suivant) ; `ReferentielArtistesService.fusionner` l'efface à la fusion admin (résolution manuelle). Statut Référentiel Artistes désormais **binaire** (`a_jour`/`invalide` — `a_verifier` retiré du filtre `AdminArtistes.vue`, devenu inatteignable pour un artiste). `salle_sources` explicitement inchangé : le seuil passif reste pertinent pour les salles (signal plus fiable dans ce cas).
+
+**Bump de versions (à la demande, vérification de mises à jour)** : `flyway.version` 12.9.0→12.10.0, `postgresql.version` 42.7.11→42.7.13 (corrige un downgrade SCRAM côté sécurité), front (vue/vite/vitest/lucide-static, patchs mineurs). `resend.version` maintenu en v4.14.1 : v4.15.0/v4.16.0 tirent `okhttp:5.4.0`, dont l'artefact Maven publié n'est qu'une coquille de métadonnées Kotlin Multiplatform sans classes JVM (résolution de variante Gradle non comprise par Maven, `NoClassDefFoundError: okhttp3/RequestBody` constaté) — à réévaluer si resend-java republie un artefact JVM consommable. Spring Boot 4.1.0 confirmé comme dernière version publiée (aucune mise à jour).
+
+**Tests** : 487 tests Java web/core/sources + 152 worker (Testcontainers) + 14 Vitest + 1028 E2E (206 skipped, 0 échec, 0 flaky, 11,1 min). Un test préexistant corrigé au passage (`PersisterConcertsIntegrationTest.persisterConcerts_artisteRenommeAvecSuffixeNumerique_metsAJourPasInsertion`, et par cohérence deux autres tests du même fichier) : date figée `"2026-06-28"`, sortie de la fenêtre de réconciliation inter-jobs de 7 jours (`ReconciliateurArtistes.reconcilierArtistes`) au fil du temps — remplacée par une date relative (`LocalDate.now()`), pattern déjà utilisé par `RecalculerMatchesServiceIntegrationTest`.
 
 ### v2.6.6 — 2026-07-05 ✅
 
