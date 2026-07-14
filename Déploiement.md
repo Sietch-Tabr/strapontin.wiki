@@ -99,6 +99,20 @@ Secrets requis dans Woodpecker :
 
 > La branche `main` est la branche de production active depuis le 2026-05-24. L'ancienne branche `v2` a été supprimée après fusion sur `main`.
 
+> **Concurrence** (v2.7.0, #891) : `concurrency: limit: 1` à la racine de `.woodpecker/ci.yaml` — si deux push sur `main` se chevauchent, la seconde exécution du pipeline reste en file d'attente jusqu'à la fin de la première au lieu de lancer un second `deploy` en parallèle (risque de race condition sur `update.sh`).
+
+## Sauvegardes — cadence indépendante du déploiement
+
+Depuis v2.7.0 (#899), les sauvegardes ne dépendent plus uniquement du pipeline de déploiement.
+`backup-local.sh` (LXC prod, rétention 7 jours) et `backup.sh` (NAS, rétention 30 jours) sont
+toujours appelés par `woodpecker-backup.sh`/`woodpecker-deploy.sh` à chaque déploiement, **et**
+désormais aussi par des timers systemd indépendants (`strapontin-backup-local.timer` quotidien
+01h00, `strapontin-backup.timer` quotidien) — définis dans `scripts/provision.sh`, appliqués
+manuellement sur prod (113) et dev (114) le 13 juillet 2026. Auparavant ces timers existaient
+dans le script depuis le 1er juin mais n'avaient jamais été installés sur les LXC déjà
+provisionnés : un incident sans déploiement pendant plusieurs jours (ex. 05-08 juillet, 3 jours)
+gelait aussi bien la fréquence des sauvegardes que la purge de rétention.
+
 ## Workflow Git
 
 ```
