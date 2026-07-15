@@ -124,6 +124,49 @@ Eventim : même logique sur `/v1/attractions?search_term=nom`. Si aucune corresp
 
 `corrigerVilleEventim(ville, dept, salle)` détecte l'incohérence (`dept != 75` et `ville == "Paris"`) et tente d'extraire la commune depuis le nom de la salle, de forme `"Salle - Commune"` (ex. `"La Seine Musicale - Boulogne Billancourt"` → `"Boulogne Billancourt"`). Si le nom de la salle ne contient pas ce séparateur, la ville reçue est conservée et un avertissement est journalisé.
 
+### Détection de panne source (ticket #901)
+
+Du 2026-07-09 au 16-07-2026, Eventim a été bloqué à 100 % par Akamai. La panne est passée inaperçue 5 jours : les échecs HTTP sont journalisés en `WARN` (jamais `ERROR`), or `AlerteLogsAdminService` ne surveille que `logs_admin` niveau `error`. Ce qui suit couvre la détection (toujours active) — le déblocage lui-même est documenté ci-dessous (#904).
+
+`EventimSource` expose désormais un bilan cumulé (même forme que `TicketmasterSource.BilanFetch`) :
+
+```java
+public record BilanFetch(int appels, int erreursHttp) {}
+public BilanFetch preleverBilan() { ... } // get-and-reset
+```
+
+`appelsCumules`/`erreursHttpCumulees` (`AtomicInteger`) sont incrémentés à chaque appel HTTP réel (`chargerPageProduits` ×2 surcharges, `rechercherAttractionId`) — pas sur le cas « aucune correspondance », qui est un résultat légitime, pas un échec.
+
+`WorkerService.remonterBilanEventim(String typeJob)`, appelé depuis `enregistrerStatJob` à la fin de chaque job `fetch:*` (même point que le bilan TM) :
+
+- 0 appel → rien à signaler.
+- 100 % d'échecs sur **au moins 3 appels** → `logs_admin` niveau **`error`** — capté automatiquement par `AlerteLogsAdminService`, sans modification de cette classe. Le seuil de 3 appels évite une fausse alerte sur un `FetchArtisteJob` mono-artiste victime d'un aléa réseau isolé.
+- échec partiel → niveau `warn`, comme le bilan TM (visibilité seule, non alertant).
+
+### Déblocage Eventim (ticket #904) — le diagnostic TLS/Awin était erroné
+
+Le ticket #904 avait initialement conclu à un fingerprinting TLS Akamai (JA3/JA4) nécessitant le programme d'affiliation payant Awin. **Ce diagnostic était faux**, invalidé par une revérification complète le 15-16/07/2026 : des tests curl répétés (poste hors infra Strapontin **et** IP prod elle-même, TLS/JA3 différents dans les deux cas) montrent que le blocage 403 ne dépend que du header `User-Agent` :
+
+| `User-Agent` envoyé                            | Résultat                                                 |
+| ---------------------------------------------- | -------------------------------------------------------- |
+| Chrome complet (ancien header `EventimSource`) | 403                                                      |
+| Firefox réaliste                               | 403                                                      |
+| `Mozilla/5.0` seul                             | 403                                                      |
+| Aucun UA custom (défaut curl)                  | 200                                                      |
+| `Java/25.0.1` (défaut JDK)                     | 200                                                      |
+| UA vide                                        | 403 (nécessite un UA non vide, juste pas « navigateur ») |
+| `StrapontinBot/1.0 (...)`                      | 200                                                      |
+
+Stable sur rafale (10 appels rapprochés) et pagination à 200ms d'intervalle (comportement réel du worker). Le JSON retourné sans UA navigateur est complet et exploitable — même structure `typeAttributes.liveEntertainment` qu'attendu par `mapProduit`.
+
+`git log` a montré que les headers Chrome complets de `EventimSource` dataient du 19/05/2026 (commit `231c026`, _"headers navigateur complets (contournement anti-bot)"_) — un contournement d'un tout autre problème, plus simple, qui a fonctionné deux mois. Akamai a manifestement durci sa règle le 09/07 pour cibler spécifiquement les clients qui _prétendent_ être un navigateur sans en avoir la signature réelle, transformant ce contournement en déclencheur du blocage.
+
+**Correctif** : `EventimSource.USER_AGENT` = `"StrapontinBot/1.0 (+https://strapontin.kwaite.fr)"`, identifiant honnête et non-navigateur. Retrait des headers devenus incohérents : `sec-ch-ua`/`sec-ch-ua-mobile`/`sec-ch-ua-platform`/`Sec-Fetch-Dest`/`Sec-Fetch-Mode`/`Sec-Fetch-Site`/`Referer`/`Origin`.
+
+**Second bug latent, découvert en testant le correctif en LXC dev** (pas en tests unitaires mockés) : une fois le 403 levé, les appels échouaient encore — `RestClientException: Error while extracting response`. Cause : `Accept-Encoding: gzip, deflate, br` (même commit de mai, jamais retiré) faisait répondre Eventim en gzip, et `SimpleClientHttpRequestFactory` (JDK `HttpURLConnection`, introduit par #887 le 08/07/2026 — la veille du blocage Akamai) ne décompresse **pas** automatiquement la réponse quand l'appelant fixe lui-même `Accept-Encoding` ; ce comportement transparent du JDK ne s'applique que si ce header est absent (le JDK ajoute alors son propre `Accept-Encoding: gzip` et décompresse seul). Ce bug était donc latent depuis le 08/07 mais totalement masqué par le blocage 403 du 09/07 — sans un test réel en environnement dev, il serait resté invisible après la correction du User-Agent. Corrigé en retirant `Accept-Encoding` des headers par défaut.
+
+Test de régression : `EventimSourceTest` utilise `MockRestServiceServer.bindTo(EventimSource.builderAvecHeadersParDefaut())` — lié à la configuration réelle de production (pas une configuration ad-hoc) — pour vérifier que `User-Agent` vaut `EventimSource.USER_AGENT` et qu'`Accept-Encoding` est absent.
+
 ## Deezer Search API — autocomplete artiste
 
 Utilisé exclusivement dans la page `/artistes` pour proposer des suggestions lors de la saisie (≥ 2 caractères).
@@ -378,7 +421,11 @@ Deux critères alternatifs : similarité suffisante OU containment (un des deux 
 
 **4ème critère salle — token pivot (ticket #702)** : couvre les variantes Eventim où une salle est renommée avec ou sans préfixe/suffixe de ville (ex. « Grand Kursaal » → « Kursaal Besancon », « Auditorium Megacite » → « Megacite Amiens »). Conditions cumulatives : (1) les deux noms ont chacun ≥ 2 tokens significatifs, (2) ils partagent au moins un token de longueur ≥ 7 caractères, (3) le Jaccard est > 0.3. Le filtre `dept` dans `chercherSalleParTokens` évite les faux positifs entre salles homonymes de villes distinctes (ex. deux « Olympia » dans des départements différents). Cas non couverts : reformulations trop divergentes (« Casino d'Arras - La Grand'Scène » ↔ « Casino Arras », « Palais d'Auron » ↔ « Palais Dauron Bourges »).
 
+**5ème critère salle — égalité sans espaces (ticket #902)** : `Normalisation.normaliserTexte` remplace l'apostrophe et le tiret par une espace (« L'Olympia » → « l olympia »). Une source qui omet totalement l'apostrophe plutôt que de la remplacer par un séparateur (ex. Eventim scrapant « LOlympia ») produit un nom normalisé sans espace du tout (« lolympia ») : les deux formes ne partagent alors aucun token significatif et les critères 2/3/4 échouent tous. `estDoublonSalle` compare désormais aussi les deux chaînes une fois leurs espaces retirés — « l olympia » et « lolympia » deviennent identiques. Récidive du même phénomène que `V27__fusionner_doublons_salles_eventim_tm.sql` (#659, fusion manuelle ponctuelle de 7 paires) : ce correctif agit en amont dans l'algorithme plutôt qu'en rattrapage SQL a posteriori.
+
 **`chercherSalleParTokens` multi-tokens (ticket #702)** : avant de créer une nouvelle salle Eventim, la recherche SQL teste tous les tokens significatifs du nom (pas seulement le premier), avec un filtre optionnel par département. Cela couvre les cas où le premier token ne figure pas dans le nom de la salle existante (ex. « Auditorium Megacite » → premier token « auditorium » absent de « Megacite Amiens »). Le département de la salle est désormais stocké lors de la création dans `salles.dept`, pour que le filtre soit actif dès les prochains fetches.
+
+**Préfiltre SQL élargi (ticket #902)** : le 5ème critère ci-dessus ne suffit pas seul — encore faut-il que la salle candidate soit récupérée par la requête SQL avant d'être comparée. `chercherSalleParTokens` ajoute donc une clause `OR replace(nom_norm, ' ', '') = :nomNormSquash` au filtre par tokens, pour retrouver une salle dont le `nom_norm` stocké diffère uniquement par la présence d'espaces issus d'une apostrophe/tiret substitué(e).
 
 **Normalisation des noms d'artiste TM (ticket #703)** : `Normalisation.normaliserTexte` supprime maintenant le signe `$` sans ajouter d'espace (le `$` est un stylisme artistique — « Chri$tian » → « chritian ») et remplace ` & ` par ` and ` (harmonisation entre fetches TM — « Katia & Marielle Labèque » et « Katia and Marielle Labèque » produisent le même `artiste_norm`). Le `$`sans espace entre lettres donnait un`artiste_norm`parasite avec espaces (« chri tian gate »), empêchant la réconciliation Jaro ≥ 0.95 avec la version corrigée. Les doublons déjà créés sont nettoyés par`supprimerDoublonsParUrl` au prochain fetch (URL TM stable).
 

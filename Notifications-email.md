@@ -183,9 +183,25 @@ Resend envoie des événements webhook (`email.bounced`, `email.complained`) via
 
 1. Vérifie la signature Svix (`svix-id`, `svix-timestamp`, `svix-signature`) avec `RESEND_WEBHOOK_SECRET`
 2. Logue l'incident (`WARN`) — email haché (`logs_admin` inclus, v2.6.4 #831 : l'email y était auparavant en clair, incohérent avec le hachage SLF4J appliqué juste au-dessus dans le même traitement)
-3. Envoie un email de notification à l'adresse admin
+3. Envoie un email de notification à l'adresse résolue par `EmailService.obtenirDestinataireAlerte()` (v2.7.0, #907)
 
 **Classe** : `fr.strapontin.web.email.ResendWebhookController`
+
+### Destinataire des alertes système (`obtenirDestinataireAlerte`, ticket #907)
+
+⚠️ **Incident du 15/07/2026, corrigé en v2.7.0 lot 4** : jusqu'à cette version, `envoyerNotificationBounce`/`envoyerNotificationPlainteSpam`/`envoyerAlerteBackup`/`envoyerAlerteWorkerInactif`/`envoyerAlerteLogsAdmin` envoyaient toutes à `ctx.expediteur()` — la même adresse que le `From:` (`CONTACT_EMAIL`, typiquement une adresse `noreply@...` sans boîte de réception). Un bounce déclenchait alors une notification vers cette même adresse `noreply`, qui rebouncait à son tour, en boucle infinie (115+ occurrences constatées en 14 minutes, quota Resend journalier épuisé).
+
+Ces 5 méthodes utilisent désormais `EmailService.obtenirDestinataireAlerte()` :
+
+```java
+public Optional<String> obtenirDestinataireAlerte() {
+  return configService.lireConfig("ADMIN_ALERT_EMAIL").or(this::obtenirEmailPremierAdmin);
+}
+```
+
+Ordre de résolution : clé `ADMIN_ALERT_EMAIL` (`app_config`, configurable depuis `/admin` → Configuration) → email du premier admin créé (table `users`). **Jamais** de repli sur `CONTACT_EMAIL`/l'expéditeur — c'est précisément cette confusion qui a causé la boucle. Si aucune des deux résolutions n'aboutit (aucun admin en base, cas extrême avant tout premier setup), l'alerte est simplement abandonnée (log `warn`), jamais envoyée à l'expéditeur.
+
+**Garde-fou anti-boucle supplémentaire** : `envoyerNotificationBounce`/`envoyerNotificationPlainteSpam` sont throttlées à 1 envoi par heure maximum et par type, via deux clés internes `app_config` (`DERNIERE_ALERTE_BOUNCE_ENVOYEE`/`DERNIERE_ALERTE_SPAM_ENVOYEE`, jamais exposées dans `/admin` — même traitement que `ALERTE_LOGS_ADMIN_CURSEUR`). Persisté plutôt qu'en mémoire pour survivre aux redéploiements.
 
 ### Configuration
 
