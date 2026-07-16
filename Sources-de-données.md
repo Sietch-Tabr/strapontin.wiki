@@ -124,24 +124,34 @@ Eventim : même logique sur `/v1/attractions?search_term=nom`. Si aucune corresp
 
 `corrigerVilleEventim(ville, dept, salle)` détecte l'incohérence (`dept != 75` et `ville == "Paris"`) et tente d'extraire la commune depuis le nom de la salle, de forme `"Salle - Commune"` (ex. `"La Seine Musicale - Boulogne Billancourt"` → `"Boulogne Billancourt"`). Si le nom de la salle ne contient pas ce séparateur, la ville reçue est conservée et un avertissement est journalisé.
 
-### Détection de panne source (ticket #901)
+### Détection de panne source (tickets #901, #909, #912)
 
-Du 2026-07-09 au 16-07-2026, Eventim a été bloqué à 100 % par Akamai. La panne est passée inaperçue 5 jours : les échecs HTTP sont journalisés en `WARN` (jamais `ERROR`), or `AlerteLogsAdminService` ne surveille que `logs_admin` niveau `error`. Ce qui suit couvre la détection (toujours active) — le déblocage lui-même est documenté ci-dessous (#904).
+Du 2026-07-09 au 16-07-2026, Eventim a été bloqué à 100 % par Akamai. La panne est passée inaperçue 5 jours : les échecs HTTP sont journalisés en `WARN` (jamais `ERROR`), or `AlerteLogsAdminService` ne surveille que `logs_admin` niveau `error`. Un bilan cumulé (appels/erreurs) avec escalade `logs_admin` a d'abord été ajouté à Eventim (#901), dupliqué sur TM, puis factorisé et généralisé à toutes les sources et canaux de notification (#909/#912) — ce qui suit couvre le mécanisme actuel. Le déblocage effectif d'Eventim est documenté plus bas (#904).
 
-`EventimSource` expose désormais un bilan cumulé (même forme que `TicketmasterSource.BilanFetch`) :
+`core.BilanFetch` (record, module `core` — sans dépendance Spring) porte le bilan et la logique d'escalade partagée :
 
 ```java
-public record BilanFetch(int appels, int erreursHttp) {}
-public BilanFetch preleverBilan() { ... } // get-and-reset
+public record BilanFetch(int appels, int erreursHttp) {
+  public boolean panneTotale(int seuilAppelsMin) { ... }
+  public Optional<EntreeLog> evaluer(String typeJob, String nomSource, int seuilAppelsMin) { ... }
+}
 ```
 
-`appelsCumules`/`erreursHttpCumulees` (`AtomicInteger`) sont incrémentés à chaque appel HTTP réel (`chargerPageProduits` ×2 surcharges, `rechercherAttractionId`) — pas sur le cas « aucune correspondance », qui est un résultat légitime, pas un échec.
+`evaluer()` centralise la décision niveau/message/meta — remplace l'ancienne logique dupliquée entre `remonterBilanTm`/`remonterBilanEventim`. `core.CompteurBilanFetch` (compteur `AtomicInteger` composable, `enregistrerAppel()`/`enregistrerErreur()`/`preleverBilan()` get-and-reset) est composé par chaque source plutôt que dupliqué :
 
-`WorkerService.remonterBilanEventim(String typeJob)`, appelé depuis `enregistrerStatJob` à la fin de chaque job `fetch:*` (même point que le bilan TM) :
+- `TicketmasterSource` — incrémenté dans `fetchPage` (seul point d'appel HTTP réel du chemin fetch)
+- `EventimSource` — incrémenté dans `chargerPageProduits` (×2 surcharges) et `rechercherAttractionId` — pas sur le cas « aucune correspondance », résultat légitime, pas un échec
+- `DigitickSource` (#909) — incrémenté dans `fetchSalle`
+- `ResolveurNomCanonique`/Deezer (#912) — incrémenté dans `rechercherDeezerArtiste`
+- `NotificationDigestService.envoyerPush` (#912) — un compteur par cycle de digest, incrémenté par tentative d'envoi push individuelle ; `ABONNEMENT_MORT` (410/404) n'est **pas** compté comme une erreur (nettoyage normal d'un abonnement mort, pas une panne du canal)
+
+`sources.SourceAvecBilanFetch` (interface, méthode unique `preleverBilan()`) est implémentée par `TicketmasterSource`/`EventimSource`/`DigitickSource`/`ResolveurNomCanonique`. `WorkerService.remonterBilan(typeJob, nomSource, bilan)` (méthode générique unique, appelée depuis `enregistrerStatJob` à la fin de chaque job `fetch:*`) itère sur `List<SourceConcerts> sources` via `instanceof SourceAvecBilanFetch` — ajouter une nouvelle source au bilan ne nécessite plus de modifier `WorkerService`. Deezer (`ResolveurNomCanonique`, pas un `SourceConcerts`) est remonté explicitement par nom. `concertsManques` (spécifique à TM, pagination plafonnée à `NB_PAGES_MAX`) reste hors du tronc commun appels/erreurs, remonté séparément (`remonterBilanConcertsManquesTm`, toujours `warn`, jamais d'escalade). `NotificationDigestService` remonte son propre bilan push dans le `finally` d'`executerDigest`, via le même `LogsAdminWorker.inserer` que `WorkerService`.
+
+Seuil d'escalade (`BilanFetch.SEUIL_APPELS_MIN_ALERTE_DEFAUT = 3`, commun à toutes les sources/canaux) :
 
 - 0 appel → rien à signaler.
-- 100 % d'échecs sur **au moins 3 appels** → `logs_admin` niveau **`error`** — capté automatiquement par `AlerteLogsAdminService`, sans modification de cette classe. Le seuil de 3 appels évite une fausse alerte sur un `FetchArtisteJob` mono-artiste victime d'un aléa réseau isolé.
-- échec partiel → niveau `warn`, comme le bilan TM (visibilité seule, non alertant).
+- 100 % d'échecs sur **au moins 3 appels** → `logs_admin` niveau **`error`** — capté automatiquement par `AlerteLogsAdminService`. Le seuil évite une fausse alerte sur un cycle mono-appel victime d'un aléa réseau isolé.
+- échec partiel → niveau `warn` (visibilité seule, non alertant).
 
 ### Déblocage Eventim (ticket #904) — le diagnostic TLS/Awin était erroné
 
