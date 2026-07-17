@@ -54,6 +54,7 @@ Migrations actuelles :
 | `V42__enrichissement_salles.sql`                  | #711 : Colonnes `wikidata_id`/`nom_affiche` sur `salles`, index unique partiel sur `wikidata_id` (v2.6.0)                                                                                                                                        |
 | `V43__enrichissement_artistes.sql`                | #711/#716 : Colonnes `wikidata_id`/`deezer_id`/`nom_affiche` sur `artistes`, index unique partiel sur `wikidata_id` (v2.6.0)                                                                                                                     |
 | `V44__necessite_intervention_artiste_sources.sql` | #888 : Colonne `necessite_intervention_le` sur `artiste_sources` — statut binaire Référentiel Artistes (v2.7.0)                                                                                                                                  |
+| `V45__renommer_salle_uuid_en_salle_id.sql`        | #933 : Renommage `concerts.salle_uuid`/`user_salles.salle_uuid` → `salle_id`, cohérence avec `artiste_id` (`salles.id` déjà renommé en V24) — index `idx_concerts_salle_uuid` renommé en `idx_concerts_salle_id` (v2.7.0 lot 6)                  |
 
 ---
 
@@ -86,7 +87,7 @@ erDiagram
     }
     user_salles {
         text user_id FK
-        uuid salle_uuid FK
+        uuid salle_id FK
     }
     user_matches {
         text user_id FK
@@ -112,35 +113,35 @@ erDiagram
 
 Source de vérité pour tous les concerts, toutes sources confondues et dédoublonnés.
 
-| Colonne          | Type                       | Nullable | Description                                                                                                                                |
-| ---------------- | -------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `id`             | `uuid`                     | non      | Clé primaire, générée par `gen_random_uuid()`                                                                                              |
-| `artiste`        | `text`                     | non      | Nom d'artiste tel que fourni par la source                                                                                                 |
-| `artiste_norm`   | `text`                     | non      | Nom normalisé (minuscules, sans accents) — clé de dédoublonnage                                                                            |
-| `date`           | `date`                     | non      | Date du concert                                                                                                                            |
-| `heure`          | `time`                     | **oui**  | Heure de début (non fournie par toutes les sources)                                                                                        |
-| `salle`          | `text`                     | non      | Nom de la salle tel que fourni par la source                                                                                               |
-| `salle_norm`     | `text`                     | non      | Nom de salle normalisé — clé de dédoublonnage                                                                                              |
-| `ville`          | `text`                     | **oui**  | Ville                                                                                                                                      |
-| `dept`           | `varchar(3)`               | **oui**  | Code département (ex. `"75"`, `"2A"`)                                                                                                      |
-| `url`            | `text`                     | **oui**  | Lien de billetterie                                                                                                                        |
-| `source`         | `source_concert` (ENUM)    | non      | Source d'origine : `ticketmaster` ou `eventim`                                                                                             |
-| `classification` | `text`                     | **oui**  | Segment TM : `musique`, `arts et théâtre`, `sports`, `film`… (valeurs libres de l'API)                                                     |
-| `genre`          | `text`                     | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (TM uniquement)                                                                                          |
-| `statut`         | `text`                     | **oui**  | Statut brut TM : `onsale`, `offsale`, `cancelled`, `postponed`, `rescheduled`. `NULL` pour Eventim.                                        |
-| `disponible`     | `boolean GENERATED ALWAYS` | non      | `true` si `statut IS NULL OR statut = 'onsale'` — colonne calculée. Détermine l'affichage dans le chip « Indisponibles » de `/spectacles`. |
-| `presale_debut`  | `timestamptz`              | **oui**  | Date d'ouverture de la prévente (TM uniquement). Affiche un badge dans `/spectacles` si dans le futur.                                     |
-| `presale_nom`    | `text`                     | **oui**  | Nom de la prévente TM (ex. `"Fan Presale"`)                                                                                                |
-| `salle_uuid`     | `uuid`                     | **oui**  | FK → `salles.id` — UUID stable de la salle (rempli par `PersisterConcerts`). `NULL` si la salle n'est pas en base (rare).                  |
-| `artiste_id`     | `uuid`                     | **oui**  | FK → `artistes.id` — UUID stable de l'artiste (rempli par `PersisterConcerts`). `NULL` si l'artiste n'est pas en base (rare).              |
-| `first_seen`     | `timestamptz`              | non      | Date de première insertion en base                                                                                                         |
-| `updated_at`     | `timestamptz`              | non      | Date de dernière mise à jour                                                                                                               |
+| Colonne          | Type                       | Nullable | Description                                                                                                                                                                                                     |
+| ---------------- | -------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | `uuid`                     | non      | Clé primaire, générée par `gen_random_uuid()`                                                                                                                                                                   |
+| `artiste`        | `text`                     | non      | Nom d'artiste tel que fourni par la source                                                                                                                                                                      |
+| `artiste_norm`   | `text`                     | non      | Nom normalisé (minuscules, sans accents) — clé de dédoublonnage                                                                                                                                                 |
+| `date`           | `date`                     | non      | Date du concert                                                                                                                                                                                                 |
+| `heure`          | `time`                     | **oui**  | Heure de début (non fournie par toutes les sources)                                                                                                                                                             |
+| `salle`          | `text`                     | non      | Nom de la salle tel que fourni par la source                                                                                                                                                                    |
+| `salle_norm`     | `text`                     | non      | Nom de salle normalisé — clé de dédoublonnage                                                                                                                                                                   |
+| `ville`          | `text`                     | **oui**  | Ville                                                                                                                                                                                                           |
+| `dept`           | `varchar(3)`               | **oui**  | Code département (ex. `"75"`, `"2A"`)                                                                                                                                                                           |
+| `url`            | `text`                     | **oui**  | Lien de billetterie                                                                                                                                                                                             |
+| `source`         | `source_concert` (ENUM)    | non      | Source d'origine : `ticketmaster` ou `eventim`                                                                                                                                                                  |
+| `classification` | `text`                     | **oui**  | Segment TM : `musique`, `arts et théâtre`, `sports`, `film`… (valeurs libres de l'API)                                                                                                                          |
+| `genre`          | `text`                     | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (TM uniquement)                                                                                                                                                               |
+| `statut`         | `text`                     | **oui**  | Statut brut TM : `onsale`, `offsale`, `cancelled`, `postponed`, `rescheduled`. `NULL` pour Eventim.                                                                                                             |
+| `disponible`     | `boolean GENERATED ALWAYS` | non      | `true` si `statut IS NULL OR statut = 'onsale'` — colonne calculée. Détermine l'affichage dans le chip « Indisponibles » de `/spectacles`.                                                                      |
+| `presale_debut`  | `timestamptz`              | **oui**  | Date d'ouverture de la prévente (TM uniquement). Affiche un badge dans `/spectacles` si dans le futur.                                                                                                          |
+| `presale_nom`    | `text`                     | **oui**  | Nom de la prévente TM (ex. `"Fan Presale"`)                                                                                                                                                                     |
+| `salle_id`       | `uuid`                     | **oui**  | FK → `salles.id` — UUID stable de la salle (rempli par `PersisterConcerts`). `NULL` si la salle n'est pas en base (rare). Renommé depuis `salle_uuid` en V45 (#933, v2.7.0 lot 6), cohérence avec `artiste_id`. |
+| `artiste_id`     | `uuid`                     | **oui**  | FK → `artistes.id` — UUID stable de l'artiste (rempli par `PersisterConcerts`). `NULL` si l'artiste n'est pas en base (rare).                                                                                   |
+| `first_seen`     | `timestamptz`              | non      | Date de première insertion en base                                                                                                                                                                              |
+| `updated_at`     | `timestamptz`              | non      | Date de dernière mise à jour                                                                                                                                                                                    |
 
-**Contrainte unique** : `uq_concerts_artiste_date_heure_salle` — `UNIQUE NULLS NOT DISTINCT (artiste_norm, date, heure, salle_uuid)` (v2.5.2, V37). Deux séances avec des heures différentes coexistent. Deux concerts sans heure (`NULL`) pour le même (artiste, date, `salle_uuid`) fusionnent. La contrainte portait sur `salle_norm` (V25) — depuis V37 elle porte sur `salle_uuid` pour éviter les doublons inter-sources sur une même salle physique.
+**Contrainte unique** : `uq_concerts_artiste_date_heure_salle` — `UNIQUE NULLS NOT DISTINCT (artiste_norm, date, heure, salle_id)` (v2.5.2, V37 ; colonne renommée `salle_uuid`→`salle_id` en V45). Deux séances avec des heures différentes coexistent. Deux concerts sans heure (`NULL`) pour le même (artiste, date, `salle_id`) fusionnent. La contrainte portait sur `salle_norm` (V25) — depuis V37 elle porte sur cette colonne pour éviter les doublons inter-sources sur une même salle physique.
 
 **ENUM `source_concert`** : `'ticketmaster'`, `'eventim'` (Bandsintown supprimé en v2).
 
-**Index** : `artiste_norm` (+ trigram GIN), `date`, `dept`, `disponible`, `salle` (trigram GIN), `salle_uuid`, `artiste_id`, `url` (`(source, url, date)` partiel `WHERE url IS NOT NULL`). L'index `source` a été supprimé (jamais utilisé — `idx_scan = 0` en prod).
+**Index** : `artiste_norm` (+ trigram GIN), `date`, `dept`, `disponible`, `salle` (trigram GIN), `salle_id` (`idx_concerts_salle_id`, renommé depuis `idx_concerts_salle_uuid` en V45), `artiste_id`, `url` (`(source, url, date)` partiel `WHERE url IS NOT NULL`). L'index `source` a été supprimé (jamais utilisé — `idx_scan = 0` en prod).
 
 ---
 
@@ -232,13 +233,13 @@ Artistes suivis par utilisateur.
 
 Salles suivies par utilisateur.
 
-| Colonne      | Type          | Nullable | Description                                                                   |
-| ------------ | ------------- | -------- | ----------------------------------------------------------------------------- |
-| `user_id`    | `text`        | non      | PK + FK → `users.id` (cascade delete)                                         |
-| `salle_uuid` | `uuid`        | non      | PK + FK → `salles(id)` (ON DELETE CASCADE) — UUID stable (#621, NOT NULL V24) |
-| `created_at` | `timestamptz` | non      | Date d'ajout                                                                  |
+| Colonne      | Type          | Nullable | Description                                                                                                              |
+| ------------ | ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `user_id`    | `text`        | non      | PK + FK → `users.id` (cascade delete)                                                                                    |
+| `salle_id`   | `uuid`        | non      | PK + FK → `salles(id)` (ON DELETE CASCADE) — UUID stable (#621, NOT NULL V24), renommé depuis `salle_uuid` en V45 (#933) |
+| `created_at` | `timestamptz` | non      | Date d'ajout                                                                                                             |
 
-**Clé primaire composite** : `(user_id, salle_uuid)`.
+**Clé primaire composite** : `(user_id, salle_id)`.
 
 > V24 (#628) : suppression de `salle_id` (ancienne PK text FK → `salles.salle_cle`) et `tm_venue_id` (remplacé par `salle_sources`).
 

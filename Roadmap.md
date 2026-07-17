@@ -153,6 +153,70 @@ Revérification du diagnostic #904 et incident actif #907, tous deux découverts
 
 **Tests** : 877 Java (60 core + 159 sources + 498 web + 160 worker) + 14 Vitest + E2E complet (5/5 navigateurs propres après le correctif salle).
 
+### v2.7.0 lot 5 — 2026-07-16 ✅
+
+Bilan de panne agrégé (compteurs appels/erreurs, escalade `logs_admin` niveau `error` sur panne totale) factorisé et généralisé à toutes les sources/canaux plutôt que dupliqué par source.
+
+| #    | Item                                                                                 |
+| ---- | ------------------------------------------------------------------------------------ |
+| #909 | `core.BilanFetch`/`CompteurBilanFetch` partagés — Digitick rejoint le bilan de panne |
+| #912 | Bilan de panne étendu à Deezer (`ResolveurNomCanonique`) et au canal push (digest)   |
+
+**#909/#912** : `sources.SourceAvecBilanFetch` (interface `preleverBilan()`) implémentée par `TicketmasterSource`, `EventimSource`, `DigitickSource` et `ResolveurNomCanonique`/Deezer. `WorkerService.remonterBilanTm`/`remonterBilanEventim` remplacées par une seule méthode générique itérant sur les sources — ajouter une source au bilan ne demande plus de toucher `WorkerService`. `NotificationDigestService.envoyerPush` gagne le même mécanisme (compteur par cycle de digest) — un abonnement mort (410/404) n'est volontairement pas compté comme une erreur. Aucune migration DB.
+
+### v2.7.0 lot 6 — 2026-07-17 ✅
+
+Audit 360° du 16/07/2026 (code, tests, observabilité) — 47 tickets, dernier lot du jalon 2.7.0. Refactors d'architecture backend, sécurité, SQL/Flyway, frontend, tests et observabilité.
+
+| #            | Item                                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| #915         | `WorkerService` (939L) scindé en `WorkerStatsService`/`WorkerFetchService`/`WorkerPurgeService`/`WorkerRevocationService` |
+| #916         | `AdminService` (735L) scindé en `ConfigAdminService`/`JobsAdminService`                                                   |
+| #917         | `TotpChallengeService` extrait d'`AuthController`                                                                         |
+| #918         | COUNT SQL déplacé de `SessionController` vers `UtilisateurRepository`                                                     |
+| #919         | Pattern 3-couches assumé comme non-universel (décision documentaire, pas de refactor)                                     |
+| #920         | `core.Normalisation.extraireDeptFrancais` mutualisé TM/Eventim/Digitick                                                   |
+| #921         | `core.Normalisation.normaliserCasse` mutualisé TM/Eventim                                                                 |
+| #922         | `core.ConfigCipher` (SCrypt+AES-256-GCM) extrait de `ConfigService`/`ConfigServiceWorker`                                 |
+| #923         | `ArtisteService`/`SalleService` unifiés sur le `RestClient` partagé (retrait `HttpClient` JDK)                            |
+| #924         | `NotificationDigestService.chargerMatchesNonNotifies` extrait d'`executerDigest`                                          |
+| #925         | `EmailService` (776L) scindé en `EmailService`/`EmailAlerteService`/`EmailSender`                                         |
+| #926         | Javadoc `SecurityConfiguration`/CLAUDE.md corrigés (`SameSite=Lax`, pas `Strict`)                                         |
+| #927         | `ClientController` plafonné à 20 clés meta                                                                                |
+| #928         | `server.tomcat.max-swallow-size=2MB`                                                                                      |
+| #929         | `CAST(:param AS type)` au lieu de `::type` dans un test worker                                                            |
+| #930         | Migration miroir worker V20 (index trigram `concerts.artiste`)                                                            |
+| #931         | Migration miroir worker V21 (suppression `prix_min`/`prix_max`)                                                           |
+| #932         | `PreferencesService.declencherWorkerApresImport` : pattern `afterCommit`                                                  |
+| #933         | Renommage `concerts.salle_uuid`/`user_salles.salle_uuid` → `salle_id` (web V45/worker V22)                                |
+| #934         | Composable `useReferentielAdmin` partagé par `AdminArtistes`/`AdminSalles`                                                |
+| #935         | `AdminArtistes`/`AdminSalles` migrés vers `useDialog`                                                                     |
+| #936         | `estActif` extrait dans `useNavigation` (`DrawerNav`/`SidebarNav`/`BottomNav`)                                            |
+| #937         | Couleurs sémantiques de `pages.css` alignées sur les variables `base.css`                                                 |
+| #938         | `offline-fallback.js` aligné sur le thème sombre de `sw.js`                                                               |
+| #939         | `console.error` ajouté aux `catch {}` silencieux du front                                                                 |
+| #940         | Garde-fou serveur contre nom/email + rétrogradation admin combinés en un `PATCH`                                          |
+| #941         | Test E2E RBAC 403 pour un utilisateur non-admin                                                                           |
+| #942         | `ClientController` câblé côté front (`window.onerror`/`unhandledrejection`)                                               |
+| #943         | Resend/PushService injectables + tests du chemin nominal de succès                                                        |
+| #944         | Assertion directe sur `remonterResultatVide`                                                                              |
+| #945         | Assertions HTTP strictes en E2E (401 au lieu de `[401,302,403]`)                                                          |
+| #949         | Helpers e2e `e2e/tests/e2e/helpers/admin.ts`                                                                              |
+| #950         | `GenerateurSecretsTest`                                                                                                   |
+| #951         | `logback-spring.xml` ajouté côté worker                                                                                   |
+| #952         | `WorkerProxyService` propage `X-Correlation-ID` vers le worker                                                            |
+| #953         | `micrometer-registry-prometheus` + métriques job duration/erreurs par source                                              |
+| #954         | `SourcesHealthIndicator` (quota TM + statut sources) via `/actuator/health`                                               |
+| #955-960 + 3 | Dépendances (bouncycastle, resend, okapibarcode, vue/vue-router/vite/@vitejs-plugin-vue/@playwright-test)                 |
+
+#948 (nommage des tests `WorkerServiceTest`) déjà résolu comme effet de bord de la scission #915.
+
+**#933** (le plus risqué du lot SQL) : renommage de colonne sur une table en production active, migration testée en LXC dev avant tout déploiement prod — grep exhaustif du code Java effectué avant modification, aucune occurrence résiduelle après renommage (hors migrations historiques, qui restent inchangées par convention).
+
+**#940** : seul le frontend séquençait déjà l'appel en deux requêtes distinctes depuis l'incident v2.6.4 documenté en lot 4 — le backend restait vulnérable à un appelant direct (script, futur composant) combinant les deux en un seul `PATCH`, ce qui aurait reproduit l'épuisement du pool HikariCP. Un test Testcontainers dédié (`AdminServiceIntegrationTest`, premier du genre dans le module `web`) vérifie avec une vraie connexion PostgreSQL qu'aucune écriture partielle n'a lieu.
+
+**Tests** : `mvn test` (core/sources/web/worker) et `npm run test:unit` (front) verts sur l'ensemble du monorepo après implémentation. Suite E2E complète (tous navigateurs) exécutée après déploiement LXC dev.
+
 ### v2.6.5 — 2026-07-05 ✅
 
 Jalon de durcissement mineur (17 tickets, audit de code du 4 juillet) : très majoritairement des corrections documentaires (javadoc obsolète, wiki en contradiction avec le code) plus quelques garde-fous ciblés. Aucune migration DB.

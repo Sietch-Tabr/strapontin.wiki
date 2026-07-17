@@ -130,6 +130,8 @@ Chaque exécution de job enregistre ses stats dans la table `fetch_jobs` :
 
 ## Interface sources (`sources`) — v2.3.1 / ticket #612
 
+> **Note (v2.7.0 lot 6, #915)** : `WorkerService` (939L) a été scindé en `WorkerStatsService` (stats + bilans de panne, dont `enregistrerStatJob`/`remonterBilan*`), `WorkerFetchService` (`executerFetchArtistesBatch`/`executerFetchRegion`/`executerFetchSalle`/`executerFetchSallesAll`), `WorkerPurgeService` (`executerPurgerConcerts`/`Salles`/`Artistes`/`LogsAdmin`) et `WorkerRevocationService` (`executerRevoquerAdmins`). `WorkerService` ne porte plus que le recalcul de matches et la réconciliation nocturne. Les méthodes citées ci-dessous par leur ancien nom de classe restent comportementalement identiques, seule leur localisation a changé.
+
 `WorkerService` est source-agnostique depuis v2.3.1 : ajouter une source = créer une classe + déclarer un bean Spring, sans toucher l'orchestrateur.
 
 ```java
@@ -379,15 +381,20 @@ Les contrôleurs ne contiennent plus aucun `NamedParameterJdbcTemplate` direct.
 
 ### Services notables du module web
 
-| Service             | Responsabilité                                                                                            |
-| ------------------- | --------------------------------------------------------------------------------------------------------- |
-| `AdminService`      | Gestion utilisateurs, configuration, monitoring jobs                                                      |
-| `SourcesService`    | Onglet admin « Sources » — statut TM/Eventim/Deezer/Digitick, quota TM, config slugs Digitick par salle   |
-| `VapidService`      | Génération clés VAPID EC P-256 (extrait d'`AdminService` en v2.2.0)                                       |
-| `SpectacleService`  | Liste paginée des concerts avec filtres — COUNT et filtres disponibles en parallèle (`CompletableFuture`) |
-| `ParametresService` | Logique métier des paramètres utilisateur : stats, flux changement email avec confirmation (v2.5.4, #744) |
-| `EmailService`      | Envoi emails transactionnels (Resend)                                                                     |
-| `ConfigService`     | Config chiffrée AES-256-GCM avec cache Caffeine 5 min                                                     |
+| Service                | Responsabilité                                                                                                                                  |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AdminService`         | Gestion utilisateurs uniquement depuis #916 (config → `ConfigAdminService`, jobs → `JobsAdminService`)                                          |
+| `ConfigAdminService`   | Configuration applicative admin (extrait d'`AdminService`, #916)                                                                                |
+| `JobsAdminService`     | Statistiques et relance de jobs Quartz côté admin (extrait d'`AdminService`, #916)                                                              |
+| `SourcesService`       | Onglet admin « Sources » — statut TM/Eventim/Deezer/Digitick, quota TM, config slugs Digitick par salle                                         |
+| `VapidService`         | Génération clés VAPID EC P-256 (extrait d'`AdminService` en v2.2.0)                                                                             |
+| `TotpChallengeService` | Vérification TOTP au login, compteur d'échecs/verrouillage (extrait d'`AuthController`, #917)                                                   |
+| `SpectacleService`     | Liste paginée des concerts avec filtres — COUNT et filtres disponibles en parallèle (`CompletableFuture`)                                       |
+| `ParametresService`    | Logique métier des paramètres utilisateur : stats, flux changement email avec confirmation (v2.5.4, #744)                                       |
+| `EmailService`         | Envoi emails transactionnels uniquement depuis #925 (Resend)                                                                                    |
+| `EmailAlerteService`   | Alertes système (bounce/spam/backup/watchdog/logs-admin), throttling anti-boucle (extrait d'`EmailService`, #925)                               |
+| `EmailSender`          | Plomberie Resend partagée (contexte expéditeur, résolution destinataire d'alerte) entre `EmailService`/`EmailAlerteService` (#925)              |
+| `ConfigService`        | Config chiffrée AES-256-GCM avec cache Caffeine 5 min — délègue le chiffrement à `core.ConfigCipher` (#922, partagé avec `ConfigServiceWorker`) |
 
 ### Conventions
 

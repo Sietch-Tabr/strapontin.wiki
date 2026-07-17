@@ -49,7 +49,7 @@ TM retourne les noms de salles en TOUT MAJUSCULE pour les événements France. D
 
 **Couche 1 — déduplication** : quand TM et Eventim couvrent le même concert, le nom de salle avec le plus de diacritiques est retenu (Eventim retourne les noms avec casse correcte).
 
-**Couche 2 — source TM** : `mapEvenement()` applique un title-case français (`normaliserCasse`) sur les noms tout-majuscule. Les articles courants (de, du, le, la…) restent en minuscules. La lettre suivant une apostrophe est capitalisée (`L'OLYMPIA` → `L'Olympia`).
+**Couche 2 — source TM** : `mapEvenement()` applique un title-case français (`core.Normalisation.normaliserCasse`, mutualisé avec Eventim depuis v2.7.0 lot 6 #921) sur les noms tout-majuscule. Les articles courants (de, du, le, la…) restent en minuscules. La lettre suivant une apostrophe est capitalisée (`L'OLYMPIA` → `L'Olympia`).
 
 ### Pagination et taille de page
 
@@ -120,7 +120,7 @@ Eventim : même logique sur `/v1/attractions?search_term=nom`. Si aucune corresp
 
 ### Ville Eventim — correction petite couronne
 
-`dept` est dérivé de manière fiable du code postal (`extraireDept`), mais le champ `city` d'Eventim renvoie parfois `"Paris"` comme libellé régional/marketing pour des salles de la petite couronne (ex. La Seine Musicale à Boulogne-Billancourt, Stade de France à Saint-Denis) alors que le département réel n'est pas 75.
+`dept` est dérivé de manière fiable du code postal (`core.Normalisation.extraireDeptFrancais`, mutualisé TM/Eventim/Digitick depuis v2.7.0 lot 6 #920), mais le champ `city` d'Eventim renvoie parfois `"Paris"` comme libellé régional/marketing pour des salles de la petite couronne (ex. La Seine Musicale à Boulogne-Billancourt, Stade de France à Saint-Denis) alors que le département réel n'est pas 75.
 
 `corrigerVilleEventim(ville, dept, salle)` détecte l'incohérence (`dept != 75` et `ville == "Paris"`) et tente d'extraire la commune depuis le nom de la salle, de forme `"Salle - Commune"` (ex. `"La Seine Musicale - Boulogne Billancourt"` → `"Boulogne Billancourt"`). Si le nom de la salle ne contient pas ce séparateur, la ville reçue est conservée et un avertissement est journalisé.
 
