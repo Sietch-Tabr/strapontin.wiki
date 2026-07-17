@@ -39,7 +39,7 @@ Correctifs post-2.7.0 — 3 tickets issus du suivi de fiabilité prod ouvert le 
 
 **Tests** : 955 tests Java (86 core + 161 sources + 182 worker + 526 web, dont 5 nouveaux tests d'intégration Testcontainers) + 19 Vitest + 1033 E2E (206 skipped, 0 échec), run unique complet après déploiement LXC dev propre (migration 45 déjà à jour, aucune erreur au démarrage web/worker).
 
-**Pas de PR encore fusionnée au moment de la rédaction** — branche `feature/964-965-966-jalon-2.7.1`.
+**PR [#968](https://codeberg.org/Kwaite/strapontin/pulls/968) mergée le 17/07/2026** (pipeline Woodpecker #1353 vert, prod redémarrée proprement web+worker, aucune erreur au démarrage). Tag [v2.7.1](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.7.1) créé, jalon 2.7.1 fermé (3/3 tickets vérifiés fermés avant clôture). Branche nettoyée (`tea pr clean`, locale+distante).
 
 ### v2.7.0 — 2026-07-08 ✅
 
