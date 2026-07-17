@@ -215,7 +215,9 @@ Audit 360° du 16/07/2026 (code, tests, observabilité) — 47 tickets, dernier 
 
 **#940** : seul le frontend séquençait déjà l'appel en deux requêtes distinctes depuis l'incident v2.6.4 documenté en lot 4 — le backend restait vulnérable à un appelant direct (script, futur composant) combinant les deux en un seul `PATCH`, ce qui aurait reproduit l'épuisement du pool HikariCP. Un test Testcontainers dédié (`AdminServiceIntegrationTest`, premier du genre dans le module `web`) vérifie avec une vraie connexion PostgreSQL qu'aucune écriture partielle n'a lieu.
 
-**Tests** : `mvn test` (core/sources/web/worker) et `npm run test:unit` (front) verts sur l'ensemble du monorepo après implémentation. Suite E2E complète (tous navigateurs) exécutée après déploiement LXC dev.
+**Tests** : `mvn test` (core/sources/web/worker) et `npm run test:unit` (front) verts sur l'ensemble du monorepo après implémentation. **Run E2E final propre : 1034 passed, 205 skipped, 0 échec, 10,0 min** (tous navigateurs, LXC dev) — obtenu après 3 runs complets nécessitant investigation (1 échec non reproduit sur `api_changelog_nouveaute_...`, jamais retrouvé ; échecs collatéraux 429 dus à l'épuisement du rate-limiter de login par l'enchaînement de mes propres runs, corrigés par redémarrage de `strapontin-web` entre deux runs rapprochés).
+
+**PR [#967](https://codeberg.org/Kwaite/strapontin/pulls/967) mergée le 17/07/2026** (pipeline Woodpecker #1352 vert, prod redémarrée proprement web+worker sans erreur). Tag [v2.7.0](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.7.0) créé, jalon 2.7.0 fermé. #961/#962 (bumps vitejs-plugin-vue/@playwright-test, livrés dans cette PR mais omis du corps `Closes`) fermés manuellement après vérification des lockfiles. #963 (veille web-push) déplacé vers le jalon 2.8.0 par l'utilisateur, hors périmètre de ce lot.
 
 ### v2.6.5 — 2026-07-05 ✅
 
