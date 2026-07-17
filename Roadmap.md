@@ -4,10 +4,6 @@
 
 Échéances retirées des jalons ci-dessous (réorganisation du 2 juillet 2026).
 
-### v2.7.1
-
-Correctifs post-2.7.0.
-
 ### v2.8.0
 
 Ajout de nouvelles sources.
@@ -24,6 +20,26 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 ---
 
 ## Historique
+
+### v2.7.1 — 2026-07-17 ✅
+
+Correctifs post-2.7.0 — 3 tickets issus du suivi de fiabilité prod ouvert le 6 juillet 2026.
+
+| #    | Item                                                                                         |
+| ---- | -------------------------------------------------------------------------------------------- |
+| #964 | Audit trail de connexion (`logs_admin` source `auth`) mort depuis v2.0.0                     |
+| #965 | 27 concerts sans `salle_id` — TM omet parfois `venue.id`, aucun repli sur résolution par nom |
+| #966 | Concerts déjà découverts figés indéfiniment par le plafond de pagination IDF                 |
+
+**#964** : `SecurityConfiguration.authenticationManager()` construisait un `ProviderManager` manuellement, sans `AuthenticationEventPublisher` attaché — `AuthenticationSuccessEvent`/`AbstractAuthenticationFailureEvent` n'étaient donc jamais publiés (l'auto-configuration Spring Boot ne le fait que pour un `AuthenticationManager` construit via `AuthenticationManagerBuilder`). `AuthEvenementListener`, pourtant écrit et enregistré correctement depuis v2.0.0, n'avait jamais été invoqué une seule fois — confirmé par `SELECT count(*) FROM logs_admin WHERE source='auth'` → 0, toute période confondue, alors qu'une session réelle venait d'être créée. Corrigé en attachant un `DefaultAuthenticationEventPublisher`. `RateLimitingLoginFilter`/`TotpChallengeService` logguent déjà en `source=auth` par un mécanisme indépendant, non affectés.
+
+**#965** : `TicketmasterSource` construit `salleSourceId` uniquement quand TM fournit `venue.id` — absent pour certains événements (AC/DC au Metronum, U2, Dorothée au Palais des Congrès de Paris, tous datés mai-juin 2026), `PersisterConcerts.resoudreIdentitesSources` ne tentait alors aucune résolution de salle. Le seul filet restant (`raccrocherSallesParNomNorm`) fait un match exact sur `nom_norm`, insuffisant pour une variante orthographique. Corrigé par un repli sur `chercherSalleParTokens` (même mécanisme fuzzy que #902) quand `salleSourceId` est `null` — sans identifiant source, aucune salle n'est créée en l'absence de correspondance (pas de salle fantôme).
+
+**#966** : le vrai bug était différent du diagnostic initial du ticket (plafond `NB_PAGES_MAX` régional). Vérifié en prod (logs + base) : `TicketmasterSource.accepteIdentifiantSalle`/`fetchSalle` n'ont toujours accepté que le préfixe abrégé `"tm:"`, mais `SalleRepository.lireIdentifiantsSources` (web) et la requête SQL d'`executerFetchSallesAll` (worker) construisaient l'identifiant à partir de la valeur canonique `salle_sources.source` (`"ticketmaster:"`) — jamais traduite. Conséquence réelle : `fetchSalle` n'était **jamais** invoqué pour aucune des 256 salles TM du référentiel, ni par le cron `fetch:salles:all` (11×/jour) ni à l'ajout d'une salle — confirmé par les logs prod (`bruts=0` sur la quasi-totalité des lots de 20 salles) et par `nb_zero_consecutifs` figé à 0 (jamais incrémenté, la branche concernée n'étant jamais atteinte). `DigitickSource` n'était pas affecté par coïncidence (`nom()` égale déjà son préfixe) ; `EventimSource` n'implémente pas `fetchSalle`. Corrigé en traduisant `"ticketmaster:"` → `"tm:"` aux deux points de construction. Les 3 options listées dans le ticket (augmenter `NB_PAGES_MAX`, nouveau job dédié, fetch ciblé par salle suivie) sont devenues inutiles une fois le filet de sécurité existant réparé.
+
+**Tests** : 955 tests Java (86 core + 161 sources + 182 worker + 526 web, dont 5 nouveaux tests d'intégration Testcontainers) + 19 Vitest + 1033 E2E (206 skipped, 0 échec), run unique complet après déploiement LXC dev propre (migration 45 déjà à jour, aucune erreur au démarrage web/worker).
+
+**Pas de PR encore fusionnée au moment de la rédaction** — branche `feature/964-965-966-jalon-2.7.1`.
 
 ### v2.7.0 — 2026-07-08 ✅
 
