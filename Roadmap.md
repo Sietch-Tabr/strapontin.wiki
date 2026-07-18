@@ -21,6 +21,35 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
+### v2.7.2 — 2026-07-18 (codé, PR en attente)
+
+Suite de l'audit des salles sans `wikidata_id` du 17/07/2026 — 8 tickets code + 1 rattrapage réel trouvé en implémentant.
+
+| #    | Item                                                                                  |
+| ---- | ------------------------------------------------------------------------------------- |
+| #969 | `nom_norm` désynchronisé après renommage de salle — casse l'enrichissement Wikidata   |
+| #970 | `nom_norm` compacté sans espaces sur le flux d'ajout interactif                       |
+| #973 | Filtre dept inopérant dans `chercherSalleParTokens` (`salles.dept` jamais mis à jour) |
+| #974 | Critère pivot de dédoublonnage salle déclenché par des mots-types génériques          |
+| #981 | Garde-fou quota d'envoi Resend jour/mois (suite de l'incident #907)                   |
+| #983 | `offline-fallback.js` bloqué par l'authentification — filet de secours PWA cassé      |
+| #984 | IP jamais capturée dans l'audit trail auth (`WebAuthenticationDetails` jamais peuplé) |
+| #985 | Icône « Nouveautés » qui s'allume au lieu du point rouge                              |
+
+**#969/#970/#973/#974** : détail complet dans [Sources-de-données.md](Sources-de-données), section dédoublonnage inter-sources. **Rattrapage réel trouvé en testant #973** : `raccrocherSallesParNomNorm` (repli par égalité exacte de `nom_norm`, appelé juste après `chercherSalleParTokens`) n'avait aucun filtre dept et défaisait silencieusement la protection du premier pour deux salles homonymes au texte strictement identique (« Casino - Barriere » Toulouse/Lille) — même correctif appliqué aux deux méthodes.
+
+**#981** : détail complet dans [Notifications-email.md](Notifications-email), section garde-fou quota Resend.
+
+**#983/#984** : détail complet dans [Authentification.md](Authentification) et [Sécurité.md](Sécurité).
+
+**#971/#972** (scission de 6 salles fusionnées à tort entre villes différentes + fusion probable Plenitude Arena/Paris La Défense Arena) : volontairement laissés hors de ce lot — opérations sur données prod, pas de code, à traiter séparément avec validation de chaque requête avant exécution.
+
+**Audit complet des `@SuppressWarnings("unchecked")` du projet** (demande explicite en session, après correction d'un cas concret introduit par erreur) : 6 trouvailles réelles corrigées — un champ mort (`AdminService.sessionRepository`, la révocation de session au changement de rôle se fait en réalité côté worker en SQL brut depuis v2.6.3), une annotation mal placée dans `SalleService` (sur la mauvaise méthode), 4 annotations superflues et 1 manquante.
+
+**Tests** : 1001 tests Java (core+sources+web+worker, `mvn install` complet) + 19 Vitest + 1244 E2E (205 skipped, 0 échec, 1039 passed, 23,4 min), run unique complet après déploiement LXC dev propre (aucune erreur au démarrage web/worker, actuator UP). #985 vérifié visuellement par capture d'écran (sidebar desktop, bouton « Plus » mobile, drawer mobile).
+
+**Branche** `feature/969-970-973-974-981-983-984-985-jalon-2.7.2`, pom bumpé en 2.7.2. PR pas encore créée.
+
 ### v2.7.1 — 2026-07-17 ✅
 
 Correctifs post-2.7.0 — 3 tickets issus du suivi de fiabilité prod ouvert le 6 juillet 2026.

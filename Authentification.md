@@ -119,7 +119,9 @@ sequenceDiagram
 
 ## Routes protégées
 
-Toutes les routes applicatives sont protégées par Spring Security (`SecurityConfiguration`). Les routes publiques sont `/login`, `/forgot-password`, `/reset-password`, `/setup`, `/api/setup`, `/actuator/health`, `GET /api/push` (clé VAPID pour PWA), ainsi que tous les assets statiques (`/css/**`, `/js/**`, `/assets/**`, `/fonts/**`, `/images/**`, `/icons/**`, `sw.js`, `offline.html`, `index.html`).
+Toutes les routes applicatives sont protégées par Spring Security (`SecurityConfiguration`). Les routes publiques sont `/login`, `/forgot-password`, `/reset-password`, `/setup`, `/api/setup`, `/actuator/health`, `GET /api/push` (clé VAPID pour PWA), ainsi que tous les assets statiques (`/css/**`, `/js/**`, `/assets/**`, `/fonts/**`, `/images/**`, `/icons/**`, `sw.js`, `offline.html`, `offline-fallback.js`, `index.html`).
+
+⚠️ **`/offline-fallback.js` absent de cette liste jusqu'en v2.7.2 (#983)** : le filet de secours PWA (voir [Architecture.md](Architecture), section « PWA — filet de secours hors-ligne ») tombait dans `.anyRequest().authenticated()`, redirigeant tout visiteur non authentifié vers `/login` (302) au lieu de servir le script — cassé précisément là où il serait le plus utile (premier lancement hors-ligne avant toute connexion). Reproduit sur les 5 cibles Playwright (chromium/firefox/webkit/mobile-chrome/mobile-safari), avec une erreur supplémentaire sur Firefox (le service worker plantait en traitant la réponse HTML 302 à la place du JS attendu). Corrigé en ajoutant `/offline-fallback.js` à la liste `permitAll`.
 
 **Depuis v2.2.0 (Epic B)** : les pages `/login`, `/forgot-password`, `/reset-password` et `/auth/totp` sont servies par `SpaFallbackController` → `index.html` (Vue SPA). `AuthViewController` et `FirstLoginViewController` sont supprimés. L'API REST `/api/auth/*` est inchangée.
 

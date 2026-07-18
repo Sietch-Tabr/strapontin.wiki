@@ -130,6 +130,19 @@ Lue en lazy depuis `app_config` (cache mémoire dans `ConfigService`). Si absent
 - `/parametres` → section Notifications affiche un message informatif
 - `/aide` → section "Signaler un problème" affiche un lien `mailto:` à la place du formulaire
 
+## Garde-fou quota Resend jour/mois (ticket #981, v2.7.2)
+
+Le tier gratuit Resend impose deux limites indépendantes : **100 emails/jour** et **3000/mois**. L'API Resend n'expose aucun endpoint de lecture du solde restant (seul un header `ratelimit-remaining` existe, pour le rate-limit par seconde — pas pour le quota jour/mois) ; le dépassement se traduit uniquement par un `429 daily_quota_exceeded`/`monthly_quota_exceeded`, après coup. Suite à l'incident du 15/07/2026 (#907 ci-dessus, quota journalier épuisé en 14 minutes par une boucle de bounces sans garde-fou local), un compteur applicatif bloque désormais les envois **avant** l'appel réseau Resend.
+
+**Compteur partagé** : `core.CompteurEnvoisResend` (record, rollover jour/mois indépendants en UTC), persisté en clair (non chiffré) dans `app_config` sous la clé `RESEND_QUOTA_JSON` — même pattern que `TM_QUOTA_JSON`/`GestionQuotaTM` (worker). Les deux JVM (web et worker) partagent le même compte Resend et donc le même compteur :
+
+- **Web** : `web.email.GestionQuotaResend` (JdbcTemplate). `EmailSender.envoyer()` — choke-point unique des emails transactionnels (`EmailService`) et alertes système (`EmailAlerteService`), 17 points d'appel au total — appelle `reserverEnvoi()` en tout début de méthode ; si le quota jour ou mois est atteint, log `warn` et retour silencieux (même comportement que l'absence de `RESEND_API_KEY`, aucune exception).
+- **Worker** : `worker.quota.GestionQuotaResendWorker` (NamedParameterJdbcTemplate — `ConfigServiceWorker` étant explicitement en lecture seule, ce contournement SQL brut est nécessaire, comme pour `GestionQuotaTM`). `NotificationDigestService.envoyerEmail()` appelle `reserverEnvoi()` avant `fabriqueResend.creer(...)` ; si bloqué, retourne `false` — le canal email est simplement compté comme non délivré ce cycle (`notification_envoyee_le` non marquée), retenté au cycle suivant (comportement de retry déjà existant). Sur blocage, insertion directe d'un `logs_admin` niveau `error` (capté par `AlerteLogsAdminService` existant, pas de nouveau canal d'alerte).
+
+**Alerte de seuil (80%)** : portée exclusivement côté web, `web.email.AlerteQuotaResendService` (`@Scheduled` toutes les 15 min, même pattern que `AlerteLogsAdminService`) — lit le compteur partagé (donc voit aussi la consommation côté worker), envoie via `EmailAlerteService.envoyerAlerteQuotaResend` à `obtenirDestinataireAlerte()` si le seuil est franchi et pas encore signalé pour la fenêtre jour/mois courante (`alerteJourEnvoyee`/`alerteMoisEnvoyee`, remis à `false` au rollover — throttle "déjà signalé cette fenêtre", pas une durée fixe).
+
+**Risques assumés** (proportionnalité, projet mono-instance) : race condition read-increment-write non atomique entre les deux JVM (sous-comptage possible, jamais de sur-blocage dangereux) ; décorrélation avec le vrai compteur Resend en cas d'envoi hors application ou de crash entre l'appel réseau et la persistance — absorbé par le comportement de repli Resend déjà en place. Compteur best-effort, pas une garantie stricte.
+
 ## Schéma DB
 
 Colonnes dans `user_config` :

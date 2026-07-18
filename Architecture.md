@@ -367,6 +367,8 @@ Même pattern que `WatchdogWorkerService` (`@Scheduled`, module `web`), mais cur
 
 `front/public/offline-fallback.js` (fichier statique, copié tel quel par Vite via `public/`) affiche un message si `#app` reste vide 4s après le chargement de `index.html` — couvre le cas où le service worker n'a pas encore eu l'occasion de précacher les assets (premier lancement hors-ligne juste après l'installation PWA). **Piège découvert en testant sur le LXC dev** : un script inline dans `index.html` est bloqué par la CSP `script-src 'self'` de l'application (`SecurityConfiguration`, pas d'`unsafe-inline`) — de même pour un attribut `onclick` inline sur le bouton « Réessayer », également soumis à `script-src`. Le script doit être un fichier externe same-origin, et le bouton doit être câblé via `addEventListener` (construit avec `createElement`, jamais `innerHTML` + `onclick`). `index.html` et `offline-fallback.js` sont désormais tous deux précachés par Workbox (`injectManifest.globPatterns` dans `front/vite.config.js`) avec une révision basée sur le contenu, distincte du hash du bundle JS principal.
 
+⚠️ **`/offline-fallback.js` inaccessible sans session jusqu'en v2.7.2 (#983)** : absent de la liste `permitAll` de `SecurityConfiguration`, ce filet de secours était donc lui-même redirigé vers `/login` (302) pour tout visiteur non authentifié — cassé précisément au premier lancement hors-ligne avant toute connexion, le cas qu'il est censé couvrir. Détail complet dans [Authentification.md](Authentification#routes-protégées).
+
 ## Architecture module web — couche service/repository (v2.1.0)
 
 ### Pattern 3-couches
