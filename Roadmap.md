@@ -21,7 +21,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.7.2 — 2026-07-18 (codé, PR en attente)
+### v2.7.2 — 2026-07-18 (codé, PR #989 ouverte)
 
 Suite de l'audit des salles sans `wikidata_id` du 17/07/2026 — 8 tickets code + 1 rattrapage réel trouvé en implémentant.
 
@@ -42,7 +42,7 @@ Suite de l'audit des salles sans `wikidata_id` du 17/07/2026 — 8 tickets code 
 
 **#983/#984** : détail complet dans [Authentification.md](Authentification) et [Sécurité.md](Sécurité).
 
-**#971/#972** (scission de 6 salles fusionnées à tort entre villes différentes + fusion probable Plenitude Arena/Paris La Défense Arena) : volontairement laissés hors de ce lot — opérations sur données prod, pas de code, à traiter séparément avec validation de chaque requête avant exécution.
+**#971/#972** (scission de 6 salles fusionnées à tort entre villes différentes + fusion Plenitude Arena/Paris La Défense Arena) : opérations sur données prod, pas de code, traitées séparément avec validation de chaque requête avant exécution — **toutes terminées le 18/07/2026**. #971 : 6/6 cas résolus (Carré d'Argent Pontchâteau/Château de Sollies-Pont, Théâtre Rive Gauche/Le Bout Paris, Centre des Congrès Angers/Jonzac, Le Rockstore/Le Corum Montpellier, Théâtre de la Mer Sète/Sainte-Maxime, Casino Barrière Toulouse/Lille). Le cas Casino Barrière avait 2 identifiants Ticketmaster distincts sans moyen de les attribuer depuis les seules données `concerts` — tranché par une vérification directe de l'API Discovery TM (venue name/city) après autorisation explicite de lecture ponctuelle de la clé API, jamais affichée en clair. #972 : fusion confirmée par recherche web indépendante et exécutée.
 
 **Audit complet des `@SuppressWarnings("unchecked")` du projet** (demande explicite en session, après correction d'un cas concret introduit par erreur) : 6 trouvailles réelles corrigées — un champ mort (`AdminService.sessionRepository`, la révocation de session au changement de rôle se fait en réalité côté worker en SQL brut depuis v2.6.3), une annotation mal placée dans `SalleService` (sur la mauvaise méthode), 4 annotations superflues et 1 manquante.
 
