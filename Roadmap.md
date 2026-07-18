@@ -21,7 +21,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.7.2 — 2026-07-18 (codé, PR #989 ouverte)
+### v2.7.2 — 2026-07-18 (livré, PR #989 mergée, pipeline #1356 vert, tag v2.7.2, jalon fermé)
 
 Suite de l'audit des salles sans `wikidata_id` du 17/07/2026 — 8 tickets code + 1 rattrapage réel trouvé en implémentant.
 
@@ -48,7 +48,7 @@ Suite de l'audit des salles sans `wikidata_id` du 17/07/2026 — 8 tickets code 
 
 **Tests** : 1001 tests Java (core+sources+web+worker, `mvn install` complet) + 19 Vitest + 1244 E2E (205 skipped, 0 échec, 1039 passed, 23,4 min), run unique complet après déploiement LXC dev propre (aucune erreur au démarrage web/worker, actuator UP). #985 vérifié visuellement par capture d'écran (sidebar desktop, bouton « Plus » mobile, drawer mobile).
 
-**Branche** `feature/969-970-973-974-981-983-984-985-jalon-2.7.2`, pom bumpé en 2.7.2. PR pas encore créée.
+**Merge et déploiement** : PR #989 mergée dans `main` (commit `e8b332a`), pipeline Woodpecker #1356 entièrement vert (clone/test/test-front/build-front/build/backup/deploy), logs prod web+worker vérifiés propres depuis le redémarrage (v2.7.2, aucune erreur), actuator UP des deux côtés. Tag `v2.7.2` + release Codeberg créés. Tickets #971/#972 (sans code, non fermés automatiquement par la PR) commentés puis fermés manuellement une fois le travail confirmé en prod. Jalon 2.7.2 fermé, branche `feature/969-970-973-974-981-983-984-985-jalon-2.7.2` supprimée (locale + distante).
 
 ### v2.7.1 — 2026-07-17 ✅
 
