@@ -71,14 +71,33 @@ server.forward-headers-strategy=native
 
 ## Gestion des secrets
 
-| Secret                | Stockage             | À ne jamais faire                         |
-| --------------------- | -------------------- | ----------------------------------------- |
-| Clés API (TM, Resend) | `app_config` (BDD)   | Committer dans git, exposer dans les logs |
-| `APP_CONFIG_SECRET`   | `.env` sur le LXC    | Committer dans git, logger                |
-| `DATABASE_URL`        | `.env` sur le LXC    | Committer dans git, exposer dans les logs |
-| Clé SSH Woodpecker    | Secret Woodpecker CI | Stocker dans le repo                      |
+| Secret                               | Stockage             | À ne jamais faire                         |
+| ------------------------------------ | -------------------- | ----------------------------------------- |
+| Clés API (TM, Resend)                | `app_config` (BDD)   | Committer dans git, exposer dans les logs |
+| `APP_CONFIG_SECRET`                  | `.env` sur le LXC    | Committer dans git, logger                |
+| `DATABASE_URL`                       | `.env` sur le LXC    | Committer dans git, exposer dans les logs |
+| Clé SSH Woodpecker                   | Secret Woodpecker CI | Stocker dans le repo                      |
+| `BACKUP_INTERNAL_SECRET`             | `.env` sur le LXC    | Committer dans git, logger                |
+| `INTEGRITY_INTERNAL_SECRET` (v2.7.3) | `.env` sur le LXC    | Committer dans git, logger                |
 
 Le fichier `java/web/.env` est dans `.gitignore`. Les clés applicatives (TM, Resend, VAPID) se configurent depuis `/admin` → Configuration et sont stockées dans `app_config` chiffrée AES-256-GCM.
+
+---
+
+## Contrôle d'intégrité des fichiers — AIDE (v2.7.3, #976)
+
+Détection d'altération des fichiers déployés sur les LXC prod (113) et dev (114), au-delà du strict périmètre applicatif couvert par `logs_admin` — un webshell ou un binaire altéré déposé après coup ne génère aucune entrée applicative.
+
+**Périmètre restreint** (pas de scan complet de l'OS, disproportionné pour une LXC unique — contrairement à un HIDS complet type Wazuh) : `/opt/strapontin/{web.jar,worker.jar,.env,scripts/}` + `strapontin-web.service`/`strapontin-worker.service` (vecteur de persistance systemd classique). Config : `/etc/aide/aide.conf`.
+
+**Flux** : `strapontin-integrity.timer` (quotidien, 04h) → `scripts/aide-check.sh` (`aide --check`) → `POST /api/interne/integrite-statut` (secret partagé `INTEGRITY_INTERNAL_SECRET`, même pattern que `BackupAlerteController`/`/api/interne/backup-statut`) → `logs_admin` (niveau `info` si `ok`, `error` si `modifie` — capté automatiquement par `AlerteLogsAdminService`) → `EmailAlerteService.envoyerAlerteIntegrite` (destinataire `ADMIN_ALERT_EMAIL`, jamais l'expéditeur — voir #907 ci-dessous).
+
+**Régénération de la baseline** : `scripts/update.sh` régénère la baseline AIDE (`aide --init`) en fin de déploiement réussi — sans cette étape, chaque push légitime sur `main` (JARs modifiés) déclencherait une fausse alerte au contrôle quotidien suivant, exactement le piège qui avait laissé la panne Overpass passer inaperçue 3+ mois pour un mécanisme différent (#990/#993).
+
+⚠️ **Deux pièges découverts en testant ce mécanisme en conditions réelles sur le LXC dev (19/07/2026)** :
+
+- la clé `database=` (syntaxe `aide.conf`) est supprimée depuis AIDE v0.19, remplacée par `database_in`/`database_out` — sans ce correctif, l'initialisation de la baseline échoue silencieusement au premier provisionnement.
+- le paquet Debian `aide` active automatiquement son propre timer (`dailyaidecheck.timer`, scan complet de l'OS + alerte par mail local root — jamais lue sur cette infra, aucun serveur de mail configuré) dès l'installation. Désactivé (`systemctl disable --now && systemctl mask`) au profit du timer/périmètre restreint ci-dessus, sans quoi deux mécanismes de contrôle d'intégrité indépendants tournent en parallèle sur la même base AIDE.
 
 ---
 

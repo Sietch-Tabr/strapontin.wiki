@@ -21,6 +21,32 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
+### v2.7.3 — 2026-07-19 (codé, tests verts, PR à venir)
+
+8 tickets issus de deux investigations du 19/07/2026 : pourquoi 62% des salles prod restent sans `wikidata_id` (#990-994), et pourquoi le quota TM s'est épuisé le 18/07 (#995/#996) — plus #976 (contrôle d'intégrité AIDE, périmètre/fréquence conçus collaborativement avec l'utilisateur avant codage).
+
+| #    | Item                                                                                        |
+| ---- | ------------------------------------------------------------------------------------------- |
+| #995 | Département dans le log `NB_PAGES_MAX atteint` (observabilité pagination TM)                |
+| #996 | `fetch:salles:all` restreint aux salles suivies ; `fetch:region` en 1 batch nocturne unique |
+| #992 | `salles.dept` propagé par `COALESCE` à chaque nouvelle source de concert                    |
+| #990 | Overpass basculé vers `overpass.osm.ch` (`overpass-api.de` en panne 3+ mois) + délai 1750ms |
+| #991 | Repli sur nom tronqué si la recherche Wikidata mwapi échoue sur le nom complet              |
+| #993 | `SourceAvecBilanFetch` sur les 4 sources d'enrichissement Wikidata/OSM/Deezer               |
+| #994 | Rotation hebdomadaire `jour_batch` (1-7, ISODOW) remplaçant le plafond fixe de 500/nuit     |
+| #976 | Contrôle d'intégrité AIDE (JARs/.env/scripts/units systemd, quotidien 04h)                  |
+
+**Rattrapages découverts en testant ce jalon** (aucun n'a d'impact prod, `spring.flyway.enabled=false` côté worker) :
+
+- le jeu de migrations worker n'avait jamais été synchronisé avec web sur `user_config.notif_artistes_push`/`notif_salles_push` (web V15/V16), les tables `logs_admin`/`fetch_jobs` elles-mêmes (web V4), et `salles.ville`/`cp` (web V34) — trois échecs SQL silencieux sur les tests d'intégration Testcontainers du worker, jamais détectés faute de test réel exerçant ces chemins avant cette session. Rattrapés en V23/V24/V26 worker.
+- `aide.conf` : la clé `database=` est supprimée depuis AIDE v0.19 (`database_in`/`database_out` obligatoires) ; le paquet Debian `aide` active automatiquement son propre timer (`dailyaidecheck.timer`, scan complet de l'OS) à l'installation, désactivé au profit du timer dédié — les deux trouvés en testant #976 en conditions réelles sur le LXC dev.
+
+**Flux #976 vérifié en direct sur le LXC dev** : `aide-check.sh` → `POST /api/interne/integrite-statut` → `logs_admin` (info/error) → tentative d'alerte email (gracieusement ignorée sans `RESEND_API_KEY`, comme attendu).
+
+**Suite de tests** : 1024 tests Java (core 96 + sources 163 + worker 205 + web 560), 19 Vitest, 0 échec. E2E en cours au moment de la rédaction de cette entrée.
+
+Backfill SQL prod de `salles.dept` (281/284 salles récupérables via #992) et opération d'application d'AIDE sur le LXC prod (113) traités séparément, après validation.
+
 ### v2.7.2 — 2026-07-18 (livré, PR #989 mergée, pipeline #1356 vert, tag v2.7.2, jalon fermé)
 
 Suite de l'audit des salles sans `wikidata_id` du 17/07/2026 — 8 tickets code + 1 rattrapage réel trouvé en implémentant.
