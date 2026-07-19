@@ -43,7 +43,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 **Flux #976 vérifié en direct sur le LXC dev** : `aide-check.sh` → `POST /api/interne/integrite-statut` → `logs_admin` (info/error) → tentative d'alerte email (gracieusement ignorée sans `RESEND_API_KEY`, comme attendu).
 
-**Suite de tests** : 1024 tests Java (core 96 + sources 163 + worker 205 + web 560), 19 Vitest, 0 échec. E2E en cours au moment de la rédaction de cette entrée.
+**Suite de tests, run final complet** : 1024 tests Java (core 96 + sources 163 + worker 205 + web 560) + 19 Vitest + **1244 E2E, 0 échec** (1037 passed, 207 skipped, 10,6 min). Un premier run E2E complet avait révélé 1 échec (`totp.e2e.ts blocage_apres_5_echecs_puis_deblocage_admin_et_reconnexion`, stagnation sur `/login`) — diagnostiqué comme le rate-limiter login (bucket4j, en mémoire) épuisé par l'enchaînement de mon run de validation ciblé puis du run complet sans redémarrage entre les deux (même cause documentée le 17/07). Confirmé en isolant le test après `systemctl restart strapontin-web` (bucket réinitialisé) : passe seul, puis le run complet refait derrière un redémarrage passe intégralement.
 
 Backfill SQL prod de `salles.dept` (281/284 salles récupérables via #992) et opération d'application d'AIDE sur le LXC prod (113) traités séparément, après validation.
 
