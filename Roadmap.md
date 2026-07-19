@@ -51,7 +51,11 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 Tag `v2.7.3` + release Codeberg créés après confirmation pipeline verte + logs prod propres. Jalon 2.7.3 fermé (8/8 tickets vérifiés fermés). Branches nettoyées (locale + distante) : `feature/990-991-992-993-994-995-996-976-jalon-2.7.3`, `fix/testcontainers-oom-ci-worker`.
 
-**Hors périmètre, traité séparément** : backfill SQL prod de `salles.dept` (281/284 salles récupérables via #992), application d'AIDE sur le LXC prod (113, `provision.sh` ne s'applique qu'à la création d'un LXC — même piège que #899).
+**Opérations manuelles prod terminées le 19/07/2026** : backfill SQL de `salles.dept` (281/284 salles récupérables via #992, vérifié — 284→3 salles sans dept après exécution). AIDE appliqué sur le LXC prod (113, `provision.sh` ne s'applique qu'à la création d'un LXC — même piège que #899) : paquet installé, `dailyaidecheck.timer` désactivé, périmètre configuré, baseline initialisée, secret `INTEGRITY_INTERNAL_SECRET` généré, `strapontin-web` redémarré. Tous les services actifs (web, worker, `strapontin-integrity.timer`, timers de backup).
+
+⚠️ **Bug réel trouvé en recevant la première vraie alerte email** : le corps ne contenait aucune information sur le fichier concerné. Cause : le regex `^(added|removed|changed)` dans `aide-check.sh` ne matchait jamais la sortie réelle d'`aide --check` (en-têtes de section capitalisés "Added entries:", lignes de fichier au format `f++++++++++++++++++: /chemin`) — `DETAIL` restait toujours vide. Corrigé (PR #1000, pipeline #1364 vert) : `logs_admin.meta.detail` contient désormais les compteurs et les chemins de fichiers réels, vérifié en conditions réelles sur le LXC dev (fichier de test ajouté délibérément) puis sur prod. Boucle complète revalidée après ce déploiement : `update.sh` a régénéré la baseline automatiquement, aucune fausse alerte malgré le redéploiement de `web.jar`/`worker.jar`.
+
+**Pipeline #1362 (`error`, event `release`)** : déclenchée par la création du tag/release v2.7.3 (`tea release create`), pas par un push — a échoué avec `could not load config from forge: context deadline exceeded` (timeout Codeberg, cohérent avec l'instabilité réseau du reste de la session). Sans impact : toutes les étapes de `.woodpecker/ci.yaml` sont scopées à `event: push, branch: main`, un événement `release` n'en déclenche aucune de toute façon.
 
 ### v2.7.2 — 2026-07-18 (livré, PR #989 mergée, pipeline #1356 vert, tag v2.7.2, jalon fermé)
 
