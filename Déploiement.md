@@ -132,6 +132,8 @@ Ne jamais pousser directement sur `main` — Woodpecker déclenche le déploieme
 
 > **Prérequis Woodpecker** : le repo doit être marqué "trusted" dans les paramètres Woodpecker (Settings → repo → Trusted) pour que les volumes Maven (cache `.m2`) soient autorisés.
 
+**Webhook Codeberg (vérifié 19/07/2026)** : seul l'événement **Soumission** (push) doit être coché dans les réglages du webhook Codeberg → Woodpecker (Settings → Webhooks) — `.woodpecker/ci.yaml` ne déclenche des étapes que sur `event: push, branch: main`. Les autres événements (Création, Publication/release, tout le bloc Demande d'ajout) peuvent être décochés sans impact : Woodpecker ignore silencieusement tout événement qui ne matche aucune étape, et les garder cochés n'apporte qu'un risque de pipeline fantôme visible (`status: error`) si Codeberg a un incident réseau pile au moment de cet événement inutile (constaté une fois avec "Publication" lors de la création d'une release, sans impact fonctionnel réel).
+
 ## Build Java
 
 ```bash
