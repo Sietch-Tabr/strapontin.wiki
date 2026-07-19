@@ -21,7 +21,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.7.3 — 2026-07-19 (codé, tests verts, PR à venir)
+### v2.7.3 — 2026-07-19 (livré, PR #997+#998 mergées, pipeline #1361 vert, tag v2.7.3, jalon fermé)
 
 8 tickets issus de deux investigations du 19/07/2026 : pourquoi 62% des salles prod restent sans `wikidata_id` (#990-994), et pourquoi le quota TM s'est épuisé le 18/07 (#995/#996) — plus #976 (contrôle d'intégrité AIDE, périmètre/fréquence conçus collaborativement avec l'utilisateur avant codage).
 
@@ -45,7 +45,13 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 **Suite de tests, run final complet** : 1024 tests Java (core 96 + sources 163 + worker 205 + web 560) + 19 Vitest + **1244 E2E, 0 échec** (1037 passed, 207 skipped, 10,6 min). Un premier run E2E complet avait révélé 1 échec (`totp.e2e.ts blocage_apres_5_echecs_puis_deblocage_admin_et_reconnexion`, stagnation sur `/login`) — diagnostiqué comme le rate-limiter login (bucket4j, en mémoire) épuisé par l'enchaînement de mon run de validation ciblé puis du run complet sans redémarrage entre les deux (même cause documentée le 17/07). Confirmé en isolant le test après `systemctl restart strapontin-web` (bucket réinitialisé) : passe seul, puis le run complet refait derrière un redémarrage passe intégralement.
 
-Backfill SQL prod de `salles.dept` (281/284 salles récupérables via #992) et opération d'application d'AIDE sur le LXC prod (113) traités séparément, après validation.
+**Merge et incidents post-merge (19/07/2026)** : PR #997 mergée dans `main` (commit `ced5aab`) après vérification `mergeable: true`. Le premier pipeline (#1358) a échoué au clonage (`fatal: expected 'packfile'` — erreur réseau côté Codeberg, cohérente avec plusieurs `504 Gateway Timeout` déjà rencontrés en session sur push wiki/création PR/merge PR). Rejoué (#1359), tué (`Killed`) pendant `mvn test` du module worker, au moment précis où Testcontainers démarrait le pull de l'image PostgreSQL pour `SalleRepositoryIntegrationTest` (module web, juste après que le module worker a terminé ses 205 tests). Diagnostic vérifié sur le LXC 111 (agent Woodpecker) : **1 Go de RAM seulement**, et **10 conteneurs PostgreSQL orphelins** trouvés actifs (`docker ps -a`) — le module worker faisait tourner 5 conteneurs Testcontainers simultanés (2 préexistants stables depuis des mois + 3 nouveaux introduits par ce jalon, chacun avec son propre `@ServiceConnection static final PostgreSQLContainer`). Nettoyage des conteneurs orphelins + `AbstractWorkerIntegrationTest` (nouveau, PR #998) : conteneur PostgreSQL statique partagé entre les 3 nouvelles classes uniquement (`PersisterConcertsIntegrationTest`/`RecalculerMatchesServiceIntegrationTest`, stables, non touchées). Pipeline #1361 entièrement vert après ce correctif — logs intégralement passés en revue (WARN/ERROR/exceptions), tous des fixtures de test délibérées, rien d'anormal. Logs prod (web+worker) vérifiés propres depuis le redémarrage, actuator UP des deux côtés.
+
+**Écart de fermeture automatique constaté** : #976 n'a pas été fermé par le `Closes #976` du corps de la PR #997 (contrairement aux 7 autres tickets référencés dans le même corps, tous fermés automatiquement) — cause exacte inconnue, peut-être une limite Gitea sur le nombre de références de fermeture dans une même PR (8 tickets). Fermé manuellement après vérification que le code était bien livré.
+
+Tag `v2.7.3` + release Codeberg créés après confirmation pipeline verte + logs prod propres. Jalon 2.7.3 fermé (8/8 tickets vérifiés fermés). Branches nettoyées (locale + distante) : `feature/990-991-992-993-994-995-996-976-jalon-2.7.3`, `fix/testcontainers-oom-ci-worker`.
+
+**Hors périmètre, traité séparément** : backfill SQL prod de `salles.dept` (281/284 salles récupérables via #992), application d'AIDE sur le LXC prod (113, `provision.sh` ne s'applique qu'à la création d'un LXC — même piège que #899).
 
 ### v2.7.2 — 2026-07-18 (livré, PR #989 mergée, pipeline #1356 vert, tag v2.7.2, jalon fermé)
 
