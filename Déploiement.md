@@ -1,5 +1,67 @@
 # Déploiement
 
+## Portabilité — déploiement par un tiers (auto-hébergement)
+
+Le reste de cette page documente l'infrastructure personnelle de l'auteur (IPs `192.168.20.x`,
+VMIDs, NAS Synology). Cette section sépare ce qui est un **prérequis générique** de ce qui doit
+être **fourni par l'installateur**, pour un tiers souhaitant auto-héberger Strapontin (#975/#977).
+
+### Prérequis génériques
+
+- Un hyperviseur **Proxmox VE** avec un template Debian 13 disponible (`provision.sh` cible LXC)
+- Un **réseau bridgé** (bridge Proxmox, VLAN si utilisé sur son réseau)
+- Un **NAS** accessible en montage — voir décision ci-dessous, ce n'est pas strictement
+  indispensable pour dev, mais requis pour prod avec le script actuel
+
+### Valeurs à éditer avant de lancer `provision.sh`
+
+Le bloc `# Paramètres` en tête du script (lignes ~19-52) regroupe toutes les valeurs propres à
+une infrastructure donnée — un admin capable de monter un NAS et un bridge VLAN peut éditer ces
+lignes directement, sans avoir besoin d'arguments CLI ni de variables d'environnement :
+
+| Variable         | Rôle                                                        |
+| ---------------- | ----------------------------------------------------------- |
+| `IP` / `GW`      | Adresse et passerelle du LXC (dev et prod)                  |
+| `BRIDGE`         | Bridge réseau Proxmox (ex. `vmbr0`)                         |
+| `VLAN_TAG`       | Tag VLAN, si utilisé                                        |
+| `MAC`            | Adresse MAC dédiée au LXC (réservation DHCP)                |
+| `NAS_MOUNT_PATH` | Chemin de montage NAS côté host Proxmox (profil prod, #975) |
+
+### Clés API et secrets à se procurer (#980)
+
+| Clé                     | Où l'obtenir                                                                      | Bloquant au premier démarrage ?                                                 |
+| ----------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `TICKETMASTER_API_KEY`  | [developer.ticketmaster.com](https://developer.ticketmaster.com) — compte gratuit | Non : l'app démarre, mais aucune donnée TM n'est récupérée                      |
+| `RESEND_API_KEY`        | [resend.com](https://resend.com) — tier gratuit 3 000 emails/mois                 | Non : l'app démarre, mais aucun email (notifications, invitations) n'est envoyé |
+| Clés VAPID (push)       | Génération locale : `node scripts/generer-vapid.mjs`                              | Non : les notifications push restent indisponibles                              |
+| `RESEND_WEBHOOK_SECRET` | Dashboard Resend → Webhooks (signature Svix)                                      | Non : uniquement nécessaire pour le traitement des bounces email                |
+
+Toutes ces clés se configurent après le premier démarrage, depuis `/admin` → Configuration
+(chiffrées AES-256-GCM en base, voir section _Configuration applicative_ du CLAUDE.md du dépôt).
+Aucune n'est requise par `provision.sh` lui-même.
+
+### Montage NAS obligatoire en profil prod (#979)
+
+**Décision actée** : le garde-fou reste bloquant. `provision.sh` échoue (`exit 1`, vérification
+`mountpoint -q /mnt/backup`) si le NAS n'est pas monté en profil `prod` — c'est un prérequis dur,
+pas une option. Le backup local 7 jours (`backup-local.sh`, `strapontin-backup-local.timer`)
+existe indépendamment mais n'est pas considéré comme un substitut suffisant pour la sauvegarde
+d'un environnement de production. Un tiers sans NAS disponible doit soit s'en procurer un, soit
+éditer lui-même le script pour retirer cette vérification (non supporté officiellement).
+
+### Chemin CI/CD pour un tiers sans Woodpecker existant (#978)
+
+`.woodpecker/ci.yaml` est générique côté code (secrets `ssh_key`/`lxc_host` lus dynamiquement,
+rien de personnel en dur) mais suppose un serveur Woodpecker déjà configuré avec un runner ayant
+accès au socket Docker (Testcontainers, #940). Deux chemins possibles pour un tiers :
+
+1. **Déploiement manuel**, sans CI du tout : `mvn -f java/pom.xml -pl web,worker -am package`
+   puis `scp` + `ssh ... scripts/update.sh` (voir section _Déploiement manuel_ ci-dessous)
+2. **Mise en place de son propre serveur Woodpecker** (ou équivalent CI) pour du déploiement
+   automatique sur push — nécessite de configurer les secrets `ssh_key` (clé SSH vers le LXC
+   prod) et `lxc_host` (IP du LXC), et de marquer le repo "trusted" (voir _Prérequis Woodpecker_
+   plus bas)
+
 ## Infrastructure
 
 | Élément       | Valeur                                                                           |
