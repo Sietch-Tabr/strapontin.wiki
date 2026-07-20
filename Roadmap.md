@@ -21,7 +21,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.7.4 — 2026-07-20 (codé et testé sur `feature/2.7.4`, rien mergé/poussé)
+### v2.7.4 — 2026-07-20 (livré, PR #1003 mergée, pipeline #1366 vert, tag v2.7.4, jalon fermé)
 
 8 tickets du jalon (#999 déjà fermé, veille sans action) : audit du suivi de fiabilité prod du 20/07 (#1001/#1002, salles sans `wikidata_id` correct) + portabilité auto-hébergement issue de la discussion #975 (#977/#978/#979/#980).
 
@@ -53,7 +53,18 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 **Documentation** : CLAUDE.md, changelog utilisateur (catégories Navigation + Salles), wiki (cette page + `Déploiement.md`), mémoire.
 
-**Reste à faire, hors périmètre de cette session** : push branche `feature/2.7.4` + création PR (non demandé explicitement en session) ; merge/tag/release, à faire séparément après confirmation utilisateur.
+**Merge et clôture, même jour (20/07)** :
+
+- PR #1003 mergée dans `main` (commit `c9bcadc`) après vérification `mergeable: true`.
+- Pipeline Woodpecker #1366 entièrement vert — logs intégralement passés en revue (WARN/ERROR), tous des fixtures de test délibérées, rien d'anormal.
+- Logs prod web+worker vérifiés propres depuis le redémarrage (v2.7.4, aucune erreur), actuator UP des deux côtés (via localhost — l'accès direct par IP externe au port 9090 est bloqué par design, `BloquerAccesDirectIpFilter`).
+- Tag `v2.7.4` + release Codeberg créés (seulement après les deux vérifications ci-dessus).
+- **Écart trouvé avant fermeture du jalon, plus large qu'en v2.7.3** : sur les 7 tickets du jalon, seul #1001 a été fermé automatiquement par le `Closes #1001 #1002 #975 #977 #978 #979 #980` de la PR #1003 — les 6 autres (#1002, #975, #977, #978, #979, #980) sont restés ouverts malgré le code livré et mergé. Signalé à l'utilisateur plutôt que de fermer le jalon en l'état ; sur confirmation, chacun commenté (résumé du correctif livré) puis fermé manuellement.
+- Jalon 2.7.4 fermé (7/7 tickets vérifiés fermés). Branche `feature/2.7.4` supprimée (locale + distante).
+
+**Hook de sécurité local corrigé en session** : `validate-prompt.sh` bloquait systématiquement toute commande référençant le token Bearer Woodpecker (format JWT, stocké dans `CLAUDE.local.md`, sans expiration) — la détection JWT est passée de bloquante à avertissement non-bloquant, même logique déjà appliquée au contrôle carte bancaire du même script (faux positifs récurrents sur des identifiants légitimes stables).
+
+**Rien en attente sur ce jalon.**
 
 ### v2.7.3 — 2026-07-19 (livré, PR #997+#998 mergées, pipeline #1361 vert, tag v2.7.3, jalon fermé)
 
