@@ -21,6 +21,40 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
+### v2.7.4 — 2026-07-20 (codé et testé sur `feature/2.7.4`, rien mergé/poussé)
+
+8 tickets du jalon (#999 déjà fermé, veille sans action) : audit du suivi de fiabilité prod du 20/07 (#1001/#1002, salles sans `wikidata_id` correct) + portabilité auto-hébergement issue de la discussion #975 (#977/#978/#979/#980).
+
+| #     | Item                                                                                          |
+| ----- | --------------------------------------------------------------------------------------------- |
+| #1001 | `nom_norm` désynchronisé (8 salles parisiennes) — `mettreAJourSalle` ne le recalculait jamais |
+| #1002 | Faux positif repli Wikidata (mauvais département) — validation ville/commune ajoutée          |
+| #975  | `NAS_MOUNT_PATH` extrait dans le bloc Paramètres de `provision.sh`                            |
+| #977  | Wiki Déploiement : section portabilité séparant prérequis génériques/valeurs personnelles     |
+| #978  | Documentation des deux chemins CI/CD pour un tiers sans Woodpecker                            |
+| #979  | Décision actée : montage NAS reste obligatoire en profil prod (doc uniquement)                |
+| #980  | Documentation des clés API nécessaires et de leur caractère bloquant ou non                   |
+
+**3 bugs réels trouvés et corrigés au fil de l'implémentation, dans des commits séparés** :
+
+- `SalleRepository.mettreAJourSalle` (édition admin Digitick) ne recalculait jamais `nom_norm` au renommage — 8 grandes salles parisiennes constatées cassées en prod. Bug pré-existant additionnel trouvé en écrivant le test d'intégration réel (pas seulement mocké) : `Map.of()` rejette les valeurs `null`, toute mise à jour partielle levait déjà une `NullPointerException` non détectée jusqu'ici — remplacé par `MapSqlParameterSource`.
+- `EnrichissementSallesService.mettreAJourSalle` avait aussi écrasé `salles.ville` (`COALESCE(ville, :ville)`, NULL→"Avignon") en même temps que le `wikidata_id` erroné de Chinon — découvert en vérifiant la ligne prod avant le backfill, corrigé dans le même `UPDATE`.
+- **Hors périmètre initial**, trouvé via une nouvelle erreur dans les logs admin (`client-js`) : `View transition update callback timed out.` — `useNavigation.js#naviguer` ne gérait pas l'échec/timeout de `document.startViewTransition`, observé après un clic sur un lien juste après un déploiement sans rechargement de page (chunk JS lazy obsolète). Corrigé par repli sur une navigation hors SPA (`window.location.href`).
+
+**Vérification #1002 sur données réelles avant codage** : les deux cas du ticket (Chinon/Avignon, Saline Royale) rejoués manuellement via l'API SPARQL Wikidata (requêtes reproduites depuis le code de `WikidataSalleSource`) — confirmés tels quels avant tout correctif. Décision actée avec l'utilisateur de ne pas coder de correctif pour le cas "Saline Royale" (candidat au mauvais grain, restaurant vs monument, même commune que la bonne réponse — désambiguïsation fiable impossible sans durcir un seuil de `CorrespondanceSalle` partagé par toute la réconciliation).
+
+**Données prod corrigées (autorisées explicitement avant exécution)** : backfill `nom_norm` des 8 salles (#1001) ; remise à `NULL` de `wikidata_id` + correction `ville` de "Collegiale Saint-Mexme Chinon" (#1002).
+
+**Version bumpée à 2.7.4** — le `<revision>` du pom était resté à 2.7.3 malgré le jalon en cours, corrigé en tout début de session sur consigne explicite.
+
+**Suite de tests, run final complet** : 1028 tests Java (core 96 + sources 165 + worker 205 + web 562) + 23 Vitest + **1244 E2E, 0 échec (1038 passed, 206 skipped, 18,3 min)**. Un premier run E2E avait 1 échec (`totp.e2e.ts blocage_apres_5_echecs...`) — cette fois **prouvé** via le contexte d'erreur Playwright (message UI exact `"Trop de tentatives. Réessayez dans quelques minutes."`, correspondant mot pour mot à `RateLimitingLoginFilter.java:97`) comme le rate-limiter login épuisé par l'enchaînement d'un run ciblé puis du run complet sans redémarrage entre les deux — même cause que les 17 et 19/07, cette fois avec preuve concrète plutôt qu'une corrélation temporelle. Anomalie notée en creusant, non résolue (hors périmètre) : `logs_admin` source=`auth` est resté à 0 ligne durant tout l'incident alors que le code logue systématiquement un blocage — écart d'observabilité à investiguer si récidive. Confirmé propre après `systemctl restart strapontin-web` (bucket vidé) : run complet refait → 0 échec.
+
+**Erreur process détectée et corrigée en session** : premier lancement E2E backgroundé avec un `&` shell manuel en plus de `run_in_background: true` — la notification de fin est arrivée alors que Playwright tournait encore réellement (vérifié via `ps aux`, process détaché). Détecté avant d'exploiter le résultat tronqué ; attente correcte mise en place pour le reste de la session.
+
+**Documentation** : CLAUDE.md, changelog utilisateur (catégories Navigation + Salles), wiki (cette page + `Déploiement.md`), mémoire.
+
+**Reste à faire, hors périmètre de cette session** : push branche `feature/2.7.4` + création PR (non demandé explicitement en session) ; merge/tag/release, à faire séparément après confirmation utilisateur.
+
 ### v2.7.3 — 2026-07-19 (livré, PR #997+#998 mergées, pipeline #1361 vert, tag v2.7.3, jalon fermé)
 
 8 tickets issus de deux investigations du 19/07/2026 : pourquoi 62% des salles prod restent sans `wikidata_id` (#990-994), et pourquoi le quota TM s'est épuisé le 18/07 (#995/#996) — plus #976 (contrôle d'intégrité AIDE, périmètre/fréquence conçus collaborativement avec l'utilisateur avant codage).
