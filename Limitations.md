@@ -22,6 +22,12 @@ L'API Eventim ne supporte pas la recherche par `venueId`. Les concerts Eventim d
 
 IP SFR blacklistée par Cloudflare depuis avril 2026 (dommage collatéral bots IA). Le code `rechercherMBArtiste` / `rechercherMBSalle` ajoutait 1,1 s de latence inutile à chaque résolution de nom — supprimé en v2.3.2 (#667). La résolution du nom canonique passe directement par Deezer (similarité ≥ 0.7).
 
+### Résolution Deezer restreinte aux concerts non-théâtre (v2.7.5, #1014)
+
+Deezer ne référence pas les humoristes. `ResolveurNomCanonique.rechercherDeezerArtiste` (`limit=1`, seuil de similarité 0.7) ne le sait pas : toute recherche pour un spectacle d'humour renvoie le musicien le plus proche textuellement en position 1 (ex. « Fabrice Éboué » → « Fabrice Aboulker », le vrai existant pourtant en position 3, jamais vu à cause de `limit=1`). 47 concerts en base portaient un nom corrompu par ce mécanisme (202 paires constatées sur 9 jours d'historique, 26 non-cosmétiques) — visible par tous les utilisateurs (page Découverte), un spectacle d'humour affiché sous le nom d'un musicien sans rapport, avec un cas de collision d'identité (« Fear Factory » partagé entre le vrai groupe et les spectacles « Tap Factory »).
+
+`WorkerFetchService.resoudreEtDeduplicer` n'applique plus `resoudreNomCanonique("artiste", ...)` aux concerts dont la `classification` vaut `"theatre"` (seul signal fiable disponible pour distinguer un spectacle d'humour d'un concert — segment TM « arts et théâtre »). Digitick n'est pas concerné : son scraping filtre déjà en amont sur le genre `"Concert"` (jamais de classification `theatre`) ; Eventim n'a pas de classification, tous ses concerts restent éligibles. Le backfill des 47 concerts déjà corrompus est une opération de données, traitée séparément.
+
 ### Concerts sans URL de billetterie
 
 La colonne `concerts.url` est nullable. Quand une source ne fournit pas de lien de billetterie, le bouton "Billets" n'est pas affiché.

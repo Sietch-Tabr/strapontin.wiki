@@ -21,6 +21,37 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
+### v2.7.5 — 2026-07-20 au 2026-07-22 (branche prête, non mergée)
+
+Suite de l'investigation #1004 (scission de salles) : familles de rapprochement flou TM/Eventim/Deezer/Wikidata, jamais auditées systématiquement jusqu'ici.
+
+| #     | Item                                                                                    |
+| ----- | --------------------------------------------------------------------------------------- |
+| #1005 | Contrôle de cohérence périodique wikidata_id/ville des salles                           |
+| #1006 | PR — contrôle de cohérence wikidata_id/ville des salles                                 |
+| #1007 | Un seul conteneur Testcontainers PostgreSQL par module (fix OOM CI)                     |
+| #1008 | Nettoyage centralisé de la base Testcontainers partagée                                 |
+| #1009 | Faux positifs Paris/arrondissements sur le contrôle de cohérence wikidata_id/ville      |
+| #1010 | Délai proactif entre appels Wikidata SPARQL (429 réactifs)                              |
+| #1011 | 9 salles avec suffixe ville/qualificatif jamais fusionnées (données, hors code)         |
+| #1012 | 11 artistes suivis rattachés au mauvais attractionId TM (tributes/homonymes)            |
+| #1013 | Correspondance par containment Eventim rattache parfois le mauvais artiste              |
+| #1014 | ResolveurNomCanonique (Deezer) corrompt les noms d'humoristes en musiciens sans rapport |
+
+**Première phase (20-21/07)** : `CoherenceWikidataSalleService` (#1005) — contrôle _a posteriori_ comparant `wikidata_id` déjà connu et `ville`, greffé sur le cycle nocturne. Deux fixes CI trouvés en cours de route et corrigés hors ticket dédié : un seul conteneur Testcontainers PostgreSQL par module (#1007, la RAM du LXC 111 ne supportait pas plusieurs conteneurs simultanés) et un nettoyage centralisé de la base partagée entre classes Testcontainers (#1008).
+
+**Seconde phase (21-22/07)** : la première nuit de fonctionnement du contrôle #1005 a généré 9 alertes, dont 7 faux positifs de granularité administrative (arrondissements Paris/Lyon/Marseille, quartiers informels, communes fusionnées) — corrigés par #1009 sans perdre les 2 vrais signaux. En creusant la même famille de bug (rapprochement flou) sur les autres sources : #1012 (11/113 artistes suivis rattachés à un tribute/homonyme TM, jamais détecté car le health-check ne vérifiait que la vivacité HTTP, pas le nom), #1013 (containment Eventim ayant causé une contamination active de 2 concerts, "Furies"→"Love & Furies"), #1014 (Deezer corrompant 47 concerts d'humoristes en noms de musiciens sans rapport, `limit=1` sans distinction de classification). #1010 corrige un rate-limit SPARQL réactif ayant fait perdre ~4 des 5 minutes d'un cycle nocturne.
+
+**Bug E2E réel trouvé et corrigé en marge du run de preuve** : récidive de flakiness webkit sur `navigation.e2e.ts` (tests "indicateur de chargement", #644) — deux fixes historiques opposés (webkit le 25/06, Firefox le 29/06, ce dernier ayant défait le premier) laissaient un point de synchronisation fragile dépendant du navigateur (`domcontentloaded`/`load`). Corrigé en synchronisant sur l'interception réseau elle-même (`page.route`) plutôt qu'un événement de cycle de vie de page — indépendant du navigateur, vérifié 75/75 (5 navigateurs × 5 tests × 3 répétitions).
+
+**Suite de tests, run final complet** : Java 1050 (core 96 + sources 165 + worker 226 + web 563), Vitest 23/23, **E2E 1037 passed / 207 skipped / 0 échec (10,3 min)** — un premier run complet avait 2 tests flaky (webkit, cause racine ci-dessus), corrigés puis reconfirmés à 0 échec sur un run entier.
+
+**Opérations de données prod (autorisées explicitement, session du 22/07)** : fusion de 8 des 9 paires de salles de #1011 (la 9ᵉ déjà résolue naturellement) — 8 collisions de concerts détectées et résolues par priorité TM > Eventim avant fusion ; correction `ville` du Bikini (Ramonville-Saint-Agne) et `dept` du Palais Garnier (75) au passage. Backfill des 11 `identifiant_externe` TM de #1012 (10 par correspondance exacte via l'API TM, "-M-" résolu à confiance plus faible sur "Matthieu Chédid" faute de meilleur candidat). Suppression des 2 concerts "Love & Furies" de #1013. Backfill de 38 des 47 concerts corrompus de #1014 — "Niño Árbol" (6 concerts) laissé volontairement non résolu (nom réel de l'humoriste inconnu, aucune preuve exploitable trouvée y compris après vérification d'un lien SoundCloud fourni en session).
+
+**Version** : `<revision>` du pom reste à `2.7.4` — pas de bump sans demande explicite, jalon documenté en amont du bump comme les précédents.
+
+**Documentation** : CLAUDE.md, wiki (cette page + `Sources-de-données.md` + `Limitations.md` + `Architecture.md`), mémoire. Changelog utilisateur volontairement non touché (pas de section pour une version > pom courant).
+
 ### v2.7.4 — 2026-07-20 (livré, PR #1003 mergée, pipeline #1366 vert, tag v2.7.4, jalon fermé)
 
 8 tickets du jalon (#999 déjà fermé, veille sans action) : audit du suivi de fiabilité prod du 20/07 (#1001/#1002, salles sans `wikidata_id` correct) + portabilité auto-hébergement issue de la discussion #975 (#977/#978/#979/#980).
