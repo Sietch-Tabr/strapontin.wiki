@@ -21,7 +21,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.7.5 — 2026-07-20 au 2026-07-22 (branche prête, non mergée)
+### v2.7.5 — 2026-07-20 au 2026-07-22 (livré, PR #1015 mergée, pipeline #1373 vert, tag+release v2.7.5, jalon fermé)
 
 Suite de l'investigation #1004 (scission de salles) : familles de rapprochement flou TM/Eventim/Deezer/Wikidata, jamais auditées systématiquement jusqu'ici.
 
@@ -48,9 +48,9 @@ Suite de l'investigation #1004 (scission de salles) : familles de rapprochement 
 
 **Opérations de données prod (autorisées explicitement, session du 22/07)** : fusion de 8 des 9 paires de salles de #1011 (la 9ᵉ déjà résolue naturellement) — 8 collisions de concerts détectées et résolues par priorité TM > Eventim avant fusion ; correction `ville` du Bikini (Ramonville-Saint-Agne) et `dept` du Palais Garnier (75) au passage. Backfill des 11 `identifiant_externe` TM de #1012 (10 par correspondance exacte via l'API TM, "-M-" résolu à confiance plus faible sur "Matthieu Chédid" faute de meilleur candidat). Suppression des 2 concerts "Love & Furies" de #1013. Backfill de 38 des 47 concerts corrompus de #1014 — "Niño Árbol" (6 concerts) laissé volontairement non résolu (nom réel de l'humoriste inconnu, aucune preuve exploitable trouvée y compris après vérification d'un lien SoundCloud fourni en session).
 
-**Version** : `<revision>` du pom reste à `2.7.4` — pas de bump sans demande explicite, jalon documenté en amont du bump comme les précédents.
+**Merge et clôture (22/07)** : PR #1015 mergée (commit `3291ef1`). `<revision>` du pom bumpé 2.7.4→2.7.5 (commit `d7f5313`, sur consigne explicite — le prochain jalon 2.7.6 déjà créé confirmait le numéro de version). Pipeline Woodpecker #1372 (commit du bump) tué (`killed`, `Canceled`) en cours de step `test` — cause identifiée : OOM sur l'agent CI (LXC 111, 1 Go RAM jusque-là) malgré le correctif #1007/#1008 (un seul conteneur Testcontainers par module reste insuffisant à lui seul sous certaines conditions). RAM du LXC portée à 1,5 Go par l'utilisateur en session ; rerun #1373 relancé via l'API Woodpecker (`POST /api/repos/4/pipelines/1372`) → succès en ~2 min, aucun conteneur Postgres orphelin résiduel constaté après coup. Logs prod web+worker vérifiés propres après chaque redéploiement (banner `v2.7.5` confirmé aux deux redémarrages). Tag `v2.7.5` + release Codeberg créés seulement après cette confirmation. Jalon `2.7.5` fermé (0 ouvert/8 fermés : #1004/#1005/#1009-#1014). Branche `feature/2.7.5-familles-rapprochement-flou` supprimée (locale + distante).
 
-**Documentation** : CLAUDE.md, wiki (cette page + `Sources-de-données.md` + `Limitations.md` + `Architecture.md`), mémoire. Changelog utilisateur volontairement non touché (pas de section pour une version > pom courant).
+**Documentation** : CLAUDE.md, wiki (cette page + `Sources-de-données.md` + `Limitations.md` + `Architecture.md`), mémoire. Changelog utilisateur non touché durant le développement (pas de section pour une version > pom courant) — à mettre à jour maintenant que `2.7.5` est la version courante, si souhaité.
 
 ### v2.7.4 — 2026-07-20 (livré, PR #1003 mergée, pipeline #1366 vert, tag v2.7.4, jalon fermé)
 
