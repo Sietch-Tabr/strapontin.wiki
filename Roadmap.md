@@ -21,6 +21,38 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
+### v2.7.6 — 2026-07-23 (codé et testé sur LXC dev, pas encore mergé — `<revision>` bumpé 2.7.5→2.7.6 sur consigne explicite de la tâche)
+
+Jalon peuplé les 22-23/07 pendant les sessions du jalon 2.7.5 lot 2 (audit de la nuit du 22-23/07 post-déploiement).
+
+| #     | Item                                                                                        |
+| ----- | ------------------------------------------------------------------------------------------- |
+| #1016 | Doublon de purge `logs_admin` (plafond LIMIT 200) réduisant la rétention réelle à ~1 jour   |
+| #1018 | Filtre P106 découverte artiste : auteur comique (Q12406482) distinct d'humoriste (Q245068)  |
+| #1019 | `fusionner()` (salles/artistes) ne dédoublonnait jamais les sources externes réassignées    |
+| #1020 | Doublon de #1016 (même bug, ticket créé séparément)                                         |
+| #1021 | Contrôle de cohérence wikidata_id/ville aveugle si `salles.ville` elle-même corrompue       |
+| #1022 | Correspondance par containment Eventim : visible depuis #1013 mais jamais empêchée          |
+| #1023 | Artiste "Furies" : mauvais rapprochement TM confirmé (0 événement associé à l'attractionId) |
+
+**#1016/#1020 identifiés comme doublons exacts** (même fichier, mêmes lignes, même correctif proposé) — traités par un seul commit, référencé dans les deux tickets.
+
+**#1022, décision de conception validée avant codage** : le correctif proposé par le ticket ("comparer le nom retourné par Eventim contre les référentiels deezer_id/wikidata_id connus") n'était pas directement câblable — `EventimSource.rechercherAttractionId` ne recevait qu'un nom brut, sans accès à l'identité déjà connue de l'artiste. Interprétation retenue : `SourceConcerts.fetchArtiste` gagne une variante à 3 paramètres (`nom`, `deezerId`, `wikidataId`, défaut délégué à la variante à 1 paramètre) ; dès que l'un des deux est connu (identité confirmée par une source indépendante), le containment Eventim est désactivé, seule une correspondance exacte est acceptée. `WorkerFetchService` alimente les deux identifiants depuis `artistes` dans la requête de lot `fetch:artistes:batch`.
+
+**#1018, vérification demandée par le ticket avant codage** : confirmé en direct sur l'API Wikidata que `Q12406482` (auteur comique, occupation réelle de Pierre-Emmanuel Barré) ne se connecte transitivement (`P279*`) ni à `Q245068` (humoriste) ni à `Q639669` (musicien) — le correctif #767 ne couvrait donc pas réellement ce cas malgré son intention. Contrôle de non-récidive sur 5 humoristes français réels (Gardin, Foresti, Elmaleh, Adams, Debbouze) : tous déjà couverts par `Q245068` ou son sous-type `Q18545066`, aucun autre trou de couverture trouvé.
+
+**#1021, trouvé par échantillonnage aléatoire (5 salles avec `wikidata_id` connu tirées au hasard, 1/5 déjà en erreur)** : `CoherenceWikidataSalleService` ne comparait que `salles.ville` contre la commune Wikidata — angle mort total quand le même mauvais rapprochement avait corrompu `ville` en même temps que `wikidata_id` (constaté sur 3 salles : Espace Saint-Exupéry, La Rotonde, Le Splendid). `concerts.ville` (dérivée du code postal brut, jamais touchée par l'enrichissement) sert désormais de référence prioritaire quand elle est disponible.
+
+**Dépendances / stack technique vérifiées** : Maven (`versions:display-property-updates`/`display-parent-updates`, résolution live contre les dépôts configurés) — tout à jour (Spring Boot 4.1.0, Flyway 12.11.0, postgresql, bouncycastle, webpush, springdoc, bucket4j, jsoup, okhttp-jvm) ; seul signal (`resend.version`) est un faux positif de comparaison lexicale sur le préfixe `v`, ignoré. npm (`front/`) : `lucide-static` 1.23.0 → 1.26.0 mis à jour, corrigeant au passage 2 CVE high transitives de `workbox-build` (`brace-expansion` ReDoS, `fast-uri` confusion d'hôte) via `npm audit fix` (bumps patch uniquement).
+
+**Nettoyage hors périmètre initial, dans le fichier déjà modifié pour #1022** : `EventimSource` — suppression d'une surcharge `chargerPageProduits(String,String,String)` jamais appelée (dead code), retrait d'un `@SuppressWarnings("unchecked")` redondant déjà couvert par l'annotation de méthode englobante.
+
+**Suite de tests, run complet** : Java 1061 (core 96 + sources 170 + worker 229 + web 566), Vitest 23/23, **E2E 1038 passed / 206 skipped / 0 échec (10,2 min)** — 0 échec dès le premier run complet post-implémentation.
+
+**Opération de données prod (autorisée explicitement)** : suppression de la ligne `artiste_sources` (`source=ticketmaster`, `identifiant_externe=K8vZ917G1B7`) confirmée fausse pour l'artiste "Furies" (#1023) — `deezer_id=656219` déjà connu pour cet artiste, donc le correctif #1022 s'applique désormais à son fetch Eventim. Recherche d'un vrai `attractionId` TM de remplacement volontairement non tentée (le ticket lui-même demande une recherche plus approfondie que celle faite en session, hors périmètre) — laissé `NULL` plutôt que deviner, cohérent avec le précédent Van Halen (#770).
+
+**Reste à faire** : push de la branche + PR + merge + tag/release, sur confirmation explicite de l'utilisateur (pas encore demandée à ce stade de la session). `<revision>` déjà bumpé 2.7.5→2.7.6 (consigne explicite de la tâche, pas une décision autonome — voir mémoire `feedback_version_bump`).
+
 ### v2.7.5 — 2026-07-20 au 2026-07-22 (livré, PR #1015 mergée, pipeline #1373 vert, tag+release v2.7.5, jalon fermé)
 
 Suite de l'investigation #1004 (scission de salles) : familles de rapprochement flou TM/Eventim/Deezer/Wikidata, jamais auditées systématiquement jusqu'ici.
