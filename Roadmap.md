@@ -21,7 +21,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.7.6 — 2026-07-23 (codé et testé sur LXC dev, pas encore mergé — `<revision>` bumpé 2.7.5→2.7.6 sur consigne explicite de la tâche)
+### v2.7.6 — 2026-07-23 (livré, PR #1024 mergée, pipeline #1375 vert, tag+release v2.7.6, jalon fermé)
 
 Jalon peuplé les 22-23/07 pendant les sessions du jalon 2.7.5 lot 2 (audit de la nuit du 22-23/07 post-déploiement).
 
@@ -51,7 +51,9 @@ Jalon peuplé les 22-23/07 pendant les sessions du jalon 2.7.5 lot 2 (audit de l
 
 **Opération de données prod (autorisée explicitement)** : suppression de la ligne `artiste_sources` (`source=ticketmaster`, `identifiant_externe=K8vZ917G1B7`) confirmée fausse pour l'artiste "Furies" (#1023) — `deezer_id=656219` déjà connu pour cet artiste, donc le correctif #1022 s'applique désormais à son fetch Eventim. Recherche d'un vrai `attractionId` TM de remplacement volontairement non tentée (le ticket lui-même demande une recherche plus approfondie que celle faite en session, hors périmètre) — laissé `NULL` plutôt que deviner, cohérent avec le précédent Van Halen (#770).
 
-**Reste à faire** : push de la branche + PR + merge + tag/release, sur confirmation explicite de l'utilisateur (pas encore demandée à ce stade de la session). `<revision>` déjà bumpé 2.7.5→2.7.6 (consigne explicite de la tâche, pas une décision autonome — voir mémoire `feedback_version_bump`).
+**Merge et clôture (23/07)** : PR #1024 créée (`Closes #1016 #1018 #1019 #1020 #1021 #1022 #1023`), vérifiée `mergeable: true` puis mergée dans `main` (commit `96af4ae`). Pipeline Woodpecker #1375 entièrement vert (clone/test/test-front/build-front/build/backup/deploy) — logs intégralement passés en revue (WARN/ERROR), tout est fixtures de test délibérées ou avertissements déjà documentés (npm glob/source-map transitifs, `inlineDynamicImports`). Déploiement prod confirmé par le step `deploy` lui-même (JARs `web-2.7.6.jar`/`worker-2.7.6.jar`, backup NAS OK, services UP, baseline AIDE régénérée). Logs prod (web+worker, LXC 113 via SSH direct) vérifiés propres depuis le redémarrage (pas seulement les 30 premières lignes) — banner `v2.7.6` confirmé aux deux services, actuator `UP` des deux côtés. Tag `v2.7.6` + release Codeberg créés seulement après ces deux confirmations (pipeline vert + logs propres), jamais avant.
+
+**Écart de fermeture automatique, comme les jalons précédents** : seul #1016 fermé par le `Closes` de la PR #1024 malgré les 7 tickets référencés — signalé à l'utilisateur avant de fermer le jalon (comme demandé), les 6 autres (#1018/#1019/#1020/#1021/#1022/#1023) commentés (résumé du correctif, référence PR/commit) puis fermés manuellement sur confirmation. Jalon `2.7.6` fermé (0 ouvert/7 fermés). Branche `feature/2.7.6` supprimée (locale + distante).
 
 ### v2.7.5 — 2026-07-20 au 2026-07-22 (livré, PR #1015 mergée, pipeline #1373 vert, tag+release v2.7.5, jalon fermé)
 
