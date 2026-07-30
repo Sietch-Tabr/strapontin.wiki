@@ -21,6 +21,30 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
+### v2.7.7 — 2026-07-30/31 (codé et testé sur LXC dev, rien mergé/poussé)
+
+Jalon ouvert le 29/07, 5 tickets vérifiés en ligne (titre/corps/commentaires) avant de démarrer : #1025, #1026, #1027, #1028, #1030 — #1030 avait été créé sans être répercuté en mémoire (4 tickets connus en début de session, 5 réels).
+
+**#1025 — `purger:salles` en échec systématique depuis 4 nuits** : `WorkerPurgeService.executerPurgerSalles` exécutait un unique `DELETE` en masse. La suppression d'une salle orpheline déclenchait en cascade (FK `ON DELETE SET NULL`) un `UPDATE concerts SET salle_id = NULL` entrant en conflit avec la contrainte unique `uq_concerts_artiste_date_heure_salle` dès qu'un doublon de concert TM/Eventim jamais fusionné existait pour la même salle — un seul cas bloquait la purge de **toutes** les salles orphelines, pas seulement celle en cause. Corrigé : sélection des candidates puis suppression individuelle, `DuplicateKeyException` catchée par salle sans interrompre les suivantes. Opération de données prod (autorisée explicitement, lecture puis confirmation avant écriture) : suppression du concert Calogero dupliqué côté Eventim (`salle_id NULL`), conservation de la ligne TM (`salle_id` résolu), conforme à la priorité TM > Eventim déjà en place.
+
+**#1026 — `necessite_intervention_le` s'effaçait sans revérifier le nom** : `SuiviSanteSourcesService.mettreAJourCompteur` effaçait le flag sur tout fetch positif, sans jamais revérifier que le nom TM correspondait toujours à l'artiste suivi — un tribute/homonyme mal rattaché (cf. #1023) pouvait ainsi effacer silencieusement le signal dès qu'il recommençait à programmer des concerts. N'appelle l'API TM (`recupererNomAttraction`) que si le flag est déjà posé (pas de coût quota sur le cas nominal). Deux nouvelles actions admin distinctes de la fusion, ajoutées à `ReferentielArtistesService`/`Controller`/`AdminArtistes.vue` : "Ignorer" (efface le flag sans toucher à l'identifiant) et "Corriger l'identifiant TM" (édite directement `artiste_sources.identifiant_externe`).
+
+**#1027 — toast masqué par la bottom nav sur mobile** : la media query mobile de `components.css` ne ciblait que `[popover].alerte`, jamais matché par le composant réel `ToastContainer.vue` (`.toast-conteneur .alerte` — la Popover API n'est en réalité pas utilisée malgré le commentaire du fichier). Correctif d'une ligne, sélecteur complété.
+
+**#1028 / #1030 — course session/réseau au démarrage PWA** : découverts dans la même investigation (signalement utilisateur : redirection vers `/login` alors que la session serveur reste valide, sur un redémarrage PWA hors-ligne). `AccueilPage.vue#charger` (#1028) affichait un toast d'erreur générique sur un 401 transitoire de `/api/accueil` (session pas encore confirmée au montage, ~3s avant le login réel constaté en `logs_admin` prod) — plus de toast sur ce cas précis. `useSession.js` (#1030) expose désormais `sessionErreurReseau` (vrai uniquement sur l'échec réseau du `catch`, jamais sur un 401 confirmé) ; le garde-fou `router.beforeEach` ne redirige vers `/login` que si la session a été **confirmée** invalide, pas simplement jamais vérifiée faute de réseau (shell PWA servi depuis le cache du service worker, `/api/session` inatteignable).
+
+**Dépendances vérifiées à jour** (Maven Central + GitHub releases + npm outdated/audit) : `jsoup` 1.22.2→1.23.1, `resend-java` v4.17.0→v4.18.0, `lucide-static`→1.28.0, `vite` 8.1.5→8.2.0 ; `flyway-core` 12.11.0→13.1.0 (majeure, changelog 13.0.0 vérifié — rien d'exploitable par ce projet PostgreSQL, aucun breaking change identifié, migrations web/worker validées sans erreur). npm audit (8 vulnérabilités high, chaîne `vite-plugin-pwa→workbox-build→…→brace-expansion`) : même famille non-actionnable que #999 (déjà clos) — `--force` rétrograderait `vite-plugin-pwa` sans sortir de la chaîne vulnérable, documenté sans correctif.
+
+`<revision>` bumpé 2.7.6→2.7.7 (jalon cohérent, sur consigne explicite de la tâche).
+
+**Bug réel trouvé et corrigé hors périmètre initial — drawer mobile refermé par la résolution initiale de route** : trouvé en creusant un échec E2E `drawer_artistes_vuerouter_sans_rechargement_document` pendant le run de preuve final (échec 1/5 à 3/5 selon le run, uniquement mobile-chrome). `App.vue` (`watch(() => route.path, ...)`) fermait le drawer sur **tout** changement de `route.path`, y compris la toute première résolution de route au montage (`START_LOCATION` → route réelle), pas seulement les navigations de l'utilisateur — si un composant de page lazy (`SpectaclesPage`) met du temps à charger, cette résolution peut arriver après qu'un clic sur "Plus" ait déjà ouvert le drawer, le refermant aussitôt. Diagnostiqué par instrumentation progressive (patch `showModal()`/`close()` côté navigateur, traces de stack, capture `history.replaceState`) — confirmé pré-existant sur `main` avant tout code de ce jalon, donc pas une régression introduite. Reproductible ~50 % du temps sur mobile-chrome uniquement (CPU throttling de l'émulation mobile Chromium), jamais observé sur les autres navigateurs. Corrigé par un flag `navigationInitiale` ignorant le tout premier appel du watcher. Vérifié 15/15 après correctif, 0 régression sur `navigation.e2e.ts`/`aide.e2e.ts`/`parametres.e2e.ts` (409 passed).
+
+**Suite de tests, run final complet** : Java 1080 (core 96/sources 170/worker 235/web 579), Vitest 23/23, **E2E 1044 passed / 210 skipped / 0 échec (17,7 min)**, tous verts.
+
+**Documentation** : CLAUDE.md (entrée v2.7.7), wiki (cette page + `Sources-de-données.md` + `Exploitation.md`), changelog utilisateur (`ChangelogPage.vue`), mémoire.
+
+**Rien poussé, aucune PR créée** — non demandé explicitement dans cette session.
+
 ### v2.7.6 — 2026-07-23 (livré, PR #1024 mergée, pipeline #1375 vert, tag+release v2.7.6, jalon fermé)
 
 Jalon peuplé les 22-23/07 pendant les sessions du jalon 2.7.5 lot 2 (audit de la nuit du 22-23/07 post-déploiement).
