@@ -205,3 +205,15 @@ L'utilisateur peut désactiver le TOTP depuis `/parametres` en saisissant un cod
 ### Rate limiting
 
 5 tentatives max avant verrouillage persistant (compteur `totp_failure_count` en base — v2.5.6). Un admin doit faire un reset-totp pour déverrouiller. Le compteur est remis à 0 après un code valide.
+
+## Sessions actives (appareils)
+
+Depuis `/parametres` (onglet **Compte**), un utilisateur voit la liste de ses sessions actives (« appareils connectés ») et peut en révoquer une individuellement. Un admin peut révoquer d'un coup toutes les sessions d'un utilisateur depuis `/admin` (onglet Utilisateurs, bouton « Révoquer sessions »).
+
+**Modèle** : la table `session_appareils` associe un `appareil_id` (UUID opaque) à chaque `SPRING_SESSION.SESSION_ID`, sans modifier le schéma tiers géré par Spring Session JDBC. Le véritable `session_id` n'est **jamais** exposé côté client — seul l'`appareil_id` circule dans l'API. Cette indirection empêche qu'une faille XSS, en lisant la liste des appareils, ne puisse déduire un identifiant de session directement exploitable pour usurper une session active.
+
+**Enregistrement — pourquoi pas au login lui-même**. Spring Session (backend JDBC) ne persiste la ligne `SPRING_SESSION` en base qu'à la toute fin de son propre filtre servlet, une fois que le contrôleur de login a déjà rendu sa réponse. Une tentative d'écriture dans `session_appareils` (qui référence `SPRING_SESSION` par clé étrangère) depuis `AuthController.login()` viole donc systématiquement cette contrainte — la ligne référencée n'existe simplement pas encore. L'enregistrement est réalisé par `AppareilEnregistrementInterceptor` (intercepteur Spring MVC), déclenché au premier appel API authentifié qui **suit** le login : cette requête arrive nécessairement après que la précédente (le login) a fini de répondre, donc après que Spring Session a persisté la session. Un attribut de session (`appareilEnregistre`) évite de refaire l'écriture à chaque requête.
+
+**Révocation** : `DELETE FROM SPRING_SESSION` ciblé, filtré par `appareil_id` + `user_id` (empêche de révoquer la session d'un autre utilisateur en devinant un identifiant). La révocation groupée admin filtre par `PRINCIPAL_NAME` (username).
+
+Les abonnements aux notifications push (endpoints) sont exposés et révocables au même endroit, indépendamment des sessions.

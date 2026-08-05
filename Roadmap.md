@@ -21,6 +21,50 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
+### v2.7.8 — 2026-08-05 (codé et testé sur LXC dev, PR à créer)
+
+Jalon créé le 30/07 (#1029 seul), peuplé de 15 tickets supplémentaires par l'audit du suivi de fiabilité prod entre le 01/08 et le 05/08 — 16 tickets vérifiés en ligne (titre/corps/commentaires) avant de démarrer. Quatre arbitrages tranchés via `AskUserQuestion` avant le plan : #1029 avec identification d'appareil (User-Agent) plutôt que la version minimale ; #1035 réinvestigué en profondeur sur indication explicite de l'utilisateur (une solution pérenne existait déjà dans un projet frère, `overpass-api.de` par bbox restreinte, plutôt que le repli `overpass.osm.ch` limité de facto à la Suisse) ; #1040 en retry périodique plutôt qu'auto-création de salle ; #1042 avec badge explicite après N absences, sans jamais masquer le concert.
+
+**#1038/#1039 — `CoherenceWikidataSalleService`** : ajout du quartier informel « Quinze-Vingts » (Paris) à la table de canonicalisation ; distinction explicite d'une contamination partielle (au moins une ville de concert cohérente, au moins une non) d'une incohérence totale — l'ancien `anyMatch` masquait silencieusement le premier cas.
+
+**#1032/#1045/#1046 — `CorrespondanceSalle.estDoublonSalle`** : extension de `MOTS_GENERIQUES_SALLE` (colisee, expositions, culturel, metropole, municipal, antique, parc, barriere), critères Jaccard/pivot recalculés sur les tokens spécifiques uniquement, nouveau critère de containment partiel de tokens spécifiques (ex. Zenith/Zenith Bordeaux), double garde-fou anti-faux-positif. Vérifié via un programme Java autonome compilé contre le jar publié plutôt qu'à la main — a révélé une régression sur « Arena du Pays d'Aix » (retrait d'« arena » de la liste générique).
+
+**#1033 — clé de réconciliation salle élargie** : `ReconciliateurSalles` inclut désormais `dept` et l'heure (précision minute) dans la clé intra-lot/inter-jobs, en plus d'artiste et date.
+
+**#1035 — Overpass par département** : retour à `overpass-api.de` (le repli `overpass.osm.ch` s'est révélé limité de facto à la Suisse), requêtes `around:` par département au lieu de la France entière — cause racine du 504 systématique qui avait motivé la bascule initiale. Retry réseau + garde-fou d'alerte sur cycle improductif.
+
+**#1037 — filtre négatif Wikidata** : exclusion des entités administratives (région/département/commune) de la découverte de salle par nom.
+
+**#1041 — identifiant TM ambigu** : détection d'un `identifiant_externe` Ticketmaster multiple pour un même artiste, fetch ignoré + `necessite_intervention_le` posé plutôt que d'interroger un identifiant potentiellement faux.
+
+**#1043 — échec HTTP distingué d'un résultat vide** : `TicketmasterSource`/`EventimSource` loggent désormais en WARN un échec réel, distinct d'un `total=0` légitime resté en INFO.
+
+**#1044 — résolution Deezer étendue** : exclusion des concerts Eventim sans classification (en plus des concerts `theatre`) de la résolution de nom canonique Deezer.
+
+**#1040 — retry nocturne des salles orphelines** : `retenterSallesOrphelines()`, appelé chaque nuit, retente la résolution par tokens des concerts restés sans `salle_id`.
+
+**#1042 — détection d'un concert disparu du catalogue source** : `concerts.absences_consecutives`/`absence_detectee_le`, badge front « À vérifier » au-delà de 5 absences consécutives — sans jamais masquer le concert (décision produit explicite).
+
+**#1029 — gestion des appareils/sessions actives** : table `session_appareils` (identifiant opaque, jamais le vrai `session_id`), `/parametres` (liste + révocation individuelle, abonnements push inclus), `/admin` (révocation groupée). **Bug réel trouvé et corrigé pendant la session** : l'enregistrement synchrone pendant `AuthController.login()` violait systématiquement la FK vers `SPRING_SESSION` (persistée seulement à la toute fin du filtre Spring Session, après la réponse du contrôleur) — chaque connexion levait une 500, bloquant purement et simplement le login. Détecté par le run E2E complet de preuve (pas par les tests unitaires, mockés), pas par une relecture de code. Corrigé par `AppareilEnregistrementInterceptor`, déplaçant l'enregistrement au premier appel API authentifié suivant le login.
+
+**#1034/#1036** (remédiation de données prod à large échelle sur les salles, plusieurs dizaines d'enregistrements) volontairement différés à une session dédiée, non traités dans ce lot. **#1045** : la situation décrite (Accor Arena / Accorhotels Arena) s'était déjà résolue d'elle-même en prod avant traitement — vérifié en base, aucune action nécessaire.
+
+**Écart de process corrigé en session** : les modifications de `CorrespondanceSalle.java` (#1032/#1045/#1046) s'étaient retrouvées mélangées dans le commit de balayage mécanique des références de tickets aux commentaires (nouvelle consigne de cette session, voir ci-dessous) — scindées par rebase interactif avant tout push, build complet revérifié après scission.
+
+**Balayage complet des références de tickets dans les commentaires de code** (consigne explicite de cette session, à appliquer désormais en continu) : ~203 fichiers, tout le dépôt — les commentaires de code ne doivent plus jamais référencer un numéro de ticket Codeberg, seuls les messages de commit et les PR le font.
+
+Dépendances vérifiées à jour : `springdoc-openapi` 3.0.3→3.1.0, `vue` 3.5.40→3.5.41 (patch). Suggestion du plugin Maven de rétrograder `resend-java` vers 4.13.0 : faux positif confirmé par inspection directe de `maven-metadata.xml` sur Maven Central, aucun changement.
+
+`<revision>` bumpé 2.7.7→2.7.8 (jalon cohérent, sur consigne explicite de la tâche).
+
+**Suite de tests, run final complet** : Java 1122 (core 103/sources 175/worker 248/web 596), Vitest 23/23, **E2E 1045 passed / 209 skipped / 0 échec (10,5 min)**. Un premier run complet avait révélé le bug FK ci-dessus (2 échecs `totp.e2e.ts`) ; après correctif, un second run complet a échoué une seule fois sur le même fichier (3/3 tentatives), cause racine prouvée par `logs_admin` (3 rejets 429 exacts aux mêmes timestamps) — rate-limiter login épuisé par l'enchaînement des runs E2E de cette session, pas un bug de code. Service dev redémarré (vide le bucket Caffeine en mémoire) puis run complet relancé une troisième fois : 0 échec.
+
+**Documentation** : CLAUDE.md (entrée v2.7.8), wiki (cette page + `Authentification.md` + `Sources-de-données.md` + `Limitations.md` + `Manuel-utilisateur.md` + `Paramètres.md` + `Administration.md` + `Schéma-de-base-de-données.md`, ce dernier rattrapant au passage l'absence de V46 déjà documentée dans CLAUDE.md mais jamais reportée ici), changelog utilisateur (`ChangelogPage.vue`), mémoire.
+
+**PR pas encore créée à ce stade de la session** — prochaine étape.
+
+---
+
 ### v2.7.7 — 2026-07-30/31 (livré, PR #1031 mergée, pipeline #1376 vert, tag+release v2.7.7, jalon fermé)
 
 Jalon ouvert le 29/07, 5 tickets vérifiés en ligne (titre/corps/commentaires) avant de démarrer : #1025, #1026, #1027, #1028, #1030 — #1030 avait été créé sans être répercuté en mémoire (4 tickets connus en début de session, 5 réels).

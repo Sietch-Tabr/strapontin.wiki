@@ -85,11 +85,12 @@ Chaque carte affiche : artiste, date, salle. Si un lien de billetterie est dispo
 
 Un badge coloré indique le statut d'un concert :
 
-| Badge   | Couleur | Signification                                                                                                             |
-| ------- | ------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Complet | Orange  | Billetterie fermée (`offsale`) — caché par défaut                                                                         |
-| Annulé  | Rouge   | Concert annulé (`cancelled`) — caché par défaut                                                                           |
-| Reporté | Jaune   | Date déplacée (`rescheduled`) ou à confirmer (`postponed`) — `rescheduled` toujours visible, `postponed` caché par défaut |
+| Badge      | Couleur | Signification                                                                                                                                                                                                  |
+| ---------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Complet    | Orange  | Billetterie fermée (`offsale`) — caché par défaut                                                                                                                                                              |
+| Annulé     | Rouge   | Concert annulé (`cancelled`) — caché par défaut                                                                                                                                                                |
+| Reporté    | Jaune   | Date déplacée (`rescheduled`) ou à confirmer (`postponed`) — `rescheduled` toujours visible, `postponed` caché par défaut                                                                                      |
+| À vérifier | Jaune   | Le concert n'a pas été reconfirmé par sa source depuis plusieurs cycles de fetch consécutifs — l'information est peut-être obsolète, mais le concert reste affiché normalement (jamais masqué automatiquement) |
 
 ### Tournées
 

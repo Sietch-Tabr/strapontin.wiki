@@ -22,14 +22,17 @@ Navigation par ancres (hash URL). Le composant Vue lit `$route.hash` pour active
 
 ### Profil et compte
 
-| Route                          | Méthode | Corps / Params                          | Réponse                                                  |
-| ------------------------------ | ------- | --------------------------------------- | -------------------------------------------------------- |
-| `/api/user/profile`            | GET     | —                                       | `{id, email, identifiant, pendingEmail, twoFactorActif}` |
-| `/api/user/identifiant`        | PATCH   | `{identifiant}`                         | `{succes}` ou 400                                        |
-| `/api/user/password`           | POST    | `{motDePasseActuel, motDePasseNouveau}` | `{succes}` + invalidation session                        |
-| `/api/parametres/email-change` | POST    | `{email}`                               | `{succes}` ou 400/503                                    |
-| `/api/parametres/stats`        | GET     | —                                       | `{nbArtistes, nbSalles}`                                 |
-| `/api/user`                    | DELETE  | —                                       | 204 + invalidation session                               |
+| Route                          | Méthode | Corps / Params                          | Réponse                                                                |
+| ------------------------------ | ------- | --------------------------------------- | ---------------------------------------------------------------------- |
+| `/api/user/profile`            | GET     | —                                       | `{id, email, identifiant, pendingEmail, twoFactorActif}`               |
+| `/api/user/identifiant`        | PATCH   | `{identifiant}`                         | `{succes}` ou 400                                                      |
+| `/api/user/password`           | POST    | `{motDePasseActuel, motDePasseNouveau}` | `{succes}` + invalidation session                                      |
+| `/api/parametres/email-change` | POST    | `{email}`                               | `{succes}` ou 400/503                                                  |
+| `/api/parametres/stats`        | GET     | —                                       | `{nbArtistes, nbSalles}`                                               |
+| `/api/user`                    | DELETE  | —                                       | 204 + invalidation session                                             |
+| `/api/user/appareils`          | GET     | —                                       | `[{appareilId, userAgent, creeLe, derniereActivite, sessionCourante}]` |
+| `/api/user/appareils/{id}`     | DELETE  | —                                       | 204 ou 404                                                             |
+| `/api/push/abonnements`        | GET     | —                                       | `[{endpoint, creeLe}]`                                                 |
 
 **Changement d'email** (`POST /api/parametres/email-change`) :
 
@@ -152,6 +155,14 @@ Champ texte inline. `PATCH /api/user/identifiant`. Contraintes : 3-30 chars, `[a
 Formulaire avec mot de passe actuel + nouveau (min. 12 chars). Compteur de caractères live.
 
 Après succès → redirect `/login?reset=true` (session invalidée côté serveur).
+
+### Appareils connectés (v2.7.8, #1029)
+
+Liste des sessions actives de l'utilisateur (`GET /api/user/appareils`), résumé lisible du `User-Agent` (navigateur + OS extraits par regex), date de dernière activité, badge « Session actuelle » sur celle en cours. Bouton **Révoquer** par appareil (sauf la session actuelle) → `DELETE /api/user/appareils/{appareilId}`.
+
+### Abonnements notifications push
+
+Liste des endpoints push abonnés (`GET /api/push/abonnements`), date d'abonnement. Bouton **Révoquer** par abonnement → `DELETE /api/push` (endpoint dans le corps JSON).
 
 ## Section Données
 

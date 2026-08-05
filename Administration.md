@@ -123,16 +123,17 @@ La bannière s'affiche en overlay fixe au-dessus du contenu (hors flux, pas de d
 
 ### Utilisateurs
 
-| Méthode | Route                                             | Description                                       |
-| ------- | ------------------------------------------------- | ------------------------------------------------- |
-| GET     | `/api/admin/utilisateurs`                         | Liste de tous les utilisateurs                    |
-| POST    | `/api/admin/utilisateurs`                         | Créer un compte `{ email }`                       |
-| PATCH   | `/api/admin/utilisateurs/{userId}`                | Modifier `{ nom, email, role }` (tous optionnels) |
-| DELETE  | `/api/admin/utilisateurs/{userId}`                | Supprimer un compte                               |
-| POST    | `/api/admin/utilisateurs/{userId}/reset-mdp`      | Réinitialiser le mot de passe                     |
-| POST    | `/api/admin/utilisateurs/{userId}/reset-totp`     | Réinitialiser la 2FA TOTP                         |
-| POST    | `/api/admin/utilisateurs/{userId}/revoquer-admin` | Initier la révocation différée (7 jours)          |
-| DELETE  | `/api/admin/utilisateurs/{userId}/revoquer-admin` | Annuler une révocation en cours                   |
+| Méthode | Route                                                | Description                                                           |
+| ------- | ---------------------------------------------------- | --------------------------------------------------------------------- |
+| GET     | `/api/admin/utilisateurs`                            | Liste de tous les utilisateurs                                        |
+| POST    | `/api/admin/utilisateurs`                            | Créer un compte `{ email }`                                           |
+| PATCH   | `/api/admin/utilisateurs/{userId}`                   | Modifier `{ nom, email, role }` (tous optionnels)                     |
+| DELETE  | `/api/admin/utilisateurs/{userId}`                   | Supprimer un compte                                                   |
+| POST    | `/api/admin/utilisateurs/{userId}/reset-mdp`         | Réinitialiser le mot de passe                                         |
+| POST    | `/api/admin/utilisateurs/{userId}/reset-totp`        | Réinitialiser la 2FA TOTP                                             |
+| POST    | `/api/admin/utilisateurs/{userId}/revoquer-admin`    | Initier la révocation différée (7 jours)                              |
+| DELETE  | `/api/admin/utilisateurs/{userId}/revoquer-admin`    | Annuler une révocation en cours                                       |
+| POST    | `/api/admin/utilisateurs/{userId}/revoquer-sessions` | Révoquer toutes les sessions actives de l'utilisateur (v2.7.8, #1029) |
 
 La création retourne `201 { succes, email, identifiant }` et envoie automatiquement l'email d'invitation au destinataire (lien valable 7 jours).
 
@@ -144,7 +145,7 @@ Le **PATCH** accepte `{ nom, email, role }` (tous optionnels). Modifier le champ
 
 Si le nouveau rôle est `admin`, un email de promotion est envoyé automatiquement à l'utilisateur promu.
 
-Les boutons **Réinit. MDP** et **Réinit. 2FA** ouvrent un dialog de confirmation affichant l'email de l'utilisateur cible avant tout appel API (depuis v2.2.5).
+Les boutons **Réinit. MDP** et **Réinit. 2FA** ouvrent un dialog de confirmation affichant l'email de l'utilisateur cible avant tout appel API (depuis v2.2.5). Le bouton **Révoquer sessions** (v2.7.8, #1029, même pattern de confirmation) supprime toutes les lignes `SPRING_SESSION` de l'utilisateur (filtrées par `PRINCIPAL_NAME`) — déconnecte immédiatement tous ses appareils, sans changer son mot de passe ni sa 2FA.
 
 **Filet de secours Resend indisponible (v2.6.4, #815)** : comme `POST /utilisateurs` (création), `POST /reset-mdp` inclut désormais `lienReset` dans la réponse si `RESEND_API_KEY` n'est pas configuré — avant ce correctif, seule la création de compte avait ce filet de secours ; un admin n'avait aucun moyen de transmettre le lien de réinitialisation à un utilisateur bloqué sans Resend configuré.
 
