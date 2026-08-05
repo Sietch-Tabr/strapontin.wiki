@@ -21,7 +21,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.7.8 — 2026-08-05 (codé et testé sur LXC dev, PR à créer)
+### v2.7.8 — 2026-08-05 (livré, PR #1047 mergée, pipeline #1377 vert, tag+release v2.7.8 — jalon non fermé, voir note)
 
 Jalon créé le 30/07 (#1029 seul), peuplé de 15 tickets supplémentaires par l'audit du suivi de fiabilité prod entre le 01/08 et le 05/08 — 16 tickets vérifiés en ligne (titre/corps/commentaires) avant de démarrer. Quatre arbitrages tranchés via `AskUserQuestion` avant le plan : #1029 avec identification d'appareil (User-Agent) plutôt que la version minimale ; #1035 réinvestigué en profondeur sur indication explicite de l'utilisateur (une solution pérenne existait déjà dans un projet frère, `overpass-api.de` par bbox restreinte, plutôt que le repli `overpass.osm.ch` limité de facto à la Suisse) ; #1040 en retry périodique plutôt qu'auto-création de salle ; #1042 avec badge explicite après N absences, sans jamais masquer le concert.
 
@@ -61,7 +61,11 @@ Dépendances vérifiées à jour : `springdoc-openapi` 3.0.3→3.1.0, `vue` 3.5.
 
 **Documentation** : CLAUDE.md (entrée v2.7.8), wiki (cette page + `Authentification.md` + `Sources-de-données.md` + `Limitations.md` + `Manuel-utilisateur.md` + `Paramètres.md` + `Administration.md` + `Schéma-de-base-de-données.md`, ce dernier rattrapant au passage l'absence de V46 déjà documentée dans CLAUDE.md mais jamais reportée ici), changelog utilisateur (`ChangelogPage.vue`), mémoire.
 
-**PR #1047 créée** (`Closes #1029, closes #1032, closes #1033, closes #1035, closes #1037, closes #1038, closes #1039, closes #1040, closes #1041, closes #1042, closes #1043, closes #1044, closes #1045, closes #1046`), `main` ← `feature/jalon-2.7.8`, aucun conflit. **Pas encore mergée** — merge/pipeline/déploiement prod/tag/release à confirmer dans une étape séparée.
+**PR #1047 créée** (`Closes #1029, closes #1032, closes #1033, closes #1035, closes #1037, closes #1038, closes #1039, closes #1040, closes #1041, closes #1042, closes #1043, closes #1044, closes #1045, closes #1046`), `main` ← `feature/jalon-2.7.8`, aucun conflit.
+
+**Merge et déploiement (05/08)** : vérifiée sans conflit puis mergée (commit `6b0c6f1`). Pipeline Woodpecker #1377 entièrement vert (clone/test/test-front/build-front/build/backup/deploy). Logs prod (web+worker, LXC 113 via SSH direct) vérifiés propres depuis le redémarrage (20:25:26) — 0 ligne WARN/ERROR sur la totalité des logs, banner `v2.7.8` confirmé aux deux services, actuator `UP` des deux côtés (`:9090`/`:9091` via localhost — non exposés publiquement). Tag `v2.7.8` + release Codeberg créés seulement après ces deux confirmations. Branche `feature/jalon-2.7.8` supprimée (locale + distante).
+
+**Jalon non fermé — écart signalé plutôt que forcé** : le jalon 2.7.8 contient en réalité **16 tickets**, pas seulement les 14 couverts par cette PR — #1034 (scission des 9 salles génériques mal fusionnées) et #1036 (correction de 21 salles supplémentaires avec `wikidata_id` mal rattaché) restent **ouverts**, différés à une session dédiée de remédiation de données prod à large échelle (décision actée en cours de session, jamais dans le périmètre de cette PR). Conformément à la consigne explicite de vérifier la fermeture de tous les tickets avant de fermer le jalon, celui-ci reste ouvert avec 14/16 tickets fermés — à rouvrir/traiter ou à réévaluer (déplacement vers un jalon dédié ?) en session séparée.
 
 ---
 
