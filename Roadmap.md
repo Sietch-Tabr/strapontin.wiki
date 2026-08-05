@@ -61,7 +61,7 @@ Dépendances vérifiées à jour : `springdoc-openapi` 3.0.3→3.1.0, `vue` 3.5.
 
 **Documentation** : CLAUDE.md (entrée v2.7.8), wiki (cette page + `Authentification.md` + `Sources-de-données.md` + `Limitations.md` + `Manuel-utilisateur.md` + `Paramètres.md` + `Administration.md` + `Schéma-de-base-de-données.md`, ce dernier rattrapant au passage l'absence de V46 déjà documentée dans CLAUDE.md mais jamais reportée ici), changelog utilisateur (`ChangelogPage.vue`), mémoire.
 
-**PR pas encore créée à ce stade de la session** — prochaine étape.
+**PR #1047 créée** (`Closes #1029, closes #1032, closes #1033, closes #1035, closes #1037, closes #1038, closes #1039, closes #1040, closes #1041, closes #1042, closes #1043, closes #1044, closes #1045, closes #1046`), `main` ← `feature/jalon-2.7.8`, aucun conflit. **Pas encore mergée** — merge/pipeline/déploiement prod/tag/release à confirmer dans une étape séparée.
 
 ---
 
