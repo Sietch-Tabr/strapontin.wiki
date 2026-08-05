@@ -21,7 +21,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.7.8 — 2026-08-05 (livré, PR #1047 mergée, pipeline #1377 vert, tag+release v2.7.8 — jalon non fermé, voir note)
+### v2.7.8 — 2026-08-05 (livré, PR #1047 mergée, pipeline #1377 vert, tag+release v2.7.8, jalon fermé — 16/16 tickets)
 
 Jalon créé le 30/07 (#1029 seul), peuplé de 15 tickets supplémentaires par l'audit du suivi de fiabilité prod entre le 01/08 et le 05/08 — 16 tickets vérifiés en ligne (titre/corps/commentaires) avant de démarrer. Quatre arbitrages tranchés via `AskUserQuestion` avant le plan : #1029 avec identification d'appareil (User-Agent) plutôt que la version minimale ; #1035 réinvestigué en profondeur sur indication explicite de l'utilisateur (une solution pérenne existait déjà dans un projet frère, `overpass-api.de` par bbox restreinte, plutôt que le repli `overpass.osm.ch` limité de facto à la Suisse) ; #1040 en retry périodique plutôt qu'auto-création de salle ; #1042 avec badge explicite après N absences, sans jamais masquer le concert.
 
