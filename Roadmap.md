@@ -21,6 +21,34 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
+### v2.7.9 — 2026-08-12 (livré — 10/10 tickets fermés, jalon fermé)
+
+Jalon peuplé entre le 06/08 et le 11/08 par le suivi de fiabilité prod (10 tickets, #1048-#1057), vérifiés en ligne (titre/corps/commentaires) avant de démarrer. Deux questions tranchées via `AskUserQuestion` avant le plan : accès lecture/écriture BDD prod autorisé pour la remédiation de données ; #1057 corrigé (garde-fou d'alerte) + investigation du faible taux Wikidata demandée explicitement.
+
+**#1054 — `core.CorrespondanceSalle.estDoublonSalle`, bug de code actif** : root cause confirmée par calcul de tokens — le garde-fou de containment documenté depuis v2.7.8 ("≥ 2 tokens spécifiques de chaque côté") comparait en réalité des tokens **bruts**, jamais spécifiques. Un nom réduit à un seul token spécifique après retrait d'un mot générique ("Casino de Paris" → `{paris}` une fois "casino" retiré) suffisait à matcher trivialement n'importe quel lieu partageant ce simple nom de ville — confirmé actif _après_ le déploiement de v2.7.8 (Casino de Paris : 4→7 identités fusionnées en 3 jours). Corrigé (compte désormais les tokens spécifiques), 6 nouveaux tests unitaires reproduisant les paires réelles.
+
+**#1051 — `WikidataSalleSource`, filtre de type + croisement département** : filtre négatif élargi aux infrastructures de transport (gare `Q55488`, arrêt de tram `Q2175765`) — deux salles récemment renommées avaient été rattachées à une gare (Villepinte) et un arrêt de tram (Bordeaux). Nouveau croisement département via le code postal Wikidata (P281), en complément du croisement ville déjà existant — corrige le mécanisme racine des 12 cas du ticket : `salles.dept` est fiable dès la création (issu d'un concert réel), contrairement à `salles.ville` qui peut rester vide au moment de l'enrichissement.
+
+**#1050 — scroll SPA** : `createRouter` n'avait pas d'option `scrollBehavior` — un clic sur un lien de navigation depuis une page défilée ne remontait jamais en haut. Corrigé (`front/src/utils/scrollBehavior.js`, fonction pure testée en Vitest + E2E, 15/15 sur les 5 navigateurs).
+
+**#1057 — garde-fou d'alerte enrichissement chronique** : seuil strict à 0 salle enrichie remplacé par un seuil de taux de réussite (< 15%) — 11 nuits consécutives à 90-100% d'échec (jamais 100% pile) étaient restées indéfiniment sous le radar. Investigation complémentaire du faible taux Wikidata demandée explicitement : testé en direct contre l'API pour une salle suivie récemment renommée — le seul candidat retourné n'a aucun label fr/en exploitable, confirmant une limitation de disponibilité des données (pas un défaut de l'algorithme de recherche) — documentée, aucun correctif de code forcé.
+
+**Remédiation de données prod** (dry-run SQL systématique, chaque identifiant TM revérifié individuellement via la page publique Ticketmaster sans clé API, chaque fusion contre une ville/adresse réelle indépendante) :
+
+- **#1048/#1049/#1053** : résidus/nouvelles fusions de la même famille de bug que #1046 — identités mélangées scindées vers leurs salles jumelles (existantes ou créées). Un cas révèle que la salle jumelle censée recevoir les concerts avait déjà été auto-purgée entre le dépôt du ticket et son traitement (nouvelle salle recréée). Cas Cannes de #1053 plus subtil qu'annoncé : la salle corrompue avait en réalité le **bon** `wikidata_id` (le palais actuel), tandis que la salle jumelle en avait un **faux** (l'ancien palais démoli en 1982) — corrigé dans l'autre sens.
+- **#1052** : identifiant Eventim "6mic" mal attribué à l'Arena du Pays d'Aix, déplacé vers la bonne salle.
+- **#1054 (données)** : Casino de Paris scindé de 7 identités mélangées vers 6 salles distinctes (5 nouvelles créées + 1 fusion vers une salle jumelle existante). Théâtre de l'Eden : investigation contredit l'analyse initiale du ticket — l'identifiant TM en cause désigne en réalité le vrai théâtre de Sénas (vérifié en direct), pas une contamination croisée ; seule la collision de nom stricte avec le Wikidata parisien (même nom, deux lieux réels distincts) était en cause.
+- **#1055/#1056** : doublon de salle (Corum/Opéra Berlioz) et d'artiste (Moonspell/MØØNSPELL) fusionnés.
+- **#1051 (données)** : les 12 cas — 3 fusionnés vers une salle jumelle, 2 fusionnés entre eux (même lieu, deux erreurs d'enrichissement indépendantes), 7 corrigés en place (`wikidata_id` effacé, `ville`/`dept` réalignés sur la ville réelle des concerts). Une collision d'alias Wikidata entre deux salles homonymes réelles laissée non résolue plutôt que devinée.
+
+Plusieurs doublons de concerts découverts en cours de remédiation (non mentionnés dans les tickets initiaux), résolus par la priorité TM > Eventim déjà établie dans le projet.
+
+Dépendances : `flyway` 13.1.0→13.2.0, `bouncycastle` 1.85→1.85.2 (patchs) ; npm `lucide-static` 1.28.0→1.31.0, `vite` 8.2.0→8.2.1 ; `npm audit fix` résout enfin proprement (sans `--force`) les 3 vulnérabilités high de la chaîne `workbox-build` documentées non-actionables depuis plusieurs jalons — 0 vulnérabilité restante.
+
+`<revision>` bumpé 2.7.8→2.7.9 en cours de session (sur consigne explicite de la tâche, plutôt qu'en toute fin comme d'habitude).
+
+**Suite de tests, run final complet** : Java 596 (web ; core/sources/worker déjà vérifiés à 0 échec par module au fil des correctifs), Vitest 25/25, **E2E 1048 passed / 210 skipped / 0 échec**. Un run intermédiaire avait 1 test flaky (`filtre_budget_invalide_ignore_sans_erreur`, mobile-safari) — cause racine identifiée par preuve concrète (processus `playwright-mcp` externe détecté actif à deux reprises pendant la session, même mécanisme déjà documenté en v2.7.0 lot 6), reproduit 5/5 propre en isolation après nettoyage.
+
 ### v2.7.8 — 2026-08-05 (livré, PR #1047 mergée, pipeline #1377 vert, tag+release v2.7.8, jalon fermé — 16/16 tickets)
 
 Jalon créé le 30/07 (#1029 seul), peuplé de 15 tickets supplémentaires par l'audit du suivi de fiabilité prod entre le 01/08 et le 05/08 — 16 tickets vérifiés en ligne (titre/corps/commentaires) avant de démarrer. Quatre arbitrages tranchés via `AskUserQuestion` avant le plan : #1029 avec identification d'appareil (User-Agent) plutôt que la version minimale ; #1035 réinvestigué en profondeur sur indication explicite de l'utilisateur (une solution pérenne existait déjà dans un projet frère, `overpass-api.de` par bbox restreinte, plutôt que le repli `overpass.osm.ch` limité de facto à la Suisse) ; #1040 en retry périodique plutôt qu'auto-création de salle ; #1042 avec badge explicite après N absences, sans jamais masquer le concert.
