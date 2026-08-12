@@ -47,7 +47,16 @@ Dépendances : `flyway` 13.1.0→13.2.0, `bouncycastle` 1.85→1.85.2 (patchs) ;
 
 `<revision>` bumpé 2.7.8→2.7.9 en cours de session (sur consigne explicite de la tâche, plutôt qu'en toute fin comme d'habitude).
 
-**Suite de tests, run final complet** : Java 596 (web ; core/sources/worker déjà vérifiés à 0 échec par module au fil des correctifs), Vitest 25/25, **E2E 1048 passed / 210 skipped / 0 échec**. Un run intermédiaire avait 1 test flaky (`filtre_budget_invalide_ignore_sans_erreur`, mobile-safari) — cause racine identifiée par preuve concrète (processus `playwright-mcp` externe détecté actif à deux reprises pendant la session, même mécanisme déjà documenté en v2.7.0 lot 6), reproduit 5/5 propre en isolation après nettoyage.
+**4 bugs E2E réels trouvés et corrigés hors périmètre initial** — le run de preuve final a nécessité 7 exécutions complètes de la suite (~17-19 min chacune) avant d'obtenir un run unique à 0 échec, chaque échec ayant été diagnostiqué à la cause racine plutôt que camouflé par un simple retry :
+
+1. **Course fetch recherche admin salles** (`admin-referentiel.e2e.ts`) : la saisie du filtre déclenche un fetch asynchrone (`rechercherPage0`) que le test ne synchronisait jamais avant de vérifier les lignes filtrées — reproduit à l'identique sur 2 runs complets webkit (recherche saisie, table pas encore rafraîchie au moment de l'assertion). Corrigé en synchronisant sur la réponse réseau elle-même plutôt qu'un timeout d'assertion.
+2. **Latence séquentielle Wikidata/Deezer** (`ArtisteService.lister`) : les deux recherches externes s'enchaînaient séquentiellement (jusqu'à 10s de timeout chacune côté `RestClient` partagé), pouvant approcher 20s dans le pire cas — confirmé par 3 échecs à ~25-26s quasi identiques sur des runs distincts (webkit puis mobile-safari), un pattern temporel trop stable pour être une simple contention réseau externe aléatoire.
+3. **Même famille côté salles** (`SalleService.lister`, Nominatim/Ticketmaster) : bug symétrique découvert immédiatement après avoir corrigé le n°2, sur le test sœur `salles_ajouterEtSupprimer_fluxComplet_toastSuccesAuDeux`.
+4. **Timeout incohérent** : un test annexe empruntant le même chemin de code (`salles_rechercheAucunResultat_boutonSignalerVisible`) utilisait 15s au lieu des 25s de son test sœur, sans justification — aligné après un échec isolé sur mobile-safari (non reproduit en isolation, 5/5 propre).
+
+Pour 2 et 3, correctif identique : les deux appels externes partent désormais en parallèle via `CompletableFuture` (attente bornée par le plus lent des deux, pas leur somme) — `rechercherWikidata`/`rechercherDeezer`/`rechercherSallesNominatim`/`rechercherSallesTM` passées en package-private pour permettre un test par substitution `Mockito.spy` (même motif que `resoudreDeezerId`), 4 nouveaux tests unitaires verrouillant le nouveau comportement (Deezer/TM désormais appelés même quand l'autre source seule atteindrait déjà le seuil).
+
+**Suite de tests, run final complet** : Java 1137 (core 109/sources 178/worker 250/web 600), Vitest 25/25, **E2E 1049 passed / 210 skipped / 0 échec (16,5 min)**.
 
 ### v2.7.8 — 2026-08-05 (livré, PR #1047 mergée, pipeline #1377 vert, tag+release v2.7.8, jalon fermé — 16/16 tickets)
 
