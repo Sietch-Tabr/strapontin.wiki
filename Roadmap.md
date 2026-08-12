@@ -21,7 +21,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.7.9 — 2026-08-12 (livré — 10/10 tickets fermés, jalon fermé)
+### v2.7.9 — 2026-08-12 (livré, PR #1058 mergée, pipeline #1378 vert, tag+release v2.7.9, jalon fermé — 10/10 tickets)
 
 Jalon peuplé entre le 06/08 et le 11/08 par le suivi de fiabilité prod (10 tickets, #1048-#1057), vérifiés en ligne (titre/corps/commentaires) avant de démarrer. Deux questions tranchées via `AskUserQuestion` avant le plan : accès lecture/écriture BDD prod autorisé pour la remédiation de données ; #1057 corrigé (garde-fou d'alerte) + investigation du faible taux Wikidata demandée explicitement.
 
@@ -57,6 +57,8 @@ Dépendances : `flyway` 13.1.0→13.2.0, `bouncycastle` 1.85→1.85.2 (patchs) ;
 Pour 2 et 3, correctif identique : les deux appels externes partent désormais en parallèle via `CompletableFuture` (attente bornée par le plus lent des deux, pas leur somme) — `rechercherWikidata`/`rechercherDeezer`/`rechercherSallesNominatim`/`rechercherSallesTM` passées en package-private pour permettre un test par substitution `Mockito.spy` (même motif que `resoudreDeezerId`), 4 nouveaux tests unitaires verrouillant le nouveau comportement (Deezer/TM désormais appelés même quand l'autre source seule atteindrait déjà le seuil).
 
 **Suite de tests, run final complet** : Java 1137 (core 109/sources 178/worker 250/web 600), Vitest 25/25, **E2E 1049 passed / 210 skipped / 0 échec (16,5 min)**.
+
+**Merge et clôture, même jour (12/08)** : PR #1058 vérifiée `mergeable: true` avant merge, mergée dans `main` (commit `02dae48`). Pipeline Woodpecker #1378 attendu vert (poll toutes les 15s) — 7 étapes vertes (clone/test/test-front/build-front/build/backup/deploy). Logs prod web+worker vérifiés propres depuis le redémarrage exact (`systemctl show -p ActiveEnterTimestamp`, 09:54:48) — 0 ligne WARN/ERROR sur la totalité des logs, banner `v2.7.9` confirmé aux deux, actuator `UP` des deux côtés. Tag `v2.7.9` + release Codeberg créés seulement après ces deux confirmations. Les 10 tickets vérifiés individuellement fermés avant fermeture du jalon lui-même (`tea milestones` a de nouveau montré son artefact de pagination trompeur habituel — jalon absent à la fois de la liste "open" et "closed" filtrées par titre, confirmé fermé via son absence de la liste "open" complète). Branche `feature/jalon-2.7.9` supprimée (locale + distante).
 
 ### v2.7.8 — 2026-08-05 (livré, PR #1047 mergée, pipeline #1377 vert, tag+release v2.7.8, jalon fermé — 16/16 tickets)
 
