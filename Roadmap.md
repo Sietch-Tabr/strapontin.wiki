@@ -21,7 +21,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.7.10 — 2026-08-17/18 (codé, tests verts sur LXC dev — PR en préparation)
+### v2.7.10 — 2026-08-17/18 (livré, PR #1064 mergée, pipeline #1379 vert, tag+release v2.7.10, jalon fermé — 5/5 tickets)
 
 Jalon peuplé de 5 tickets (#1059-#1063) vérifiés en ligne (titre/corps/commentaires) avant de démarrer, dont un ticket d'investigation ouverte (#1062, sans piste de correction imposée par le ticket lui-même). Autorisation lecture+écriture BDD prod tranchée via `AskUserQuestion` avant le plan (fusions/rattachement de salles + investigation sur candidats réels + backfill).
 
@@ -41,6 +41,8 @@ Dépendances : `flyway` 13.2.0→13.3.0 (patch, correctif Redshift sans rapport 
 **Suite de tests, run final complet** : Java 1145 (core 109/sources 184/worker 252/web 600), Vitest 25/25, **E2E 1046 passed / 210 skipped / 0 échec / 3 flaky (53 min)**.
 
 **Run de preuve E2E — 5 runs complets nécessaires, deux causes externes distinctes, aucune liée au code du jalon** : run 1 (14 min, 1 flaky sur un test de fusion admin déjà connu, reproduit propre 5/5 en isolation). Runs 2-3 dégradés (33 min puis 3h42) par des mises en veille répétées du Mac — confirmé par `pmset -g log` (cycles "Sleep Service Back to Sleep"), jamais accepté comme "instabilité connue" sans preuve concrète. Run 4 relancé avec `caffeinate -dis` : la veille est quand même survenue (mise en veille manuelle/forcée, que `caffeinate` ne bloque pas — confirmé par l'utilisateur), 8h30. Run 5 (53 min, 0 échec, 3 flaky réseau — `socket hang up` sur un appel API, timeouts scroll/masquage) : cause différente, diagnostiquée et confirmée directement par l'utilisateur (connexion VPN depuis un autre lieu, latence accrue) — accepté comme preuve finale sur décision explicite de l'utilisateur.
+
+**Merge et clôture (18/08)** : PR #1064 confirmée `mergeable: true` avant merge, mergée dans `main` (commit `5d47410`). Pipeline Woodpecker #1379 suivi jusqu'au vert (poll 15s, ~1,5 min) — 7 étapes vertes (clone/test/test-front/build-front/build/backup/deploy). Logs prod web+worker vérifiés propres depuis le redémarrage exact (`systemctl show -p ActiveEnterTimestamp`, 09:11:13/14) — 0 ligne WARN/ERROR, banner `v2.7.10` confirmé aux deux, actuator `UP` des deux côtés. Tag `v2.7.10` + release Codeberg créés seulement après ces deux confirmations. Les 5 tickets du jalon (#1059-#1063) déjà fermés automatiquement au merge (mots-clés `Closes` de la PR) — vérifiés individuellement avant fermeture du jalon lui-même. Branche `feature/jalon-2.7.10` supprimée (locale + distante).
 
 ### v2.7.9 — 2026-08-12 (livré, PR #1058 mergée, pipeline #1378 vert, tag+release v2.7.9, jalon fermé — 10/10 tickets)
 
