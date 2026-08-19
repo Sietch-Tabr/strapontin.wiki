@@ -21,7 +21,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.7.11 — 2026-08-19 (codé, run de preuve E2E terminé, PR à créer)
+### v2.7.11 — 2026-08-19 (livré, PR #1066 créée, en attente de merge)
 
 Jalon déclenché par un audit qualité/sécurité manuel exhaustif du monorepo (7 agents de revue dédiés en parallèle : core, sources, worker, web, sécurité transverse, SQL, frontend Vue/CSS) et la liste d'erreurs Eclipse Problems, en plus du seul ticket ouvert du jalon (#1065). Portée assumée comme large dès le départ (« corrige tout »), traitée par groupes cohérents avec un commit par groupe plutôt qu'un commit final unique.
 
