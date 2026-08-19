@@ -21,7 +21,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.7.11 — 2026-08-19 (livré, PR #1066 créée, en attente de merge)
+### v2.7.11 — 2026-08-19 (livré, PR #1066 mergée, pipeline #1380 vert, tag+release v2.7.11, jalon fermé — 1/1 ticket)
 
 Jalon déclenché par un audit qualité/sécurité manuel exhaustif du monorepo (7 agents de revue dédiés en parallèle : core, sources, worker, web, sécurité transverse, SQL, frontend Vue/CSS) et la liste d'erreurs Eclipse Problems, en plus du seul ticket ouvert du jalon (#1065). Portée assumée comme large dès le départ (« corrige tout »), traitée par groupes cohérents avec un commit par groupe plutôt qu'un commit final unique.
 
@@ -58,6 +58,8 @@ Dépendances : `lucide-static` 1.32.0→1.33.0 (seule obsolète détectée — M
 - 2 tests TOTP échouaient sur un login resté bloqué sur `/login` — `logs_admin` (lecture seule) a montré des entrées `Rate limit connexion atteint` à partir de 16:59:48, confirmant l'épuisement réel du bucket4j (15 tentatives/15 min) par le volume de logins cumulés du projet chromium (seul projet exécutant tous les scénarios API auth/TOTP répétés). Pas un bug de code — redémarrage de `strapontin-web` sur le LXC dev (vide le bucket Caffeine en mémoire) puis nouveau run complet.
 
 Run de preuve final (après ces deux correctifs, comptes e2e reconnectés à froid) : Java 1268 (core 135/sources 196/worker 275/web 662), Vitest 34/34, **E2E 1047 passed / 210 skipped / 0 échec (30,9 min)** — 2 flaky mobile-safari (`page.goto` timeout 60s sur `/decouverte` et `pwa-offline`, signature identique à l'instabilité du driver Playwright-WebKit sous charge soutenue déjà documentée dans `playwright.config.ts`, passés au retry en moins de 10s, sans rapport avec le code de ce jalon).
+
+**Merge et clôture, même jour (19/08)** : PR [#1066](https://codeberg.org/Kwaite/strapontin/pulls/1066) mergée dans `main` (commit `a821c06`, `mergeable: true` vérifié avant merge). Pipeline Woodpecker #1380 entièrement vert (clone/test/test-front/build-front/build/backup/deploy). Logs prod vérifiés propres depuis le redémarrage exact (20:26:06) : web 0 WARN/ERROR, worker uniquement des WARN de qualité de données déjà connus (aucune exception, aucune erreur de démarrage) ; actuator UP des deux côtés. Tag `v2.7.11` + release Codeberg créés seulement après ces deux confirmations. Ticket #1065 vérifié fermé avant fermeture du jalon (0/1 ouvert). Jalon fermé, branche `jalon/2.7.11` supprimée (locale + distante).
 
 ### v2.7.10 — 2026-08-17/18 (livré, PR #1064 mergée, pipeline #1379 vert, tag+release v2.7.10, jalon fermé — 5/5 tickets)
 
