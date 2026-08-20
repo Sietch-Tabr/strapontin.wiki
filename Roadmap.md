@@ -12,7 +12,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.8.0 — 2026-08-20 (livré, PR [#1074](https://codeberg.org/Kwaite/strapontin/pulls/1074) mergée, pipeline #1382 vert, prod déployée, tag+release [v2.8.0](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.0) — jalon Codeberg **non fermé**, 4/14 tickets restent ouverts : #1070/#963/#614/#671)
+### v2.8.0 — 2026-08-20 (livré, PR [#1074](https://codeberg.org/Kwaite/strapontin/pulls/1074) mergée, pipeline #1382 vert, prod déployée, tag+release [v2.8.0](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.0), jalon fermé — 14/14 tickets fermés)
 
 Jalon très hétérogène : 6 bugs de fiabilité issus du suivi 360° (#1068-#1073), 4 tickets onboarding/PWA en backlog depuis le 17/07 (#982/#986/#987/#988), 1 ticket de veille (#963), 2 explorations (#614 Infoconcert, #671 Sowprog).
 
@@ -49,7 +49,14 @@ Jalon très hétérogène : 6 bugs de fiabilité issus du suivi 360° (#1068-#10
 
 **Merge et déploiement prod, même jour (20/08)** : PR confirmée `mergeable: true` → mergée (`tea pr merge`, commit `0c13314`) → pipeline Woodpecker #1382 entièrement vert (clone/test/test-front/build-front/build/backup/deploy) → logs prod web+worker depuis le redémarrage exact (11:41:07, 0 WARN/ERROR des deux côtés, `Started WebApplication`/`Started WorkerApplication` sans exception, banner v2.8.0) + actuator UP des deux côtés → tag `v2.8.0` + release Codeberg créés **seulement après** ces deux confirmations.
 
-**Jalon Codeberg volontairement non fermé** : vérification individuelle des 14 tickets — les 9 fermés automatiquement par la PR (`Closes`) confirmés (#1073/#1072/#1071/#1069/#1068/#982/#987/#986/#988), mais **4 restent ouverts** : #1070 (effet du correctif retry/circuit-breaker à mesurer au prochain check de fiabilité, pas encore constaté), #963 (ticket de veille récurrent, jamais destiné à se fermer), #614 (NO-GO Infoconcert constaté, fermeture non actée sans confirmation explicite de l'utilisateur), #671 (email de contact Sowprog fourni en brouillon, pas encore envoyé). Branche `jalon/2.8.0` **conservée** (nettoyage différé à la fermeture du jalon).
+**Écart initial signalé puis résolu, même jour** : vérification individuelle des 14 tickets — les 9 fermés automatiquement par la PR (`Closes`) confirmés (#1073/#1072/#1071/#1069/#1068/#982/#987/#986/#988), 4 restés ouverts entre le déploiement et la fermeture du jalon, tranchés un par un sur décision explicite de l'utilisateur :
+
+- **#1070** — fermé : correctif retry/circuit-breaker livré, l'effet réel sera revérifié au prochain check de fiabilité ; un nouveau ticket sera ouvert si le taux de réussite ne remonte pas plutôt que de garder celui-ci en suspens.
+- **#963** — fermé : la veille vétusté/CVE des dépendances est désormais intégrée en continu au skill `check-deps` (nouvelle étape dédiée) plutôt que de reposer sur un ticket dédié.
+- **#614** — fermé : NO-GO Infoconcert confirmé (Cloudflare Turnstile sur l'intégralité du site).
+- **#671** — fermé après une analyse de valeur ajoutée dédiée (demandée explicitement) : Sowprog est une plateforme de _diffusion_ (les salles y publient elles-mêmes leur programmation), pas un agrégateur de marché — sa base clients vérifiée (Philharmonie de Paris, Gaîté Lyrique, Glazart, Trabendo…) est constituée de salles reconnues déjà couvertes par Ticketmaster dans Strapontin, à l'opposé du profil « petite salle indépendante » avancé par le ticket comme argument de valeur ajoutée. Non prioritaire.
+
+Jalon fermé, branche `jalon/2.8.0` supprimée (locale + distante).
 
 ### v2.7.11 — 2026-08-19 (livré, PR #1066 mergée, pipeline #1380 vert, tag+release v2.7.11, jalon fermé — 1/1 ticket)
 
