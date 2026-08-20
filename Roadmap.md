@@ -12,7 +12,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.8.0 — 2026-08-20 (livré sur LXC dev, PR à créer — 13 tickets traités, #614/#671/#1070 restent ouverts)
+### v2.8.0 — 2026-08-20 (livré, PR [#1074](https://codeberg.org/Kwaite/strapontin/pulls/1074) mergée, pipeline #1382 vert, prod déployée, tag+release [v2.8.0](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.0) — jalon Codeberg **non fermé**, 4/14 tickets restent ouverts : #1070/#963/#614/#671)
 
 Jalon très hétérogène : 6 bugs de fiabilité issus du suivi 360° (#1068-#1073), 4 tickets onboarding/PWA en backlog depuis le 17/07 (#982/#986/#987/#988), 1 ticket de veille (#963), 2 explorations (#614 Infoconcert, #671 Sowprog).
 
@@ -46,6 +46,10 @@ Jalon très hétérogène : 6 bugs de fiabilité issus du suivi 360° (#1068-#10
 **Deux bugs trouvés par le run E2E lui-même, jamais dismissés comme flaky sans preuve** : la migration V53 de rattrapage ci-dessus, et un `verifierOnboarding()` jamais rappelé après une activation de compte (flux SPA `router.push`, pas de rechargement complet) — corrigé dans `App.vue` (même pattern que `chargerSession`/`chargerBanniere` déjà en place à la sortie d'une page d'authentification).
 
 **Suite finale** : Java 1285 (core 135/sources 204/worker 279/web 667, 0 échec), Vitest 34/34, **E2E 1076 passed / 238 skipped / 0 échec / 0 flaky (13,1 min)**.
+
+**Merge et déploiement prod, même jour (20/08)** : PR confirmée `mergeable: true` → mergée (`tea pr merge`, commit `0c13314`) → pipeline Woodpecker #1382 entièrement vert (clone/test/test-front/build-front/build/backup/deploy) → logs prod web+worker depuis le redémarrage exact (11:41:07, 0 WARN/ERROR des deux côtés, `Started WebApplication`/`Started WorkerApplication` sans exception, banner v2.8.0) + actuator UP des deux côtés → tag `v2.8.0` + release Codeberg créés **seulement après** ces deux confirmations.
+
+**Jalon Codeberg volontairement non fermé** : vérification individuelle des 14 tickets — les 9 fermés automatiquement par la PR (`Closes`) confirmés (#1073/#1072/#1071/#1069/#1068/#982/#987/#986/#988), mais **4 restent ouverts** : #1070 (effet du correctif retry/circuit-breaker à mesurer au prochain check de fiabilité, pas encore constaté), #963 (ticket de veille récurrent, jamais destiné à se fermer), #614 (NO-GO Infoconcert constaté, fermeture non actée sans confirmation explicite de l'utilisateur), #671 (email de contact Sowprog fourni en brouillon, pas encore envoyé). Branche `jalon/2.8.0` **conservée** (nettoyage différé à la fermeture du jalon).
 
 ### v2.7.11 — 2026-08-19 (livré, PR #1066 mergée, pipeline #1380 vert, tag+release v2.7.11, jalon fermé — 1/1 ticket)
 
