@@ -154,16 +154,17 @@ Source de vérité pour tous les concerts, toutes sources confondues et dédoubl
 
 Référentiel des salles. Alimenté par le worker lors de la persistance des concerts et par `SalleService.ajouter`.
 
-| Colonne       | Type         | Nullable | Description                                                                                                               |
-| ------------- | ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `id`          | `uuid`       | non      | **Nouvelle PK UUID** — stable, généré à l'insertion (`DEFAULT gen_random_uuid()`). Résiste aux renommages (#621)          |
-| `salle_cle`   | `text`       | non      | Clé naturelle normalisée (ex. `"olympia"`) — contrainte UNIQUE. Ancienne PK text renommée en V24 (#628)                   |
-| `nom`         | `text`       | non      | Nom d'affichage — mis à jour par `PersisterConcerts` en cas de renommage (même `id`)                                      |
-| `nom_norm`    | `text`       | non      | Nom normalisé (clé de matching)                                                                                           |
-| `ville`       | `text`       | oui      | Commune connue (V34, #610)                                                                                                |
-| `dept`        | `varchar(5)` | oui      | Département (V34/V35, renommé depuis `cp`)                                                                                |
-| `wikidata_id` | `text`       | oui      | Q-ID Wikidata (V42, #711) — index unique partiel `WHERE wikidata_id IS NOT NULL`                                          |
-| `nom_affiche` | `text`       | oui      | Nom canonique (enrichissement auto Wikidata/OSM ou override manuel admin #710, V42) — jamais écrasé s'il est déjà présent |
+| Colonne                       | Type         | Nullable | Description                                                                                                                                                                                                                                                |
+| ----------------------------- | ------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                          | `uuid`       | non      | **Nouvelle PK UUID** — stable, généré à l'insertion (`DEFAULT gen_random_uuid()`). Résiste aux renommages (#621)                                                                                                                                           |
+| `salle_cle`                   | `text`       | non      | Clé naturelle normalisée (ex. `"olympia"`) — contrainte UNIQUE. Ancienne PK text renommée en V24 (#628)                                                                                                                                                    |
+| `nom`                         | `text`       | non      | Nom d'affichage — mis à jour par `PersisterConcerts` en cas de renommage (même `id`)                                                                                                                                                                       |
+| `nom_norm`                    | `text`       | non      | Nom normalisé (clé de matching)                                                                                                                                                                                                                            |
+| `ville`                       | `text`       | oui      | Commune connue (V34, #610)                                                                                                                                                                                                                                 |
+| `dept`                        | `varchar(5)` | oui      | Département (V34/V35, renommé depuis `cp`)                                                                                                                                                                                                                 |
+| `wikidata_id`                 | `text`       | oui      | Q-ID Wikidata (V42, #711) — index unique partiel `WHERE wikidata_id IS NOT NULL`                                                                                                                                                                           |
+| `nom_affiche`                 | `text`       | oui      | Nom canonique (enrichissement auto Wikidata/OSM ou override manuel admin #710, V42) — jamais écrasé s'il est déjà présent                                                                                                                                  |
+| `coherence_wikidata_signalee` | `text`       | oui      | Signature (commune Wikidata + type de contamination) de la dernière incohérence déjà journalisée par `CoherenceWikidataSalleService` (V51, #1072) — évite de re-signaler indéfiniment un état déjà connu, réinitialisée quand la salle redevient cohérente |
 
 ---
 
@@ -254,18 +255,19 @@ Salles suivies par utilisateur.
 
 Préférences par utilisateur. Une ligne par user.
 
-| Colonne                   | Type                     | Nullable | Défaut     | Description                                                    |
-| ------------------------- | ------------------------ | -------- | ---------- | -------------------------------------------------------------- |
-| `user_id`                 | `text`                   | non      | —          | PK + FK → `users.id` (cascade delete)                          |
-| `departements`            | `text[]`                 | non      | `{}`       | Codes départements configurés                                  |
-| `filtre_disponibles`      | `boolean`                | non      | `true`     | Masquer les concerts épuisés                                   |
-| `frequence_notifications` | `frequence_notif` (ENUM) | non      | `'jamais'` | Fréquence des emails : `jamais` \| `temps_reel` \| `quotidien` |
-| `notif_artistes`          | `boolean`                | non      | `true`     | Email — concerts d'artistes suivis                             |
-| `notif_salles`            | `boolean`                | non      | `false`    | Email — concerts des salles suivies                            |
-| `notif_artistes_push`     | `boolean`                | non      | `true`     | Push — concerts d'artistes suivis (v2.1.3, migration V15)      |
-| `notif_salles_push`       | `boolean`                | non      | `true`     | Push — concerts des salles suivies (v2.1.3, migration V15)     |
-| `theme`                   | `theme_interface` (ENUM) | non      | `'auto'`   | Préférence de thème : `auto` \| `clair` \| `sombre`            |
-| `updated_at`              | `timestamptz`            | non      | `now()`    | Date de dernière modification                                  |
+| Colonne                   | Type                     | Nullable | Défaut     | Description                                                                                                                                             |
+| ------------------------- | ------------------------ | -------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `user_id`                 | `text`                   | non      | —          | PK + FK → `users.id` (cascade delete)                                                                                                                   |
+| `departements`            | `text[]`                 | non      | `{}`       | Codes départements configurés                                                                                                                           |
+| `filtre_disponibles`      | `boolean`                | non      | `true`     | Masquer les concerts épuisés                                                                                                                            |
+| `frequence_notifications` | `frequence_notif` (ENUM) | non      | `'jamais'` | Fréquence des emails : `jamais` \| `temps_reel` \| `quotidien`                                                                                          |
+| `notif_artistes`          | `boolean`                | non      | `true`     | Email — concerts d'artistes suivis                                                                                                                      |
+| `notif_salles`            | `boolean`                | non      | `false`    | Email — concerts des salles suivies                                                                                                                     |
+| `notif_artistes_push`     | `boolean`                | non      | `true`     | Push — concerts d'artistes suivis (v2.1.3, migration V15)                                                                                               |
+| `notif_salles_push`       | `boolean`                | non      | `true`     | Push — concerts des salles suivies (v2.1.3, migration V15)                                                                                              |
+| `theme`                   | `theme_interface` (ENUM) | non      | `'auto'`   | Préférence de thème : `auto` \| `clair` \| `sombre`                                                                                                     |
+| `onboarding_vu`           | `boolean`                | non      | `false`    | Modale d'onboarding déjà vue (V52+V53, #982) — comptes existants backfillés à `true`, y compris ceux sans ligne `user_config` du tout (V53, rattrapage) |
+| `updated_at`              | `timestamptz`            | non      | `now()`    | Date de dernière modification                                                                                                                           |
 
 ---
 

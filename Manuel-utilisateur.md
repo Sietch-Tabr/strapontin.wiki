@@ -9,6 +9,10 @@ Strapontin est invite-only. Pour accéder à l'application :
 3. Tu cliques sur le lien — une page s'affiche pour choisir ton **identifiant** et ton **mot de passe** (12 caractères minimum)
 4. Ton compte est activé et tu es connecté directement — tu arrives sur l'accueil
 
+À la première connexion, une **modale de bienvenue** (4 cartes : suivi artistes/salles, filtre département, notifications, installation PWA) s'affiche automatiquement une seule fois — navigable via **Suivant**/**Précédent**, se ferme par **Terminer** ou la croix. Rejouable à tout moment depuis **Aide** → **Revoir la présentation de bienvenue**.
+
+Tant que les départements ne sont pas configurés, aucun artiste/salle n'est suivi, et aucune notification n'est activée, une **checklist des premiers pas** reste visible sur **Aide** — elle disparaît d'elle-même une fois les 3 étapes complétées. Après ton tout premier ajout d'artiste ou de salle, un toast rappelle d'activer les notifications dans Paramètres (affiché une seule fois).
+
 ---
 
 ## Accueil
@@ -148,6 +152,8 @@ Depuis **Aide** (`/aide`) :
 - **Licence** : licence MIT condensée
 - **Code source** : lien vers le dépôt Codeberg
 - **Signaler un problème** : formulaire intégré (bug, suggestion, question) — envoi email à l'admin via Resend
+
+Sur Chrome/Edge desktop, une bannière propose automatiquement l'installation (**Installer**/**Plus tard**) après quelques visites — Safari et Firefox ne la déclenchent jamais, seule la méthode manuelle (ci-dessus, carte **Installer l'application**) fonctionne sur ces navigateurs.
 
 ---
 

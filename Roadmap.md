@@ -4,15 +4,6 @@
 
 Échéances retirées des jalons ci-dessous (réorganisation du 2 juillet 2026).
 
-### v2.8.0
-
-Ajout de nouvelles sources.
-
-| #    | Item                                                            |
-| ---- | --------------------------------------------------------------- |
-| #614 | Exploration Infoconcert comme source de données pour les salles |
-| #671 | Évaluation et intégration de la source Sowprog                  |
-
 ### v2.9.0
 
 Analyse de la fiabilité des données de prod. Tickets à définir.
@@ -20,6 +11,41 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 ---
 
 ## Historique
+
+### v2.8.0 — 2026-08-20 (livré sur LXC dev, PR à créer — 13 tickets traités, #614/#671/#1070 restent ouverts)
+
+Jalon très hétérogène : 6 bugs de fiabilité issus du suivi 360° (#1068-#1073), 4 tickets onboarding/PWA en backlog depuis le 17/07 (#982/#986/#987/#988), 1 ticket de veille (#963), 2 explorations (#614 Infoconcert, #671 Sowprog).
+
+**Bruit de logs répété pour un état déjà connu** (#1073, #1071) :
+
+- `ReconciliationNocturneService` : le WARN « nom TM incohérent » n'est désormais journalisé qu'à la première détection (transition `necessite_intervention_le` NULL → renseigné via `COALESCE`), plus à chaque nuit où le flag est déjà posé.
+- `TicketmasterSource.rechercherAttractionId` : cache Caffeine TTL 24h pour throttle le WARN « pas de correspondance exacte », rappelé sinon à chaque cycle `fetch:artistes:batch` pour un même nom (cas Furies).
+- `CadenceurAppels` TM : marge doublée (250ms → 300ms) face au Spike Arrest strict de l'API (200ms minimum, sans tolérance de rafale).
+
+**Alertes coherence-wikidata re-déclenchées indéfiniment** (#1072) : nouvelle colonne `salles.coherence_wikidata_signalee` (migration web V51 + worker V31) mémorise la signature de la dernière incohérence déjà journalisée par salle — ne re-loggue que si elle change, réinitialisée quand la salle redevient cohérente.
+
+**Corruption de noms d'artistes par le résolveur Deezer** (#1069) : `SEUIL_CONFIANCE_DEEZER` relevé de 0.7 à 0.85 — sans le vrai artiste dans le pool de candidats Deezer, un homonyme sans rapport mais mieux référencé (Monolord→Jon Lord, The Brooks→The Kooks…) franchissait le seuil et était retenu par défaut. Remédiation de 14 concerts déjà corrompus en base (le ticket en comptait 13 — écart réel confirmé), vérifiés via la colonne `concerts.url` (slug TM jamais réécrit par la résolution) et les logs worker avant toute écriture.
+
+**Fusion de salles dupliquées TM/Eventim** (#1068) : Zénith d'Auvergne — 5 concerts Eventim orphelins étaient des doublons exacts de concerts déjà présents côté TM, supprimés (priorité TM) plutôt que réassignés ; `salle_sources` déplacé vers la salle TM, salle orpheline supprimée.
+
+**Investigation enrichissement:salles (0-11% de réussite depuis 9 jours)** (#1070) : connectivité réseau LXC confirmée saine (aucun blocage IP). Deux causes concrètes trouvées dans les logs prod : `ClientSparqlWikidata` n'avait aucun retry sur 502 Bad Gateway ni sur un content-type de réponse inattendu (`application/octet-stream`, proxy intermédiaire) — traités désormais comme transitoires au même titre que le 503 déjà retenté ; `OverpassSalleSource` brûlait tout le reste d'un cycle en retries voués à l'échec pendant une fenêtre d'indisponibilité de l'instance publique (rafales de connexions refusées 1-2 min) — circuit-breaker ajouté après 3 échecs consécutifs. Ticket laissé ouvert, effet réel à mesurer au prochain check de fiabilité.
+
+**Onboarding et engagement (#982, #987, #986, #988)** :
+
+- `ModaleEtapes.vue` : composant générique réutilisable à étapes (dialog natif, Suivant/Précédent/Terminer), `useOnboarding.js` + `OnboardingModal.vue`, montés dans `App.vue`. Migration `user_config.onboarding_vu` (web V52 + V53 de rattrapage — un compte existant sans ligne `user_config` du tout n'était pas backfillé par V52, trouvé par le run E2E). Bouton « Revoir la présentation de bienvenue » dans `/aide`.
+- `ChecklistPremiersPas.vue` sur `/aide` : 3 items dérivés d'endpoints déjà existants (`/api/user/config`, `/api/parametres/stats`), aucun nouveau backend.
+- Nudge notifications : toast supplémentaire au tout premier ajout d'artiste ou de salle, condition évaluée avant l'ajout.
+- `usePwaInstall.js` + `InstallPwaBanner.vue` : capte `beforeinstallprompt`/`appinstalled`, affichage différé après quelques visites (compteur localStorage).
+
+**Veille et exploration** :
+
+- #963 (web-push) : toujours 5.1.2, aucun CVE, ticket laissé ouvert.
+- #614 (Infoconcert) : **NO-GO**. Depuis la rédaction du ticket (14/06), Infoconcert protège désormais l'intégralité du site (y compris ses pages salle valides, jusque-là épargnées) par un challenge Cloudflare Turnstile — un scraping Jsoup ne peut plus fonctionner. Ticket laissé ouvert (fermeture à confirmer).
+- #671 (Sowprog) : brouillon d'email de contact fourni, ticket reste ouvert en attente d'envoi/réponse.
+
+**Deux bugs trouvés par le run E2E lui-même, jamais dismissés comme flaky sans preuve** : la migration V53 de rattrapage ci-dessus, et un `verifierOnboarding()` jamais rappelé après une activation de compte (flux SPA `router.push`, pas de rechargement complet) — corrigé dans `App.vue` (même pattern que `chargerSession`/`chargerBanniere` déjà en place à la sortie d'une page d'authentification).
+
+**Suite finale** : Java 1285 (core 135/sources 204/worker 279/web 667, 0 échec), Vitest 34/34, **E2E 1076 passed / 238 skipped / 0 échec / 0 flaky (13,1 min)**.
 
 ### v2.7.11 — 2026-08-19 (livré, PR #1066 mergée, pipeline #1380 vert, tag+release v2.7.11, jalon fermé — 1/1 ticket)
 
