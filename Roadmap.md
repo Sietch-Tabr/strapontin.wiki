@@ -12,7 +12,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.8.1 — 2026-08-21 (codé, testé, PR créée — non mergée — 3/3 tickets)
+### v2.8.1 — 2026-08-21 (livré, PR [#1078](https://codeberg.org/Kwaite/strapontin/pulls/1078) mergée, pipeline #1383 vert, prod déployée, tag+release [v2.8.1](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.1), jalon fermé — 3/3 tickets fermés)
 
 Jalon de suivi direct du check de fiabilité du 21/08 : 3 bugs trouvés dès le premier cycle nocturne réellement exercé après le déploiement de v2.8.0 (#1075, #1076, #1077).
 
@@ -23,6 +23,8 @@ Jalon de suivi direct du check de fiabilité du 21/08 : 3 bugs trouvés dès le 
 **Cadenceur Ticketmaster toujours en Spike Arrest après le correctif de marge — taux inchangé avant/après** (#1076) : le correctif v2.8.0 (250ms→300ms) n'espaçait que les appels internes au bean `TicketmasterSource` (worker) — `SalleService`/`ConfigAdminService` (module web, processus indépendant) appellent l'API TM directement en HTTP brut sans passer par ce cadenceur (recherche interactive de salle à l'ajout, test de clé API admin), un verrou en mémoire ne pouvant pas coordonner deux processus séparés. `CadenceurAppels` transformé en interface (`sources`, reste sans dépendance JDBC) ; nouvelle implémentation `CadenceurAppelsPartage` (dupliquée dans `web` et `worker`, chacun avec son propre `NamedParameterJdbcTemplate`) réservant atomiquement le prochain appel autorisé via `UPDATE ... RETURNING` sur la nouvelle table `cadences_appels_externes` (migration web V55 + worker V33) — le verrou de ligne Postgres sérialise nativement les écritures concurrentes.
 
 **Suite finale** : Java 1297 (core 135/sources 207/worker 286/web 669, 0 échec), Vitest 34/34, **E2E 1076 passed / 238 skipped / 0 échec / 0 flaky (13,4 min, sous `caffeinate -dis`)**.
+
+**Merge et déploiement prod, même jour (21/08)** : PR confirmée `mergeable: true` → mergée (`tea pr merge`, commit `a346532`) → pipeline Woodpecker #1383 entièrement vert (clone/test/test-front/build-front/build/backup/deploy) → logs prod web+worker depuis le redémarrage exact (17:28:58-17:29:01, 0 ERROR/exception des deux côtés, `Started WebApplication`/`Started WorkerApplication` sans exception, v2.8.1 confirmé, profil `prod`) → tag `v2.8.1` + release Codeberg créés **seulement après** ces deux confirmations. Un seul WARN observé (non bloquant, pas une erreur) : un 429 Spike Arrest isolé sur un appel TM à 17:30:07, pendant la rafale `fetch:salles:all` immédiatement après redémarrage (beaucoup d'appels TM enchaînés en ~90s) — écart client entre appels bien >300ms au moment de l'incident, cohérent avec le jitter réseau résiduel déjà documenté par #1076 (le cadenceur partagé élimine les collisions inter-processus, pas 100% du jitter contre la fenêtre stricte de 200ms de TM). Les 3 tickets (#1075/#1076/#1077) vérifiés individuellement `closed` (fermeture automatique via `Closes` dans le corps de la PR) avant fermeture du jalon. Jalon fermé, branche `jalon/2.8.1` supprimée (locale + distante).
 
 ### v2.8.0 — 2026-08-20 (livré, PR [#1074](https://codeberg.org/Kwaite/strapontin/pulls/1074) mergée, pipeline #1382 vert, prod déployée, tag+release [v2.8.0](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.0), jalon fermé — 14/14 tickets fermés)
 
