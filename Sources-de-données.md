@@ -306,6 +306,28 @@ Investigation du taux de réussite chronique `enrichissement:salles` (0-11% sur 
 
 Un vrai rate-limit par quota IP a aussi été confirmé côté Overpass (« Please check /api/status for the quota of your IP address »), déjà couvert par le backoff 429 existant. Reste non actionnable : la variabilité de latence/disponibilité constatée en test isolé (0.25s à 13s sur des requêtes identiques) est cohérente avec la surcharge déjà documentée de ces instances publiques partagées, gratuites, sans SLA.
 
+### Portée du circuit-breaker Overpass corrigée — cycle entier, pas le lot de persistance (v2.8.1, #1075)
+
+Le disjoncteur ci-dessus (`SEUIL_ECHECS_CONSECUTIFS=3`) était une variable locale d'`OverpassSalleSource.enrichirLot` — `EnrichissementSallesService.enrichir()` rappelant `enrichirLot` une fois par lot de persistance de 25 salles (`TAILLE_LOT_PERSISTANCE`), le compteur repartait de zéro à chaque lot au lieu de couvrir tout le cycle nocturne. Incident réel du 21/08 (03:01-03:05, `Connexion refusée` sur `overpass-api.de`) : le disjoncteur a bien coupé le premier lot après 3 échecs, mais un second lot (2 candidats restants) a rouvert de nouvelles tentatives — 10 appels HTTP cumulés au total (compteur d'essais compris), tous en échec, avant que le cycle ne se termine naturellement (plus de candidats). `echecsConsecutifsCycle` devient un champ d'instance (`AtomicInteger`), réarmé par `preleverBilan()` (déjà appelé une seule fois par cycle, en fin de `remonterBilans()`) — un `enrichirLot` appelé alors que le disjoncteur est déjà ouvert pour ce cycle retourne immédiatement sans le moindre appel HTTP.
+
+Conséquence sur l'alerting : avec le disjoncteur correctement scopé, un seul déclenchement (jusqu'à `SEUIL_ECHECS_CONSECUTIFS × NB_ESSAIS_MAX = 6` appels HTTP) suffit à atteindre `BilanFetch.SEUIL_APPELS_MIN_ALERTE_DEFAUT = 3`, transformant systématiquement toute coupure brève en alerte email "panne totale" — alors que le disjoncteur a déjà journalisé un WARN explicite pour le même incident. `SourceAvecBilanFetch.seuilAppelsMinAlerte()` (méthode par défaut, retourne `SEUIL_APPELS_MIN_ALERTE_DEFAUT` sauf surcharge) permet à une source dotée d'un disjoncteur de relever ce seuil au-dessus de ce qu'un seul déclenchement peut produire — `OverpassSalleSource` le fixe à `SEUIL_ECHECS_CONSECUTIFS × NB_ESSAIS_MAX + 1 = 7`. Une dégradation chronique sur plusieurs cycles reste couverte par `alerterSiCycleImproductif` (mécanisme distinct, déjà existant).
+
+## Cadenceur Ticketmaster partagé inter-processus (v2.8.1, #1076)
+
+Le correctif de marge v2.8.0 (`DELAI_MIN_ENTRE_APPELS_MS` 250→300ms, voir Roadmap) n'a eu aucun effet mesurable sur le taux de `Spike arrest violation` (429) — comptage exhaustif sur deux fenêtres comparables avant/après déploiement : ≈0,45/h avant, ≈0,43/h après. Cause : `TicketmasterSource.cadenceur` (module worker) n'espace que les appels internes à ce bean, mais `SalleService.rechercherSallesTM` et `ConfigAdminService.testerApiTm` (module **web**, processus indépendant) appellent l'API TM directement en HTTP brut sans jamais passer par ce cadenceur — recherche interactive de salle à l'ajout et test de clé API admin. Un verrou en mémoire ne peut par construction pas coordonner deux processus séparés.
+
+`fr.strapontin.sources.CadenceurAppels` devient une interface (`sources` reste volontairement sans dépendance JDBC/DB) : `CadenceurAppelsMemoire` (implémentation historique, verrou `synchronized` sur `AtomicLong`) reste le défaut pour les sources mono-processus (Overpass, Wikidata SPARQL — worker uniquement). `CadenceurAppelsPartage` — implémentation dupliquée dans `web` et `worker` (chacun possède déjà son propre `NamedParameterJdbcTemplate`, cohérent avec le schéma dual de migrations du projet) — réserve atomiquement le prochain instant d'appel autorisé sur la nouvelle table `cadences_appels_externes` (une ligne par service externe cadencé, migration web V55 + worker V33) :
+
+```sql
+UPDATE cadences_appels_externes
+SET prochain_appel_autorise = GREATEST(prochain_appel_autorise, now())
+    + (:delaiMs || ' milliseconds')::interval
+WHERE cle = :cle
+RETURNING prochain_appel_autorise
+```
+
+Le verrou de ligne Postgres sérialise nativement les écritures concurrentes sur la même clé — pas besoin d'une transaction `SERIALIZABLE` (réservée aux opérations sensibles admin/sessions du projet, voir CLAUDE.md). `TicketmasterSource` reçoit son cadenceur par injection (`WorkerConfiguration.cadenceurTicketmaster`, bean `CadenceurAppelsPartage` construit avec `TicketmasterSource.DELAI_MIN_ENTRE_APPELS_MS`, désormais `public` pour rester la seule source de vérité de cette valeur) ; `SalleService`/`ConfigAdminService` reçoivent le même bean côté web (`WebConfiguration.cadenceurTicketmaster`).
+
 ## Wikidata Search + Nominatim — recherche interactive (v2.6.1)
 
 Mécanisme **distinct** de l'enrichissement nocturne ci-dessus : recherche synchrone déclenchée par l'utilisateur à l'ajout d'un artiste (`ArtisteService.rechercherWikidata`) ou d'une salle (`SalleService.rechercherNominatim`), pas de SPARQL. Objectif : résoudre les IDs stables (`wikidata_id`, `deezer_id`, `osm_id`) **dès l'ajout**, sans attendre le prochain cycle de réconciliation nocturne (#706).
