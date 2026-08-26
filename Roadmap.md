@@ -12,6 +12,27 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
+### v2.8.2 — 2026-08-26 (codé, testé, PR en cours — pas encore mergée)
+
+Jalon de suivi direct du check de fiabilité du 23-26/08 : 4 rapprochements Wikidata erronés de la même famille (#1079, #1081, #1082, #1084), une injection de header Host trouvée par l'audit sécurité (#1083), un diagnostic de latence TM (#1080), une caractérisation de chronicité (#1085) et un garde-fou "à vérifier" jamais résolu (#1086).
+
+**Quatre rapprochements Wikidata erronés, causes distinctes** :
+
+- **Salle sans coordonnées structurellement exclue** (#1079) : `WikidataSalleSource.construireRequeteDecouverte` exigeait `wdt:P625` (coordonnées) sans exception — la vraie « salle Paul-Fort » (Nantes, Q57315616) n'en a pas, laissant un homonyme sans rapport (« salle Paul Bouin », Basse-Goulaine) devenir l'unique candidat retourné et accepté à un score de similarité pile au seuil (0.75). Exception vérifiée ajoutée pour le type `wd:Q1060829` (bâtiment de salle de concert).
+- **Token pivot générique sans localisation** (#1081) : « La Nouvelle Vague » (Saint-Malo) rapprochée de « La Nouvelle République » (un journal) sur le seul pivot "nouvelle" (adjectif français très courant, ≥7 caractères), le candidat n'ayant ni commune ni code postal pour un contrôle croisé. `CorrespondanceSalle.estDoublonSalle(a, b, pivotAutorise)` : nouvelle surcharge désactivant le critère pivot quand aucune localisation n'est disponible.
+- **wikidata_id jamais revalidé contre un garde-fou de type introduit après coup** (#1082) : le filtre de type exclu (gare/tram/administratif, ajouté le 11/08) ne s'appliquait qu'aux nouvelles découvertes — un `wikidata_id` déjà stocké avant son existence restait indéfiniment invalide (`wikidata_id = COALESCE(...)` ne le réécrit jamais). `CoherenceWikidataSalleService.revaliderTypes()` (cycle nocturne) revalide tous les `wikidata_id` déjà stockés et les remet à `null` si désormais exclus.
+- **Type commerce non exclu** (#1084) : bar/restaurant homonyme d'un monument (Saline Royale d'Arc-et-Senans) — `TYPES_EXCLUS` étendu (Q187456 bar, Q11707 restaurant), extrait en constante partagée avec la revalidation ci-dessus.
+
+**Host Header Injection dans AdminController** (#1083, trouvé par l'audit sécurité du 24/08) : seul des trois points de construction d'URL de base pour un lien email (`AuthController`, `ParametresRestController`, `AdminController`) à se rabattre sur le header `Host` de la requête entrante quand `PUBLIC_BASE_URL` n'est pas configurée. Aligné sur les deux autres : refuse l'envoi (503) plutôt que de construire un lien depuis une donnée potentiellement falsifiée.
+
+**429 Ticketmaster et échecs Overpass mal caractérisés comme isolés** (#1080, #1085) : une reconstitution sur 10 jours a montré que ces deux motifs apparaissent à quasiment chaque cycle concerné, documentés à tort comme ponctuels à chaque check précédent. `TicketmasterSource.fetchPage` mesure désormais la durée réelle de l'appel HTTP en cas de 429 (diagnostic de latence, aucun changement de cadencement). `SuiviChroniciteService` compte les cycles consécutifs en échec par job/source (persisté dans `app_config`, `FIABILITE_STREAKS_JSON`) — au-delà de 3 cycles consécutifs, le message `logs_admin` est qualifié de "chronique" plutôt que traité comme un warn isolé à chaque occurrence.
+
+**Concerts "à vérifier" jamais résolus** (#1086) : 48 fiches tribute bands (U2/Muse/Radiohead/AC-DC) gelées en état non confirmé depuis 3 semaines, `absences_consecutives` continuant de s'incrémenter sans plafond ni action. `WorkerPurgeService.executerPurgerConcertsNonConfirmes()` (job quotidien existant) supprime désormais les concerts futurs dont `absences_consecutives` dépasse 10× le seuil initial de signalement (50, ~5 jours de silence continu).
+
+**Dépendances** : jsoup 1.23.1→1.23.2, resend-java 4.19.0→4.21.1 (corrige le piège `okhttp-jvm` déjà contourné manuellement), lucide-static 1.33.0→1.34.0 — toutes mineures, sans breaking change.
+
+**Suite finale** : Java 672/672 (core/sources/worker/web, 0 échec), Vitest 34/34, **E2E 1077 passed / 237 skipped / 0 échec / 0 flaky** (après redémarrage du service dev pour vider un rate-limiter de login épuisé par l'enchaînement de mes propres runs successifs, cause vérifiée dans les logs). Régression E2E trouvée et corrigée en cours de route : `PUBLIC_BASE_URL` absente sur le LXC dev (jamais requise avant le fix #1083) faisait échouer le flux de création d'utilisateur admin — configurée sur dev avec validation explicite.
+
 ### v2.8.1 — 2026-08-21 (livré, PR [#1078](https://codeberg.org/Kwaite/strapontin/pulls/1078) mergée, pipeline #1383 vert, prod déployée, tag+release [v2.8.1](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.1), jalon fermé — 3/3 tickets fermés)
 
 Jalon de suivi direct du check de fiabilité du 21/08 : 3 bugs trouvés dès le premier cycle nocturne réellement exercé après le déploiement de v2.8.0 (#1075, #1076, #1077).
