@@ -12,7 +12,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.8.2 — 2026-08-26 (codé, testé, PR en cours — pas encore mergée)
+### v2.8.2 — 2026-08-26 (livré, PR [#1087](https://codeberg.org/Kwaite/strapontin/pulls/1087) mergée, pipeline #1385 vert, prod déployée, tag+release [v2.8.2](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.2), jalon fermé — 8/8 tickets fermés)
 
 Jalon de suivi direct du check de fiabilité du 23-26/08 : 4 rapprochements Wikidata erronés de la même famille (#1079, #1081, #1082, #1084), une injection de header Host trouvée par l'audit sécurité (#1083), un diagnostic de latence TM (#1080), une caractérisation de chronicité (#1085) et un garde-fou "à vérifier" jamais résolu (#1086).
 
@@ -32,6 +32,8 @@ Jalon de suivi direct du check de fiabilité du 23-26/08 : 4 rapprochements Wiki
 **Dépendances** : jsoup 1.23.1→1.23.2, resend-java 4.19.0→4.21.1 (corrige le piège `okhttp-jvm` déjà contourné manuellement), lucide-static 1.33.0→1.34.0 — toutes mineures, sans breaking change.
 
 **Suite finale** : Java 672/672 (core/sources/worker/web, 0 échec), Vitest 34/34, **E2E 1077 passed / 237 skipped / 0 échec / 0 flaky** (après redémarrage du service dev pour vider un rate-limiter de login épuisé par l'enchaînement de mes propres runs successifs, cause vérifiée dans les logs). Régression E2E trouvée et corrigée en cours de route : `PUBLIC_BASE_URL` absente sur le LXC dev (jamais requise avant le fix #1083) faisait échouer le flux de création d'utilisateur admin — configurée sur dev avec validation explicite.
+
+**Merge et déploiement prod, même jour (26/08)** : PR confirmée sans conflit → mergée (`tea pr merge`, commit `5f61761`) → premier pipeline #1384 en `failure` sur l'étape `backup` (`apk add` : `DNS: transient error`, coupure de courant sur l'infra CI, `deploy` jamais atteint — build/tests Java/front restés verts) → relancé manuellement après confirmation que le réseau était revenu → pipeline #1385 entièrement vert (clone/test/test-front/build-front/build/backup/**deploy**) → logs prod web+worker lus intégralement depuis le redémarrage (14:57, v2.8.2, profil `prod`, aucune erreur/exception, uniquement des WARN déjà connus) → tag `v2.8.2` + release Codeberg créés **seulement après** ces deux confirmations. Les 8 tickets vérifiés individuellement `closed` avant fermeture du jalon. Jalon fermé, branche `jalon/2.8.2` supprimée (locale + distante).
 
 ### v2.8.1 — 2026-08-21 (livré, PR [#1078](https://codeberg.org/Kwaite/strapontin/pulls/1078) mergée, pipeline #1383 vert, prod déployée, tag+release [v2.8.1](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.1), jalon fermé — 3/3 tickets fermés)
 
