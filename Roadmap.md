@@ -12,7 +12,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.8.3 — 2026-08-27 (codé, testé, documenté, PR créée — pas encore mergée)
+### v2.8.3 — 2026-08-27 (livré, PR [#1092](https://codeberg.org/Kwaite/strapontin/pulls/1092) mergée, pipeline #1386 vert, prod déployée, tag+release [v2.8.3](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.3), jalon fermé — 4/4 tickets fermés)
 
 4 tickets (#1088-#1091), trouvés par vérification web indépendante de concerts sur le point d'être supprimés par le seuil de purge introduit en v2.8.2 (#1086).
 
@@ -27,6 +27,8 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 **Dépendances** : Spring Boot 4.1.0→4.1.1 (patch, ~32 correctifs, seul breaking change côté plugin Gradle sans effet sur ce build Maven), vue 3.5.41→3.5.42 (patch, aucun breaking change). Reste des mises à jour Maven remontées (jackson tools.\*, xmlunit, jedis, spring-session, spring-security 7.2.0-M1…) géré par le BOM Spring Boot, non overridable individuellement sans risque — nécessiterait Boot 4.2, encore en milestone.
 
 **Suite finale** : Java 1348 (core 138/sources 213/worker 313/web 684, 0 échec), Vitest 34/34, **E2E 1111 passed / 243 skipped / 0 échec / 0 flaky** (14,2 min).
+
+**Merge et déploiement prod, même jour (27/08)** : PR confirmée sans conflit → mergée (`tea pr merge`, commit `aa5d881`) → pipeline Woodpecker #1386 entièrement vert (clone/test/test-front/build-front/build/backup/deploy) → logs prod web+worker lus intégralement depuis le redémarrage exact (14:19:15/16, v2.8.3, profil `prod`, 0 erreur/exception) + actuator UP des deux côtés → tag `v2.8.3` + release Codeberg créés **seulement après** ces deux confirmations. Les 4 tickets vérifiés individuellement `closed` avant fermeture du jalon. Jalon fermé, branche `jalon/2.8.3` supprimée (locale + distante).
 
 ### v2.8.2 — 2026-08-26 (livré, PR [#1087](https://codeberg.org/Kwaite/strapontin/pulls/1087) mergée, pipeline #1385 vert, prod déployée, tag+release [v2.8.2](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.2), jalon fermé — 8/8 tickets fermés)
 
