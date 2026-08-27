@@ -4,14 +4,15 @@ La page `/admin` est réservée aux utilisateurs avec le rôle `admin`. Elle reg
 
 ## Sections
 
-| Ancre            | Titre           | Contenu                                                                                                |
-| ---------------- | --------------- | ------------------------------------------------------------------------------------------------------ |
-| `#jobs`          | Tableau de bord | Statistiques des jobs Quartz en deux sections (Fetches + Maintenance), état du worker, bouton relancer |
-| `#sources`       | Sources         | État des sources de données + liste salles sans source (TM ni Eventim) + configuration slugs Digitick  |
-| `#logs`          | Logs            | Les 200 derniers événements admin (auth, jobs, config…) avec filtres                                   |
-| `#configuration` | Configuration   | Clés API (Ticketmaster, Resend, VAPID, URLs) + régénération VAPID                                      |
-| `#banniere`      | Bannière        | Publier ou effacer un message visible de tous les utilisateurs                                         |
-| `#utilisateurs`  | Utilisateurs    | Créer, modifier, réinitialiser le mot de passe ou supprimer des comptes                                |
+| Ancre            | Titre           | Contenu                                                                                                                   |
+| ---------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `#jobs`          | Tableau de bord | Statistiques des jobs Quartz en deux sections (Fetches + Maintenance), état du worker, bouton relancer                    |
+| `#sources`       | Sources         | État des sources de données + liste salles sans source (TM ni Eventim) + configuration slugs Digitick                     |
+| `#concerts`      | Concerts        | Concerts flagués par la purge nocturne (`suppression_suggeree_le`) — confirmer la suppression ou annuler le flag (v2.8.3) |
+| `#logs`          | Logs            | Les 200 derniers événements admin (auth, jobs, config…) avec filtres                                                      |
+| `#configuration` | Configuration   | Clés API (Ticketmaster, Resend, VAPID, URLs) + régénération VAPID                                                         |
+| `#banniere`      | Bannière        | Publier ou effacer un message visible de tous les utilisateurs                                                            |
+| `#utilisateurs`  | Utilisateurs    | Créer, modifier, réinitialiser le mot de passe ou supprimer des comptes                                                   |
 
 ## API REST (rôle admin requis)
 
@@ -54,6 +55,16 @@ Réponse `GET /api/admin/jobs` :
 `quotaTM` peut être `null` avant le premier fetch TM. `etatQuota` : `ok` / `attention` (< 20 %) / `critique` (< 10 %).
 
 **Job jamais exécuté (v2.6.1, #762)** : `statsJobs` inclut désormais une entrée synthétique (`derniereExec: null`) pour tout job de maintenance planifié (`prochaineExec` connue du worker) mais n'ayant encore jamais tourné — un job de maintenance tout juste ajouté au projet (ex. `reconciliation:nocturne` en v2.6.0, invisible juste après déploiement) est ainsi visible et déclenchable manuellement dès son ajout, sans attendre son premier passage cron.
+
+### Concerts
+
+| Méthode | Route                                              | Description                                               |
+| ------- | -------------------------------------------------- | --------------------------------------------------------- |
+| GET     | `/api/admin/concerts-a-confirmer`                  | Liste les concerts flagués, du plus récent au plus ancien |
+| POST    | `/api/admin/concerts-a-confirmer/{uuid}/confirmer` | Supprime définitivement le concert                        |
+| POST    | `/api/admin/concerts-a-confirmer/{uuid}/annuler`   | Efface le flag, remet le compteur d'absences à 0          |
+
+**Revue manuelle avant suppression (v2.8.3, #1091)** : `WorkerPurgeService.executerPurgerConcertsNonConfirmes` (job quotidien) ne supprime plus directement les concerts jamais reconfirmés — elle pose `concerts.suppression_suggeree_le`. Le concert reste visible côté utilisateur (badge « à vérifier » inchangé) jusqu'à revue manuelle ici. Un doublon de salle jamais fusionné entre sources, ou un concert catalogué sous une autre attraction que l'artiste suivi, peuvent faire grimper le compteur d'absences pour un concert pourtant réel et toujours en vente — la suppression automatique en avait supprimé 98 lors de son premier passage, dont plusieurs confirmés en vente par vérification web indépendante.
 
 ### Logs
 
