@@ -12,7 +12,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.8.4 — 2026-08-31 (codé/testé/documenté, PR créée, non mergée)
+### v2.8.4 — 2026-08-31 (livré, PR [#1107](https://codeberg.org/Kwaite/strapontin/pulls/1107) mergée, pipeline #1387 vert, prod déployée, tag+release [v2.8.4](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.4), jalon fermé — 14/14 tickets fermés)
 
 14 tickets — le plus grand nombre depuis longtemps, cinq groupes indépendants : statut de vente cross-source (5 tickets), digest (1), rapprochements Wikidata erronés (3), doublons de concert par salle non fusionnée (1), dept étranger (1), détection de péremption (2), frontend (1).
 
@@ -44,6 +44,10 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 **Suite finale** : Java 1373 (core 143/sources 219/web 687/worker 324, 0 échec), Vitest 34/34, **E2E 1111 passed / 245 skipped / 0 échec / 0 flaky (10,6 min)** — un flaky isolé (`admin_salles_fusionPiloteeParIhm_checkboxesEtDialogReels`, sans rapport avec ce jalon, code non touché) reproduit 5/5 propre en isolation avant d'être absorbé par le retry sur les runs complets ; 3 échecs de connexion sur un run intermédiaire dus à un rate-limiter login épuisé par mes propres runs successifs (confirmé par `logs_admin`), résolus par redémarrage du service.
 
 **Documentation** : CLAUDE.md, wiki (Roadmap/Sources-de-données, dépôt séparé), changelog utilisateur (digest/notifications, reset password — le reste est backend/données, invisible côté utilisateur final), mémoire.
+
+**Merge et déploiement prod, même jour (31/08)** : PR confirmée `mergeable: true` → mergée (`tea pr merge`, commit `32ce00ea`) → pipeline Woodpecker #1387 entièrement vert (clone/test/test-front/build-front/build/backup/deploy) → logs prod web+worker lus intégralement depuis le redémarrage exact (07:37:52, v2.8.4, profil `prod`, 0 erreur/exception) + vérification explicite qu'un endpoint protégé (`/api/auth/me`) répond bien 401 sans session (pas seulement l'absence d'erreur en log — une régression de config Spring Security peut désactiver une protection sans laisser de trace) → tag `v2.8.4` + release Codeberg créés **seulement après** ces confirmations. Les 14 tickets vérifiés `closed` avant fermeture du jalon. Jalon fermé, branche `jalon/2.8.4` supprimée (locale + distante).
+
+**Logs pipeline passés en revue en détail (pas seulement le statut vert)** : les ~3700 lignes du pipeline #1387 lues intégralement — tous les WARN/ERROR applicatifs rencontrés (73 patterns uniques) correspondent à des scénarios de test intentionnels (mocks HTTP 500/503/429, quotas simulés, conflits de sérialisation testés). Deux constats réels retenus, sans rapport avec le succès du pipeline lui-même : un warning de compilation javac `unchecked` sur `CoherenceWikidataSalleServiceTest` non couvert par l'annotation existante ([#1108](https://codeberg.org/Kwaite/strapontin/issues/1108)), et deux dépendances npm transitives dépréciées (`glob`/`source-map`, via `vite-plugin-pwa`→`workbox-build`) sans vulnérabilité active détectée par `npm audit` ([#1109](https://codeberg.org/Kwaite/strapontin/issues/1109)) — les deux portés sur le jalon 2.8.5.
 
 ### v2.8.3 — 2026-08-27 (livré, PR [#1092](https://codeberg.org/Kwaite/strapontin/pulls/1092) mergée, pipeline #1386 vert, prod déployée, tag+release [v2.8.3](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.3), jalon fermé — 4/4 tickets fermés)
 
