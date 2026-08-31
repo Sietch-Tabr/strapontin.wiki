@@ -12,6 +12,39 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
+### v2.8.4 — 2026-08-31 (codé/testé/documenté, PR créée, non mergée)
+
+14 tickets — le plus grand nombre depuis longtemps, cinq groupes indépendants : statut de vente cross-source (5 tickets), digest (1), rapprochements Wikidata erronés (3), doublons de concert par salle non fusionnée (1), dept étranger (1), détection de péremption (2), frontend (1).
+
+**Statut de vente cross-source, quatre bugs distincts (#1101-#1104)** :
+
+- **Écrasement silencieux par une source qui ne connaît pas le statut (#1102)** : `PersisteurConcertsDb.SQL_UPSERT_CONFLIT` protégeait `statut` via une condition sur `concerts.source`, elle-même écrasée sans condition à chaque upsert — la protection ne survivait pas à deux cycles Eventim/Digitick consécutifs. Remplacé par `COALESCE(EXCLUDED.statut, concerts.statut)`, indépendant de la source.
+- **Perte en mémoire lors de la fusion intra-lot (#1104)** : `Dedoublonner.scoreCompletude` ne comptait pas la présence d'un statut connu — en cas d'égalité de complétude, le départage tombait sur la richesse diacritique du nom d'artiste. Ajouté au score.
+- **Prévente jamais réévaluée quand la fenêtre est dépassée (#1103)** : `MapeurEvenementTM` requalifiait `offsale` en `presale` dès qu'une date de prévente était connue, sans vérifier qu'elle était encore dans le futur — contrairement à la branche `sales.public`. Même contrôle ajouté.
+- **Notification prévente sur un event TM package (#1101)** : un event « package » (VIP/bundle) est mappé comme un event standard, avec le même statut de vente — un utilisateur reçoit une notification « prévente » pour un pack sans accès à un achat standard. Détecté par le seul signal disponible (motif d'URL `/pack/`, TM n'exposant aucun champ documenté), statut neutralisé sans exclure le concert de la persistance.
+
+**Digest — séparation visuelle par artiste (#1106) et cohérence prévente push/email (#1105)** : un digest couvrant plusieurs artistes se présentait comme une liste continue sans repère de regroupement (email et push) — rupture visuelle ajoutée au changement d'artiste (bordure renforcée en email, ligne vide en push). Le push ne mentionnait « Prévente » que pour un digest à 1 seul concert, contrairement à l'email — ajouté par ligne en digest groupé.
+
+**Trois rapprochements Wikidata erronés, même famille de bug pour deux, cause différente pour le troisième (#1093/#1096/#1098)** : `eglise`/`saint`, partagés par la quasi-totalité des édifices religieux français, gonflaient à tort le Jaccard spécifique entre deux églises parisiennes distinctes sans rapport — « Eglise Saint-Paul-Saint-Louis »/« Eglise Saint-Louis-en-l'Île » (#1093, fusion incorrecte, régression depuis le 24/07) et « Eglise Saint-Éphrem »/« Eglise Saint-Eustache » (#1098). Ajoutés à `MOTS_GENERIQUES_SALLE`. Cas distinct : « La Prade » (Pradines, salle réelle) est un préfixe strict de « La Pradella » (localité catalane sans rapport, #1096) — déclenche le premier critère (containment de caractères) avant même le pivot, non couvert par le gate `pivotAutorise` existant (v2.8.2, #1081, qui ne désactivait que le pivot). Étendu à ce premier critère.
+
+**Doublons de concert par salle non fusionnée, deux causes distinctes (#1099)** : « La Seine Musicale - Boulogne Billancourt » (Eventim) validait à la fois la Grande Seine et l'Auditorium P. Devedjian via le seul pivot « musicale », choix non déterministe (ordre SQL non garanti) — `chercherSalleParTokens` retient désormais le candidat au Jaccard le plus élevé. « Grand Theatre Limoges »/« Opera de Limoges » : même bâtiment, aucun rapport textuel (renommage institutionnel) — nouveau job nocturne `FusionSallesClePorteeService`, étend `chercherSalleParCleForte` (v2.8.3) à des salles déjà établies chacune de leur côté, fusion automatique journalisée dans `logs_admin`.
+
+**Dept français erroné sur salle étrangère (#1100)** : `MapeurEvenementTM` tronquait le code postal en dept français sans vérifier le pays — Rockhal (Luxembourg, CP 4351) portait `dept='43'` (Haute-Loire). Posé uniquement si `venue.country.countryCode` vaut `FR` ou est absent.
+
+**Détection de péremption étendue (#1094/#1097)** : `mettreAJourAbsences("salle_id", ...)` n'était jamais appelée par `fetch:salles:all` (code mort) — aucun concert rattaché uniquement à une salle suivie ne voyait son compteur évoluer. `fetch:region` (browse-only) met désormais aussi à jour les absences des salles déjà connues du lot, indépendamment de tout suivi utilisateur — un concert dont ni l'artiste, ni la salle, ni le département ne finissent par être suivis restait hors de portée de toute détection.
+
+**Frontend — échec réseau distingué du succès (#1095)** : `ForgotPasswordPage.vue` affichait le message de succès générique dans un bloc `finally`, y compris sur un échec de la requête elle-même (hors ligne, timeout). Distinction ajoutée sans réintroduire de risque d'énumération de comptes (le serveur répond déjà toujours 200).
+
+**Bug trouvé par le run E2E lui-même (pas dans les tickets)** : `ConcertsAdminService.lister` (`GET /api/admin/concerts-a-confirmer`, v2.8.3) utilisait `rs.getObject(col, Instant.class)` sur une colonne `timestamptz` — non supporté par le driver JDBC PostgreSQL, jamais détecté car le test unitaire existant mockait intégralement `jdbc.query` sans jamais exercer le `RowMapper` contre un vrai `ResultSet`. Invisible depuis la création de la route (v2.8.3) car aucun concert n'avait jamais réellement `suppression_suggeree_le` renseigné en environnement de test — jusqu'à ce cycle, une fois #1097/#1094 corrigés. Corrigé (`rs.getTimestamp(col).toInstant()`, pattern déjà utilisé partout ailleurs) + nouveau test d'intégration PostgreSQL réel confirmé reproduire l'erreur avant correctif.
+
+**Remédiation données prod** (accord explicite, dry-run SQL systématique) : wikidata_id corrigés pour #1093 (scission en 2 salles, nouvelle salle « Eglise Saint Louis en L'Ile » créée avec le wikidata_id déjà correct, ancienne salle remise à `null`), #1096 (retrait, aucun bon candidat connu), #1098 (Q3584726, le bon Q-ID déjà identifié dans le ticket) ; doublons Seine Musicale et Limoges fusionnés manuellement selon le même gabarit que `FusionSallesClePorteeService`.
+
+**Dépendances** (`check-deps`, mode jalon) : resend 4.21.1→4.22.0, lucide-static 1.34.0→1.37.0, vue-router 5.2.0→5.3.0 — toutes mineures, sans breaking change, vérifiées non applicables au projet (Segments/webhooks Resend inutilisés, scroll `vue-router` inopérant avec un `scrollBehavior` déjà fourni, aucune nouvelle icône `lucide` pertinente au domaine).
+
+**Suite finale** : Java 1373 (core 143/sources 219/web 687/worker 324, 0 échec), Vitest 34/34, **E2E 1111 passed / 245 skipped / 0 échec / 0 flaky (10,6 min)** — un flaky isolé (`admin_salles_fusionPiloteeParIhm_checkboxesEtDialogReels`, sans rapport avec ce jalon, code non touché) reproduit 5/5 propre en isolation avant d'être absorbé par le retry sur les runs complets ; 3 échecs de connexion sur un run intermédiaire dus à un rate-limiter login épuisé par mes propres runs successifs (confirmé par `logs_admin`), résolus par redémarrage du service.
+
+**Documentation** : CLAUDE.md, wiki (Roadmap/Sources-de-données, dépôt séparé), changelog utilisateur (digest/notifications, reset password — le reste est backend/données, invisible côté utilisateur final), mémoire.
+
 ### v2.8.3 — 2026-08-27 (livré, PR [#1092](https://codeberg.org/Kwaite/strapontin/pulls/1092) mergée, pipeline #1386 vert, prod déployée, tag+release [v2.8.3](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.3), jalon fermé — 4/4 tickets fermés)
 
 4 tickets (#1088-#1091), trouvés par vérification web indépendante de concerts sur le point d'être supprimés par le seuil de purge introduit en v2.8.2 (#1086).
