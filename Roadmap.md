@@ -12,7 +12,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.8.5 — 2026-09-01 (codé, testé, documenté, PR créée)
+### v2.8.5 — 2026-09-01 (livré, PR [#1116](https://codeberg.org/Kwaite/strapontin/pulls/1116) mergée, pipeline #1388 vert, prod déployée, tag+release [v2.8.5](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.5), jalon fermé — 8/8 tickets fermés)
 
 8 tickets — 6 bugs de duplication/rapprochement trouvés en vérifiant les concerts réels de prod, 2 constats issus de la lecture détaillée du pipeline 2.8.4.
 
@@ -37,6 +37,8 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 **Documentation** : CLAUDE.md, wiki (Roadmap/Sources-de-données, dépôt séparé), mémoire. Pas de changelog utilisateur (jalon backend/données uniquement, rien de visible côté utilisateur final).
 
 **Nouvelle convention projet** : hors Javadoc, plus aucun commentaire inline de plus de 2 lignes, jamais de référence à un ticket ou une issue externe dans le code source.
+
+**Merge et déploiement prod (01/09)** : PR confirmée `No Conflicts` → mergée (`tea pr merge`, commit `efc6a2cc`) → pipeline Woodpecker #1388 entièrement vert (clone/test/test-front/build-front/build/backup/deploy) → logs prod web+worker lus intégralement depuis le redémarrage exact (23:16:31/32, v2.8.5, profil `prod`, 0 erreur/exception) + vérification explicite qu'un endpoint protégé (`/api/auth/me`) répond bien 401 sans session (pas seulement l'absence d'erreur en log) + actuator `UP` des deux côtés → tag `v2.8.5` + release Codeberg créés **seulement après** ces confirmations. Les 8 tickets vérifiés `closed` avant fermeture du jalon. Jalon fermé, branche `jalon/2.8.5` supprimée (locale + distante).
 
 ### v2.8.4 — 2026-08-31 (livré, PR [#1107](https://codeberg.org/Kwaite/strapontin/pulls/1107) mergée, pipeline #1387 vert, prod déployée, tag+release [v2.8.4](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.4), jalon fermé — 14/14 tickets fermés)
 
