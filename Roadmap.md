@@ -32,6 +32,10 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 **Dépendances** (`check-deps`, mode jalon) : Maven déjà entièrement à jour. `lucide-static` 1.37.0→1.39.0, `@types/node` (e2e) 26.2.0→26.4.0 — mineures. Correctif `npm audit fix` appliqué sans `--force` (CVE haute sévérité sur `browserslist`, transitif, sans rapport avec ce jalon).
 
+**Suite finale** : Java 1382 (core 145/sources 222/worker 328/web 687, 0 échec), Vitest 34/34, **E2E 1111 passed / 245 skipped / 0 échec / 0 flaky (10,5 min)** — run unique, aucun retry nécessaire. Déployé sur LXC dev (v2.8.5, migrations déjà à jour, 0 erreur au démarrage web+worker).
+
+**Documentation** : CLAUDE.md, wiki (Roadmap/Sources-de-données, dépôt séparé), mémoire. Pas de changelog utilisateur (jalon backend/données uniquement, rien de visible côté utilisateur final).
+
 **Nouvelle convention projet** : hors Javadoc, plus aucun commentaire inline de plus de 2 lignes, jamais de référence à un ticket ou une issue externe dans le code source.
 
 ### v2.8.4 — 2026-08-31 (livré, PR [#1107](https://codeberg.org/Kwaite/strapontin/pulls/1107) mergée, pipeline #1387 vert, prod déployée, tag+release [v2.8.4](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.4), jalon fermé — 14/14 tickets fermés)
