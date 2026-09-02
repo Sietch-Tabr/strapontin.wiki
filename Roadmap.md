@@ -12,7 +12,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.8.6 — 2026-09-02 (codé, testé, déployé sur LXC dev — PR à créer)
+### v2.8.6 — 2026-09-02 (codé, testé, déployé sur LXC dev — PR [#1120](https://codeberg.org/Kwaite/strapontin/pulls/1120) créée)
 
 3 tickets, tous des bugs constatés en prod peu après le déploiement de 2.8.5.
 
