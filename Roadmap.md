@@ -12,6 +12,24 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
+### v2.8.6 — 2026-09-02 (codé, testé, déployé sur LXC dev — PR à créer)
+
+3 tickets, tous des bugs constatés en prod peu après le déploiement de 2.8.5.
+
+**NullPointerException bloquant 3 jobs de fetch depuis le déploiement 2.8.5 (#1117)** : `PersisteurConcertsDb.alignerHeureReportTM` (introduit en 2.8.5) appelait `STATUTS_REPORT_TM.contains(c.statut())` sans vérifier `c.statut() != null` — un `Set.of(...)` immuable lève une `NullPointerException` sur `.contains(null)` plutôt que `false`. Un event TM « package » (statut toujours `null` depuis 2.8.4) faisait donc échouer toute la transaction du lot : 8 échecs confirmés sur `fetch:salles:all`/`fetch:artistes:batch`/`fetch:region` en ~11h, dont 4/4 sur `fetch:salles:all` (les salles suivies gelées, Digitick perdu au passage). Fix : garde `c.statut() != null` ajoutée avant l'appel.
+
+**`chercherSalleParCleForte` peut reconfirmer un doublon déjà mal rattaché (#1119)** : malgré le garde-fou géographique de #1112 (2.8.5, rejette correctement la réutilisation d'un mapping `salle_sources` incohérent), le doublon Chimène Badi (Parc des Expos Quimper/Saint-Brieuc) persistait — la résolution retombe alors sur la clé forte artiste+date+heure+dept, dont le `SELECT ... LIMIT 1` sans `ORDER BY` pouvait retourner indifféremment la salle correcte ou celle déjà mal rattachée (les deux lignes du doublon partagent la même clé). Fix : la requête retourne tous les candidats, filtrés par département connu (réutilise `deptsConnus`, déjà en place pour #1112) — retient le premier cohérent, `null` (log warn) si aucun ne l'est. Détail : [wiki Sources-de-données](Sources-de-données.md).
+
+**Échec de lot invisible dans un job multi-lots (#1118)** : `fetch:region`/`fetch:artistes:batch`/`fetch:salles:all` traitent plusieurs lots séquentiels ; une exception sur un lot (comme celle de #1117) n'était journalisée qu'en SLF4J (`log.error`), jamais dans un mécanisme de suivi consultable — le bilan agrégé du job restait positif grâce aux autres lots, masquant totalement l'incident (0 entrée `logs_admin` niveau error sur toute la période malgré 8 échecs). Fix : chaque lot en échec est désormais remonté dans `logs_admin` (`error` si tous les lots ont échoué, `warn` sinon), déclenchant le digest email existant (`AlerteLogsAdminService`).
+
+**Dépendances** (`check-deps`, mode jalon) : Maven à jour à l'exception de `flyway.version` 13.3.0→13.4.0 (non détecté par `versions:display-property-updates`, confirmé via `maven-metadata.xml` — proxy système auto-détecté, retrait du support TOML de `flyway-core` sans effet ici, configuration 100% Spring Boot). npm : rien d'obsolète. Bouncycastle déjà à 1.85.2, au-dessus du correctif des CVE-2026-5598/CVE-2026-0636.
+
+**Suite finale** : Java 1391 (core 145/sources 222/worker 337/web 687, 0 échec), Vitest 34/34, E2E 1112 passed / 244 skipped / 0 échec (tous navigateurs, ~11 min) — run unique. Déployé sur LXC dev (v2.8.6, migrations déjà à jour, 0 erreur au démarrage web+worker).
+
+**Documentation** : CLAUDE.md, wiki (Roadmap/Sources-de-données, dépôt séparé), mémoire. Pas de changelog utilisateur (jalon backend/données uniquement, rien de visible côté utilisateur final).
+
+**Remédiation données prod non appliquée** : la ligne déjà mal rattachée du doublon Chimène Badi (#1119) reste en base — le correctif empêche la reconfirmation future, ne nettoie pas l'existant. Décision utilisateur en attente.
+
 ### v2.8.5 — 2026-09-01 (livré, PR [#1116](https://codeberg.org/Kwaite/strapontin/pulls/1116) mergée, pipeline #1388 vert, prod déployée, tag+release [v2.8.5](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.5), jalon fermé — 8/8 tickets fermés)
 
 8 tickets — 6 bugs de duplication/rapprochement trouvés en vérifiant les concerts réels de prod, 2 constats issus de la lecture détaillée du pipeline 2.8.4.
