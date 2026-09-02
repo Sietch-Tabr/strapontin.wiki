@@ -12,7 +12,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.8.6 — 2026-09-02 (codé, testé, déployé sur LXC dev — PR [#1120](https://codeberg.org/Kwaite/strapontin/pulls/1120) créée)
+### v2.8.6 — 2026-09-02 (livré, PR [#1120](https://codeberg.org/Kwaite/strapontin/pulls/1120) mergée, pipeline #1389 vert, prod déployée, tag+release [v2.8.6](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.6), jalon fermé — 3/3 tickets fermés)
 
 3 tickets, tous des bugs constatés en prod peu après le déploiement de 2.8.5.
 
@@ -28,7 +28,9 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 **Documentation** : CLAUDE.md, wiki (Roadmap/Sources-de-données, dépôt séparé), mémoire. Pas de changelog utilisateur (jalon backend/données uniquement, rien de visible côté utilisateur final).
 
-**Remédiation données prod non appliquée** : la ligne déjà mal rattachée du doublon Chimène Badi (#1119) reste en base — le correctif empêche la reconfirmation future, ne nettoie pas l'existant. Décision utilisateur en attente.
+**Remédiation données prod (accord explicite)** : la ligne déjà mal rattachée du doublon Chimène Badi (concert `515eee70...`, salle_id Quimper `0b98933d...`) supprimée — vérifiée sans référence `user_matches` avant suppression, la ligne correcte (Saint-Brieuc) reste seule en base.
+
+**Merge et déploiement prod (02/09)** : PR confirmée `mergeable: true` → mergée (`tea pr merge`, commit `87daf764`) → pipeline Woodpecker #1389 entièrement vert → logs prod web+worker lus intégralement depuis le redémarrage exact (13:12:53/56, v2.8.6, profil `prod`, 0 erreur/exception) + vérification explicite qu'un endpoint protégé (`/api/auth/me`) répond bien 401 sans session via le bon `Host` (l'IP brute est bloquée par `BloquerAccesDirectIpFilter`, comportement distinct et attendu) + actuator `UP` des deux côtés → tag `v2.8.6` + release Codeberg créés **seulement après** ces confirmations. Les 3 tickets vérifiés `closed` avant fermeture du jalon. Jalon fermé, branche `jalon/2.8.6` supprimée (locale + distante).
 
 ### v2.8.5 — 2026-09-01 (livré, PR [#1116](https://codeberg.org/Kwaite/strapontin/pulls/1116) mergée, pipeline #1388 vert, prod déployée, tag+release [v2.8.5](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.5), jalon fermé — 8/8 tickets fermés)
 
