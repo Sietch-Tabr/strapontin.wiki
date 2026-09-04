@@ -12,6 +12,30 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
+### v2.8.7 — 2026-09-04 (codé, testé, documenté, PR [#1174](https://codeberg.org/Kwaite/strapontin/pulls/1174) créée — non mergée)
+
+Jalon issu d'un audit sécurité+qualité complet du 03/09 (4 agents spécialisés en plusieurs passes jusqu'à couverture exhaustive : sécurité/qualité Java/qualité frontend/SQL — 268 OK/64 WARN/2 ERREUR). 49 tickets corrigés sur les 51 assignés au jalon (2 fermés par ailleurs sans action, dette assumée — `SalleService`/`ArtisteService`/`WorkerFetchService`/`EmailTemplates` restent au-dessus du seuil de 500L, `GestionQuotaResend`/`GestionQuotaResendWorker` restent dupliqués). Détail par domaine : [wiki Sécurité](Sécurité.md), [wiki Sources-de-données](Sources-de-données.md).
+
+**Finding le plus sérieux : secret TOTP en clair (#1131)** — `users.two_factor_secret` n'était pas chiffré, contrairement à `app_config`. Chiffré via `ConfigCipher`/`APP_CONFIG_SECRET` (même mécanisme), lecture rétrocompatible sur une valeur legacy encore en clair.
+
+**Drift de schéma Flyway worker/web (#1166/#1168)** : 3 éléments de schéma (`revocation_admin_le`, colonne `users.name` résiduelle, index `idx_user_matches_non_masques`) n'avaient jamais été répercutés côté worker depuis leur ajout côté web — migrations worker V35-V37 rattrapent le drift. `TypeEntiteSource` (enum) remplace des couples `String` table/colonneId passés à `ReconciliationNocturneService`/`SuiviSanteSourcesService`, pour exclure structurellement tout appel futur avec une valeur non constante.
+
+**`ReconciliateurSalles` (684 lignes, #1134) éclaté en 3 responsabilités** : `ReconciliationNomsSalles` (variantes de nommage), `ResolveurSalleParConcert` (résolution/création de salle), `ReconciliateurSallesOrphelines` (retentative nocturne) — façade de délégation pure, contrat public inchangé pour `PersisterConcerts`/`ReconciliationNocturneService`. N+1 SQL éliminé dans `retenterSallesOrphelines` (#1135, candidats chargés en une requête, scorés en mémoire).
+
+**Bean Validation (#1123/#1126)** : 7 endpoints `@RequestBody` encore sans `@Valid` depuis la généralisation de v2.7.11 — dont `salle.RequeteAjouter.nom` (DoS possible : un nom non borné atteignait `Normalisation.levenshtein()`). Autres correctifs sécurité : comparaison TOTP en temps constant (#1125), scripts `restore.sh`/`woodpecker-backup.sh` durcis (injection shell/SQL potentielle, clé SSH non nettoyée, #1129/#1130), SPARQL batch Wikidata échappé en défense en profondeur (#1127).
+
+**CSS français/BEM + scoping par composant (#1164/#1165)** : 304 classes anglaises/hybrides traduites. `pages.css`/`components.css` : classes mono-composant déplacées en `<style scoped>` (1614→~440 et 1120→~700 lignes). Un premier essai de scoping a cassé le thème sombre (classe `.sombre` appliquée hors de l'arbre Vue, faussement détectée mono-composant par une recherche texte trop large) et un panneau admin (règle de modificateur d'état scindée de sa règle de base) — méthodologie corrigée (extraction stricte depuis `<template>`, garde sur les sélecteurs composés) et vérifiée par un script Playwright autonome contre l'app déployée avant de committer. Détail dans `.claude/rules/frontend-vue.md` (local, non versionné).
+
+**Pagination admin étendue (#1170)** : le pattern `COUNT(*) OVER()` déjà en place pour Salles/Artistes référentiel étendu à la liste des utilisateurs, des concerts flagués et des salles Sources (nouvel endpoint dédié `GET /api/admin/sources/salles`, recherche+bascule Digitick côté serveur — `GET /api/admin/sources` ne renvoie plus que les statuts de sources).
+
+**3 bugs trouvés en cours de route (pas dans l'audit initial)** : la pagination de `GET /api/admin/utilisateurs` cassait la recherche par email/username de 7 helpers E2E (lecture de la seule page 0, exception avalée par le cleanup `try/catch` — ~100 comptes de test zombies accumulés en base dev, nettoyés) ; `seed-e2e.sh` n'initialisait pas `user_config.onboarding_vu` pour les comptes recréés (masqué jusqu'ici par d'anciennes ré-exécutions laissant une ligne orpheline réutilisée) ; le champ de recherche de l'onglet Sources disparaissait du DOM quand le filtre ne retournait aucun résultat.
+
+**Suite finale** : Java 1442 (core 145/sources 222/worker 345/web 730, 0 échec), Vitest 35/35, **E2E 1112 passed / 244 skipped / 0 échec** (5 navigateurs, sans `--project`, run unique). Déployé sur LXC dev (v2.8.7, 0 erreur au démarrage web+worker).
+
+Documentation faite : CLAUDE.md, wiki (Sécurité + Roadmap, dépôt séparé), mémoire. Pas de changelog utilisateur (jalon backend/sécurité/qualité/admin uniquement, aucun changement visible côté utilisateur final).
+
+**PR [#1174](https://codeberg.org/Kwaite/strapontin/pulls/1174) créée** (`Closes #1122` à `#1172`, liste complète dans le corps de la PR). **Pas encore mergée, pas de vérification pipeline/prod/tag/fermeture jalon** — à faire en tout début de prochaine session ou sur demande explicite.
+
 ### v2.8.6 — 2026-09-02 (livré, PR [#1120](https://codeberg.org/Kwaite/strapontin/pulls/1120) mergée, pipeline #1389 vert, prod déployée, tag+release [v2.8.6](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.6), jalon fermé — 3/3 tickets fermés)
 
 3 tickets, tous des bugs constatés en prod peu après le déploiement de 2.8.5.
