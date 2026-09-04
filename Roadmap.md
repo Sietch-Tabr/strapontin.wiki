@@ -12,7 +12,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.8.7 — 2026-09-04 (codé, testé, documenté, PR [#1174](https://codeberg.org/Kwaite/strapontin/pulls/1174) créée — non mergée)
+### v2.8.7 — 2026-09-04 (livré, PR [#1174](https://codeberg.org/Kwaite/strapontin/pulls/1174) mergée, pipeline #1390 vert, prod déployée, tag+release [v2.8.7](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.7), jalon fermé — 49/49 tickets fermés)
 
 Jalon issu d'un audit sécurité+qualité complet du 03/09 (4 agents spécialisés en plusieurs passes jusqu'à couverture exhaustive : sécurité/qualité Java/qualité frontend/SQL — 268 OK/64 WARN/2 ERREUR). 49 tickets corrigés sur les 51 assignés au jalon (2 fermés par ailleurs sans action, dette assumée — `SalleService`/`ArtisteService`/`WorkerFetchService`/`EmailTemplates` restent au-dessus du seuil de 500L, `GestionQuotaResend`/`GestionQuotaResendWorker` restent dupliqués). Détail par domaine : [wiki Sécurité](Sécurité.md), [wiki Sources-de-données](Sources-de-données.md).
 
@@ -34,7 +34,9 @@ Jalon issu d'un audit sécurité+qualité complet du 03/09 (4 agents spécialis�
 
 Documentation faite : CLAUDE.md, wiki (Sécurité + Roadmap, dépôt séparé), mémoire. Pas de changelog utilisateur (jalon backend/sécurité/qualité/admin uniquement, aucun changement visible côté utilisateur final).
 
-**PR [#1174](https://codeberg.org/Kwaite/strapontin/pulls/1174) créée** (`Closes #1122` à `#1172`, liste complète dans le corps de la PR). **Pas encore mergée, pas de vérification pipeline/prod/tag/fermeture jalon** — à faire en tout début de prochaine session ou sur demande explicite.
+**Merge et déploiement prod (04/09)** : PR confirmée `mergeable: true` → mergée (`tea pr merge`, commit `c14d95e4`) → pipeline Woodpecker #1390 entièrement vert (7/7 étapes) → logs prod web+worker lus intégralement depuis le redémarrage exact (14:14:02/03, v2.8.7, profil `prod`, 0 erreur/exception des deux côtés) + vérification explicite qu'un endpoint protégé (`/api/auth/me`) répond bien 401 sans session (via le bon `Host`, l'IP brute étant bloquée par `BloquerAccesDirectIpFilter`, comportement distinct et attendu) + actuator `UP` des deux côtés → tag `v2.8.7` + release Codeberg créés **seulement après** ces confirmations. Les 49 tickets vérifiés fermés avant fermeture du jalon. Jalon fermé, branche `jalon/2.8.7` supprimée (locale + distante).
+
+**Régression trouvée juste après le merge, portée sur le jalon 2.8.8** : le renommage CSS français/BEM (#1164) avait traduit à tort la valeur `dark` de la media feature navigateur `prefers-color-scheme` en `sombre` dans `useTheme.js` (chaîne d'API, jamais une classe applicative — le même commit avait pourtant correctement exclu `sw.js` pour cette exacte raison) — le thème « Automatique » ne suit donc plus la préférence système, reste toujours clair. Ticket [#1175](https://codeberg.org/Kwaite/strapontin/issues/1175).
 
 ### v2.8.6 — 2026-09-02 (livré, PR [#1120](https://codeberg.org/Kwaite/strapontin/pulls/1120) mergée, pipeline #1389 vert, prod déployée, tag+release [v2.8.6](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.6), jalon fermé — 3/3 tickets fermés)
 
