@@ -12,7 +12,7 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 
 ## Historique
 
-### v2.8.8 — 2026-09-08 (codé, testé, documenté — PR en cours de création)
+### v2.8.8 — 2026-09-09 (livré, PR [#1184](https://codeberg.org/Kwaite/strapontin/pulls/1184) mergée, pipeline #1391 vert, prod déployée, tag+release [v2.8.8](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.8), jalon fermé — 10/10 tickets fermés)
 
 8 tickets (#1175, #1177-#1183) issus d'un check delta 360° de la fiabilité des données de prod. Consigne explicite : corriger les causes racines partagées plutôt que rustiner chaque cas isolément, ne jamais s'auto-limiter sur la profondeur d'un correctif.
 
@@ -33,6 +33,8 @@ Analyse de la fiabilité des données de prod. Tickets à définir.
 **Suite finale** : Java 1480 (core 155/sources 225/worker 370/web 730, 0 échec), Vitest 37/37, **E2E 1112 passed / 244 skipped / 0 échec (10,7 min, run unique)**. Déployé sur LXC dev (v2.8.8, migrations V58/V59 appliquées sans erreur).
 
 Documentation faite : CLAUDE.md, wiki (Roadmap + Architecture + Sources-de-données + Schéma-de-base-de-données, dépôt séparé), mémoire. Changelog utilisateur : thème auto uniquement (seul changement visible côté utilisateur final).
+
+**Merge et déploiement prod (09/09)** : PR confirmée `mergeable: true` → mergée (`tea pr merge`, commit `944632a4`) → pipeline Woodpecker #1391 entièrement vert (7/7 étapes) → logs prod web+worker lus intégralement depuis le redémarrage exact (07:25:25/28, v2.8.8, profil `prod`, migrations V58/V59 (web) et V39/V40 (worker) appliquées sans erreur, 0 exception des deux côtés) + vérification explicite qu'un endpoint protégé (`/api/auth/me`) répond bien 401 sans session → tag `v2.8.8` + release Codeberg créés **seulement après** ces confirmations. Les 10 tickets du jalon vérifiés fermés avant fermeture du jalon. Jalon fermé, branche `jalon/2.8.8` supprimée (locale + distante).
 
 ### v2.8.7 — 2026-09-04 (livré, PR [#1174](https://codeberg.org/Kwaite/strapontin/pulls/1174) mergée, pipeline #1390 vert, prod déployée, tag+release [v2.8.7](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.8.7), jalon fermé — 49/49 tickets fermés)
 
