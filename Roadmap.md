@@ -4,7 +4,7 @@
 
 Échéances retirées des jalons ci-dessous (réorganisation du 2 juillet 2026).
 
-### v2.9.0 (en cours d'implémentation)
+### v2.9.0 — 2026-09-10 (livré, PR [#1205](https://codeberg.org/Kwaite/strapontin/pulls/1205) mergée, pipeline #1394 vert, prod déployée, tag+release [v2.9.0](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.9.0), jalon fermé — 18/18 tickets fermés)
 
 Release majeure — 18 tickets (#1185, #1188-#1204) issus de l'exploration matching salles/artistes/concerts du 09/09 et de deux bugs de fusion salle trouvés le jour même (#1203/#1204).
 
@@ -28,7 +28,11 @@ Release majeure — 18 tickets (#1185, #1188-#1204) issus de l'exploration match
 
 **Suite finale (Java/Vitest)** : Java 1562 (core 161/sources 230/worker 422/web 749, 0 échec), Vitest 37/37, run unique. Déployé sur LXC dev (v2.9.0, 62 migrations appliquées sans erreur des deux côtés, y compris la refonte `evenements`/`observations`).
 
-Documentation faite : CLAUDE.md, wiki (Roadmap + Architecture + Sources-de-données + Schéma-de-base-de-données, dépôt séparé), mémoire.
+Documentation faite : CLAUDE.md, wiki (Roadmap + Architecture + Sources-de-données + Schéma-de-base-de-données, dépôt séparé), changelog utilisateur (onglet Signalements, rejeu webhook Resend, correctif fusion salle), mémoire.
+
+**Merge et déploiement prod (10/09)** : PR confirmée `mergeable: true` → mergée (`tea pr merge`, commit `57261b7c`) → premier pipeline Woodpecker #1393 en échec sur l'étape `clone` (504 transitoire Codeberg, aucune étape de test/build atteinte — panne réseau, pas le code) → relancé manuellement, pipeline #1394 entièrement vert → logs prod web+worker lus intégralement depuis le redémarrage exact (10:48:49/50, v2.9.0, profil `prod`, 0 erreur/warning des deux côtés) + vérification explicite qu'un endpoint protégé (`/api/auth/me`) répond bien 401 sans session → tag `v2.9.0` + release Codeberg créés **seulement après** ces confirmations. Les 18 tickets du jalon vérifiés fermés avant fermeture du jalon. Jalon fermé, branche `jalon/2.9.0` supprimée (locale + distante).
+
+**E2E final** : 1111 passed / 245 skipped / 0 échec / 0 flaky (10,6 min, run unique, 5 navigateurs) — 2 process `playwright-mcp` orphelins (le serveur MCP de la session elle-même) tués avant le run propre.
 
 ---
 
