@@ -63,6 +63,9 @@ Migrations actuelles :
 | `V56__suppression_suggeree_concerts.sql`          | #1091 : Colonne `suppression_suggeree_le TIMESTAMPTZ` sur `concerts` — remplace la suppression automatique de `purger:concerts-non-confirmes` par un flag revu manuellement depuis l'admin (v2.8.3 ; V34 côté worker)                            |
 | `V58__hierarchie_salles_et_coordonnees.sql`       | Colonnes `salle_parent_id`/`latitude`/`longitude` sur `salles` — hiérarchie complexe/sous-salle et coordonnées Wikidata persistées (v2.8.8 ; V39 côté worker)                                                                                    |
 | `V59__signalement_coherence_multi_salle.sql`      | Colonnes `contamination_signalee`/`doublon_signale` sur `salles` — débounce des deux contrôles nocturnes de `CoherenceMultiSalleService` (v2.8.8 ; V40 côté worker)                                                                              |
+| `V60__signalements_matching.sql`                  | Table `signalements_matching` (point d'entrée unique des nouveaux signalements de matching, index unique partiel actif) (v2.9.0 ; V41 côté worker)                                                                                               |
+| `V61__evenements_observations.sql`                | Refonte complète : tables `evenements`/`observations` remplacent `concerts`, qui redevient une vue de compatibilité en lecture ; migration de données 1:1 (v2.9.0 ; V42 côté worker)                                                             |
+| `V62__alias_wikidata_artiste.sql`                 | Colonne `alias_wikidata text[]` sur `artistes` — alias Wikidata (`skos:altLabel`) pour pré-acceptation automatique d'un nom de scène TM déjà connu (v2.9.0 ; V43 côté worker)                                                                    |
 
 ---
 
@@ -117,42 +120,46 @@ erDiagram
 
 ## Tables applicatives
 
-### `concerts`
+### `evenements` + `observations` (V61 web/V42 worker, v2.9.0 — refonte complète)
 
-Source de vérité pour tous les concerts, toutes sources confondues et dédoublonnés.
+Remplace l'ancienne table unique `concerts` (identité + toutes les observations de sources mélangées dans une seule ligne, une fiche package TM supprimée comme "doublon" de la fiche normale). `evenements` porte l'identité canonique d'un événement réel (un artiste, une salle, une date/heure), `observations` porte une ligne par `(evenement_id, source, url)` — une fiche package TM et sa fiche normale sont désormais deux observations distinctes du même événement plutôt qu'un doublon supprimé, gain net d'information. La migration de données est un mapping 1:1 (l'ancienne contrainte unique de `concerts` garantissait déjà l'absence de doublon exact par clé).
 
-| Colonne                   | Type                       | Nullable | Description                                                                                                                                                                                                                                                                                                                   |
-| ------------------------- | -------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                      | `uuid`                     | non      | Clé primaire, générée par `gen_random_uuid()`                                                                                                                                                                                                                                                                                 |
-| `artiste`                 | `text`                     | non      | Nom d'artiste tel que fourni par la source                                                                                                                                                                                                                                                                                    |
-| `artiste_norm`            | `text`                     | non      | Nom normalisé (minuscules, sans accents) — clé de dédoublonnage                                                                                                                                                                                                                                                               |
-| `date`                    | `date`                     | non      | Date du concert                                                                                                                                                                                                                                                                                                               |
-| `heure`                   | `time`                     | **oui**  | Heure de début (non fournie par toutes les sources)                                                                                                                                                                                                                                                                           |
-| `salle`                   | `text`                     | non      | Nom de la salle tel que fourni par la source                                                                                                                                                                                                                                                                                  |
-| `salle_norm`              | `text`                     | non      | Nom de salle normalisé — clé de dédoublonnage                                                                                                                                                                                                                                                                                 |
-| `ville`                   | `text`                     | **oui**  | Ville                                                                                                                                                                                                                                                                                                                         |
-| `dept`                    | `varchar(3)`               | **oui**  | Code département (ex. `"75"`, `"2A"`)                                                                                                                                                                                                                                                                                         |
-| `url`                     | `text`                     | **oui**  | Lien de billetterie                                                                                                                                                                                                                                                                                                           |
-| `source`                  | `source_concert` (ENUM)    | non      | Source d'origine : `ticketmaster` ou `eventim`                                                                                                                                                                                                                                                                                |
-| `classification`          | `text`                     | **oui**  | Segment TM : `musique`, `arts et théâtre`, `sports`, `film`… (valeurs libres de l'API)                                                                                                                                                                                                                                        |
-| `genre`                   | `text`                     | **oui**  | Genre TM : `Rock`, `Pop`, `Jazz`… (TM uniquement)                                                                                                                                                                                                                                                                             |
-| `statut`                  | `text`                     | **oui**  | Statut brut TM : `onsale`, `offsale`, `cancelled`, `postponed`, `rescheduled`. `NULL` pour Eventim.                                                                                                                                                                                                                           |
-| `disponible`              | `boolean GENERATED ALWAYS` | non      | `true` si `statut IS NULL OR statut = 'onsale'` — colonne calculée. Détermine l'affichage dans le chip « Indisponibles » de `/spectacles`.                                                                                                                                                                                    |
-| `presale_debut`           | `timestamptz`              | **oui**  | Date d'ouverture de la prévente (TM uniquement). Affiche un badge dans `/spectacles` si dans le futur.                                                                                                                                                                                                                        |
-| `presale_nom`             | `text`                     | **oui**  | Nom de la prévente TM (ex. `"Fan Presale"`)                                                                                                                                                                                                                                                                                   |
-| `salle_id`                | `uuid`                     | **oui**  | FK → `salles.id` — UUID stable de la salle (rempli par `PersisterConcerts`). `NULL` si la salle n'est pas en base (rare). Renommé depuis `salle_uuid` en V45 (#933, v2.7.0 lot 6), cohérence avec `artiste_id`.                                                                                                               |
-| `artiste_id`              | `uuid`                     | **oui**  | FK → `artistes.id` — UUID stable de l'artiste (rempli par `PersisterConcerts`). `NULL` si l'artiste n'est pas en base (rare).                                                                                                                                                                                                 |
-| `first_seen`              | `timestamptz`              | non      | Date de première insertion en base                                                                                                                                                                                                                                                                                            |
-| `updated_at`              | `timestamptz`              | non      | Date de dernière mise à jour                                                                                                                                                                                                                                                                                                  |
-| `absences_consecutives`   | `integer`                  | non      | Nombre de cycles `FetchArtistesBatchJob` consécutifs sans reconfirmation du concert (`DEFAULT 0`, V47, #1042) — remis à 0 dès reconfirmation                                                                                                                                                                                  |
-| `absence_detectee_le`     | `timestamptz`              | **oui**  | Posé au-delà de 5 absences consécutives (V47, #1042) — pilote le badge front « À vérifier », jamais un masquage automatique                                                                                                                                                                                                   |
-| `suppression_suggeree_le` | `timestamptz`              | **oui**  | Posé par `WorkerPurgeService.executerPurgerConcertsNonConfirmes` au-delà de 50 absences consécutives (V56/V34, #1091) — n'entraîne plus de suppression automatique, seulement une entrée dans l'onglet admin Concerts ; effacé dès reconfirmation effective (`WorkerFetchService.mettreAJourAbsences`) ou annulation manuelle |
+**`evenements`**
 
-**Contrainte unique** : `uq_concerts_artiste_date_heure_salle` — `UNIQUE NULLS NOT DISTINCT (artiste_norm, date, heure, salle_id)` (v2.5.2, V37 ; colonne renommée `salle_uuid`→`salle_id` en V45). Deux séances avec des heures différentes coexistent. Deux concerts sans heure (`NULL`) pour le même (artiste, date, `salle_id`) fusionnent. La contrainte portait sur `salle_norm` (V25) — depuis V37 elle porte sur cette colonne pour éviter les doublons inter-sources sur une même salle physique.
+| Colonne                                                                     | Type                       | Nullable                | Description                                                                                                |
+| --------------------------------------------------------------------------- | -------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `id`                                                                        | `uuid`                     | non                     | PK, `gen_random_uuid()`                                                                                    |
+| `artiste_id`                                                                | `uuid`                     | **oui**                 | FK → `artistes(id)` ON DELETE SET NULL                                                                     |
+| `artiste_norm`                                                              | `text`                     | non                     | Nom d'artiste normalisé — clé d'identité                                                                   |
+| `salle_id`                                                                  | `uuid`                     | **oui**                 | FK → `salles(id)` ON DELETE SET NULL                                                                       |
+| `salle_norm`                                                                | `text`                     | non                     | Nom de salle normalisé — synchronisé sur l'observation la plus fiable (priorité de source) à chaque upsert |
+| `salle_cle`                                                                 | `text GENERATED ALWAYS`    | non                     | `regexp_replace(salle_norm, '[^a-z0-9]', '', 'g')` STORED (reprend la définition historique de `concerts`) |
+| `date` / `heure`                                                            | `date` / `time`            | date non, heure **oui** | Date/heure de l'événement                                                                                  |
+| `dept` / `ville`                                                            | `varchar` / `text`         | **oui**                 | Localisation                                                                                               |
+| `classification` / `genre` / `statut`                                       | `text`                     | **oui**                 | Mêmes valeurs que l'ancienne `concerts`                                                                    |
+| `disponible`                                                                | `boolean GENERATED ALWAYS` | non                     | `statut IS NULL OR statut IN ('onsale','presale','rescheduled','postponed')` STORED                        |
+| `presale_debut` / `presale_nom`                                             | `timestamptz` / `text`     | **oui**                 | Prévente TM                                                                                                |
+| `absences_consecutives` / `absence_detectee_le` / `suppression_suggeree_le` | —                          | oui (sauf compteur)     | Même sémantique que sur l'ancienne `concerts`                                                              |
+| `first_seen` / `updated_at`                                                 | `timestamptz`              | non                     | Cycle de vie de l'événement (pas d'une observation individuelle)                                           |
 
-**ENUM `source_concert`** : `'ticketmaster'`, `'eventim'` (Bandsintown supprimé en v2).
+**Contrainte unique** : `uq_evenements` — `UNIQUE NULLS NOT DISTINCT (artiste_norm, date, heure, salle_id)`, reprend exactement la contrainte historique de `concerts` (V37).
 
-**Index** : `artiste_norm` (+ trigram GIN), `date`, `dept`, `disponible`, `salle` (trigram GIN), `salle_id` (`idx_concerts_salle_id`, renommé depuis `idx_concerts_salle_uuid` en V45), `artiste_id`, `url` (`(source, url, date)` partiel `WHERE url IS NOT NULL`). L'index `source` a été supprimé (jamais utilisé — `idx_scan = 0` en prod).
+**`observations`**
+
+| Colonne                       | Type                    | Nullable | Description                                             |
+| ----------------------------- | ----------------------- | -------- | ------------------------------------------------------- |
+| `id`                          | `uuid`                  | non      | PK, `gen_random_uuid()`                                 |
+| `evenement_id`                | `uuid`                  | non      | FK → `evenements(id)` ON DELETE CASCADE                 |
+| `source`                      | `source_concert` (ENUM) | non      | Source de cette observation                             |
+| `url`                         | `text`                  | **oui**  | Lien de billetterie propre à cette observation          |
+| `artiste_brut` / `salle_brut` | `text`                  | non      | Nom brut tel que fourni par cette source, non normalisé |
+| `first_seen` / `updated_at`   | `timestamptz`           | non      | Cycle de vie de cette observation précise               |
+
+**Contrainte unique** : `uq_observations` — `UNIQUE NULLS NOT DISTINCT (evenement_id, source, url)` (`url` inclus, pas seulement `evenement_id, source` — préserve le cas package/normal TM : deux observations distinctes de la même source pour le même événement réel).
+
+**Vue de compatibilité `concerts`** : la table `concerts` est renommée puis remplacée par une vue (agrégation `evenements` + meilleure `observations` par priorité de source TM>Eventim>Digitick via `LATERAL JOIN`, même logique `COALESCE` qu'auparavant) — les lecteurs existants (`AccueilService`, `ArtisteRepository`, `DecouverteService`, `SalleRepository`, `SpectacleService`, `UtilisateurRepository`, `EnrichissementArtistesService`, `EnrichissementSallesService`, `NotificationDigestService`, `RecalculerMatchesService`, `CoherenceWikidataSalleService`, `ReconciliationNomsSalles`, `ResolveurSalleParConcert`) continuent de lire `concerts` sans modification. Une vue multi-table n'étant pas modifiable en SQL, les écritures ciblent directement `evenements`/`observations` : `PersisteurConcertsDb`, `FusionSallesClePorteeService`, `ReconciliateurArtistes`, `WorkerFetchService`, `WorkerPurgeService`, `ConcertsAdminService`, `ReferentielArtistesService`, `ReferentielSallesService`. Le pattern de fusion (salle ou artiste) préserve désormais les observations plutôt que de les supprimer : supprime les observations du doublon partageant déjà `(source, url)` avec la cible, réassigne le reste, supprime l'évènement source devenu vide.
+
+**ENUM `source_concert`** : `'ticketmaster'`, `'eventim'`, `'digitick'`.
 
 ---
 
@@ -182,14 +189,15 @@ Référentiel des salles. Alimenté par le worker lors de la persistance des con
 
 Référentiel global des artistes (tous utilisateurs confondus). Alimenté par `ArtisteService.ajouter` et `PersisterConcerts`.
 
-| Colonne       | Type   | Nullable | Description                                                                                                                  |
-| ------------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `id`          | `uuid` | non      | PK UUID stable, généré à l'insertion                                                                                         |
-| `nom`         | `text` | non      | Nom d'affichage — mis à jour en cas de renommage source (#621)                                                               |
-| `nom_norm`    | `text` | non      | Nom normalisé — contrainte unique `uq_artistes_nom_norm`                                                                     |
-| `wikidata_id` | `text` | oui      | Q-ID Wikidata (V43, #711) — index unique partiel `WHERE wikidata_id IS NOT NULL`                                             |
-| `deezer_id`   | `text` | oui      | ID Deezer (P2722 Wikidata, ou confirmé par Deezer, V43, #711)                                                                |
-| `nom_affiche` | `text` | oui      | Nom canonique (enrichissement auto Wikidata/Deezer ou override manuel admin #710, V43) — jamais écrasé s'il est déjà présent |
+| Colonne          | Type     | Nullable | Description                                                                                                                                                                                                 |
+| ---------------- | -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | `uuid`   | non      | PK UUID stable, généré à l'insertion                                                                                                                                                                        |
+| `nom`            | `text`   | non      | Nom d'affichage — mis à jour en cas de renommage source (#621)                                                                                                                                              |
+| `nom_norm`       | `text`   | non      | Nom normalisé — contrainte unique `uq_artistes_nom_norm`                                                                                                                                                    |
+| `wikidata_id`    | `text`   | oui      | Q-ID Wikidata (V43, #711) — index unique partiel `WHERE wikidata_id IS NOT NULL`                                                                                                                            |
+| `deezer_id`      | `text`   | oui      | ID Deezer (P2722 Wikidata, ou confirmé par Deezer, V43, #711)                                                                                                                                               |
+| `nom_affiche`    | `text`   | oui      | Nom canonique (enrichissement auto Wikidata/Deezer ou override manuel admin #710, V43) — jamais écrasé s'il est déjà présent                                                                                |
+| `alias_wikidata` | `text[]` | oui      | Noms alternatifs (`skos:altLabel` Wikidata, V62 web/V43 worker, v2.9.0) — utilisés pour pré-accepter automatiquement un nom TM incohérent déjà connu comme nom de scène, sans validation manuelle préalable |
 
 ---
 
@@ -353,6 +361,25 @@ Journal des événements admin et auth. Alimenté depuis le web et le worker. Re
 | `meta`    | `jsonb`     | **oui**  | Données contextuelles (userId, ip…)               |
 
 **Index** : `ts DESC` — lecture des 200 dernières entrées.
+
+---
+
+### `signalements_matching` (V60 web/V41 worker, v2.9.0)
+
+Point d'entrée unique pour les nouveaux signalements de matching (`SignalementMatchingService`, worker.sante) — complémentaire aux mécanismes déjà établis (`artiste_sources.necessite_intervention_le`, `salles.contamination_signalee`, `salles.doublon_signale`), non migrés vers cette table pour ne pas déstabiliser un flux déjà en production.
+
+| Colonne       | Type          | Nullable | Description                                                                                           |
+| ------------- | ------------- | -------- | ----------------------------------------------------------------------------------------------------- |
+| `id`          | `bigserial`   | non      | PK séquentielle                                                                                       |
+| `type`        | `text`        | non      | Type de signalement (ex. `collision_wikidata_artiste`, `cycle_salle_parent`, `mot_generique_suggere`) |
+| `entite_type` | `text`        | non      | `salle`, `artiste` ou `evenement`                                                                     |
+| `entite_id`   | `uuid`        | non      | Identifiant de l'entité concernée                                                                     |
+| `confiance`   | `text`        | non      | Niveau de confiance (`basse`/`haute`)                                                                 |
+| `detecte_le`  | `timestamptz` | non      | Horodatage de détection (`DEFAULT now()`)                                                             |
+| `resolu_le`   | `timestamptz` | **oui**  | `NULL` = signalement actif                                                                            |
+| `details`     | `jsonb`       | **oui**  | Métadonnées structurées propres au type de signalement                                                |
+
+**Index unique partiel** : `idx_signalements_actifs` — `(type, entite_id) WHERE resolu_le IS NULL`. Empêche de re-signaler indéfiniment une même incohérence déjà active — `signaler()` fait un simple `ON CONFLICT DO NOTHING` dessus, même pattern debounce que `salles.coherence_wikidata_signalee`.
 
 ---
 

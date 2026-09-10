@@ -373,6 +373,45 @@ Même pattern que `WatchdogWorkerService` (`@Scheduled`, module `web`), mais cur
 
 ⚠️ **`/offline-fallback.js` inaccessible sans session jusqu'en v2.7.2 (#983)** : absent de la liste `permitAll` de `SecurityConfiguration`, ce filet de secours était donc lui-même redirigé vers `/login` (302) pour tout visiteur non authentifié — cassé précisément au premier lancement hors-ligne avant toute connexion, le cas qu'il est censé couvrir. Détail complet dans [Authentification.md](Authentification#routes-protégées).
 
+## Jalon 2.9.0 — modèle événement canonique et matching (v2.9.0)
+
+Release majeure issue d'une exploration matching salles/artistes/concerts. Détail du nouveau modèle `evenements`/`observations` : [wiki Schéma-de-base-de-données](Schéma-de-base-de-données#evenements--observations-v61-webv42-worker-v290--refonte-complète).
+
+### Signalements de matching unifiés (`SignalementMatchingService`, worker.sante)
+
+Point d'entrée unique idempotent (`signaler(type, entiteType, entiteId, confiance, details)`) vers la table `signalements_matching` — `ON CONFLICT DO NOTHING` sur l'index unique partiel `(type, entite_id) WHERE resolu_le IS NULL`, même pattern debounce que `salles.coherence_wikidata_signalee`. Alimenté par :
+
+- **Collision `wikidata_id` salle** (`EnrichissementSallesService`) : fusion automatique via `FusionSallesClePorteeService.fusionnerUnePaire` si les deux salles ont des coordonnées GPS connues et proches (<500 m, réutilise le garde-fou déjà en place pour la fusion par clé forte), sinon signalement seul (type `collision_wikidata_salle`).
+- **Collision `wikidata_id` artiste** (`EnrichissementArtistesService`) : toujours signalement seul (type `collision_wikidata_artiste`) — aucun signal géographique de cross-validation fiable côté artiste, contrairement aux salles.
+- **Réattribution TM artiste** (`ReconciliateurArtistes`) : un conflit réel sur la PK `(source, identifiant_externe)` d'`artiste_sources` (l'identifiant TM est déjà attribué à un autre artiste) est désormais détecté (`INSERT ... ON CONFLICT DO NOTHING` suivi d'un contrôle du nombre de lignes affectées) et signalé (type `reattribution_tm_artiste`) plutôt que silencieusement absorbé.
+- **Ambiguïté de découverte Wikidata** (`SourceAvecAmbiguitesDecouverte`, implémentée par `WikidataArtisteSource`) : une homonymie groupe/personne détectée pendant `decouvrir` (ex. « Van Halen ») est prélevée en fin de cycle par `EnrichissementArtistesService.remonterAmbiguites` et signalée (type `wikidata_ambiguite`) plutôt que silencieusement abandonnée.
+- **Mot-type de salle générique suggéré** (`SuggestionMotsGenericsService`, cycle nocturne) : fréquence brute des tokens spécifiques de `salles.nom_norm`, hors mots déjà connus de `CorrespondanceSalle.MOTS_GENERIQUES_SALLE` (désormais publique) — seuil en occurrences brutes, pas en pourcentage (volume total peu variable jalon après jalon). Jamais d'ajout automatique à cette liste : un faux positif dégraderait le dédoublonnage pour toutes les salles. Pas d'entité unique naturelle à rattacher à ce signalement, donc journalisé dans `logs_admin` plutôt que `signalements_matching`, avec une liste des mots déjà suggérés persistée dans `app_config` (même mécanisme que `SuiviChroniciteService`) pour ne jamais resignaler indéfiniment le même mot.
+- **`ControleIntegriteService`** (4 invariants généralistes, journalisation seule, cycle nocturne) :
+  - cycles `salle_parent_id` — réutilise `core.SalleHierarchie.creeraitCycle` (fonction pure partagée web/worker, sans dépendance JDBC) appliqué au lien de parenté déjà en base (au lieu d'un candidat hypothétique) pour détecter un cycle déjà présent dans les données ;
+  - cohérence `salles.dept` vs le département majoritaire des `evenements` rattachés à la salle ;
+  - `evenements` sans `salle_id` ni `artiste_id`, futurs, non mis à jour depuis 14 jours — signal précoce avant la purge à 30 jours de `WorkerPurgeService.executerPurgerConcertsHorsPortee` ;
+  - `artiste_sources`/`salle_sources` référençant une entité sans le moindre `evenement` associé (jamais un seul, pas seulement une absence récente).
+
+Onglet admin « Signalements » (`SignalementsAdminService`) agrège en lecture cette table et les mécanismes déjà établis (`necessite_intervention_le`, `contamination_signalee`, `doublon_signale`).
+
+### Anti-cycle `salle_parent_id` (`core.SalleHierarchie`)
+
+`creeraitCycle(candidatParentId, salleId, lecteurParent)` remonte la chaîne de parenté du candidat en lui passant une `Function<UUID, UUID>` de lecture — fonction pure, aucune dépendance JDBC, réutilisable web/worker sur le modèle de `CorrespondanceSalle`. Appelée avant les 3 points d'écriture de `salle_parent_id` (`ResolveurSalleParConcert.resoudreSousSalle`, `FusionSallesClePorteeService.fusionnerUnePaire`, `ReferentielSallesService.fusionner`) pour refuser l'écriture (log warn) si elle créerait un cycle, et réutilisée telle quelle par `ControleIntegriteService` en contrôle périodique indépendant.
+
+### Résolution de salle GPS-first (`sources.ClientNominatim`)
+
+Nouveau client de géocodage Nominatim (module `sources`, public — contrairement à `ClientSparqlWikidata`, interne à `sources`), cadencé 1 req/s en interne (`CadenceurAppelsMemoire`, politique d'usage Nominatim). `ResolveurSalleParConcert` l'appelle en tout dernier recours, uniquement quand aucune des étapes de résolution existantes (nom exact, tokens, sous-salle, clé forte) n'a trouvé de salle : géocode le nom entrant, cherche alors une salle déjà connue à proximité (`FusionSallesClePorteeService.coordonneesConnuesEtProches`, seuil 500 m déjà établi pour la fusion, réutilisé tel quel) avant de conclure à une création réelle. La salle nouvellement créée persiste aussi les coordonnées géocodées quand disponibles, pour les futures comparaisons GPS — jamais d'appel Nominatim sur le chemin courant de résolution (seulement ce dernier recours rare).
+
+### Observabilité des jobs multi-lots (`fetch:artistes:batch`/`fetch:region`/`fetch:salles:all`)
+
+`DeriveVolumeFetchService` compare, après chaque cycle réussi, son volume (insertions + mises à jour) à la moyenne de ses 5 dernières exécutions réussies (`fetch_jobs_historique`, requête bornée dans le temps par `exec_le < :avant` pour exclure structurellement le cycle courant qu'il compare) — warn `logs_admin` si repli > 30%, jamais en dessous d'un volume moyen trop faible pour être discriminant.
+
+`RetryLotsService` planifie, sur échec partiel d'un cycle, un trigger Quartz ponctuel (+15 min) portant uniquement les identifiants du ou des lots en échec via sa `JobDataMap` — le trigger cible la `JobKey` **déjà enregistrée** (`storeDurably`) du job cron normal, jamais un nouveau `JobDetail` : un `JobDetail` sous une identité distincte contournerait `@DisallowConcurrentExecution` et pourrait s'exécuter en parallèle du prochain cycle cron normal. Chaque job (`FetchArtistesBatchJob`/`FetchRegionJob`/`FetchSallesAllJob`) lit sa `JobDataMap` fusionnée (`getMergedJobDataMap`) pour distinguer un déclenchement de retry ciblé (liste d'identifiants CSV) d'un cycle cron normal complet. Abandon après 2 tentatives (streak `SuiviChroniciteService` ≥ `SEUIL_CYCLES_CHRONIQUE`, log « chronique »), compteur remis à zéro dès qu'un cycle est propre.
+
+### Rejeu des webhooks Resend en échec (`ResendWebhooksAdminService`, web)
+
+Exposé par le SDK `resend-java` 4.23.0 (vérifié sur les sources réelles téléchargées, jamais deviné) : `Webhooks.listEvents(webhookId)`/`replayEvent(webhookId, eventId)`. Le `webhookId` n'est jamais configuré explicitement — résolu à chaque appel en filtrant `webhooks().list()` sur l'endpoint déjà connu (`PUBLIC_BASE_URL + "/api/webhooks/resend"`) plutôt que d'ajouter une clé `app_config` de plus à maintenir en cohérence avec le dashboard Resend. `ResendWebhookController.traiterIncidentEmail` mémorise désormais `svixId` dans le `meta` `logs_admin`, seul identifiant permettant de retrouver puis rejouer un événement précis. Onglet admin dédié listant les événements récents, bouton « Rejouer » visible pour le statut `failed`.
+
 ## Architecture module web — couche service/repository (v2.1.0)
 
 ### Pattern 3-couches
