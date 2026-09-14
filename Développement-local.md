@@ -122,6 +122,20 @@ Portée volontairement réduite : uniquement les fonctions pures exportées de `
 cd front && npm run test:unit
 ```
 
+### Analyse statique (Checkstyle/PMD/ESLint/stylelint, v2.9.1)
+
+Bloquante en CI (`failOnViolation=true`) depuis v2.9.1, après remédiation intégrale de l'existant — un échec local doit être corrigé avant push, jamais contourné.
+
+```bash
+# Java : Checkstyle + PMD (java/checkstyle.xml, java/pmd-ruleset.xml)
+mvn -f java/pom.xml -pl core,sources,web,worker -am compile checkstyle:check pmd:check -DskipTests
+
+# Front : ESLint + stylelint (front/eslint.config.js, front/stylelint.config.js)
+cd front && npm run lint && npm run lint:css
+```
+
+SpotBugs n'est pas activé (mis de côté au spike Java 25 initial du jalon, hors périmètre du mode bloquant). `selector-class-pattern` de stylelint assoupli pour accepter la convention BEM française du projet (`--modificateur`/`__element`) — voir `.claude/rules/frontend-vue.md`.
+
 ### Tests E2E Playwright
 
 Tests de bout en bout sur l'app déployée sur le LXC dev. Depuis v2.2.2, les tests utilisent **deux comptes dédiés** créés par `seed-e2e.sh` — distincts du compte personnel pour éviter toute pollution de données :

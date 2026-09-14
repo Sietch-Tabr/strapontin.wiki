@@ -129,20 +129,28 @@ Le champ **Custom Nginx Configuration** (onglet Advanced) contient la config de 
 
 Woodpecker CI tourne sur le LXC 111 (`192.168.20.88`, VLAN 20).
 
-Pipeline v2 Java (`.woodpecker.yaml`) :
+Pipeline Java (`.woodpecker/ci.yaml`) :
 
 1. **`test`** — `mvn -pl core,sources,web,worker -am test` (avec Docker pour Testcontainers worker)
-2. **`build-front`** — `npm ci && npm run build` (node:26-alpine, en parallèle de `test`)
-3. **`build`** — `mvn -pl web,worker -am package -DskipTests` (dépend de `test` + `build-front`)
-4. **`backup`** — `woodpecker-backup.sh` (backup local LXC prod avant déploiement)
-5. **`deploy`** — `woodpecker-deploy.sh` (scp atomique + SSH `update.sh`)
+2. **`test-front`** — `npm ci && npm run test:unit` (Vitest, node:26-alpine, en parallèle de `test`)
+3. **`static-analysis`** (v2.9.1) — `mvn -pl core,sources,web,worker -am compile checkstyle:check pmd:check -DskipTests` (dépend de `test`, étape distincte pour ne pas surcharger l'agent CI — 1,5 Go RAM — en parallèle des Testcontainers)
+4. **`lint-front`** (v2.9.1) — `npm ci && npm run lint && npm run lint:css` (ESLint + stylelint, dépend de `test-front`)
+5. **`build-front`** — `npm ci && npm run build` (dépend de `test-front`)
+6. **`build`** — `mvn -pl web,worker -am package -DskipTests` (dépend de `test`, `build-front`, `static-analysis`, `lint-front` — un échec d'analyse statique bloque désormais le déploiement)
+7. **`backup`** — `woodpecker-backup.sh` (backup local LXC prod avant déploiement)
+8. **`deploy`** — `woodpecker-deploy.sh` (scp atomique + SSH `update.sh`)
 
 ```mermaid
 flowchart TD
     PUSH[push main] --> TEST[test\nmvn -pl core,sources,web,worker test]
-    PUSH --> FRONT[build-front\nnpm ci && npm run build]
+    PUSH --> TESTFRONT[test-front\nnpm ci && npm run test:unit]
+    TEST --> ANALYSIS[static-analysis\ncheckstyle:check pmd:check]
+    TESTFRONT --> LINTFRONT[lint-front\neslint + stylelint]
+    TESTFRONT --> FRONT[build-front\nnpm ci && npm run build]
     TEST --> BUILD[build\nmvn -pl web,worker package -DskipTests]
     FRONT --> BUILD
+    ANALYSIS --> BUILD
+    LINTFRONT --> BUILD
     BUILD --> BACKUP[backup\nwoodpecker-backup.sh]
     BACKUP --> SCP[deploy\nwoodpecker-deploy.sh\nscp JARs → *.jar.new]
     SCP --> RESTART["ssh update.sh\nmv *.jar.new → *.jar\nrestart services"]
