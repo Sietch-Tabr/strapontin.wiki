@@ -4,7 +4,17 @@
 
 Échéances retirées des jalons ci-dessous (réorganisation du 2 juillet 2026).
 
-### v2.9.1 — en cours (5/5 tickets data corrigés, analyse statique en cours)
+### v2.9.1 — 2026-09-18 (livré, PR [#1211](https://codeberg.org/Kwaite/strapontin/pulls/1211) mergée, pipeline #1398 vert, prod déployée, tag+release [v2.9.1](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.9.1), jalon fermé — 5/5 tickets fermés)
+
+**Merge et déploiement** (18/09) : surveillance dev de ~58h achevée (6 checks propres, 0 `ERROR` cumulé) avant merge. Deux findings mineurs de la surveillance classés sans correction dans ce jalon : CSP bloquant les extensions Safari de l'utilisateur (pas un bug applicatif) ; 401 `App.vue onMounted` sans garde `estPageAuth` sur les pages publiques → ticket [#1212](https://codeberg.org/Kwaite/strapontin/issues/1212) créé, reporté au jalon 2.9.2 (décision explicite de l'utilisateur).
+
+**Incident CI post-merge, investigué et corrigé le jour même** (pipelines #1395-#1398, 3 causes distinctes) :
+
+- **Course `npm ci`** (#1395) : `lint-front` et `build-front`, tous deux dépendant seulement de `test-front`, s'exécutaient en parallèle dans le même workspace partagé de la pipeline — deux `npm ci` concurrents sur `front/node_modules` produisaient un `ENOTEMPTY` sur `rmdir`. Corrigé en sérialisant `lint-front` après `build-front` ([PR #1213](https://codeberg.org/Kwaite/strapontin/pulls/1213)).
+- **OOM agent CI par concurrence** (#1396) : `static-analysis` (Checkstyle+PMD, Maven) exécuté en parallèle de `build-front` sur l'agent CI (LXC 111, 1,5 Go RAM) dépassait la mémoire disponible — reproduit directement sur l'agent (`docker events` : `container oom`, exitCode 137). Corrigé en sérialisant aussi `static-analysis` après toute la chaîne front. Corrigé dans le même correctif : deux ternaires `FiltreConcerts` (`quinzaine`/`masques`) jamais vérifiés jusqu'au bout par `pmd:check` en CI, `SimplifiedTernary` ([PR #1214](https://codeberg.org/Kwaite/strapontin/pulls/1214)).
+- **OOM résiduel malgré sérialisation** (#1397) : `static-analysis`, pourtant seul, continuait à se faire tuer en ~25s — la mémoire des Testcontainers de `test` (nettoyage Ryuk asynchrone) n'est pas toujours libérée avant le démarrage du step suivant, faussant le dimensionnement ergonomique du tas JVM. Corrigé par `MAVEN_OPTS=-Xmx768m` sur `static-analysis`, validé en rejouant la séquence réelle directement sur l'agent CI avant de repousser ([PR #1215](https://codeberg.org/Kwaite/strapontin/pulls/1215)).
+
+Pipeline #1398 : vert de bout en bout, déploiement prod réussi. Logs prod (web+worker) vérifiés propres depuis le redémarrage ; endpoints protégés confirmés répondre 401/302 sans authentification (pas de régression Spring Security). Détail complet : [wiki Déploiement](https://codeberg.org/Kwaite/strapontin/wiki/Déploiement#pipeline-woodpecker).
 
 Jalon ouvert le jour même de la mise en prod de v2.9.0, suite à une vérification post-MEP immédiate ayant trouvé 4 nouveaux problèmes de données réels (#1206-#1209) plus une remédiation prod additionnelle (Vendespace fusionné, ville Plenitude Arena corrigée, Miley Cyrus accepté) ; un 5e ticket (#1210) trouvé en cours de remédiation elle-même.
 
