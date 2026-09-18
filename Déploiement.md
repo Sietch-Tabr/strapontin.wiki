@@ -133,20 +133,23 @@ Pipeline Java (`.woodpecker/ci.yaml`) :
 
 1. **`test`** — `mvn -pl core,sources,web,worker -am test` (avec Docker pour Testcontainers worker)
 2. **`test-front`** — `npm ci && npm run test:unit` (Vitest, node:26-alpine, en parallèle de `test`)
-3. **`static-analysis`** (v2.9.1) — `mvn -pl core,sources,web,worker -am compile checkstyle:check pmd:check -DskipTests` (dépend de `test`, étape distincte pour ne pas surcharger l'agent CI — 1,5 Go RAM — en parallèle des Testcontainers)
-4. **`lint-front`** (v2.9.1) — `npm ci && npm run lint && npm run lint:css` (ESLint + stylelint, dépend de `test-front`)
-5. **`build-front`** — `npm ci && npm run build` (dépend de `test-front`)
+3. **`build-front`** — `npm ci && npm run build` (dépend de `test-front`)
+4. **`lint-front`** (v2.9.1) — `npm ci && npm run lint && npm run lint:css` (ESLint + stylelint, dépend de `build-front` — pas de `test-front` directement, voir incident RAM ci-dessous)
+5. **`static-analysis`** (v2.9.1) — `mvn -pl core,sources,web,worker -am compile checkstyle:check pmd:check -DskipTests` (dépend de `test` **et** `lint-front`, `MAVEN_OPTS=-Xmx768m`)
 6. **`build`** — `mvn -pl web,worker -am package -DskipTests` (dépend de `test`, `build-front`, `static-analysis`, `lint-front` — un échec d'analyse statique bloque désormais le déploiement)
 7. **`backup`** — `woodpecker-backup.sh` (backup local LXC prod avant déploiement)
 8. **`deploy`** — `woodpecker-deploy.sh` (scp atomique + SSH `update.sh`)
+
+> **Incident RAM agent CI (v2.9.1, post-merge #1211)** : `lint-front`/`build-front` ajoutés initialement en parallèle (tous deux dépendant seulement de `test-front`) — deux `npm ci` concurrents sur le même workspace partagé de la pipeline (`front/node_modules`) produisaient un `ENOTEMPTY` sur `rmdir` (course, pipeline #1395). Une fois sérialisés, `static-analysis` (dépendant seulement de `test`) tournait encore en parallèle de `build-front`/`lint-front` : le cumul dépassait les 1,5 Go RAM de l'agent (LXC 111) et l'OOM killer du noyau tuait le conteneur Maven (`docker events` : `container oom`, exitCode 137, pipeline #1396). Même entièrement sérialisé après toute la chaîne front, `static-analysis` continuait à se faire tuer en ~25s : la mémoire des Testcontainers de `test` (Ryuk) n'est pas toujours libérée avant que le step suivant démarre (pipeline #1397, reproduit et confirmé directement sur l'agent). Fix final : chaîne entièrement sérialisée (`build-front` → `lint-front` → `static-analysis`, ce dernier dépendant aussi de `test`) + `MAVEN_OPTS=-Xmx768m` sur `static-analysis` pour ne plus dépendre de l'état mémoire transitoire de l'étape précédente.
 
 ```mermaid
 flowchart TD
     PUSH[push main] --> TEST[test\nmvn -pl core,sources,web,worker test]
     PUSH --> TESTFRONT[test-front\nnpm ci && npm run test:unit]
-    TEST --> ANALYSIS[static-analysis\ncheckstyle:check pmd:check]
-    TESTFRONT --> LINTFRONT[lint-front\neslint + stylelint]
     TESTFRONT --> FRONT[build-front\nnpm ci && npm run build]
+    FRONT --> LINTFRONT[lint-front\neslint + stylelint]
+    TEST --> ANALYSIS[static-analysis\ncheckstyle:check pmd:check\nMAVEN_OPTS=-Xmx768m]
+    LINTFRONT --> ANALYSIS
     TEST --> BUILD[build\nmvn -pl web,worker package -DskipTests]
     FRONT --> BUILD
     ANALYSIS --> BUILD
