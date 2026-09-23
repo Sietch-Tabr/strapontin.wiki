@@ -3,7 +3,7 @@
 ## Environnement
 
 Le développement se fait sur un LXC dédié (VMID 114, `192.168.20.78`, VLAN 20).
-Stack : PostgreSQL 18, JDK 25 (Temurin/Eclipse), Maven 3.9.
+Stack : PostgreSQL 18, JDK 26 (Temurin/Eclipse), Maven 3.9.
 
 Le LXC ne démarre pas automatiquement. Le démarrer et l'arrêter depuis le host Proxmox :
 

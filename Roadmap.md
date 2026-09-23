@@ -4,6 +4,37 @@
 
 Échéances retirées des jalons ci-dessous (réorganisation du 2 juillet 2026).
 
+### v3.0.0 — 2026-09-23 (déployé sur dev, PR pas encore créée — 30 tickets)
+
+Jalon accumulé sur plusieurs sessions de création de tickets (18-21/09), 17 groupes de commits sur `jalon/3.0.0` : audits SQL/MLD et PMD, bugs de matching/dédoublonnage trouvés en prod, lacunes de sécurité incident-response, outillage admin Resend, montée Java 25→26, dette CI/infra.
+
+**Sécurité incident response (#1228/#1229)** : verrouillage/déverrouillage de compte par un admin (`users.verrouille`, révoque aussi les sessions actives, vérifié dans la chaîne Spring Security) ; alerte email nouvel appareil (`session_appareils`) et échecs de connexion répétés (digest `warn` sur le pattern déjà en place pour `logs_admin`).
+
+**Purge comptes (#1220/#1221)** : job nocturne de purge après 6 mois d'inactivité (relance email J-15, suppression réelle après délai de grâce, page RGPD dédiée) ; purge des invités jamais activés étendue à la ligne `users` elle-même (pas seulement le token).
+
+**Admin Resend (#1222-#1224)** : rotation du secret de signature webhook, liste des tentatives de livraison par événement, visibilité des suppressions (`Suppressions.list()`) et traitement des événements `suppression.added`/`suppression.removed` (resend-java 4.26.0).
+
+**Java 26 + HTTP client (#1225/#1226)** : bump `java.version` 25→26 (3 emplacements) ; `SimpleClientHttpRequestFactory` → `JdkClientHttpRequestFactory` (web + module `sources`).
+
+**Retrait ZGC (#1227)** : `-XX:+UseZGC` retiré de `provision.sh` et appliqué en direct sur les unités systemd prod (113) et dev (114), avec confirmation explicite avant le restart prod hors Woodpecker.
+
+**Notification nouvelle version (#1231)** : toggle `/parametres` (`user_config.notif_nouvelle_version`), push déclenché au déploiement d'un jalon uniquement si `changelogVersions.js` contient une entrée pour cette version.
+
+**CI/PMD/SQL (#1232/#1233/#1234-1238/#1241)** : délai Testcontainers/Ryuk en CI, exclusion PMD `DoNotUseThreads`/`AvoidInstantiatingObjectsInLoops` mesurée, 5 corrections de schéma (FK cascade, réplique worker manquante, index, défaut désaligné, `logs_admin.ts` bigint→timestamptz), stacktraces bruyantes réduites à `e.getMessage()` sur les points identifiés.
+
+**Matching/dédoublonnage (#1216/#1217/#1218/#1239/#1240/#1246)** : cross-validation P6262→P7354 Wikidata corrigée (P6262 déprécié côté TM) ; `resoudreSallesParNomFallback` traite un mapping `salle_sources` géographiquement incohérent comme absent plutôt que de laisser `salle_id` indéfiniment `null` ; garde-fou GPS générique lors d'un enrichissement Wikidata (scope étendu validé, en plus de la remédiation Alhambra) ; `CoherenceMultiSalleService` généralise le traitement de l'apostrophe élidée ; `FusionEvenementsArtisteService` (nouveau, cycle nocturne) fusionne deux événements déjà persistés séparément dont l'`artiste_norm` converge après coup (résolution Deezer tardive) — remédiation prod des 4 paires mal fusionnées/dupliquées reportée juste avant la PR (décision explicite).
+
+**Push/retry (#1219/#1247)** : abonnement push nettoyé après 403 répété sur plusieurs cycles consécutifs (pas un seul, FCM transitoire) ; échec réseau transitoire (`FetchArtistesBatchExecutor`) remonté jusqu'à `RetryLotsService` même absorbé par un simple `catch` interne.
+
+**Deux bugs réels trouvés en vérifiant le déploiement dev** (jamais dans le plan initial, découverts en déclenchant manuellement les jobs Quartz et en lançant la suite E2E) :
+
+- **`ReconciliateurSallesOrphelines.retenterSallesOrphelines`** : l'`UPDATE evenements SET salle_id` ne vérifiait jamais qu'un autre événement n'occupait pas déjà la clé unique `(artiste_norm, date, heure, salle_id)` visée — `DuplicateKeyException` faisant planter tout le cycle `reconciliation:nocturne` dès la première collision (reproduit en dev, La Grande Sophie 17/11/2026 20h). Corrigé en fusionnant via `FusionEvenementsArtisteService.fusionnerUnePaire` (mécanisme déjà introduit ce même jalon pour #1240) plutôt que de laisser planter — vérifié en conditions réelles après fix : `réconciliation salles orphelines candidats=42 résolus=35`, 0 erreur.
+- **Test admin slug Digitick (404 systématique)** : `SourcesService.testerDigitickSlug` utilisait le `RestClient` générique partagé (`JdkClientHttpRequestFactory` sans version forcée) — Java `HttpClient` négocie HTTP/2 par défaut, et le serveur Digitick coupe la connexion en cours de lecture (`EOFException`) dans ce mode, bien que `curl` (négociation différente) réussisse systématiquement dans toutes les configurations testées. Cause confirmée en reproduisant l'appel exact via `java.net.http.HttpClient` sur le LXC dev (HTTP/2 → `EOFException` ; HTTP/1.1 forcé → 200). Corrigé par un second bean `RestClient` qualifié `digitick` (HTTP/1.1 forcé + User-Agent navigateur, même configuration que `DigitickSource`) plutôt que de modifier le client générique partagé par 10 autres consommateurs. Corrigé au passage : sélecteur E2E `button.bouton-danger` devenu ambigu sur la carte utilisateur admin depuis l'ajout du bouton Verrouiller (#1228) — ciblé désormais par texte.
+
+**Vérification** : suite Maven complète (4 modules) et suite E2E (5 navigateurs, sans `--project`) toutes deux à 0 échec après les deux fix ci-dessus (E2E : 1111 passed, 245 skipped, 0 failed — les 10 échecs initiaux, tous dus aux deux bugs ci-dessus, résolus sans régression ailleurs). Les 14 jobs Quartz déclenchés manuellement un par un (jamais en parallèle, quota TM) sur dev, tous vérifiés propres. Console navigateur user+admin vérifiée sans erreur sur les pages impactées (accueil/bannière, `/parametres#notifications`, `/admin#utilisateurs`, `/admin#configuration`) via un script Playwright autonome (le serveur MCP Safari s'étant figé sur un menu natif de `<select>`, indisponible pour débogage à distance).
+
+---
+
 ### v2.9.1 — 2026-09-18 (livré, PR [#1211](https://codeberg.org/Kwaite/strapontin/pulls/1211) mergée, pipeline #1398 vert, prod déployée, tag+release [v2.9.1](https://codeberg.org/Kwaite/strapontin/releases/tag/v2.9.1), jalon fermé — 5/5 tickets fermés)
 
 **Merge et déploiement** (18/09) : surveillance dev de ~58h achevée (6 checks propres, 0 `ERROR` cumulé) avant merge. Deux findings mineurs de la surveillance classés sans correction dans ce jalon : CSP bloquant les extensions Safari de l'utilisateur (pas un bug applicatif) ; 401 `App.vue onMounted` sans garde `estPageAuth` sur les pages publiques → ticket [#1212](https://codeberg.org/Kwaite/strapontin/issues/1212) créé, reporté au jalon 2.9.2 (décision explicite de l'utilisateur).

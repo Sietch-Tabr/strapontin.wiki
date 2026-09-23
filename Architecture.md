@@ -5,7 +5,7 @@
 ```
 strapontin/
 ├── java/
-│   ├── pom.xml          ← parent BOM (Java 25, Spring Boot 4.1.0)
+│   ├── pom.xml          ← parent BOM (Java 26, Spring Boot 4.1.1)
 │   ├── core/            ← normalisation, dédoublonnage, types partagés
 │   ├── sources/         ← clients Ticketmaster, Eventim, Deezer
 │   ├── web/             ← Spring Boot REST API + Vue 3 SPA (port 8080)
@@ -499,8 +499,8 @@ mvn -pl core,sources test   # unitaires sans Docker
 
 | Couche          | Technologie v2 (actuelle)                                  | ~~v1 (Node.js)~~              |
 | --------------- | ---------------------------------------------------------- | ----------------------------- |
-| Runtime         | Java 25 (OpenJDK)                                          | ~~Node.js 24~~                |
-| Framework       | Spring Boot 4.0.6                                          | ~~SvelteKit~~                 |
+| Runtime         | Java 26 (OpenJDK)                                          | ~~Node.js 24~~                |
+| Framework       | Spring Boot 4.1.1                                          | ~~SvelteKit~~                 |
 | UI              | Vue 3 + Vite (SPA, code-splitting par route, lazy loading) | ~~SvelteKit + shadcn-svelte~~ |
 | CSS             | CSS vanilla — variables CSS, thème clair/sombre            | ~~Tailwind CSS v4~~           |
 | Base de données | PostgreSQL 18 (Spring Data JDBC)                           | ~~Drizzle ORM~~               |
