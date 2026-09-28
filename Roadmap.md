@@ -4,6 +4,26 @@
 
 Échéances retirées des jalons ci-dessous (réorganisation du 2 juillet 2026).
 
+### v3.0.1 — en cours (branche `jalon/3.0.1`, 18 tickets)
+
+Jalon ouvert le 20/09 autour de la réponse à incident (fuite/rotation de secrets, communication aux utilisateurs), étendu le 26/09 aux anomalies de données trouvées au suivi de fiabilité prod. Causes racines confirmées en lecture seule sur la base prod avant toute correction.
+
+**Réponse à incident (#1243/#1244/#1245/#1254)** : `scripts/rotation-secrets.sh` (DB, `APP_CONFIG_SECRET`, secrets internes ; sauvegarde et restauration de `.env` sur échec) ; `APP_CONFIG_SECRET` chiffrant aussi les secrets TOTP, rotation sans perte via `APP_CONFIG_SECRET_PRECEDENT` + `RechiffrementSecretConfig` au démarrage. Communication d'incident admin : bannière persistante y compris sur `/login`, email à chaque compte (refusé d'emblée si le quota ne couvre pas tous les comptes), push à tous, changement de mot de passe forcé. Quota Resend recalé sur l'usage réel (`GET /usage`). `update.sh` : pré-contrôle AIDE avant déploiement, la baseline n'absorbe plus un changement externe. CLAUDE.md réaligné sur le contenu réel de `.env`.
+
+**Sources (#1256/#1261/#1262/#1263/#1265)** : `fetch:region` TM tronqué au plafond Discovery (581 concerts sur 3541 à Paris) → fenêtres de dates, absences comptées seulement dans l'horizon réellement couvert par chaque source. Eventim : `query`=département ignoré par l'API (le fetch région ne couvrait que 2-3 jours) → interrogation par `city_names`, et par `venue_names` pour une salle suivie (lieu saisi en admin, test du nombre de concerts, suivi de chute brutale du volume). Digitick retirée (plus aucune salle exploitable, L'Empreinte couverte de nouveau via son lieu Eventim) ; données traitées par migration. Tyla (#1265) : seule fiche package VIP TM, vrai concert chez Eventim, couvert par le fetch par lieu.
+
+**Réseau (#1253)** : les exceptions I/O TM/Eventim étaient avalées (le correctif v3.0.0 #1247 restait inopérant) ; relancées après comptage, retry ciblé et aucune absence comptée sur périmètre injoignable pour salles et région aussi.
+
+**Matching salles (#1252/#1255/#1257/#1258/#1259/#1260/#1264)** : égalité de nom et géocodage filtrés par département (« nom, ville »), homonyme inter-villes créé avec une clé distincte, mapping `salle_sources` incohérent réassigné plutôt que recontourné ; pivot exigeant 2 tokens spécifiques (4 faux positifs prod retirés) ; coordonnées effacées avec un `wikidata_id` invalidé, arrondissement municipal exclu, GPS au plus proche ; contamination par distance géo, décisions admin « contamination acceptée »/« salles distinctes » mémorisées, `doublon_signale` en FK `ON DELETE SET NULL`, levée automatique des flags caducs et des `source_orpheline` résolues.
+
+**Front (#1212)** : `App.vue` attend la résolution de la route initiale avant tout appel authentifié (401 systématiques sur les pages publiques).
+
+**Dépendances (check-deps)** : resend-java 4.27.0, caffeine 3.3.0, spotless 3.10.3, Flyway 13.8.0, PMD 7.28.0 (avertissements PMD préexistants corrigés, dont `jrt-fs` rendu silencieux en CI et en local), eslint-plugin-vue 10.11.1, Vite 8.3.1, Vitest 5.0.2, lucide-static 1.48.0.
+
+**Trouvés en vérifiant le déploiement dev** : le pré-contrôle AIDE (#1254) signalait comme externe `web.jar.new` (la règle AIDE sur `web.jar` est un préfixe) et l'ajout d'un script : chaque déploiement prod aurait bloqué la baseline ; un corps de requête JSON illisible renvoyait 500 au lieu de 400 (`GlobalExceptionHandler`) ; le garde-fou E2E anti-`playwright-mcp` se déclenchait sur un simple shell citant ce nom.
+
+---
+
 ### v3.0.0 — 2026-09-23 (livré, PR [#1251](https://codeberg.org/Kwaite/strapontin/pulls/1251) mergée, pipeline #1401 vert après un incident OOM sur l'agent CI, prod déployée, tag+release [v3.0.0](https://codeberg.org/Kwaite/strapontin/releases/tag/v3.0.0), jalon fermé — 31/31 tickets fermés)
 
 Jalon accumulé sur plusieurs sessions de création de tickets (18-21/09), 18 groupes de commits sur `jalon/3.0.0` : audits SQL/MLD et PMD, bugs de matching/dédoublonnage trouvés en prod, lacunes de sécurité incident-response, outillage admin Resend, montée Java 25→26, dette CI/infra.

@@ -66,6 +66,17 @@ Migrations actuelles :
 | `V60__signalements_matching.sql`                  | Table `signalements_matching` (point d'entrée unique des nouveaux signalements de matching, index unique partiel actif) (v2.9.0 ; V41 côté worker)                                                                                               |
 | `V61__evenements_observations.sql`                | Refonte complète : tables `evenements`/`observations` remplacent `concerts`, qui redevient une vue de compatibilité en lecture ; migration de données 1:1 (v2.9.0 ; V42 côté worker)                                                             |
 | `V62__alias_wikidata_artiste.sql`                 | Colonne `alias_wikidata text[]` sur `artistes` — alias Wikidata (`skos:altLabel`) pour pré-acceptation automatique d'un nom de scène TM déjà connu (v2.9.0 ; V43 côté worker)                                                                    |
+| `V63__verrouillage_compte.sql`                    | Verrouillage d'un compte par un admin (bloque la connexion, indépendant de la révocation admin) (v3.0.0) |
+| `V64__purge_comptes_inactifs.sql`                 | Purge des comptes inactifs depuis 6 mois (relance + délai de grâce 15 jours) et des invités jamais activés ; `derniere_connexion_le`, `purge_le` (v3.0.0) |
+| `V65__notif_nouvelle_version.sql`                 | Préférence opt-in de notification push d'une nouvelle version (v3.0.0) |
+| `V66__fk_user_artistes_cascade.sql`               | FK `user_artistes.artiste_id` en `ON DELETE CASCADE` (était `SET NULL` sur une colonne de clé primaire) (v3.0.0) |
+| `V67__index_user_salles_salle_id.sql`             | Index sur `user_salles.salle_id`, supprimé en V24 et jamais recréé (v3.0.0) |
+| `V68__logs_admin_ts_timestamptz.sql`              | `logs_admin.ts` passe de `bigint` (epoch ms) à `timestamptz` (v3.0.0) |
+| `V69__push_abonnements_echecs_403.sql`            | Compteur d'échecs 403 consécutifs par abonnement push, nettoyé au-delà d'un seuil (v3.0.0) |
+| `V70__salle_sources_lieu_source.sql`              | `salle_sources` : `libelle_source`, `ville_source`, `latitude`/`longitude`, `dernier_nb_resultats` — lieu tel qu'Eventim le nomme et suivi de volume (v3.0.1) |
+| `V71__retrait_digitick.sql`                       | Retrait de Digitick : mappings et observations redondantes supprimés, observations seules conservées (v3.0.1) |
+| `V72__signalements_salles_decisions.sql`          | `salles.doublon_signale` en FK `ON DELETE SET NULL`, `salle_sources.contamination_acceptee_le`, table `salles_paires_distinctes` (v3.0.1) |
+| `V73__communication_incident.sql`                 | Table `communications_incident`, `users.changement_mdp_force_le` (v3.0.1) |
 
 ---
 
@@ -159,7 +170,7 @@ Remplace l'ancienne table unique `concerts` (identité + toutes les observations
 
 **Vue de compatibilité `concerts`** : la table `concerts` est renommée puis remplacée par une vue (agrégation `evenements` + meilleure `observations` par priorité de source TM>Eventim>Digitick via `LATERAL JOIN`, même logique `COALESCE` qu'auparavant) — les lecteurs existants (`AccueilService`, `ArtisteRepository`, `DecouverteService`, `SalleRepository`, `SpectacleService`, `UtilisateurRepository`, `EnrichissementArtistesService`, `EnrichissementSallesService`, `NotificationDigestService`, `RecalculerMatchesService`, `CoherenceWikidataSalleService`, `ReconciliationNomsSalles`, `ResolveurSalleParConcert`) continuent de lire `concerts` sans modification. Une vue multi-table n'étant pas modifiable en SQL, les écritures ciblent directement `evenements`/`observations` : `PersisteurConcertsDb`, `FusionSallesClePorteeService`, `ReconciliateurArtistes`, `WorkerFetchService`, `WorkerPurgeService`, `ConcertsAdminService`, `ReferentielArtistesService`, `ReferentielSallesService`. Le pattern de fusion (salle ou artiste) préserve désormais les observations plutôt que de les supprimer : supprime les observations du doublon partageant déjà `(source, url)` avec la cible, réassigne le reste, supprime l'évènement source devenu vide.
 
-**ENUM `source_concert`** : `'ticketmaster'`, `'eventim'`, `'digitick'`.
+**ENUM `source_concert`** : `'ticketmaster'`, `'eventim'`, `'digitick'` (plus alimentée depuis v3.0.1, V71 ; valeur conservée, PostgreSQL ne sait pas retirer une valeur d'enum).
 
 ---
 
@@ -182,6 +193,7 @@ Référentiel des salles. Alimenté par le worker lors de la persistance des con
 | `latitude`/`longitude`        | `double precision` | oui      | Coordonnées WGS84 issues de Wikidata P625 (V58, v2.8.8) — récupérées en SPARQL depuis 2.6.0 pour la validation d'enrichissement mais jamais stockées jusqu'ici ; utilisées comme garde-fou géographique (500 m) avant toute fusion de salles par clé forte |
 | `contamination_signalee`      | `text`             | oui      | Signature (liste triée des noms internes divergents) de la dernière contamination multi-lieux déjà journalisée par `CoherenceMultiSalleService` (V59, v2.8.8) — même patron de débounce que `coherence_wikidata_signalee`                                  |
 | `doublon_signale`             | `text`             | oui      | UUID de l'autre salle d'une paire déjà signalée comme doublon potentiel par `CoherenceMultiSalleService` (V59, v2.8.8), mémorisé sur la salle au plus petit UUID de la paire                                                                               |
+| `doublon_signale` (V72)       | `uuid`             | oui      | Depuis v3.0.1 : FK → `salles.id` `ON DELETE SET NULL` (était `text`, référence pendante après fusion ou purge) |
 
 ---
 
@@ -212,6 +224,11 @@ Correspondance source externe → salle interne. Peuplée par `SalleService.ajou
 | `identifiant_externe` | `text`        | non      | PK — ID dans la source externe (ex. `"KovZpaZGFe"`)                                                                                                                                                                                                               |
 | `nb_zero_consecutifs` | `int`         | non      | Compteur d'échecs consécutifs (0 concert), reset à 0 dès succès (`DEFAULT 0`, V41, #706)                                                                                                                                                                          |
 | `suspect_depuis`      | `timestamptz` | **oui**  | Posé au 3e échec consécutif (~6h) ; `NULL` = vivant. Remis à `NULL` (avec `nb_zero_consecutifs`) dès que `ReconciliationNocturneService` confirme activement l'identifiant TM vivant — ce compteur passif ne fait que proposer un candidat à vérifier (V41, #706) |
+| `libelle_source`      | `text`        | oui      | Nom exact du lieu chez la source (Eventim : filtre `venue_names`), saisi en admin ou relevé (V70, v3.0.1) |
+| `ville_source`        | `text`        | oui      | Ville telle que la source l'orthographie (Eventim : filtre `city_names`) (V70, v3.0.1) |
+| `latitude`/`longitude`| `double precision` | oui | Coordonnées du lieu relevées sur la source (V70, v3.0.1) |
+| `dernier_nb_resultats`| `integer`     | oui      | Nombre de concerts au dernier fetch du lieu — base du signalement `chute_resultats_salle` (V70, v3.0.1) |
+| `contamination_acceptee_le` | `timestamptz` | oui | Contamination jugée faux positif par un admin, plus jamais re-signalée (V72, v3.0.1) |
 
 **Clé primaire composite** : `(source, identifiant_externe)`.
 
@@ -383,6 +400,35 @@ Point d'entrée unique pour les nouveaux signalements de matching (`SignalementM
 
 ---
 
+### `salles_paires_distinctes` (V72 web/V55 worker, v3.0.1)
+
+Paires de salles signalées en doublon puis déclarées distinctes par un admin — `CoherenceMultiSalleService` ne les re-signale plus.
+
+| Colonne      | Type          | Nullable | Description |
+| ------------ | ------------- | -------- | ----------- |
+| `salle_a`    | `uuid`        | non      | PK + FK → `salles.id` (`ON DELETE CASCADE`) |
+| `salle_b`    | `uuid`        | non      | PK + FK → `salles.id` (`ON DELETE CASCADE`) |
+| `decidee_le` | `timestamptz` | non      | `DEFAULT now()` |
+
+`CHECK (salle_a < salle_b)` : paire ordonnée selon l'ordre de PostgreSQL, qui diffère de `UUID.compareTo` en Java — le code ordonne par représentation textuelle.
+
+---
+
+### `communications_incident` (V73 web/V56 worker, v3.0.1)
+
+Communication d'incident de sécurité ; une seule active (`terminee_le IS NULL`) à la fois.
+
+| Colonne                | Type          | Nullable | Description |
+| ---------------------- | ------------- | -------- | ----------- |
+| `id`                   | `bigserial`   | non      | PK |
+| `titre`/`message`      | `text`        | non      | Contenu affiché (texte brut) |
+| `publiee_le`           | `timestamptz` | non      | `DEFAULT now()` |
+| `terminee_le`          | `timestamptz` | oui      | Clôture par un admin (ou publication d'une nouvelle communication) |
+| `nb_emails`/`nb_push`  | `integer`     | non      | Envois effectifs |
+| `changement_mdp_force` | `boolean`     | non      | Nouveau mot de passe exigé de tous les comptes |
+
+---
+
 ### `push_abonnements`
 
 Abonnements Web Push des utilisateurs. Un utilisateur peut avoir plusieurs abonnements (multi-appareils, cap 10).
@@ -435,6 +481,11 @@ Configuration applicative chiffrée. Modifiable par l'admin depuis `/admin`. Tou
 | `two_factor_secret`       | `text`                    | **oui**  | Secret TOTP Base32 — `NULL` si non configuré     |
 | `totp_failure_count`      | `int`                     | non      | Compteur d'échecs TOTP persisté (v2.5.6, V39)    |
 | `must_change_credentials` | `boolean`                 | non      | `true` à la création par l'admin — premier login |
+| `verrouille`              | `boolean`                 | non      | Compte verrouillé par un admin (V63, v3.0.0) |
+| `derniere_connexion_le`   | `timestamptz`             | **oui**  | Dernière connexion réussie (V64, v3.0.0) |
+| `purge_le`                | `timestamptz`             | **oui**  | Purge pour inactivité programmée (V64, v3.0.0) |
+| `relance_invitation_envoyee_le` | `timestamptz`       | **oui**  | Relance d'invitation non activée (V64, v3.0.0) |
+| `changement_mdp_force_le` | `timestamptz`             | **oui**  | Nouveau mot de passe exigé (communication d'incident), levé au changement effectif (V73, v3.0.1) |
 | `created_at`              | `timestamptz`             | non      | —                                                |
 | `updated_at`              | `timestamptz`             | non      | —                                                |
 

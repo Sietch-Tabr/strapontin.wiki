@@ -125,8 +125,8 @@ flowchart TD
 64. Tableau de bord des jobs (historique d'exécution)
 65. Relance manuelle globale de tous les fetches (bouton unique)
 66. Relance manuelle d'un job spécifique par type
-67. Statuts par source (onglet Sources : TM/Eventim/Deezer/Digitick/Wikidata)
-68. Gestion des salles Digitick (CRUD, test d'accessibilité, extraction slug depuis URL)
+67. Statuts par source (onglet Sources : TM/Eventim/Deezer/Wikidata)
+68. Lieu Eventim par salle (saisie du libellé exact, test du nombre de concerts) — remplace la gestion des salles Digitick, retirée en v3.0.1
 69. Déclenchement du fetch d'une salle spécifique
 70. Référentiel des salles (liste, édition nom affiché, fusion de doublons, réinitialisation enrichissement)
 71. Référentiel des artistes (idem, côté artistes)

@@ -13,7 +13,7 @@
 | Shotgun.live                       | —                                 | Abandonné — hors scope. Décision #19 : TM + Eventim suffisants, pas de nouvelle source.                                                                                                                                          |
 | SeeTickets / Digitick              | —                                 | Évalué juin 2026 — voir [section dédiée](#seetickets--infoconcert)                                                                                                                                                               |
 | Infoconcert                        | —                                 | Évalué juin 2026 — voir [section dédiée](#seetickets--infoconcert)                                                                                                                                                               |
-| Digitick direct                    | Scraping `web.digitick.com`       | **Actif — Core (v2.4.0, #610)** — `DigitickSource`, slug par salle dans `salle_sources`, filtre genre=Concert + CP présent                                                                                                       |
+| Digitick direct                    | Scraping `web.digitick.com`       | **Retiré (v3.0.1, #1263)** — plus aucune salle exploitable, voir [retrait](#retrait-v301-1263) ; actif de v2.4.0 (#610) à v3.0.0 |
 | Wikidata (SPARQL) + OSM (Overpass) | API publique, sans clé            | **Actif — Enrichissement nocturne (v2.6.0, #711/#716)** — voir [section dédiée](#wikidata--osm--enrichissement-v260)                                                                                                             |
 | Wikidata Search (REST) + Nominatim | API publique, sans clé            | **Actif — Recherche interactive à l'ajout (v2.6.1, #717/#718) + résolution de salle GPS-first côté worker (v2.9.0, `sources.ClientNominatim`)** — voir [section dédiée](#wikidata-search--nominatim--recherche-interactive-v261) |
 | AgendaCulturel.fr                  | RSS sans auth                     | Validé juin 2026 — flux RSS par salle fonctionnel, limitation : date concert dans description texte (non structurée)                                                                                                             |
@@ -109,7 +109,7 @@ Le plafond de pagination TM (ci-dessus, #995) reste un problème structurel sép
 - Recherche artiste en 2 étapes :
   1. `/v1/attractions?search_term=nom` → récupère l'`attractionId` (correspondance exacte normalisée obligatoire — pas de fallback sur le premier résultat)
   2. `/v1/products?attraction_ids=id` → récupère les événements
-- Fetch région : `/v1/products?query=dept&in_stock=true` + filtrage côté Java par code postal — `city_names=Ville` existe (testé, filtre par ville) mais inutilisable pour un découpage par département. `in_stock=true` exclut les sold out (~10 % de réduction du volume). Non ajouté au fetch artiste : l'utilisateur suit l'artiste et doit être informé même d'une prévente non ouverte
+- Fetch par lieu/villes (v3.0.1, #1261/#1262) : voir [section dédiée](#fetch-par-lieu-et-par-villes-v301-1261-1262). L'ancien fetch région `/v1/products?query=dept&in_stock=true` ne couvrait en réalité que les 2-3 prochains jours : `query` est ignoré par l'API, et la pagination plafonnée ne laissait voir que les premiers concerts nationaux triés par date.
 - **Statut des concerts Eventim** : l'API ne distingue pas « prévente non ouverte » et « complet » — les deux cas renvoient `inStock=false`. Aucun statut n'est donc stocké pour les concerts Eventim (`statut=null`). Les badges Prévente/Complet viennent uniquement de Ticketmaster.
 - **Timeout HTTP (v2.7.0, #887)** : connexion 10s/lecture 30s via `sources.ClientHttpFactory` — corrige une documentation obsolète (« 15s par appel ») : `EventimSource` n'avait en réalité aucun timeout configuré avant #887.
 
@@ -120,7 +120,10 @@ Le plafond de pagination TM (ci-dessus, #995) reste un problème structurel sép
 | Paramètre               | Valeurs                                          | Fonctionnel                                                    |
 | ----------------------- | ------------------------------------------------ | -------------------------------------------------------------- |
 | `categories`            | `"Concerts & Festivals"`, `"Classique & Danse"`  | ✅ — les libellés TM (`music`, `opera`) retournent 0 résultats |
-| `city_names`            | ex. `Lyon`, `Paris`                              | ✅ — vrai filtre géo par ville (336 résultats Lyon)            |
+| `city_names`            | ex. `Lyon`, `Paris` (multi-valeurs)              | ✅ — vrai filtre géo par ville, insensible à la casse, orthographe Eventim exacte |
+| `venue_names`           | ex. `LEMPREINTE SAVIGNY LE TEMPLE CEDEX`         | ✅ — filtre exact par lieu (v3.0.1)                            |
+| `query`                 | ex. `75`                                         | ❌ — ignoré pour un département (résultats nationaux)          |
+| `page`                  | au-delà de ~10 pages                             | ❌ — pagination profonde inopérante (plafond observé 103 pages, pages vides) |
 | `in_stock`              | `true` / `false`                                 | ✅ — filtre billetterie ouverte                                |
 | `time_from` / `time_to` | `HH:mm`                                          | ✅ — filtre par heure de début                                 |
 | `date_from` / `date_to` | `yyyy-MM-dd`                                     | ✅ — déjà utilisé                                              |
@@ -399,7 +402,26 @@ Exploré en juin 2026 suite au constat que L'Empreinte (Savigny-le-Temple, 77) n
 
 **Conséquence** : pour les salles Trium/Digitick, TM Discovery fournit les données mais pas l'URL d'achat. L'URL d'achat réelle vient de `web.digitick.com/.evenementReserver`.
 
-### Digitick — scraping direct par salle (v2.4.0, #610)
+### Fetch par lieu et par villes (v3.0.1, #1261, #1262)
+
+Seuls `venue_names` et `city_names` filtrent géographiquement. `EventimLieuxFetcher` :
+
+- **par lieu** (`fetch:salles:all`, salle suivie avec lieu Eventim) : `venue_names=<libellé exact>`, 24 mois, toutes catégories, sans `in_stock` (un concert complet reste un concert) ;
+- **par villes** (`fetch:region`) : `city_names` par paquets de 40 villes (URL trop longue au-delà), 6 mois, catégories musicales ; villes fournies par `FournisseurVillesEventim` (villes déjà relevées sur les produits Eventim du département, `salle_sources.ville_source`), un concert d'une ville homonyme d'un autre département est écarté ;
+- au-delà de 10 pages (500 produits), reprise par fenêtre de dates à partir du dernier jour reçu (doublons dédoublonnés en aval) ; la dernière date réellement couverte est remontée pour ne compter aucune absence au-delà.
+
+Le libellé du lieu se saisit par salle dans l'onglet admin Sources (bouton Tester : nombre de concerts annoncés par Eventim). L'identifiant `salle_sources` est `internal:` + nom normalisé du libellé, identique à celui qu'attribue l'ingestion d'un concert du lieu : un concert déjà observé s'y rattache sans doublon. `EnregistreurLieuxEventim` persiste libellé, ville et coordonnées relevés sur chaque produit ; `SuiviSanteSourcesService.suivreVolumeSalle` signale (`chute_resultats_salle`) une chute brutale du volume d'un lieu (≥ 5 concerts auparavant, moins de 30 % restants) — la panne de L'Empreinte (#1261) est restée invisible 3 mois faute d'un tel suivi.
+
+### Digitick — scraping direct par salle (v2.4.0, #610, retiré en v3.0.1)
+
+#### Retrait (v3.0.1, #1263)
+
+Retiré le 28/09/2026. État prod au 26/09/2026 : un unique mapping `salle_sources` Digitick (slug `lempreinte`, L'Empreinte, Savigny-le-Temple, suivie par 1 utilisateur), 11 observations, toutes pour cette salle ; le listing Digitick ne contenait plus qu'un pack adhésion (filtré) et un concert annulé (`total=1` à chaque cycle depuis au moins le 01/09/2026). La salle a quitté Digitick pour sa billetterie ; ses concerts sont de nouveau couverts par Eventim via son lieu (`LEMPREINTE SAVIGNY LE TEMPLE CEDEX`). Aucune autre salle n'a jamais été configurée avec un slug Digitick.
+
+Traitement des données (migrations web V71 / worker V54) : mappings `salle_sources`/`artiste_sources` Digitick supprimés, observations Digitick redondantes (événement déjà observé par une autre source) supprimées, observations Digitick seules conservées (l'événement reste affiché jusqu'à sa date, derrière toute observation TM/Eventim). La valeur `digitick` de l'enum `source_concert` reste : PostgreSQL ne sait pas retirer une valeur d'enum. Capacité perdue : une salle vendue uniquement sur Digitick ne peut plus être couverte (Digitick n'expose aucune API de recherche).
+
+La suite de cette section décrit l'implémentation historique.
+
 
 **Implémenté** — `fr.strapontin.sources.DigitickSource`. Accessible sans authentification depuis le LXC.
 

@@ -85,6 +85,22 @@ Le fichier `java/web/.env` est dans `.gitignore`. Les clés applicatives (TM, Re
 
 ---
 
+### Rotation des secrets après fuite (v3.0.1, #1243)
+
+`scripts/rotation-secrets.sh` (copié sur le LXC par chaque déploiement, exécuté en root sur le LXC) fait tourner un ou plusieurs secrets de `/opt/strapontin/.env` : `--db` (mot de passe du rôle PostgreSQL applicatif), `--app-config` (`APP_CONFIG_SECRET`), `--backup` (`BACKUP_INTERNAL_SECRET`), `--integrite` (`INTEGRITY_INTERNAL_SECRET`), `--tous`.
+
+Déroulé : pré-contrôle AIDE (refus si un fichier surveillé a changé hors déploiement — une compromission en cours doit être traitée avant), sauvegarde horodatée de `.env`, génération des nouveaux secrets, redémarrage web+worker et contrôle de santé, **restauration de l'ancien `.env` en cas d'échec**, puis régénération de la baseline AIDE et affichage de la checklist des actions hors LXC.
+
+`APP_CONFIG_SECRET` chiffre à la fois `app_config` et `users.two_factor_secret` : le changer sans rechiffrement rendrait toutes les clés applicatives et tous les secrets TOTP illisibles. Le script place donc l'ancien secret dans `APP_CONFIG_SECRET_PRECEDENT` : `ConfigCipher` s'y replie au déchiffrement, et `RechiffrementSecretConfig` (web, au démarrage) rechiffre toutes les valeurs avec le nouveau secret (log « rechiffrement APP_CONFIG_SECRET terminé »), idempotent. Le script retire ensuite la variable et redémarre.
+
+Hors du script (checklist affichée en fin d'exécution, si la base a aussi pu fuiter) : clé API Ticketmaster et clé API Resend avec son secret de webhook, à régénérer chez le fournisseur puis à saisir dans `/admin` → Configuration ; clés VAPID (leur régénération invalide tous les abonnements push : prévenir les utilisateurs d'abord, voir ci-dessous) ; mots de passe des comptes (changement forcé via la communication d'incident).
+
+### Communication d'incident (v3.0.1, #1244)
+
+Onglet admin Bannière → « Communication d'incident de sécurité » : un titre et un message affichés à tous sur toutes les pages, y compris `/login` (`GET /api/incident`, public), jusqu'à sa clôture ; chaque utilisateur peut la masquer pour lui-même. Canaux optionnels, confirmés avant envoi : un email par compte (jamais groupé ; refusé d'emblée si le quota Resend restant ne couvre pas tous les comptes), une notification push à tous les abonnements, et l'exigence d'un nouveau mot de passe pour tous les comptes (redirection vers Paramètres → Compte jusqu'au changement). Chaque publication est journalisée dans `logs_admin`.
+
+---
+
 ## Contrôle d'intégrité des fichiers — AIDE (v2.7.3, #976)
 
 Détection d'altération des fichiers déployés sur les LXC prod (113) et dev (114), au-delà du strict périmètre applicatif couvert par `logs_admin` — un webshell ou un binaire altéré déposé après coup ne génère aucune entrée applicative.
@@ -93,7 +109,9 @@ Détection d'altération des fichiers déployés sur les LXC prod (113) et dev (
 
 **Flux** : `strapontin-integrity.timer` (quotidien, 04h) → `scripts/aide-check.sh` (`aide --check`) → `POST /api/interne/integrite-statut` (secret partagé `INTEGRITY_INTERNAL_SECRET`, même pattern que `BackupAlerteController`/`/api/interne/backup-statut`) → `logs_admin` (niveau `info` si `ok`, `error` si `modifie` — capté automatiquement par `AlerteLogsAdminService`) → `EmailAlerteService.envoyerAlerteIntegrite` (destinataire `ADMIN_ALERT_EMAIL`, jamais l'expéditeur — voir #907 ci-dessous).
 
-**Régénération de la baseline** : `scripts/update.sh` régénère la baseline AIDE (`aide --init`) en fin de déploiement réussi — sans cette étape, chaque push légitime sur `main` (JARs modifiés) déclencherait une fausse alerte au contrôle quotidien suivant, exactement le piège qui avait laissé la panne Overpass passer inaperçue 3+ mois pour un mécanisme différent (#990/#993).
+**Pré-contrôle avant déploiement (v3.0.1, #1254)** : `scripts/update.sh` lance d'abord `aide --check` ; tout fichier modifié hors des fichiers que le déploiement vient lui-même de copier (`web.jar.new`/`worker.jar.new`, scripts `backup`/`restore`/`update`/`rotation-secrets.sh`, entrée du dossier `scripts` quand un script y est ajouté) est un changement externe : le déploiement continue, mais la baseline n'est **pas** régénérée et `integrite-statut=modifie` est envoyé. Un admin vérifie le changement puis régénère la baseline à la main (`aide --init`). Auparavant, la régénération systématique absorbait silencieusement tout changement externe survenu entre deux déploiements.
+
+**Régénération de la baseline** : `scripts/update.sh` régénère la baseline AIDE (`aide --init`) en fin de déploiement réussi sans changement externe — sans cette étape, chaque push légitime sur `main` (JARs modifiés) déclencherait une fausse alerte au contrôle quotidien suivant, exactement le piège qui avait laissé la panne Overpass passer inaperçue 3+ mois pour un mécanisme différent (#990/#993).
 
 ⚠️ **Deux pièges découverts en testant ce mécanisme en conditions réelles sur le LXC dev (19/07/2026)** :
 

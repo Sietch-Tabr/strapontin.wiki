@@ -7,7 +7,7 @@ La page `/admin` est réservée aux utilisateurs avec le rôle `admin`. Elle reg
 | Ancre            | Titre           | Contenu                                                                                                                   |
 | ---------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `#jobs`          | Tableau de bord | Statistiques des jobs Quartz en deux sections (Fetches + Maintenance), état du worker, bouton relancer                    |
-| `#sources`       | Sources         | État des sources de données + liste salles sans source (TM ni Eventim) + configuration slugs Digitick                     |
+| `#sources`       | Sources         | État des sources de données + liste salles sans source (TM ni Eventim) + lieu Eventim interrogé par salle (saisie, test du nombre de concerts)                     |
 | `#concerts`      | Concerts        | Concerts flagués par la purge nocturne (`suppression_suggeree_le`) — confirmer la suppression ou annuler le flag (v2.8.3) |
 | `#logs`          | Logs            | Les 200 derniers événements admin (auth, jobs, config…) avec filtres                                                      |
 | `#configuration` | Configuration   | Clés API (Ticketmaster, Resend, VAPID, URLs) + régénération VAPID                                                         |
