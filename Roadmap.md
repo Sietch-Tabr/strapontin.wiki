@@ -20,7 +20,7 @@ Jalon ouvert le 20/09 autour de la réponse à incident (fuite/rotation de secre
 
 **Dépendances (check-deps)** : resend-java 4.27.0, caffeine 3.3.0, spotless 3.10.3, Flyway 13.8.0, PMD 7.28.0 (avertissements PMD préexistants corrigés, dont `jrt-fs` rendu silencieux en CI et en local), eslint-plugin-vue 10.11.1, Vite 8.3.1, Vitest 5.0.2, lucide-static 1.48.0.
 
-**Trouvés en vérifiant le déploiement dev** : le pré-contrôle AIDE (#1254) signalait comme externe `web.jar.new` (la règle AIDE sur `web.jar` est un préfixe) et l'ajout d'un script : chaque déploiement prod aurait bloqué la baseline ; un corps de requête JSON illisible renvoyait 500 au lieu de 400 (`GlobalExceptionHandler`) ; le garde-fou E2E anti-`playwright-mcp` se déclenchait sur un simple shell citant ce nom.
+**Trouvés en vérifiant le déploiement dev** : le pré-contrôle AIDE (#1254) signalait comme externe `web.jar.new` (la règle AIDE sur `web.jar` est un préfixe) et l'ajout d'un script : chaque déploiement prod aurait bloqué la baseline ; un corps de requête JSON illisible renvoyait 500 au lieu de 400 (`GlobalExceptionHandler`) ; le garde-fou E2E anti-`playwright-mcp` se déclenchait sur un simple shell citant ce nom. En déclenchant `fetch:region` sur dev, trois contraintes Eventim non documentées : plus de 10 valeurs `city_names` → 400 (le département de Paris échouait entièrement) ; des lieux parisiens classés sous « Paris 01 »…« Paris 20 », sans slug, invisibles de `city_names` et atteints seulement par `postal_code` (une requête par arrondissement ajoutée) ; `top` fait ignorer `page`, si bien que chaque requête relisait la première page — le fetch artiste historique (`top=50`) était lui aussi limité à une page, pagination désormais suivie par `totalPages`.
 
 ---
 
