@@ -4,7 +4,9 @@
 
 Échéances retirées des jalons ci-dessous (réorganisation du 2 juillet 2026).
 
-### v3.0.1 — en cours (branche `jalon/3.0.1`, 18 tickets)
+### v3.0.1 — 2026-09-29 (livré, PR [#1270](https://codeberg.org/Kwaite/strapontin/pulls/1270) mergée, pipeline #1403 vert, prod déployée, tag+release [v3.0.1](https://codeberg.org/Kwaite/strapontin/releases/tag/v3.0.1), jalon fermé — 18/18 tickets fermés)
+
+**Merge et déploiement** (29/09) : PR vérifiée sans conflit → mergée (`8032c6b4`) → pipeline #1403 vert du premier coup (1696 tests, aucun avertissement Maven, avertissement PMD jrt-fs disparu) → migrations web V70-V73 appliquées en prod à 07:43, démarrage web/worker sans WARN ni ERROR, endpoints protégés à 401/403 sans authentification (actuator et API à 403 depuis l'extérieur). **Incident au déploiement** : le nouveau pré-contrôle AIDE (#1254) a signalé `backup-local.sh` comme changement externe et n'a pas régénéré la baseline — fichier identique au dépôt, seulement recopié par le step Woodpecker `backup` (absent de la liste des fichiers du déploiement, et non recopié par `/deploy-dev`, d'où l'absence de symptôme sur dev) ; ticket [#1271](https://codeberg.org/Kwaite/strapontin/issues/1271) sur 3.0.2. Refonte du matching des salles par position ticketée sur 3.0.2 ([#1266](https://codeberg.org/Kwaite/strapontin/issues/1266)-[#1269](https://codeberg.org/Kwaite/strapontin/issues/1269)).
 
 Jalon ouvert le 20/09 autour de la réponse à incident (fuite/rotation de secrets, communication aux utilisateurs), étendu le 26/09 aux anomalies de données trouvées au suivi de fiabilité prod. Causes racines confirmées en lecture seule sur la base prod avant toute correction.
 
