@@ -86,7 +86,7 @@ Chaque lot de 500 concerts traverse, dans cet ordre :
 
 **Statut** : jamais effacé par une source qui ne le connaît pas, et jamais ramené en arrière depuis un report ou une annulation.
 
-**Disparition** : un concert absent d'une récupération qui couvrait sa date gagne une absence ; à 5, il est noté « à vérifier » ; à 50, il est proposé à l'administrateur pour suppression. Aucune absence n'est comptée sur un périmètre injoignable (panne réseau).
+**Disparition** : un concert absent d'une récupération qui couvrait sa date gagne une absence ; à 5, il est noté « à vérifier » ; à 50, il est proposé à l'administrateur pour suppression. Aucune absence n'est comptée sur un périmètre injoignable (panne réseau) ni sur une réponse incomplète (quota refusé, erreur HTTP) : les concerts reçus sont gardés, la recherche par département ne couvre que les dates reçues.
 
 ## Trouver la salle d'un concert
 
@@ -130,7 +130,7 @@ Les mots spécifiques excluent les termes génériques (théâtre, château, cas
 
 **Fusions automatiques**, seulement sur preuve forte :
 
-- une fiche périmée (absente depuis 3 passages au moins), fusionnée dans l'événement vivant de même URL ou de même manifestation Ticketmaster à la même date ;
+- une fiche périmée (absente depuis 3 passages au moins), fusionnée dans l'événement vivant de même URL, ou de même manifestation Ticketmaster à la même date apparu plus d'une heure après la dernière vue de la périmée (deux séances vues au même passage restent distinctes) ;
 - un concert déplacé : fiche périmée et un seul événement vivant de même artiste, date, heure et département dans une autre salle, avec une source commune (plusieurs candidats : journalisé, jamais deviné) ;
 - deux événements de même salle, date et heure à la même affiche, sans artiste reconnu ;
 - deux salles qui partagent un concert identique, aux noms doublons, de même département, toutes deux géolocalisées à moins de 500 m l'une de l'autre, hors complexe et sous-salle, et jamais déclarées distinctes.
