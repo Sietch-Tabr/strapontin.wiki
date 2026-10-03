@@ -1,53 +1,43 @@
 # Strapontin
 
-Application web personnelle pour suivre les concerts, spectacles et événements culturels en France. Agrège Ticketmaster et Eventim dans une interface unifiée, filtrée selon les artistes et salles que tu suis.
+Application web qui réunit les concerts et spectacles publiés en France par Ticketmaster et Eventim, et prévient chaque utilisateur des nouvelles dates de ses artistes et salles favoris. Accès sur invitation : https://strapontin.kwaite.fr
 
-- **Production** : https://strapontin.kwaite.fr
-- **Accès** : invite-only (pas d'inscription publique)
+## Utiliser Strapontin
 
----
+| Page                          | Pour                                                          |
+| ----------------------------- | ------------------------------------------------------------- |
+| [[Manuel-utilisateur]]        | Suivre des artistes et des salles, filtrer, régler son compte |
+| [[Préférences-export-import]] | Sauvegarder et restaurer ses préférences                      |
+| [[Glossaire]]                 | Le vocabulaire du projet                                      |
+| [[Roadmap]]                   | Ce que chaque version a apporté, et ce qui vient              |
 
-## Fonctionnel
+## Administrer
 
-| Page                          | Contenu                                                              |
+| Page               | Pour                                                       |
+| ------------------ | ---------------------------------------------------------- |
+| [[Administration]] | Les huit onglets de l'administration et les alertes reçues |
+| [[Limitations]]    | Ce que l'application ne fait pas, ou imparfaitement        |
+
+## Comprendre et faire évoluer
+
+| Page                          | Pour                                                                 |
 | ----------------------------- | -------------------------------------------------------------------- |
-| [[Glossaire]]                 | Termes du projet : match, tournée, normalisation, salle libre…       |
-| [[Spécifications]]            | Cas d'utilisation, règles métier, contraintes non-fonctionnelles     |
-| [[Manuel-utilisateur]]        | Guide d'utilisation : artistes, salles, concerts, préférences, admin |
-| [[Cas-usage]]                 | Liste exhaustive des cas d'usage (79), suivi documentation/tests     |
-| [[Préférences-export-import]] | Format JSON, modes fusionner/écraser                                 |
-| [[Roadmap]]                   | Fonctionnalités implémentées, historique des versions, v2            |
+| [[Spécifications]]            | Fonctions et règles métier                                           |
+| [[Architecture]]              | Modules, jobs, flux de données                                       |
+| [[Sources-de-données]]        | Billetteries et enrichissement, rapprochement des concerts et salles |
+| [[Schéma-de-base-de-données]] | Tables et migrations                                                 |
+| [[Routes]]                    | Pages et API                                                         |
+| [[Authentification]]          | Comptes, invitations, sessions, double authentification              |
+| [[Sécurité]]                  | Données, secrets, protections, modèle de menace                      |
+| [[Notifications-email]]       | Emails envoyés et quota                                              |
+| [[Notifications-push]]        | Notifications push                                                   |
+| [[Design-et-navigation]]      | Interface, thème, navigation                                         |
+| [[ADR]]                       | Les décisions d'architecture et leur raison                          |
 
-## Technique
+## Exploiter
 
-| Page                          | Contenu                                                            |
-| ----------------------------- | ------------------------------------------------------------------ |
-| [[Architecture]]              | Monorepo Maven, flux de données, jobs Quartz, interface sources    |
-| [[Routes]]                    | Toutes les routes applicatives, API REST, densité d'affichage      |
-| [[Sources-de-données]]        | Ticketmaster, Eventim, Deezer, dédoublonnage inter-sources         |
-| [[Schéma-de-base-de-données]] | Tables applicatives et auth, migrations Flyway                     |
-| [[Authentification]]          | Modèle invite-only, rôles, flux premier compte et création admin   |
-| [[Sécurité]]                  | Données stockées, sessions, secrets, logs, modèle de menace        |
-| [[Design-et-navigation]]      | Design system CSS vanilla, thème clair/sombre, sidebar, bottom nav |
-
-## Opérations
-
-| Page                    | Contenu                                                              |
-| ----------------------- | -------------------------------------------------------------------- |
-| [[Déploiement]]         | Infrastructure LXC, pipeline Woodpecker, build Maven, config CI/CD   |
-| [[Exploitation]]        | Backups, health check, logs, quota TM, jobs Quartz, services systemd |
-| [[Développement-local]] | Prérequis, variables d'environnement, commandes Maven, migrations    |
-
-## Notifications
-
-| Page                    | Contenu                                                         |
-| ----------------------- | --------------------------------------------------------------- |
-| [[Notifications-email]] | Resend, types d'emails, digest concerts, formulaire signalement |
-| [[Notifications-push]]  | Web Push VAPID, abonnements, service worker                     |
-
-## Décisions et historique
-
-| Page            | Contenu                                                                     |
-| --------------- | --------------------------------------------------------------------------- |
-| [[ADR]]         | Décisions d'architecture : SvelteKit v1, Java v2, PostgreSQL, Quartz…       |
-| [[Limitations]] | Comportements connus par conception : quota TM, dédoublonnage, worker, auth |
+| Page                    | Pour                                                     |
+| ----------------------- | -------------------------------------------------------- |
+| [[Déploiement]]         | Infrastructure, intégration continue, mise en production |
+| [[Exploitation]]        | Sauvegardes, supervision, journaux, mises à jour         |
+| [[Développement-local]] | Environnement de développement, build, tests             |

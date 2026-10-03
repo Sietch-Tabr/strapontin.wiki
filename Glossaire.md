@@ -1,47 +1,48 @@
 # Glossaire
 
-Termes utilisés dans le projet avec leur sens précis.
+Les termes du projet et leur sens précis, pour lire le reste du wiki.
 
----
+**Artiste suivi, salle suivie**
+Artiste ou salle qu'un utilisateur a ajouté à ses favoris. Ses concerts lui sont proposés et notifiés.
 
-**Artiste normalisé**
-Forme canonique du nom d'un artiste, obtenue par mise en minuscules + suppression des accents + normalisation des espaces. Utilisée comme clé de dédoublonnage. Ex. : `"Björk"` → `"bjork"`.
+**Concert, événement, observation**
+Un _événement_ est un concert réel, unique en base, quel que soit le nombre de billetteries qui le publient. Chaque publication d'une billetterie est une _observation_ de cet événement. La vue `concerts` présente chaque événement avec la meilleure observation disponible (Ticketmaster d'abord, puis Eventim).
 
-**Classification**
-Catégorie de haut niveau d'un événement, issue de Ticketmaster : `music`, `theatre`, `opera`, `musical`. Utilisée pour filtrer les fetches région et les affichages.
+**Classification, genre**
+La classification est la catégorie large d'un concert (musique, théâtre, comédie musicale…), le genre sa sous-catégorie (rock, jazz…). Les deux servent de filtres.
 
 **Découverte**
-Page `/decouverte` — affiche tous les concerts en base, pas seulement ceux des artistes/salles suivis. Permet d'explorer l'offre locale par département sans avoir préalablement suivi un artiste.
-
-**Dédoublonnage**
-Processus de fusion des concerts issus de sources différentes (TM, Eventim) qui représentent le même événement. Deux passes : exacte puis fuzzy. Voir [[Sources-de-données]].
+Page qui montre tous les concerts des départements choisis par l'utilisateur, même ceux d'artistes qu'il ne suit pas.
 
 **Département préféré**
-Département(s) configurés dans `user_config.departements`. Utilisés pour filtrer les concerts dans `/spectacles` (si correspondance département) et comme périmètre par défaut dans `/decouverte`.
+Département choisi dans les préférences. Il limite les concerts des artistes suivis à ces départements et définit le périmètre de la page Découverte. Les concerts d'une salle suivie sont toujours proposés.
 
-**Fetch**
-Job Quartz qui interroge une ou plusieurs sources externes et écrit les concerts en base via `PersisterConcerts`. Ne retourne rien directement au frontend — le frontend lit ensuite la DB.
+**Dédoublonnage**
+Rapprochement de deux publications du même concert, par la même billetterie ou par deux billetteries différentes, pour n'en garder qu'un événement. Voir [[Sources-de-données]].
 
-**filtreDisponibles**
-Préférence `user_config` — si activée, masque les concerts dont les billets sont épuisés (quand l'information est disponible dans la source). Correspond à la colonne calculée `concerts.disponible`.
+**Disponible**
+Un concert est disponible s'il est en vente, en prévente, reporté, ou si son statut est inconnu. Une préférence permet de masquer les autres (complets, annulés).
 
-**Genre**
-Sous-catégorie musicale ou artistique issue de Ticketmaster (ex. : Rock, Pop, Jazz, Comédie musicale). Stocké dans `concerts.genre`, utilisé comme filtre dans `/spectacles` et `/decouverte`.
+**Job**
+Tâche automatique exécutée par le worker : récupération des concerts, calcul des correspondances, envoi des notifications, contrôles nocturnes, purges. Voir [[Architecture]].
 
-**Match**
-Entrée dans `user_matches` — association entre un concert et un utilisateur. Un concert est un match pour un user si : l'artiste du concert est dans ses `user_artistes`, OU la salle du concert est dans ses `user_salles`, ET si `user_config.departements` est non vide : le département du concert correspond à l'un des départements configurés.
+**Lieu source**
+Un lieu tel que le publie une billetterie (son identifiant, son nom, sa position). Plusieurs lieux sources peuvent désigner la même salle du référentiel.
+
+**Match (correspondance)**
+Concert proposé à un utilisateur : soit son artiste est suivi (et, si des départements sont choisis, il a lieu dans l'un d'eux), soit sa salle est suivie.
 
 **Normalisation**
-Transformation d'une chaîne (nom d'artiste, ville, salle) pour la rendre comparable indépendamment de la casse, des accents et des variations orthographiques. Base du dédoublonnage. Implémentée dans le module `java/core`.
+Forme comparable d'un nom (minuscules, sans accents ni ponctuation superflue), base de tous les rapprochements. Ex. « Björk » devient `bjork`.
 
-**Salle libre**
-Salle ajoutée manuellement sans `tmVenueId` (ID Ticketmaster). Elle est suivie mais aucun `FetchSalleJob` ne peut être déclenché pour elle — les concerts de cette salle n'arrivent en base que via `FetchRegionJob` ou `FetchArtisteJob`.
+**Référentiel**
+L'ensemble des salles et artistes connus de l'application, avec leur nom affiché et leurs identifiants chez chaque source et chez Wikidata.
 
-**Source**
-Client API dans le module `java/sources` qui implémente l'interface `SourceConcerts` : Ticketmaster, Eventim. Chaque source retourne des concerts bruts qui sont ensuite normalisés et dédoublonnés.
+**Signalement**
+Anomalie de données détectée automatiquement et présentée à l'administrateur dans l'onglet « À traiter ».
 
 **Tournée**
-Regroupement UI sur la page d'accueil : si un artiste suivi a ≥ 2 concerts à venir, ses dates sont affichées sous un badge "Tournée · N dates". Logique dans `AccueilController` — pas de table dédiée en base.
+Sur l'accueil, les dates d'un artiste suivi qui a au moins deux concerts à venir sont regroupées sous un badge « Tournée ».
 
-**Worker**
-Module Spring Boot séparé (`java/worker`, port 8081) qui exécute les jobs Quartz de fetch. Tourne en parallèle du serveur web (`java/web`, port 8080). Partage la même base PostgreSQL.
+**Web, worker**
+Les deux applications du projet. Le web sert l'interface et l'API ; le worker exécute les jobs. Elles partagent la même base PostgreSQL. Voir [[Architecture]].

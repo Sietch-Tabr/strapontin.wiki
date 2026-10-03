@@ -1,87 +1,43 @@
 # Spécifications fonctionnelles
 
+Ce que fait Strapontin et selon quelles règles. Pour l'usage pas à pas, voir le [[Manuel-utilisateur]] ; pour l'administration, [[Administration]].
+
 ## Vue d'ensemble
 
-Strapontin est une application web personnelle d'agrégation et de suivi d'événements culturels en France. Elle permet à un utilisateur de suivre des artistes et des salles, de recevoir automatiquement les concerts correspondants sans démarche active, et de découvrir l'offre locale par département.
+Strapontin réunit les concerts et spectacles publiés en France par Ticketmaster et Eventim. Un utilisateur suit des artistes et des salles, reçoit automatiquement leurs nouvelles dates et explore l'offre de ses départements. L'accès se fait uniquement sur invitation.
 
-L'application est **invite-only** — conçue pour un usage personnel ou restreint, sans inscription publique.
+## Fonctions principales
 
----
-
-## Cas d'utilisation
-
-### UC-01 — Suivre un artiste
-
-L'utilisateur recherche un artiste par nom. L'application suggère des correspondances depuis Deezer et la base locale. L'utilisateur sélectionne l'artiste → un fetch est déclenché immédiatement → les concerts de cet artiste apparaissent dans `/spectacles`.
-
-### UC-02 — Suivre une salle
-
-L'utilisateur recherche une salle par nom (DB + Ticketmaster Venues) ou la saisit librement. Si la salle a un `tmVenueId`, un fetch est déclenché immédiatement. Les concerts dans cette salle apparaissent dans `/spectacles`.
-
-### UC-03 — Consulter ses concerts
-
-L'utilisateur accède à `/spectacles`. Il voit tous les concerts qui matchent ses artistes ou salles suivis. Il peut filtrer par classification, genre, artiste et mois, et trier par date ou nouveautés.
-
-### UC-04 — Découvrir des concerts
-
-L'utilisateur accède à `/decouverte`. Il voit tous les concerts en base pour son ou ses départements. Il peut filtrer et trier. Si un département demandé n'a pas été fetchée récemment, une bannière l'invite à lancer un fetch ou à ajouter le département à ses préférences.
-
-### UC-05 — Configurer ses préférences
-
-L'utilisateur accède à `/parametres`. Il configure ses départements de prédilection et la préférence "Masquer par défaut les concerts indisponibles". Il peut aussi changer son nom, email, identifiant et mot de passe, et basculer le thème clair/sombre.
-
-### UC-06 — Exporter et importer ses données
-
-L'utilisateur exporte ses artistes, salles et configuration au format JSON depuis `/parametres`. Il peut réimporter ce fichier sur une autre instance ou après une réinitialisation, en mode fusionner ou écraser.
-
-### UC-07 — Gérer les comptes (admin)
-
-L'administrateur accède à `/admin`. Il peut créer un nouveau compte utilisateur (mot de passe temporaire généré, email d'invitation envoyé si Resend configuré), lister les comptes existants, les modifier, les supprimer. Il voit également l'état du quota Ticketmaster, les stats des jobs, les logs système et peut configurer les clés API.
-
----
+| Fonction               | Description                                                                                                                                  |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Suivre un artiste      | Recherche par nom (suggestions Deezer et base locale). Ses concerts sont récupérés aussitôt, puis à chaque cycle.                            |
+| Suivre une salle       | Recherche dans le référentiel, Ticketmaster ou OpenStreetMap. Ses concerts sont récupérés aussitôt si la salle est connue d'une billetterie. |
+| Consulter ses concerts | Accueil (prochains concerts, nouveautés, tournées) et « Mes spectacles » (tous ses concerts, filtres par mois, genre, catégorie, tri).       |
+| Découvrir              | Tous les concerts des départements choisis, mêmes filtres.                                                                                   |
+| Être notifié           | Email ou push, à chaque nouvelle date ou en récapitulatif quotidien à 8h ; prévente, report et annulation signalés.                          |
+| Gérer ses préférences  | Départements, concerts disponibles uniquement, thème, notifications, compte et double authentification, export et import JSON.               |
+| Administrer            | Comptes et invitations, santé des jobs et des sources, anomalies à traiter, référentiel, configuration, communication aux utilisateurs.      |
 
 ## Règles métier
 
-### Calcul des matches
+**Correspondances.** Un concert est proposé à un utilisateur si son artiste est suivi, et qu'il a lieu dans l'un des départements choisis quand l'utilisateur en a choisi ; ou si sa salle est suivie, sans condition de département. Les correspondances sont recalculées après chaque cycle de récupération.
 
-Un concert C est un **match** pour un utilisateur U si :
+**Un concert, une fois.** Les publications d'un même concert, par une ou plusieurs billetteries, sont rapprochées en un seul événement (artiste, date, heure et salle). Voir [[Sources-de-données]].
 
-1. L'artiste de C est dans `user_artistes` de U, **OU** la salle de C est dans `user_salles` de U
-2. **ET** si `user_config.departements` est non vide : le département du concert correspond à l'un des départements configurés
+**Rafraîchissement.** Artistes et salles suivis : 11 cycles par jour, toutes les deux heures de 5h à 23h, plus un à 1h. Départements de la page Découverte : une fois par nuit, à 2h. Un artiste ou une salle ajouté est récupéré immédiatement.
 
-Le calcul est effectué par le job `RecalculerMatchesJob` après chaque fetch. La table `user_matches` est l'index résultant — elle ne doit pas être modifiée manuellement.
+**Concerts disparus.** Un concert absent des billetteries pendant 5 cycles consécutifs est noté absent ; au-delà de 50, il est proposé à l'administrateur pour suppression, jamais supprimé d'office.
 
-### Détection de tournée
+**Concerts passés.** Supprimés 7 jours après leur date.
 
-Sur `/`, si un artiste suivi a **≥ 2 concerts à venir**, ses dates sont regroupées sous un badge "Tournée · N dates". Cette logique est purement dans `AccueilController` — aucune table dédiée.
+**Tournée.** Sur l'accueil, un artiste suivi avec au moins deux concerts à venir voit ses dates regroupées.
 
-### Mise à jour automatique
+**Inactivité.** Un compte inutilisé depuis 6 mois est relancé par email, puis supprimé après un délai de grâce sans activité. Toute utilisation de l'application compte comme activité.
 
-Les concerts sont rafraîchis toutes les **2 heures** par les crons Quartz. Un fetch est également déclenché **immédiatement** à l'ajout d'un artiste ou d'une salle avec `tmVenueId`.
+## Limites par utilisateur
 
-### Purge des concerts passés
-
-Les concerts dont la date est passée depuis **plus de 7 jours** sont supprimés quotidiennement (`PurgerConcertsJob`, minuit). Les concerts récemment passés restent donc visibles pendant 7 jours.
-
-### Dédoublonnage
-
-Quand plusieurs sources retournent le même concert, une seule entrée est conservée en base via la contrainte unique `(artiste_norm, date, salle_norm)`. Voir [[Sources-de-données#Dédoublonnage inter-sources]] pour les règles précises.
-
-### Synchro département (`/decouverte`)
-
-Chaque chip département affiche en tooltip la date de dernière synchronisation, calculée via `MAX(concerts.updated_at)` pour ce département. Une ligne « Dernière synchro : » globale est affichée en haut de page.
-
----
-
-## Contraintes non-fonctionnelles
-
-| Contrainte                    | Valeur                                  |
-| ----------------------------- | --------------------------------------- |
-| Fréquence de rafraîchissement | Toutes les 2h (cron Quartz)             |
-| Rétention des concerts passés | 7 jours après la date                   |
-| Taille des lots TM (batching) | 20 attractionIds par requête            |
-| Ressources LXC                | 2 vCPU, 2 Go RAM, 20 Go                 |
-| Accès                         | Invite-only, pas d'inscription publique |
-| Cap artistes par user         | 500                                     |
-| Cap salles par user           | 200                                     |
-| Cap abonnements push par user | 10                                      |
+| Limite           | Valeur |
+| ---------------- | ------ |
+| Artistes suivis  | 500    |
+| Salles suivies   | 200    |
+| Abonnements push | 10     |
