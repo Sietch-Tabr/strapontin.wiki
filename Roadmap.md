@@ -16,7 +16,7 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 - **Salles** : Les salles sont reconnues grâce à l'adresse publiée par la billetterie : deux salles homonymes de villes différentes ne sont plus confondues.
 - **Administration** : Nouvel onglet « À traiter » : les anomalies sont décrites en clair, avec la salle ou l'artiste concerné, et se traitent sur place, comme les concerts à confirmer.
 - **Accessibilité** : Les fenêtres de confirmation et le champ des départements sont correctement annoncés par les lecteurs d'écran.
-- … et 12 autres changements, dans la page « Nouveautés » de l’application.
+- … et 24 autres changements, dans la page « Nouveautés » de l’application.
 
 ### 3.0.1 — 29 septembre 2026
 
@@ -423,7 +423,7 @@ Corrections internes, sans changement visible.
 - **Infrastructure** : Spring Security remplace Better-Auth pour la gestion des sessions et de l'authentification.
 - **Administration** : Le bouton « Relancer les fetches » donne un retour visuel immédiat et recharge la page sans intervention manuelle.
 - **Corrections** : Accueil : certains concerts (artistes en tournée, concerts liés à une salle suivie) n'apparaissaient pas — corrigé.
-- … et 12 autres changements, dans la page « Nouveautés » de l’application.
+- … et 24 autres changements, dans la page « Nouveautés » de l’application.
 
 ### 1.4.0 — 23 mai 2026
 
