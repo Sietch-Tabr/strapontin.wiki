@@ -9,7 +9,7 @@ Monorepo Maven (`java/`, Java 26, Spring Boot 4.1) et application Vue (`front/`)
 | Module    | Rôle                                                                                                                                                        |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `core`    | Types et algorithmes partagés : concert brut, normalisation, rapprochement flou des salles et artistes, chiffrement de la configuration, catalogue des jobs |
-| `sources` | Clients des sources : Ticketmaster, Eventim, Deezer, Wikidata, OpenStreetMap (Overpass), Nominatim                                                          |
+| `sources` | Clients des sources : Ticketmaster, Eventim, Deezer, Wikidata, Nominatim (OpenStreetMap)                                                                    |
 | `web`     | API REST et service de l'application Vue (port 8080) ; authentification ; administration                                                                    |
 | `worker`  | Jobs Quartz : récupération, persistance, correspondances, notifications, contrôles (port local 8081)                                                        |
 | `front`   | Application Vue 3 (Vite), compilée dans les ressources statiques du module web                                                                              |
@@ -54,8 +54,8 @@ Le nom, le rôle et le thème de chaque job viennent de `core.CatalogueJobs`, af
 **Nuit (`reconciliation:nocturne`)**
 
 1. Vérification des identifiants Ticketmaster suspects et de la cohérence des noms d'artistes.
-2. Enrichissement depuis Wikidata, OpenStreetMap et Deezer : les artistes d'abord, puis les salles (Overpass, souvent lent, ne retarde pas les artistes). Positions des lieux Ticketmaster complétées.
-3. Fusions automatiques sûres : fiches périmées dans leur événement vivant, puis salles au même endroit qui partagent un concert.
+2. Enrichissement depuis Wikidata, OpenStreetMap et Deezer : les artistes d'abord, puis les salles (services publics plus lents, qui ne retardent pas les artistes). Positions des lieux Ticketmaster complétées.
+3. Fusions automatiques sûres : fiches périmées dans leur événement vivant et concerts déplacés, puis salles au même endroit qui partagent un concert, puis événements en double (même affiche comprise).
 4. Contrôles d'intégrité et des invariants de données, publiés comme signalements.
 
 ## Sources

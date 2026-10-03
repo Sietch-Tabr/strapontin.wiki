@@ -125,7 +125,7 @@ L'application tourne dans un LXC privé, sur un VLAN isolé, derrière Nginx Pro
 | Vol de session                             | Cookie `HttpOnly`, `Secure`, `SameSite=Lax` ; sessions fermées à tout changement de mot de passe ; liste des appareils |
 | Requête forgée depuis un autre site        | Fetch Metadata, `Origin`, en-tête applicatif                                                                           |
 | Appel par le serveur d'une adresse interne | Push limité aux services connus ; API interne à jeton                                                                  |
-| Injection SQL, SPARQL, OverpassQL, HTML    | Requêtes paramétrées ; identifiants validés ; échappement                                                              |
+| Injection SQL, SPARQL, HTML                | Requêtes paramétrées ; identifiants validés ; échappement                                                              |
 | Lien email détourné (en-tête `Host`)       | Liens construits sur `PUBLIC_BASE_URL` uniquement                                                                      |
 | Jeton de lien volé en base                 | Jetons stockés hachés, à durée limitée                                                                                 |
 | Fuite de secrets                           | `.env` hors git ; configuration chiffrée ; rotation outillée                                                           |

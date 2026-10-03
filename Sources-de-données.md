@@ -10,10 +10,9 @@ D'où viennent les concerts, comment ils sont rattachés au bon artiste, à la b
 | Eventim France                 | API publique sans clé (non documentée) | Concerts par artiste, par lieu, par villes                         |
 | Deezer                         | API publique sans clé                  | Suggestions d'artistes, nom canonique, identifiant Deezer          |
 | Wikidata (SPARQL et recherche) | API publique                           | Noms canoniques, alias, coordonnées des salles, identifiants       |
-| OpenStreetMap (Overpass)       | Instance publique `overpass-api.de`    | Découverte des salles                                              |
-| Nominatim                      | API publique, une requête par seconde  | Recherche de salle à l'ajout, géocodage en dernier recours         |
+| Nominatim (OpenStreetMap)      | API publique, une requête par seconde  | Identifiant Wikidata des salles, recherche à l'ajout, géocodage    |
 
-**Écartées** : MusicBrainz (adresse IP du serveur bloquée), Bandsintown (accès refusé depuis avril 2026), Digitick (plus aucune salle couverte ; ses billetteries sont passées chez Eventim), Fnac Spectacles (protection anti-robot), Songkick (payant), Spotify et Last.fm (pas d'agenda exposé), OpenAgenda (hors billetterie), Setlist.fm (passé seulement). **Étudiées, non intégrées** : AgendaCulturel.fr (flux RSS par salle, mais date du concert en texte libre), Sowprog (API propre mais accès sur partenariat).
+**Écartées** : Overpass (instance publique saturée, refus et délais dépassés à chaque cycle, remplacée par Nominatim en 3.0.2), MusicBrainz (adresse IP du serveur bloquée), Bandsintown (accès refusé depuis avril 2026), Digitick (plus aucune salle couverte ; ses billetteries sont passées chez Eventim), Fnac Spectacles (protection anti-robot), Songkick (payant), Spotify et Last.fm (pas d'agenda exposé), OpenAgenda (hors billetterie), Setlist.fm (passé seulement). **Étudiées, non intégrées** : AgendaCulturel.fr (flux RSS par salle, mais date du concert en texte libre), Sowprog (API propre mais accès sur partenariat).
 
 ## Ticketmaster
 
@@ -21,7 +20,8 @@ D'où viennent les concerts, comment ils sont rattachés au bon artiste, à la b
 - **Par artiste** : lots de 20 identifiants d'attraction, sans limite de date. Un artiste qui a plusieurs identifiants Ticketmaster est ignoré le temps d'un cycle et signalé, jamais deviné.
 - **Par département** : recherche autour du centre du département (table statique de 95 centres et rayons), sur six mois, découpée en fenêtres de dates car Discovery ne renvoie jamais plus de 1 000 résultats (Paris en compte environ 3 500). La dernière date réellement couverte est rendue, et les absences ne sont comptées que jusqu'à elle.
 - **Par salle** : identifiant de lieu Ticketmaster, six mois.
-- **Quota** : lu dans les en-têtes de chaque réponse et conservé dans `app_config` ; seuils dans [[Exploitation]]. Les appels sont cadencés par une réservation en base, partagée avec le web.
+- **Quota** : lu dans les en-têtes de chaque réponse et conservé dans `app_config` ; seuils dans [[Exploitation]]. Les appels sont cadencés par une réservation en base, partagée avec le web. Un quota bas ne suspend que Ticketmaster : les récupérations continuent avec Eventim, sans absence comptée côté Ticketmaster. Un refus « QuotaViolation » (429) arrête les appels jusqu'à la remise à zéro annoncée, ou une heure à défaut ; une vérification de nuit interrompue ainsi reste indéterminée et ne lève ni ne pose aucune suspicion.
+- **Sous-genre** : enregistré avec la classification et le genre. La recherche par département ne compte une absence qu'aux événements dont le classement figure parmi ceux qu'elle renvoie : un spectacle entré par une salle suivie n'y est jamais cherché.
 - **Statut de vente** : `onsale`, `offsale` (complet), `presale` seulement si l'ouverture au public ou la prévente connue est encore à venir, `rescheduled`, `postponed`, `cancelled`. Une offre « package » (VIP, adresse contenant `/pack/`) est enregistrée, mais ne porte aucun statut notifiable.
 - **Données nettoyées** : noms de salles en majuscules remis en casse française (`L'OLYMPIA` devient `L'Olympia`) ; département déduit du code postal seulement pour une salle française ; position du lieu (coordonnées, code postal) conservée.
 - Clé d'API masquée dans tous les journaux, y compris dans les messages d'erreur réseau. Un échec HTTP est distingué d'un résultat vide.
@@ -47,6 +47,7 @@ D'où deux modes : pagination par `page` pour les lieux et les villes, fenêtres
 - Le lieu Eventim d'une salle suivie se saisit dans l'administration (onglet Sources) ; il est interrogé sur 24 mois. Les villes d'un département viennent des lieux déjà connus.
 - Identifiant de lieu : `internal:<nom normalisé>@<code postal>` ; la forme sans code postal reste reconnue.
 - Nom d'artiste d'une récupération par lieu : extrait du titre avant le séparateur « - » (espaces insécables compris) ; un festival multi-artistes ne s'y prête pas.
+- Récupération par artiste : un produit dont le titre nomme une autre attraction du produit, et pas l'artiste suivi, est écarté. Les festivals listent tous leurs artistes en attractions, et chaque date du festival était attribuée à chacun.
 - Ville : « Paris » renvoyé pour un lieu de petite couronne est corrigé d'après le nom de la salle ; « Paris 07 » devient « Paris ».
 - Aucun statut de vente : Eventim ne distingue pas prévente et complet.
 - Une chute brutale du nombre de concerts d'un lieu est signalée (billetterie déplacée).
@@ -58,9 +59,11 @@ Il n'apporte pas de concerts : il fiabilise le référentiel.
 - **Rotation** : chaque salle et chaque artiste a un jour de passage dans la semaine (`jour_batch`), pour qu'une entité en échec répété n'accapare jamais le cycle.
 - **Wikidata** : recherche par nom puis contrôle du type (musicien, groupe, humoriste, auteur comique pour un artiste ; exclusion des entités administratives et exigence de coordonnées pour une salle), alias compris, périmètre France. Requêtes groupées, deux secondes entre deux appels, reprises sur 429, 502 et 503. Une ambiguïté (deux candidats plausibles) est signalée, jamais tranchée.
 - **Replis de recherche de salle** : nom complet, puis tronqué au premier séparateur, puis sans son dernier mot (ville accolée au nom).
-- **Overpass** : requêtes par département, coupe-circuit après trois échecs consécutifs sur l'ensemble du cycle, attente de 20 s après un 429 et de 5 s sinon.
+- **Nominatim** : pour une salle positionnée sans identifiant Wikidata, recherche « nom, ville » dans un carré d'environ 2 km ; l'objet OpenStreetMap retenu porte une étiquette `wikidata`, un nom égal ou fortement compatible et se trouve à 300 m au plus. Repli sur le nom tronqué au séparateur.
+- **Commune Wikidata** : l'ancêtre administratif qui porte un code INSEE, hors arrondissement municipal. La propriété « situé dans » seule désigne souvent un quartier ou un arrondissement (« Saint-Thomas-d'Aquin »), qui devenait la ville de la salle et faisait rejeter les candidats parisiens.
 - **Deezer** : nom canonique et identifiant. Un candidat dont le nom normalisé est identique l'emporte toujours sur un homonyme plus populaire. Les spectacles (théâtre, humour) et les concerts Eventim sans catégorie en sont exclus, Deezer ne référençant que des musiciens.
-- **Ticketmaster** : l'identifiant d'attraction connu de Wikidata (P6262) recoupe celui déjà enregistré ; un écart est signalé.
+- **Alias d'artiste** : lus pour tout artiste au Q-ID connu ; un nom Ticketmaster égal à un alias (nom de scène) est accepté sans intervention.
+- **Ticketmaster** : l'identifiant Ticketmaster porté par Wikidata (P7354, ancien format numérique) n'a pas de correspondance connue avec les identifiants d'attraction ; il est seulement journalisé.
 - **Contrôles a posteriori** : un `wikidata_id` dont la commune ou le type ne correspond plus à la salle est invalidé, coordonnées comprises.
 
 ## Du concert brut à l'événement
@@ -73,9 +76,11 @@ Chaque lot de 500 concerts traverse, dans cet ordre :
 4. **Salles** : rapprochement des noms dans le lot et avec la base, puis renommage par la source de référence (voir plus bas).
 5. **Artistes** : rapprochement flou avec l'existant ; un nom corrompu par une résolution Deezer erronée est corrigé d'après l'URL de l'événement.
 6. Seconde passe sur les salles, dédoublonnage du lot, rattachement par nom normalisé exact.
-7. **Événement** : existant (même artiste normalisé, date, heure et salle), sinon même salle et même date avec artiste doublon et heures compatibles, sinon création. L'observation de la billetterie y est ajoutée ou mise à jour.
+7. **Événement** : existant (même artiste normalisé, date, heure et salle), sinon même salle et même date avec artiste doublon et heures compatibles, sinon même salle, date et heure avec la même affiche, sinon création. L'observation de la billetterie y est ajoutée ou mise à jour.
 
 **Heures compatibles** : 3 minutes d'écart au plus, ou une fiche « package » d'un côté. Une matinée et une soirée restent deux événements.
+
+**Même affiche** (`CorrespondanceArtiste.estMemeAffiche`), seulement sans artiste reconnu des deux côtés : tous les mots significatifs d'un intitulé figurent dans l'autre, une fois retirés les mots d'accompagnement (première partie, invité, tournée, feat, avec, x…) et les années. Une billetterie annonce « A + première partie B », l'autre « A & B ».
 
 **Report Ticketmaster** : un report republié sous une autre adresse est rattaché par l'identifiant de manifestation (`idmanif`) ; date et heure sont alignées, sauf ambiguïté (plusieurs séances le même jour) ou créneau déjà occupé.
 
@@ -94,7 +99,7 @@ Dans l'ordre, chaque étape par nom étant soumise au veto de position :
 5. **Clé forte** : salle d'un concert déjà en base avec même artiste, date, heure et département (noms sans rapport : « Ed&n » / « Espace Dollfus Noack »), parmi les candidats géographiquement cohérents.
 6. **Dernier recours** : création à la position publiée ; sans position, géocodage « nom, ville » (Nominatim) puis salle connue à moins de 500 m ; sinon création.
 
-**Veto de position** : une salle trouvée par son nom mais géolocalisée à plus de 20 km du lieu publié est écartée. Les positions publiées s'écartent parfois de plusieurs kilomètres (centre-ville publié pour une salle de périphérie, jusqu'à 7 km mesurés), d'où ce seuil large.
+**Veto de position** : une salle trouvée par son nom mais géolocalisée à plus de 20 km du lieu publié est écartée. Les positions publiées s'écartent parfois de plusieurs kilomètres (centre-ville publié pour une salle de périphérie, jusqu'à 7 km mesurés), d'où ce seuil large. Entre 300 m et 1 km, elle l'est aussi quand les noms ne sont pas fortement compatibles (mots spécifiques, sans Levenshtein ni pivot) : deux salles voisines d'un même quartier (Élysée Montmartre, Théâtre Montmartre-Galabru). Seule une position fiable compte : tirée des lieux publiés, ou Wikidata confirmée par un lieu positionné ; un géocodage du nom ou un élément Wikidata homonyme écartait la bonne salle.
 
 **Département** : toute recherche par nom est filtrée par département, avec repli sur celui des concerts déjà rattachés si la salle n'en a pas. Une salle homonyme d'une autre ville est créée avec une clé distincte (`nom département`).
 
@@ -126,14 +131,16 @@ Les mots spécifiques excluent les termes génériques (théâtre, château, cas
 **Fusions automatiques**, seulement sur preuve forte :
 
 - une fiche périmée (absente depuis 3 passages au moins), fusionnée dans l'événement vivant de même URL ou de même manifestation Ticketmaster à la même date ;
+- un concert déplacé : fiche périmée et un seul événement vivant de même artiste, date, heure et département dans une autre salle, avec une source commune (plusieurs candidats : journalisé, jamais deviné) ;
+- deux événements de même salle, date et heure à la même affiche, sans artiste reconnu ;
 - deux salles qui partagent un concert identique, aux noms doublons, de même département, toutes deux géolocalisées à moins de 500 m l'une de l'autre, hors complexe et sous-salle, et jamais déclarées distinctes.
 
 Chaque fusion conserve toutes les observations, reporte les correspondances des utilisateurs et est journalisée.
 
 **Contrôles**, publiés dans « À traiter » et refermés d'eux-mêmes une fois la donnée corrigée :
 
-- lieux d'une même salle dispersés (plus de 20 km, ou plus de 1 km avec des codes postaux différents) ;
-- lieux de deux salles distantes de moins de 50 m ;
+- lieux d'une même salle dispersés (plus de 20 km, plus de 1 km avec des codes postaux différents, ou plus de 300 m avec des noms qui ne sont pas fortement compatibles) ;
+- lieux de deux salles distantes de moins de 50 m, aux noms compatibles (salles voisines et position par défaut d'une billetterie exclues) ;
 - position Wikidata à plus de 20 km de tous les lieux de la salle ;
 - salle aux concerts sur plusieurs départements ; salle suivie déjà reconnue contaminée ;
 - salle hébergeant des lieux de noms incompatibles ; doublons de salles par inclusion de noms ;
