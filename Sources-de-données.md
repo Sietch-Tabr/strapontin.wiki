@@ -48,7 +48,7 @@ D'où deux modes : pagination par `page` pour les lieux et les villes, fenêtres
 - Le lieu Eventim d'une salle suivie se saisit dans l'administration (onglet Sources) ; il est interrogé sur 24 mois. Les villes d'un département viennent des lieux déjà connus.
 - Identifiant de lieu : `internal:<nom normalisé>@<code postal>` ; la forme sans code postal reste reconnue.
 - Nom d'artiste d'une récupération par lieu : extrait du titre avant le séparateur « - » (espaces insécables compris) ; un festival multi-artistes ne s'y prête pas.
-- Récupération par artiste : un produit dont le titre nomme une autre attraction du produit, et pas l'artiste suivi, est écarté. Les festivals listent tous leurs artistes en attractions, et chaque date du festival était attribuée à chacun.
+- Récupération par artiste : un produit « Autres artistes - Festival », dont la partie avant le tiret nomme une autre attraction du produit sans l'artiste suivi et la suite nomme le festival, est écarté. Les festivals listent tous leurs artistes en attractions, et chaque date du festival était attribuée à chacun. Un titre qui nomme l'événement lui-même (« Les Voix de Carmen », « Firemaster Convention - Billet 1 Jour ») est gardé : Eventim liste aussi l'événement parmi les attractions.
 - Ville : « Paris » renvoyé pour un lieu de petite couronne est corrigé d'après le nom de la salle ; « Paris 07 » devient « Paris ».
 - Aucun statut de vente : Eventim ne distingue pas prévente et complet.
 - Une chute brutale du nombre de concerts d'un lieu est signalée (billetterie déplacée).
