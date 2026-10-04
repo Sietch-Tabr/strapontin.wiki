@@ -134,6 +134,7 @@ Les mots spécifiques excluent les termes génériques (théâtre, château, cas
 - une fiche périmée (absente depuis 3 passages au moins), fusionnée dans l'événement vivant de même URL, ou de même manifestation Ticketmaster à la même date apparu plus d'une heure après la dernière vue de la périmée (deux séances vues au même passage restent distinctes) ;
 - un concert déplacé : fiche périmée et un seul événement vivant de même artiste, date, heure et département dans une autre salle, avec une source commune (plusieurs candidats : journalisé, jamais deviné) ;
 - deux événements de même salle, date et heure à la même affiche, sans artiste reconnu ;
+- un même spectacle publié sous deux intitulés (« Lady Macbeth de Mzensk » / « of Mtsensk ») : les deux seuls événements de leur salle à ce créneau, l'un Ticketmaster seul, l'autre Eventim seul, sans artiste reconnu, dans une salle non signalée comme mélangeant plusieurs lieux ;
 - deux salles qui partagent un concert identique, aux noms doublons, de même département, toutes deux géolocalisées à moins de 500 m l'une de l'autre, hors complexe et sous-salle, et jamais déclarées distinctes.
 
 Chaque fusion conserve toutes les observations, reporte les correspondances des utilisateurs et est journalisée.
