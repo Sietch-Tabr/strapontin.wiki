@@ -138,7 +138,7 @@ Toute autre adresse sans extension renvoie l'application, qui affiche la bonne p
 
 | Méthode | Route                        | Rôle                                                        |
 | ------- | ---------------------------- | ----------------------------------------------------------- |
-| POST    | `/trigger/artiste`           | Récupérer les concerts des artistes                         |
+| POST    | `/trigger/artiste`           | Récupérer les concerts de l'artiste ajouté (`artisteId`), ou de tous les artistes suivis sans paramètre (import) |
 | POST    | `/trigger/salle`             | Récupérer les concerts de salles (identifiants préfixés)    |
 | POST    | `/trigger/job`               | Lancer un job par son type                                  |
 | POST    | `/trigger/tout`              | Lancer les récupérations                                    |

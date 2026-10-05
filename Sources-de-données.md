@@ -65,7 +65,7 @@ Il n'apporte pas de concerts : il fiabilise le référentiel.
 - **Deezer** : nom canonique et identifiant. Un candidat dont le nom normalisé est identique l'emporte toujours sur un homonyme plus populaire. Les spectacles (théâtre, humour) et les concerts Eventim sans catégorie en sont exclus, Deezer ne référençant que des musiciens.
 - **Alias d'artiste** : lus pour tout artiste au Q-ID connu ; un nom Ticketmaster égal à un alias (nom de scène) est accepté sans intervention.
 - **Ticketmaster** : l'identifiant Ticketmaster porté par Wikidata (P7354, ancien format numérique) n'a pas de correspondance connue avec les identifiants d'attraction ; il est seulement journalisé.
-- **Contrôles a posteriori** : un `wikidata_id` dont le type ne correspond plus à la salle est invalidé, coordonnées comprises ; sa cohérence se juge par la position de l'élément face à celle des lieux publiés (20 km), la commune seulement à défaut de coordonnées.
+- **Contrôles a posteriori** : un `wikidata_id` dont le type ne correspond plus à la salle est invalidé, coordonnées comprises ; sa cohérence se juge par la position de l'élément face à celle des lieux publiés (4 km : un élément juste est à 2,4 km au plus, celui d'un autre lieu à 5,5 km au moins, mesuré sur 163 salles ; la salle Paul Bouin de Basse-Goulaine, à 7 km, passait pour la Salle Paul Fort de Nantes), la commune seulement à défaut de coordonnées. Ce contrôle ne fait que signaler. Une collision (deux salles pour un même élément) ne fusionne que si les noms désignent fortement le même lieu et si la salle qui porte déjà l'élément est positionnée par ses lieux publiés : positionnée par Wikidata, elle est toujours proche de l'élément qu'elle porte, même à tort (le Théâtre Montparnasse, porteur de l'élément du Théâtre de Poche, l'avait absorbé).
 
 ## Du concert brut à l'événement
 
@@ -75,7 +75,7 @@ Chaque lot de 500 concerts traverse, dans cet ordre :
 2. **Identités par source** : un identifiant de lieu ou d'artiste déjà connu donne directement la salle ou l'artiste. Un mapping de lieu dont le département ne correspond plus au concert est rejeté, et réassigné à la bonne salle une fois celle-ci trouvée.
 3. **Positions** : la position publiée de chaque lieu est enregistrée sur son mapping, et sur sa salle si celle-ci n'a ni position Wikidata ni position de source.
 4. **Salles** : rapprochement des noms dans le lot et avec la base, puis renommage par la source de référence (voir plus bas).
-5. **Artistes** : rapprochement flou avec l'existant ; un nom corrompu par une résolution Deezer erronée est corrigé d'après l'URL de l'événement.
+5. **Artistes** : rapprochement flou avec l'existant ; un nom corrompu par une résolution Deezer erronée est corrigé d'après l'URL de l'événement. Deux formes d'un même nom selon la billetterie (« Damien Gillard » / « Damien Gillard « Rude » ») ne sont pas une corruption : la forme complète est gardée, sans quoi le nom changeait à chaque passage.
 6. Seconde passe sur les salles, dédoublonnage du lot, rattachement par nom normalisé exact.
 7. **Événement** : existant (même artiste normalisé, date, heure et salle), sinon même salle et même date avec artiste doublon et heures compatibles, sinon même salle, date et heure avec la même affiche, sinon création. L'observation de la billetterie y est ajoutée ou mise à jour.
 
@@ -135,7 +135,7 @@ Les mots spécifiques excluent les termes génériques (théâtre, château, cas
 - un concert déplacé : fiche périmée et un seul événement vivant de même artiste, date, heure et département dans une autre salle, avec une source commune (plusieurs candidats : journalisé, jamais deviné) ;
 - deux événements de même salle, date et heure à la même affiche, sans artiste reconnu ;
 - un même spectacle publié sous deux intitulés (« Lady Macbeth de Mzensk » / « of Mtsensk ») : les deux seuls événements de leur salle à ce créneau, l'un Ticketmaster seul, l'autre Eventim seul, sans artiste reconnu, dans une salle non signalée comme mélangeant plusieurs lieux ;
-- deux salles qui partagent un concert identique, aux noms doublons, de même département, toutes deux géolocalisées à moins de 500 m l'une de l'autre, hors complexe et sous-salle, et jamais déclarées distinctes.
+- deux salles qui partagent un concert identique, aux noms doublons, de même département, toutes deux géolocalisées à moins de 500 m l'une de l'autre, hors complexe et sous-salle, jamais déclarées distinctes, ni l'une ni l'autre signalée comme mélangeant plusieurs lieux.
 
 Chaque fusion conserve toutes les observations, reporte les correspondances des utilisateurs et est journalisée.
 
@@ -143,7 +143,7 @@ Chaque fusion conserve toutes les observations, reporte les correspondances des 
 
 - lieux d'une même salle dispersés (plus de 20 km, plus de 1 km avec des codes postaux différents, ou plus de 300 m avec des noms qui ne sont pas fortement compatibles) ;
 - lieux de deux salles distantes de moins de 50 m, aux noms compatibles (salles voisines et position par défaut d'une billetterie exclues) ;
-- position Wikidata à plus de 20 km de tous les lieux de la salle ;
+- position Wikidata à plus de 4 km des lieux de la salle (même mesure que le contrôle de cohérence ci-dessus) ;
 - position hors du département de la salle (une position géocodée y est celle d'un homonyme et s'efface d'elle-même) ;
 - salle aux concerts sur plusieurs départements ; salle suivie déjà reconnue contaminée ;
 - salle hébergeant des lieux de noms incompatibles (un nom réduit à des mots génériques et à la ville de la salle n'en est pas un) ; doublons de salles par inclusion de noms ;
