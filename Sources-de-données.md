@@ -12,7 +12,7 @@ D'où viennent les concerts, comment ils sont rattachés au bon artiste, à la b
 | Wikidata (SPARQL et recherche) | API publique                           | Noms canoniques, alias, coordonnées des salles, identifiants       |
 | Nominatim (OpenStreetMap)      | API publique, une requête par seconde  | Identifiant Wikidata des salles, recherche à l'ajout, géocodage    |
 
-**Écartées** : Overpass (instance publique saturée, refus et délais dépassés à chaque cycle, remplacée par Nominatim en 3.0.2), MusicBrainz (adresse IP du serveur bloquée), Bandsintown (accès refusé depuis avril 2026), Digitick (plus aucune salle couverte ; ses billetteries sont passées chez Eventim), Fnac Spectacles (protection anti-robot), Songkick (payant), Spotify et Last.fm (pas d'agenda exposé), OpenAgenda (hors billetterie), Setlist.fm (passé seulement). **Étudiées, non intégrées** : AgendaCulturel.fr (flux RSS par salle, mais date du concert en texte libre), Sowprog (API propre mais accès sur partenariat).
+**Écartées** : Overpass (instance publique saturée, refus et délais dépassés à chaque cycle, remplacée par Nominatim en 3.0.2), MusicBrainz (adresse IP du serveur bloquée), Bandsintown (accès refusé depuis avril 2026), Digitick (plus aucune salle couverte ; ses billetteries sont passées chez Eventim), Fnac Spectacles (protection anti-robot), Dice (collecte automatisée interdite par ses conditions d'utilisation, API réservée aux partenaires), Songkick (payant), Spotify et Last.fm (pas d'agenda exposé), OpenAgenda (hors billetterie), Setlist.fm (passé seulement). **Étudiées, non intégrées** : AgendaCulturel.fr (flux RSS par salle, mais date du concert en texte libre), Sowprog (API propre mais accès sur partenariat).
 
 ## Ticketmaster
 
