@@ -8,7 +8,7 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 
 ## Versions
 
-### 3.0.2 — 3 octobre 2026 (en cours)
+### 3.0.2 — 5 octobre 2026
 
 - **Sécurité** : Les notifications push ne peuvent plus être envoyées qu'aux services de push des navigateurs.
 - **Compte** : Un compte utilisé régulièrement n'est plus considéré comme inactif : l'utilisation de l'application compte, pas seulement la connexion.
@@ -16,7 +16,8 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 - **Salles** : Les salles sont reconnues grâce à l'adresse publiée par la billetterie : deux salles homonymes de villes différentes ne sont plus confondues.
 - **Administration** : Nouvel onglet « À traiter » : les anomalies sont décrites en clair, avec la salle ou l'artiste concerné, et se traitent sur place, comme les concerts à confirmer.
 - **Accessibilité** : Les fenêtres de confirmation et le champ des départements sont correctement annoncés par les lecteurs d'écran.
-- … et 24 autres changements, dans la page « Nouveautés » de l’application.
+- **Salles** : Plusieurs salles qui mélangeaient les concerts de lieux différents (Comédie Bastille et Comédie de Paris, Théâtre Montmartre-Galabru et Élysée Montmartre, églises de l'Île Saint-Louis…) ont été séparées.
+- … et 28 autres changements, dans la page « Nouveautés » de l’application.
 
 ### 3.0.1 — 29 septembre 2026
 
