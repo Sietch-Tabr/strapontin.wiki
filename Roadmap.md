@@ -4,9 +4,20 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 
 ## À venir
 
-- **3.0.3** : passage à Java 27, dès que Spring Boot et les outils de build le prennent en charge.
+- **3.0.4** : passage à Java 27, dès que Spring Boot et les outils de build le prennent en charge.
 
 ## Versions
+
+### 3.0.3 — 7 octobre 2026
+
+- **Notifications** : Nouveau récapitulatif hebdomadaire (dimanche 10h), réglage par défaut d'un nouveau compte ; l'accueil propose d'activer l'email et le push.
+- **Notifications** : La notification de test et le push des communications d'incident sont de nouveau envoyés ; un utilisateur privé de tout canal en est averti.
+- **Interface** : Le bouton « Filtres » fonctionne sur mobile ; la recherche par nom a son propre bouton ; les messages sont rédigés sans termes techniques.
+- **Compte** : L'identifiant et le mot de passe ont chacun leur consigne à la création du compte, et une seule règle d'identifiant s'applique partout.
+- **Salles** : Un même lieu publié sous deux noms ne forme plus qu'une salle ; une salle interne est rattachée à son lieu ; la position suit la fiche Wikidata.
+- **Concerts** : Une soirée de festival où l'artiste ne joue pas ne lui est plus attribuée.
+- **Administration** : Répartition des salles sur tous les lieux des billetteries, fusions qui gardent tous les lieux, signalements nommés et expliqués.
+- … et d'autres changements, dans la page « Nouveautés » de l'application.
 
 ### 3.0.2 — 5 octobre 2026
 

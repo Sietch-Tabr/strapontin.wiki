@@ -62,7 +62,7 @@ Les tables de PostgreSQL 18, regroupées par domaine, avec le rôle de leurs col
 
 **`accounts`** : mot de passe bcrypt du compte. **`verifications`** : jetons hachés des liens envoyés par email (`reset:`, `invite:`, changement d'email), avec leur expiration.
 
-**`user_config`** : `departements`, `filtre_disponibles`, `frequence_notifications` (`jamais`, `quotidien`, `temps_reel`), `notif_artistes`, `notif_salles`, leurs équivalents push, `notif_nouvelle_version`, `theme`, `changelog_version_vue`, `onboarding_vu`.
+**`user_config`** : `departements`, `filtre_disponibles`, `frequence_notifications` (`jamais`, `quotidien`, `hebdomadaire`, `temps_reel` ; défaut `hebdomadaire` depuis la 3.0.3), `notif_artistes` (défaut vrai), `notif_salles`, leurs équivalents push, `notif_nouvelle_version`, `theme`, `changelog_version_vue`, `onboarding_vu`, `dernier_appareil_retire_le` et `avertissement_canal_perdu_le` (avertissement de perte du dernier canal). Une ligne est créée à la création de chaque compte.
 
 **`user_artistes`**, **`user_salles`** : artistes et salles suivis.
 

@@ -17,7 +17,7 @@ Le quota Ticketmaster du jour y figure aussi : au-dessous de 500 appels restants
 Tout ce qui attend une décision :
 
 - **Anomalies détectées** par les contrôles automatiques, chacune décrite en clair avec la salle ou l'artiste concerné. Selon le cas :
-  - _Répartir les concerts_ d'une salle qui mélange plusieurs lieux réels (vers une salle existante ou nouvelle, choisis par le nom publié par la billetterie) ;
+  - _Répartir les concerts_ d'une salle qui mélange plusieurs lieux réels (vers une salle existante ou nouvelle, choisis par le nom publié par la billetterie) ; la fenêtre liste aussi tous les lieux des billetteries rattachés à la salle, Ticketmaster compris, présélectionnés d'après les noms choisis, et nomme ceux qui resteraient en place. Les deux salles sont ensuite déclarées distinctes : aucune fusion automatique ne les réunit ;
   - _Faux positif_ ou _Salles distinctes_ : la décision est mémorisée, la même anomalie n'est plus signalée ;
   - _Accepter le nom publié_ par Ticketmaster pour un artiste (nom de scène) ;
   - _Marquer comme traité_ ; un contrôle se referme aussi de lui-même quand la donnée est corrigée ;

@@ -13,7 +13,7 @@ Seuls les services de push des navigateurs sont acceptés, en HTTPS sur le port 
 - **Nouveaux concerts** : avec le récapitulatif de l'utilisateur, à la même fréquence que ses emails (à chaque nouvelle date ou quotidien), séparément pour artistes et salles. Fréquence « jamais » : aucun push. Prévente, report et annulation y sont signalés.
 - **Nouvelle version** de l'application, pour les utilisateurs qui l'ont demandé.
 - **Communication d'incident**, si l'administrateur coche ce canal.
-- **Notification de test**, depuis les paramètres.
+- **Notification de test**, depuis les paramètres. En cas d'échec, la raison est donnée en français courant (service non configuré, appareil plus enregistré, service du navigateur non pris en charge ou retiré, envoi en échec), sans l'attribuer à l'utilisateur quand elle ne vient pas de lui.
 
 Côté appareil, les notifications de concerts se remplacent au lieu de s'empiler ; un clic ouvre l'application sur la page concernée. Le badge de l'icône indique le nombre de nouveautés.
 
@@ -22,6 +22,7 @@ Côté appareil, les notifications de concerts se remplacent au lieu de s'empile
 - Proposé seulement si le navigateur gère le push et que les clés VAPID sont configurées.
 - Dix abonnements au plus par utilisateur ; chacun est révocable depuis Paramètres → Compte.
 - Un cookie `push_opt_in` mémorise le consentement : sans lui, l'application ne se réabonne jamais d'elle-même.
+- L'état affiché compare l'abonnement du navigateur à ceux du serveur : un appareil retiré côté serveur est présenté comme « plus enregistré », avec un bouton pour le réactiver.
 
 ## Abonnements morts
 
@@ -32,6 +33,8 @@ Côté appareil, les notifications de concerts se remplacent au lieu de s'empile
 | 403, trois fois de suite   | Abonnement supprimé (clés ou abonnement invalides chez le service de push) |
 | Autre erreur               | Échec journalisé, abonnement conservé                                      |
 
+Chaque suppression automatique est tracée dans les journaux d'administration et datée sur le compte : si elle laisse l'utilisateur sans canal, il en est averti (voir [[Notifications-email]]).
+
 ## Clés VAPID
 
-Générées depuis Administration → Configuration (courbe `secp256r1`), stockées chiffrées dans `app_config`. Les régénérer invalide tous les abonnements : ils sont supprimés et les utilisateurs doivent se réabonner. Le worker enregistre le fournisseur cryptographique BouncyCastle au démarrage, indispensable à la signature des envois.
+Générées depuis Administration → Configuration (courbe `secp256r1`), stockées chiffrées dans `app_config`. Les régénérer invalide tous les abonnements : ils sont supprimés et les utilisateurs doivent se réabonner. Le fournisseur cryptographique BouncyCastle, indispensable à la signature des envois, est enregistré par le web comme par le worker ; jusqu'en 3.0.2 il manquait au web, et la notification de test comme le push des communications d'incident échouaient.
