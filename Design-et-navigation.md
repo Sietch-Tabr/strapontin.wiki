@@ -8,6 +8,14 @@ Les conventions de l'interface : styles, thème, navigation, comportement sur mo
 - Police système, aucune police web.
 - Palette sobre : neutres et une seule couleur d'accent, dans les deux thèmes.
 
+## Charte graphique
+
+Un même rôle a partout le même aspect ; `front/src/charte.test.js` le vérifie à chaque build.
+
+- Boutons : action principale `bouton-primaire` (une par zone ou dialogue), secondaire `bouton-secondaire`, annulation et action discrète `bouton-texte`, destructive `bouton-danger`, choix parmi des options `bouton-bascule` (option retenue `actif`), icône seule `bouton-icone`. Taille réduite `bouton-petit` dans les zones denses.
+- Dialogues : l'action d'abord, « Annuler » ensuite ; confirmation simple par le composant partagé `DialogueConfirmation`.
+- Badges, alertes, champs, blocs de réglage : classes partagées uniquement. Un composant peut placer un élément, jamais en changer l'aspect, et une classe partagée sans usage est supprimée.
+
 ## Thème
 
 Automatique (préférence de l'appareil), clair ou sombre. La classe `sombre` est posée sur `<html>`. Le choix est enregistré dans un cookie (un an, pas de flash au chargement) et dans le compte (`user_config.theme`), pour suivre l'utilisateur d'un appareil à l'autre.

@@ -28,7 +28,8 @@ Jusqu'à 500 artistes et 200 salles.
 
 - Raccourcis : Mes artistes, Mes salles, 15 prochains jours, Indisponibles.
 - Filtres : catégorie, genre, mois ; tri par date ou par nouveauté ; recherche par nom d'artiste.
-- **Masquer** retire un concert, ou toutes les dates d'un artiste ; le raccourci « Masqués » permet de les réafficher.
+- **Masquer** retire un concert, ou toutes les dates d'un artiste, après confirmation ; le raccourci « Masqués » permet de les réafficher.
+- Une soirée à plusieurs artistes apparaît sous l'artiste que vous suivez, avec la mention de la tête d'affiche.
 
 **Badges.**
 
@@ -41,7 +42,7 @@ Jusqu'à 500 artistes et 200 salles.
 | Annulé     | Concert annulé                                                                         |
 | À vérifier | La billetterie ne publie plus ce concert depuis plusieurs passages ; il reste affiché  |
 
-Les concerts complets, annulés ou reportés sans date sont masqués par défaut (voir les préférences) et visibles avec le raccourci « Indisponibles ».
+Les concerts complets, annulés ou reportés sans date sont masqués par défaut (voir les préférences) et visibles avec le raccourci « Indisponibles », dont l'état suit toujours ce qui est affiché ; un message prévient s'il n'y a aucun concert indisponible à ajouter.
 
 ## Découvrir
 

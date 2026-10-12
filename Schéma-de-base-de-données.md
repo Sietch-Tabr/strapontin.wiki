@@ -14,7 +14,7 @@ Les tables de PostgreSQL 18, regroupées par domaine, avec le rôle de leurs col
 **`evenements`** : un concert réel, unique quelle que soit la billetterie.
 
 - Identité : `artiste_norm`, `date`, `heure`, `salle_id`, unique ensemble (`uq_evenements`, valeurs nulles comprises).
-- Rattachement : `artiste_id`, `salle_id` (null tant que non résolus), `salle_norm`, `dept`, `ville`.
+- Rattachement : `artiste_id`, `salle_id` (null tant que non résolus), `salle_norm`, `dept`, `ville` (reprise de la salle quand la billetterie l'omet, jamais vide).
 - Vente : `statut` (`onsale`, `presale`, `offsale`, `rescheduled`, `postponed`, `cancelled`), `disponible` (calculé : en vente, prévente, reporté ou inconnu), `presale_debut`, `presale_nom`.
 - Disparition : `absences_consecutives`, `absence_detectee_le`, `suppression_suggeree_le` (proposé à l'administrateur).
 - `first_seen`, `updated_at`.
@@ -23,6 +23,8 @@ Les tables de PostgreSQL 18, regroupées par domaine, avec le rôle de leurs col
 
 - `evenement_id`, `source` (`ticketmaster`, `eventim`, `digitick`), `url` ; unique par événement, source et URL (`uq_observations`).
 - `artiste_brut`, `salle_brut` : noms tels que publiés.
+
+**`evenement_artistes`** : autres artistes d'une soirée partagée (festival, plateau) : `evenement_id`, `artiste_norm`, `artiste_nom` (tel que publié), `artiste_id` (relié dès que l'artiste entre au référentiel). Les matches et notifications en tiennent compte.
 
 **`concerts`** (vue) : chaque événement avec sa meilleure observation (fiche normale avant fiche « package », puis Ticketmaster, Eventim, Digitick). Les lectures passent par elle ; les écritures vont dans `evenements` et `observations`.
 
@@ -62,13 +64,13 @@ Les tables de PostgreSQL 18, regroupées par domaine, avec le rôle de leurs col
 
 **`accounts`** : mot de passe bcrypt du compte. **`verifications`** : jetons hachés des liens envoyés par email (`reset:`, `invite:`, changement d'email), avec leur expiration.
 
-**`user_config`** : `departements`, `filtre_disponibles`, `frequence_notifications` (`jamais`, `quotidien`, `hebdomadaire`, `temps_reel` ; défaut `hebdomadaire` depuis la 3.0.3), `notif_artistes` (défaut vrai), `notif_salles`, leurs équivalents push, `notif_nouvelle_version`, `theme`, `changelog_version_vue`, `onboarding_vu`, `dernier_appareil_retire_le` et `avertissement_canal_perdu_le` (avertissement de perte du dernier canal). Une ligne est créée à la création de chaque compte.
+**`user_config`** : `departements`, `filtre_disponibles`, `frequence_notifications` (`jamais`, `quotidien`, `hebdomadaire`, `temps_reel` ; défaut `hebdomadaire` depuis la 3.0.3), `notif_artistes` (défaut vrai), `notif_salles`, leurs équivalents push, `notif_nouvelle_version`, `theme`, `changelog_version_vue`, `onboarding_vu`, `dernier_appareil_retire_le`, `cause_dernier_retrait_appareil` et `avertissement_canal_perdu_le` (avertissement de compte sans canal joignable). Une ligne est créée à la création de chaque compte.
 
 **`user_artistes`**, **`user_salles`** : artistes et salles suivis.
 
-**`user_matches`** : concerts proposés à un utilisateur (`concert_id` est l'identifiant de l'événement). `vu_le` (badge Nouveau), `masque_le`, `notification_envoyee_le`, `statut_notifie` (dernier statut de vente notifié).
+**`user_matches`** : concerts proposés à un utilisateur (`concert_id` est l'identifiant de l'événement). `cree_le` (rapprochement avec le compte, point de départ du délai de notification attendu), `vu_le` (badge Nouveau), `masque_le`, `notification_envoyee_le`, `statut_notifie` (dernier statut de vente notifié).
 
-**`push_abonnements`** : `endpoint`, `p256dh`, `auth`, `echecs_403_consecutifs`.
+**`push_abonnements`** : `endpoint`, `p256dh`, `auth`, `echecs_consecutifs` (révocation après 5 échecs, 404/410 aussitôt).
 
 **`spring_session`**, **`spring_session_attributes`** : sessions (Spring Session). **`session_appareils`** : identifiant d'appareil exposé au navigateur à la place de l'identifiant de session, et `user_agent`.
 

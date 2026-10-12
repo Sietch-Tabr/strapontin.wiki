@@ -18,8 +18,9 @@ D'où viennent les concerts, comment ils sont rattachés au bon artiste, à la b
 
 - Classifications demandées : musique, opéra, comédie musicale ; les libellés renvoyés en français sont ramenés à des codes stables.
 - **Par artiste** : lots de 20 identifiants d'attraction, sans limite de date. Un artiste qui a plusieurs identifiants Ticketmaster est ignoré le temps d'un cycle et signalé, jamais deviné.
-- **Par département** : recherche autour du centre du département (table statique de 95 centres et rayons), sur six mois, découpée en fenêtres de dates car Discovery ne renvoie jamais plus de 1 000 résultats (Paris en compte environ 3 500). La dernière date réellement couverte est rendue, et les absences ne sont comptées que jusqu'à elle.
+- **Par département** : recherche autour du centre du département (table statique de 101 centres et rayons, outre-mer compris depuis la 3.0.4 : 971 à 976 n'étaient jamais interrogés), sur six mois, découpée en fenêtres de dates car Discovery ne renvoie jamais plus de 1 000 résultats (Paris en compte environ 3 500). La dernière date réellement couverte est rendue, et les absences ne sont comptées que jusqu'à elle.
 - **Par salle** : identifiant de lieu Ticketmaster, six mois.
+- **Plateau** : toutes les attractions d'un événement sont gardées ; une recherche par artiste retient celle qui le désigne exactement, même citée en second (un co-plateau était rejeté), avec son propre identifiant.
 - **Quota** : lu dans les en-têtes de chaque réponse et conservé dans `app_config` ; seuils dans [[Exploitation]]. Les appels sont cadencés par une réservation en base, partagée avec le web. Un quota bas ne suspend que Ticketmaster : les récupérations continuent avec Eventim, sans absence comptée côté Ticketmaster. Un refus « QuotaViolation » (429) arrête les appels jusqu'à la remise à zéro annoncée, ou une heure à défaut ; une vérification de nuit interrompue ainsi reste indéterminée et ne lève ni ne pose aucune suspicion.
 - **Sous-genre** : enregistré avec la classification et le genre. La recherche par département ne compte une absence qu'aux événements dont le classement figure parmi ceux qu'elle renvoie : un spectacle entré par une salle suivie n'y est jamais cherché.
 - **Statut de vente** : `onsale`, `offsale` (complet), `presale` seulement si l'ouverture au public ou la prévente connue est encore à venir, `rescheduled`, `postponed`, `cancelled`. Une offre « package » (VIP, adresse contenant `/pack/`) est enregistrée, mais ne porte aucun statut notifiable.
@@ -52,6 +53,8 @@ D'où deux modes : pagination par `page` pour les lieux et les villes, fenêtres
 - Ville : « Paris » renvoyé pour un lieu de petite couronne est corrigé d'après le nom de la salle ; « Paris 07 » devient « Paris ».
 - Aucun statut de vente : Eventim ne distingue pas prévente et complet.
 - Une chute brutale du nombre de concerts d'un lieu est signalée (billetterie déplacée).
+
+**Plateau d'une soirée Eventim** : Eventim attache les têtes d'affiche d'un festival à toutes ses soirées ; seules les attractions que la partie artistes du titre nomme y jouent (« Sébastien Tellier + Yael Naim + Dressed like boys - Les Rendez-Vous Soniques #17 »). Les autres artistes du plateau sont enregistrés à part (`evenement_artistes`) et leurs suiveurs notifiés. Eventim ne propose aucun événement en outre-mer (villes et codes postaux testés en octobre 2026) ; un département choisi sans aucun concert est signalé à l'utilisateur.
 
 ## Enrichissement (chaque nuit)
 
@@ -116,7 +119,7 @@ Dans l'ordre, chaque étape par nom étant soumise au veto de position :
 - égalité sans espaces (« LOlympia » / « L'Olympia ») ;
 - tous les mots spécifiques (4 lettres au moins, deux au moins de chaque côté) du nom le plus court présents dans le plus long.
 
-Les mots spécifiques excluent les termes génériques (théâtre, château, casino, parc, église, saint…) ; « arena » est volontairement conservé. Les critères par mots ignorent le suffixe d'arrondissement d'Eventim (« … Paris 08 »). Sans aucun signal de lieu, le pivot et l'inclusion de caractères, les plus faibles, sont désactivés. Deux qualificatifs de sous-salle différents (« Grande Seine » / « Auditorium ») empêchent toujours le rapprochement.
+Les mots spécifiques excluent les termes génériques (théâtre, château, casino, parc, église, saint…) ; « arena » est volontairement conservé. Les critères par mots ignorent le suffixe d'arrondissement d'Eventim (« … Paris 08 »). Le pivot ignore aussi les mots de fin communs aux deux noms, la ville qu'Eventim accole (« L'Empreinte Savigny-le-Temple » / « Espace Prévert Savigny-le-Temple »), et « comédie », trop répandu pour rapprocher seul deux théâtres ; ce mot reste compté dans le Jaccard, sans quoi « Casino de Paris » et « Comédie de Paris » se réduiraient à la ville. Mesuré sur 28 012 paires réelles d'un même département : 29 rapprochements de lieux distincts en moins (Corum/Rockstore, Grande/Petite Halle de la Villette, Kursaal/La Rodia…), aucun nouveau. Sans aucun signal de lieu, le pivot et l'inclusion de caractères, les plus faibles, sont désactivés. Deux qualificatifs de sous-salle différents (« Grande Seine » / « Auditorium ») empêchent toujours le rapprochement.
 
 **Artistes** (`core.CorrespondanceArtiste.estDoublonArtiste`) :
 

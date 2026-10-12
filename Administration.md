@@ -20,6 +20,7 @@ Tout ce qui attend une décision :
   - _Répartir les concerts_ d'une salle qui mélange plusieurs lieux réels (vers une salle existante ou nouvelle, choisis par le nom publié par la billetterie) ; la fenêtre liste aussi tous les lieux des billetteries rattachés à la salle, Ticketmaster compris, présélectionnés d'après les noms choisis, et nomme ceux qui resteraient en place. Les deux salles sont ensuite déclarées distinctes : aucune fusion automatique ne les réunit ;
   - _Faux positif_ ou _Salles distinctes_ : la décision est mémorisée, la même anomalie n'est plus signalée ;
   - _Accepter le nom publié_ par Ticketmaster pour un artiste (nom de scène) ;
+  - _Supprimer le concert_ (après confirmation) pour une date de festival attribuée à tort ou un concert en double sur deux salles distinctes ; le concert est nommé (artiste, date, salle) ;
   - _Marquer comme traité_ ; un contrôle se referme aussi de lui-même quand la donnée est corrigée ;
   - _Voir la fiche_ ouvre la salle ou l'artiste dans le Référentiel.
 - **Concerts à confirmer** : concerts que les billetteries ne publient plus depuis longtemps. Les garder remet leur compteur à zéro ; les supprimer est définitif.
@@ -44,14 +45,15 @@ Journal des événements de l'application (connexions, actions d'administration,
 
 ### Configuration
 
-Clés de l'application (chiffrées en base) : Ticketmaster, Resend et son secret de webhook, adresse d'expédition, adresse publique de l'application, destinataire des alertes, lien affiché pour signaler un problème, clés VAPID. Aussi : les événements de webhook Resend (et leur relance), la liste de suppression d'emails Resend, la notification de nouvelle version.
+Clés de l'application (chiffrées en base) : Ticketmaster, Resend et son secret de webhook, adresse d'expédition, adresse publique de l'application, destinataire des alertes, lien affiché pour signaler un problème, clés VAPID. Aussi : les événements de webhook Resend (et leur relance), la liste de suppression d'emails Resend.
 
 Régénérer les clés VAPID invalide tous les abonnements push : les utilisateurs doivent se réabonner.
 
 ### Communication
 
 - **Bannière d'information** visible de tous les utilisateurs.
-- **Communication d'incident** : message affiché sur toutes les pages, y compris la connexion, avec envoi facultatif par email et par push, et exigence facultative d'un nouveau mot de passe. Dans ce dernier cas, toutes les sessions sont fermées (sauf celle de l'administrateur qui publie) et la connexion est refusée tant que le mot de passe n'a pas été réinitialisé par email. Un modèle de message est proposé ; la publication reste bloquée tant que ses champs entre crochets ne sont pas remplis.
+- **Notification de nouvelle version** : push aux utilisateurs qui l'ont activée (déplacée depuis Configuration en 3.0.4).
+- **Communication d'incident**, placée en dernier sous « Communication exceptionnelle », nettement séparée : message affiché sur toutes les pages, y compris la connexion, avec envoi facultatif par email et par push, et exigence facultative d'un nouveau mot de passe. Dans ce dernier cas, toutes les sessions sont fermées (sauf celle de l'administrateur qui publie) et la connexion est refusée tant que le mot de passe n'a pas été réinitialisé par email. Un modèle de message est proposé ; la publication reste bloquée tant que ses champs entre crochets ne sont pas remplis.
 
 ### Utilisateurs
 

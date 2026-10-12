@@ -4,9 +4,20 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 
 ## À venir
 
-- **3.0.4** : passage à Java 27, dès que Spring Boot et les outils de build le prennent en charge.
+- **3.0.5** : passage à Java 27, dès que Spring Boot et les outils de build le prennent en charge.
 
 ## Versions
+
+### 3.0.4 — 12 octobre 2026
+
+- **Concerts** : Une soirée à plusieurs artistes (festival, plateau partagé) apparaît pour chacun d'eux, et les suiveurs de chaque artiste du plateau sont notifiés.
+- **Concerts** : Les départements d'outre-mer sont interrogés chez Ticketmaster ; un département choisi sans aucun concert est signalé à l'utilisateur. Un concert sans ville reprend celle de sa salle.
+- **Accueil** : Filtre « Indisponibles » fidèle à ce qui est affiché, masquage confirmé, bouton « Masquer » toujours aligné à droite.
+- **Interface** : Charte graphique formalisée et contrôlée automatiquement (un rôle de bouton, un style) ; la bannière d'information retrouve ses couleurs et ses animations.
+- **Notifications** : Un appareil push en échec répété est retiré après cinq échecs, la cause est expliquée à l'utilisateur ; un push jamais activé est signalé.
+- **Salles** : Deux salles d'une même ville ne sont plus réunies par le seul nom de la ville, ni deux théâtres par le seul mot « Comédie » (29 rapprochements erronés de moins sur les données réelles).
+- **Administration** : Communication réorganisée (nouvelle version, incident à part), concerts signalés nommés et supprimables depuis À traiter, signalements sans faux positifs.
+- … et d'autres changements, dans la page « Nouveautés » de l'application.
 
 ### 3.0.3 — 7 octobre 2026
 
