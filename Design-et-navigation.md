@@ -15,6 +15,8 @@ Un même rôle a partout le même aspect ; `front/src/charte.test.js` le vérifi
 - Boutons : action principale `bouton-primaire` (une par zone ou dialogue), secondaire `bouton-secondaire`, annulation et action discrète `bouton-texte`, destructive `bouton-danger`, choix parmi des options `bouton-bascule` (option retenue `actif`), icône seule `bouton-icone`. Taille réduite `bouton-petit` dans les zones denses.
 - Dialogues : l'action d'abord, « Annuler » ensuite ; confirmation simple par le composant partagé `DialogueConfirmation`.
 - Badges, alertes, champs, blocs de réglage : classes partagées uniquement. Un composant peut placer un élément, jamais en changer l'aspect, et une classe partagée sans usage est supprimée.
+- Rôles partagés : `cadre` (bordure arrondie, avec `cadre-fond`, `cadre-large`, `cadre-serre`, `cadre-avertissement`), `texte-secondaire`, `texte-note` et `texte-discret` (couleur atténuée, trois tailles), `nav-lien` (barre latérale et tiroir), `champ-compact` (zones denses de l'administration).
+- L'aspect ne dépend que de variables de `base.css` : teintes de statut des badges, voiles et ombres, icônes dont le trait suit le thème, échelle d'espacement (`--espace-N`, N en huitièmes de rem), tailles de police (`--texte-*`), rayons (`--radius-*`). Aucune couleur ni dimension en dur dans une feuille ou un composant, aucune valeur de repli sur une variable, et le thème sombre se réduit à la redéfinition de ces variables. Seule la page hors ligne du service worker, autonome, porte ses propres valeurs.
 
 ## Thème
 

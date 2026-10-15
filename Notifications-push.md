@@ -10,7 +10,7 @@ Seuls les services de push des navigateurs sont acceptés, en HTTPS sur le port 
 
 ## Ce qui est envoyé
 
-- **Nouveaux concerts** : avec le récapitulatif de l'utilisateur, à la même fréquence que ses emails (à chaque nouvelle date ou quotidien), séparément pour artistes et salles. Fréquence « jamais » : aucun push. Prévente, report et annulation y sont signalés.
+- **Nouveaux concerts** : avec le récapitulatif de l'utilisateur, à la même fréquence que ses emails (à chaque nouvelle date ou quotidien), séparément pour artistes et salles. Fréquence « jamais » : aucun push, et les cases push sont forcées à décochées (réglage enregistré, import de préférences, formulaire) ; un compte ne peut plus cumuler « jamais » et un canal push coché. Prévente, report et annulation y sont signalés.
 - **Nouvelle version** de l'application, pour les utilisateurs qui l'ont demandé.
 - **Communication d'incident**, si l'administrateur coche ce canal.
 - **Notification de test**, depuis les paramètres. En cas d'échec, la raison est donnée en français courant (service non configuré, appareil plus enregistré, service du navigateur non pris en charge ou retiré, envoi en échec), sans l'attribuer à l'utilisateur quand elle ne vient pas de lui.

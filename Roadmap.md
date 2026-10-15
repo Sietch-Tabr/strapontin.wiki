@@ -4,9 +4,19 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 
 ## À venir
 
-- **3.0.5** : passage à Java 27, dès que Spring Boot et les outils de build le prennent en charge.
+- **3.0.6** : passage à Java 27, dès que Spring Boot et les outils de build le prennent en charge (Spring Boot 4.1.2 et JaCoCo avec support officiel de Java 27 pas encore publiés au 15 octobre).
 
 ## Versions
+
+### 3.0.5 — 15 octobre 2026
+
+- **Notifications** : La fréquence « Jamais » coupe aussi le push : les cases push sont décochées, côté serveur comme dans le formulaire et à l'import des préférences, et les comptes concernés sont alignés.
+- **Concerts** : Un concert n'est plus absorbé par celui d'une autre salle donné le même soir sous un intitulé identique ; une salle n'alterne plus entre le nom Ticketmaster et le nom Eventim d'un concert fusionné.
+- **Salles** : Les rues et impasses trouvées sur Wikidata ne sont plus retenues comme identifiant d'une salle ; une position de billetterie très éloignée de la fiche Wikidata est signalée.
+- **Interface** : Charte graphique étendue à tous les éléments : couleurs, tailles de texte, espacements, rayons et thème sombre ne viennent plus que de variables communes, avec des rôles partagés (cadres, textes secondaires, liens de navigation, champs compacts) et un contrôle automatique complet. Le rendu reste le même, à quelques pixels près dans l'administration.
+- **Administration** : Filtres de niveau des logs recolorés ; l'alerte de l'enrichissement des salles ne signale plus qu'une source en panne ou qui ne renvoie plus rien ; l'écart entre requêtes Wikidata passe à 4 secondes, ce qui supprime le refus (429) observé à chaque cycle de découverte.
+- **Outillage** : Mises à jour de Vue, Vitest, lucide-static et okapibarcode.
+- … et d'autres changements, dans la page « Nouveautés » de l'application.
 
 ### 3.0.4 — 12 octobre 2026
 
