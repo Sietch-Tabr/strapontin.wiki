@@ -16,6 +16,7 @@ Un même rôle a partout le même aspect ; `front/src/charte.test.js` le vérifi
 - Dialogues : l'action d'abord, « Annuler » ensuite ; confirmation simple par le composant partagé `DialogueConfirmation`.
 - Badges, alertes, champs, blocs de réglage : classes partagées uniquement. Un composant peut placer un élément, jamais en changer l'aspect, et une classe partagée sans usage est supprimée.
 - Rôles partagés : `cadre` (bordure arrondie, avec `cadre-fond`, `cadre-large`, `cadre-serre`, `cadre-avertissement`), `texte-secondaire`, `texte-note` et `texte-discret` (couleur atténuée, trois tailles), `nav-lien` (barre latérale et tiroir), `champ-compact` (zones denses de l'administration).
+- Un bouton de formulaire garde la largeur de son libellé ; une action discrète (`bouton-texte`) est soulignée pour se reconnaître sans survol ; `bouton-mini` réduit une action secondaire posée près d'une action principale ; le remplissage de l'action principale vient de `--action-bg`/`--action-fg`, grises en thème sombre, avec un contraste contrôlé.
 - L'aspect ne dépend que de variables de `base.css` : teintes de statut des badges, voiles et ombres, icônes dont le trait suit le thème, échelle d'espacement (`--espace-N`, N en huitièmes de rem), tailles de police (`--texte-*`), rayons (`--radius-*`). Aucune couleur ni dimension en dur dans une feuille ou un composant, aucune valeur de repli sur une variable, et le thème sombre se réduit à la redéfinition de ces variables. Seule la page hors ligne du service worker, autonome, porte ses propres valeurs.
 
 ## Thème
@@ -54,6 +55,7 @@ Automatique (préférence de l'appareil), clair ou sombre. La classe `sombre` es
 - Service worker généré par `vite-plugin-pwa` : il précharge les fichiers de l'application ; les fichiers à empreinte sont mis en cache un an, `index.html` et `sw.js` jamais.
 - À chaque nouvelle version, le service worker prend la main immédiatement et l'application se recharge derrière un écran « Mise à jour en cours ».
 - Hors connexion, une page de secours s'affiche si l'application ne démarre pas.
+- Les dernières listes de l'utilisateur (accueil, Mes spectacles, Découverte, artistes, salles, session) sont gardées dans le navigateur. Sans connexion, ou si le serveur ne répond pas en 5 secondes (15 sans copie gardée), elles s'affichent avec leur ancienneté ; une connexion lente est signalée au bout de 3 secondes. L'application sonde le serveur toutes les 15 secondes et se recharge d'elle-même, une fois par minute au plus, dès qu'il répond. Rien n'est gardé pour une recherche, et tout est effacé à la déconnexion, sur une session expirée et sur les pages de connexion. Le lancement à froid d'une application installée sur iOS n'a pas été testé.
 
 ## Accessibilité
 

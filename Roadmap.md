@@ -4,9 +4,20 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 
 ## À venir
 
-- **3.0.6** : passage à Java 27, dès que Spring Boot et les outils de build le prennent en charge (Spring Boot 4.1.2 et JaCoCo avec support officiel de Java 27 pas encore publiés au 15 octobre).
+- **3.0.7** : passage à Java 27, dès que Spring Boot et les outils de build le prennent en charge (Spring Boot 4.1.2 et JaCoCo avec support officiel de Java 27 pas encore publiés au 15 octobre).
 
 ## Versions
+
+### 3.0.6 — 18 octobre 2026
+
+- **Concerts** : Quatre sources hors Ticketmaster et Eventim sont lues sur leur propre site, une fois par jour en journée : Le Triton, l'EMB de Sannois, L'Usine à Chapeaux et la billetterie Allmol Tickets (Antilles, Guyane). Un concert annoncé à deux heures voisines ou republié après un changement de salle n'apparaît plus en double, et le concert d'un hommage n'est plus rattaché à l'artiste imité.
+- **Couverture** : Un département ou une salle suivie mal couverte par nos billetteries (outre-mer surtout) est présenté comme tel, au lieu d'« aucun concert ». Les départements sans concert sont relevés chaque nuit et visibles de l'admin, qui peut déclarer l'absence légitime.
+- **Notifications** : Aucun push entre 22 h et 7 h (reprise à 7 h), digests à 12 h, réglages canal par canal avec la liste des appareils et leur dernier refus, notification de nouvelle version, format d'envoi push corrigé.
+- **Hors ligne** : Les dernières données connues s'affichent sans connexion ou en connexion lente, avec leur ancienneté, et sont remplacées d'elles-mêmes au retour du réseau ; elles sont effacées à la déconnexion.
+- **Sécurité** : Limites d'essais en fenêtre glissante partout (connexion par adresse et par compte, mot de passe oublié, changement d'email, de mot de passe, du TOTP, recherches), clés d'adresse IPv6 ramenées au /64, `X-Forwarded-For` accepté du seul proxy inverse en production.
+- **Interface** : Boutons de formulaire à la largeur de leur libellé, formulaires de Compte alignés, actions discrètes soulignées, import « Fusionner » ou « Remplacer » expliqué, bouton principal moins éclatant en thème sombre, recherche d'artistes insensible aux espaces et résultats distinguables.
+- **Administration** : Anomalies plus exploitables (adresses cliquables, autre salle nommée, comparaison puis fusion, position alignée sur Wikidata), lieu Eventim géré depuis le Référentiel des salles, statuts « À vérifier » et « Invalide » expliqués.
+- … et d'autres changements, dans la page « Nouveautés » de l'application.
 
 ### 3.0.5 — 15 octobre 2026
 

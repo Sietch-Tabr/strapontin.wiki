@@ -46,7 +46,7 @@ La dernière activité est mise à jour par le web, au plus une fois par jour et
 
 **Adresses appelées par le serveur.** Les abonnements push sont limités aux services de push des navigateurs (voir [[Notifications-push]]). Les paramètres des requêtes vers les billetteries sont encodés : un nom d'artiste contenant `&`, `#` ou `+` reste une seule valeur.
 
-**Limites de débit.** Connexion, réinitialisation de mot de passe (voir [[Authentification]]), signalement d'erreurs JavaScript (20 par heure et par utilisateur, message identique ignoré), récapitulatif des erreurs (8 par jour).
+**Limites de débit.** Connexion (par adresse et par compte), réinitialisation de mot de passe, changement d'email, de mot de passe et du TOTP (voir [[Authentification]]), recherches d'artistes et de salles (15 par minute et par utilisateur, plafond global par service externe), signalement d'erreurs JavaScript (20 par heure et par utilisateur, message identique ignoré), récapitulatif des erreurs (8 par jour).
 
 **Validation des entrées.** Tout corps de requête passe par un objet validé (longueurs, formats) ; recherches bornées à 200 caractères ; requêtes SQL toujours paramétrées ; champs utilisateur échappés dans les emails ; identifiants Wikidata contrôlés (`Q` suivi de chiffres) avant tout appel.
 

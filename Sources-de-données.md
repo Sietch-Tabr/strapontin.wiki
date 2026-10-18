@@ -8,11 +8,12 @@ D'où viennent les concerts, comment ils sont rattachés au bon artiste, à la b
 | ------------------------------ | -------------------------------------- | ------------------------------------------------------------------ |
 | Ticketmaster Discovery v2      | API officielle, clé, quota journalier  | Concerts par artiste, par salle, par département ; statut de vente |
 | Eventim France                 | API publique sans clé (non documentée) | Concerts par artiste, par lieu, par villes                         |
+| Sites de salles                | Pages publiques, `robots.txt` respecté | Concerts de Le Triton, EMB Sannois, Usine à Chapeaux, Allmol Tickets |
 | Deezer                         | API publique sans clé                  | Suggestions d'artistes, nom canonique, identifiant Deezer          |
 | Wikidata (SPARQL et recherche) | API publique                           | Noms canoniques, alias, coordonnées des salles, identifiants       |
 | Nominatim (OpenStreetMap)      | API publique, une requête par seconde  | Identifiant Wikidata des salles, recherche à l'ajout, géocodage    |
 
-**Écartées** : Overpass (instance publique saturée, refus et délais dépassés à chaque cycle, remplacée par Nominatim en 3.0.2), MusicBrainz (adresse IP du serveur bloquée), Bandsintown (accès refusé depuis avril 2026), Digitick (plus aucune salle couverte ; ses billetteries sont passées chez Eventim), Fnac Spectacles (protection anti-robot), Dice (collecte automatisée interdite par ses conditions d'utilisation, API réservée aux partenaires), Songkick (payant), Spotify et Last.fm (pas d'agenda exposé), OpenAgenda (hors billetterie), Setlist.fm (passé seulement). **Étudiées, non intégrées** : AgendaCulturel.fr (flux RSS par salle, mais date du concert en texte libre), Sowprog (API propre mais accès sur partenariat).
+**Écartées** : Monticket.re (conditions d'utilisation interdisant la copie sans accord, que le projet ne demandera pas), Bizouk (protection anti-robot), les billetteries Soticket (API à jeton), La Clef (contenu chargé en ajax) et File 7 (dates sans année ni heure) ; Overpass (instance publique saturée, refus et délais dépassés à chaque cycle, remplacée par Nominatim en 3.0.2), MusicBrainz (adresse IP du serveur bloquée), Bandsintown (accès refusé depuis avril 2026), Digitick (plus aucune salle couverte ; ses billetteries sont passées chez Eventim), Fnac Spectacles (protection anti-robot), Dice (collecte automatisée interdite par ses conditions d'utilisation, API réservée aux partenaires), Songkick (payant), Spotify et Last.fm (pas d'agenda exposé), OpenAgenda (hors billetterie), Setlist.fm (passé seulement). **Étudiées, non intégrées** : AgendaCulturel.fr (flux RSS par salle, mais date du concert en texte libre), Sowprog (API propre mais accès sur partenariat).
 
 ## Ticketmaster
 
@@ -55,6 +56,16 @@ D'où deux modes : pagination par `page` pour les lieux et les villes, fenêtres
 - Une chute brutale du nombre de concerts d'un lieu est signalée (billetterie déplacée).
 
 **Plateau d'une soirée Eventim** : Eventim attache les têtes d'affiche d'un festival à toutes ses soirées ; seules les attractions que la partie artistes du titre nomme y jouent (« Sébastien Tellier + Yael Naim + Dressed like boys - Les Rendez-Vous Soniques #17 »). Les autres artistes du plateau sont enregistrés à part (`evenement_artistes`) et leurs suiveurs notifiés. Eventim ne propose aucun événement en outre-mer (villes et codes postaux testés en octobre 2026) ; un département choisi sans aucun concert est signalé à l'utilisateur.
+
+## Sites de salles
+
+Des salles et billetteries absentes de Ticketmaster et d'Eventim sont lues sur leur propre site : Le Triton (Les Lilas), l'EMB (Sannois), L'Usine à Chapeaux (Rambouillet) et la billetterie Allmol Tickets (Antilles et Guyane, liste JSON publique du site).
+
+- Une seule lecture par jour, à 14 h (heure de Paris), jamais la nuit : un concert découvert pendant le sommeil d'un utilisateur en fréquence « à chaque nouveau concert » le réveillerait.
+- Le robot se déclare (`StrapontinBot/1.0`), respecte le `robots.txt` du site et espace ses requêtes de deux secondes.
+- Chaque site est une classe qui étend `SourceSiteSalle` ; en ajouter un revient à écrire sa classe et déclarer son bean.
+- Un site qui répond vide alors que la base a des concerts à venir est un échec : aucune absence n'est comptée.
+- Les pages de test sont des copies réelles des sites.
 
 ## Enrichissement (chaque nuit)
 

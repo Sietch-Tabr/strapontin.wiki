@@ -37,15 +37,19 @@ L'utilisateur saisit son email sur `/forgot-password` ; s'il correspond à un co
 - L'activité réelle (une requête par jour et par session) met à jour la date de dernière activité, qui sert à la purge des comptes inactifs.
 - Chaque utilisateur voit ses appareils connectés et peut en déconnecter un ; l'identifiant interne de session n'est jamais exposé au navigateur.
 
-**Limitation des tentatives** (par adresse IP, en mémoire) :
+**Limitation des tentatives** (en fenêtre glissante, en mémoire : le plafond est vrai sur toute période de la durée indiquée) :
 
-| Action                      | Limite                   |
-| --------------------------- | ------------------------ |
-| Connexion                   | 15 tentatives par 15 min |
-| Demande de réinitialisation | 15 tentatives par 15 min |
-| Nouveau mot de passe        | 30 tentatives par heure  |
+| Action                          | Limite                                             |
+| ------------------------------- | -------------------------------------------------- |
+| Connexion                       | 15 tentatives par 15 min et par adresse            |
+| Connexion à un même compte      | 10 mots de passe faux par 15 min, quelle que soit l'adresse |
+| Demande de réinitialisation     | 15 tentatives par 15 min et par adresse, 3 par heure pour une même adresse email (au-delà, ignorée sans le montrer) |
+| Nouveau mot de passe            | 30 tentatives par heure                            |
+| Changement de mot de passe      | 5 mots de passe actuels faux par 15 min            |
+| Désactivation du TOTP           | 5 codes faux par 15 min                            |
+| Changement d'adresse email      | 3 par heure et par compte, 2 par jour vers une même adresse |
 
-Les refus sont journalisés. L'accès au serveur par une adresse IP plutôt que par son nom de domaine est refusé (403), sauf en développement.
+Les adresses IPv6 comptent par préfixe /64. En production, `X-Forwarded-For` n'est accepté que du proxy inverse (Nginx Proxy Manager) et de la boucle locale : un poste du réseau local qui joint directement le port 8080 ne peut pas se faire passer pour une autre adresse. Les refus et le verrouillage d'un compte sont journalisés. L'accès au serveur par une adresse IP plutôt que par son nom de domaine est refusé (403), sauf en développement.
 
 ## Double authentification (TOTP)
 

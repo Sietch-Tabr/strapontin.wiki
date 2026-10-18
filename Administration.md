@@ -22,6 +22,9 @@ Tout ce qui attend une décision :
   - _Accepter le nom publié_ par Ticketmaster pour un artiste (nom de scène) ;
   - _Supprimer le concert_ (après confirmation) pour une date de festival attribuée à tort ou un concert en double sur deux salles distinctes ; le concert est nommé (artiste, date, salle) ;
   - _Marquer comme traité_ ; un contrôle se referme aussi de lui-même quand la donnée est corrigée ;
+  - _Comparer et fusionner_ (doublon, même lieu, Wikidata partagé par deux salles) ouvre les deux salles côte à côte dans le Référentiel, déjà sélectionnées pour la fusion ; l'autre salle est nommée dans l'anomalie ;
+  - _Aligner sur Wikidata_ pose sur la salle la position de son élément Wikidata (anomalie « Position de source éloignée de Wikidata », qui indique l'élément, les deux positions et l'écart de chaque lieu de billetterie : la position d'un lieu est réécrite par sa billetterie à chaque cycle, c'est donc la salle qui se corrige) ;
+  - les adresses et les éléments Wikidata des détails s'ouvrent dans un nouvel onglet ;
   - _Voir la fiche_ ouvre la salle ou l'artiste dans le Référentiel.
 - **Concerts à confirmer** : concerts que les billetteries ne publient plus depuis longtemps. Les garder remet leur compteur à zéro ; les supprimer est définitif.
 
@@ -32,12 +35,13 @@ Salles et artistes connus de l'application (bascule en haut de l'onglet), avec l
 - Modifier le nom affiché (il remplace celui trouvé automatiquement ; vide, l'enrichissement reprend la main).
 - Réinitialiser l'enrichissement pour qu'il soit refait au prochain passage nocturne.
 - Fusionner deux doublons : concerts, abonnements et sources passent à celui conservé.
-- Salles : répartir les concerts d'une salle par nom de lieu publié.
+- Salles : répartir les concerts d'une salle par nom de lieu publié ; gérer son lieu Eventim (_Lieu Eventim_ : voir, saisir le nom exact tel qu'Eventim l'affiche, le tester avant de l'enregistrer, lancer sa récupération) ; filtrer les salles « sans source », un état normal (salle ajoutée à la main) et non une anomalie.
+- Le statut « À vérifier » ou « Invalide » d'une salle nomme la source, le nombre de fetchs consécutifs sans résultat et la date de début, et dit s'il s'agit d'un identifiant probablement périmé ou d'une salle sans concert à venir. « À vérifier » : moins de 24 h de suspicion ; « Invalide » : plus. Pour un artiste, « Invalide » signifie que le nom publié par Ticketmaster ne correspond plus (date indiquée).
 - Artistes : corriger l'identifiant Ticketmaster, ou accepter un écart de nom jugé normal.
 
 ### Sources
 
-État des sources de données (Ticketmaster, Eventim, Deezer, Wikidata), puis les salles sans aucun lieu de billetterie et celles interrogées sur Eventim. Pour une salle, on saisit le nom exact du lieu tel qu'Eventim l'affiche, on le teste (nombre de concerts trouvés) avant de l'enregistrer, et on peut lancer sa récupération.
+État des sources de données (Ticketmaster, Eventim, Deezer, Wikidata), puis la couverture par département : les départements sans aucun concert à venir, relevés chaque nuit, à examiner ou dont l'absence a été reconnue légitime (le département redevient à examiner s'il retrouve puis reperd ses concerts). Le lieu Eventim d'une salle se gère depuis le Référentiel.
 
 ### Logs
 

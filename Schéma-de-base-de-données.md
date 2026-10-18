@@ -70,7 +70,7 @@ Les tables de PostgreSQL 18, regroupées par domaine, avec le rôle de leurs col
 
 **`user_matches`** : concerts proposés à un utilisateur (`concert_id` est l'identifiant de l'événement). `cree_le` (rapprochement avec le compte, point de départ du délai de notification attendu), `vu_le` (badge Nouveau), `masque_le`, `notification_envoyee_le`, `statut_notifie` (dernier statut de vente notifié).
 
-**`push_abonnements`** : `endpoint`, `p256dh`, `auth`, `echecs_consecutifs` (révocation après 5 échecs, 404/410 aussitôt).
+**`push_abonnements`** : `endpoint`, `p256dh`, `auth`, `appareil` (nommé d'après le navigateur), `echecs_consecutifs` (révocation après 5 échecs, 404/410 aussitôt), `dernier_echec_le` et `dernier_echec_statut`.
 
 **`spring_session`**, **`spring_session_attributes`** : sessions (Spring Session). **`session_appareils`** : identifiant d'appareil exposé au navigateur à la place de l'identifiant de session, et `user_agent`.
 
@@ -81,8 +81,11 @@ Les tables de PostgreSQL 18, regroupées par domaine, avec le rôle de leurs col
 | `app_config`               | Configuration chiffrée (clés d'API, quotas, curseurs, bannière)                                       |
 | `logs_admin`               | Journal (niveau, source, message, métadonnées JSON) ; 30 jours                                        |
 | `fetch_jobs`               | Dernière exécution de chaque job                                                                      |
-| `fetch_jobs_historique`    | Exécutions des 7 derniers jours                                                                       |
+| `fetch_jobs_historique`    | Exécutions des 7 derniers jours, `retry_cible` distinguant un retry ciblé d'un cycle complet          |
 | `signalements_matching`    | Anomalies détectées (type, entité, confiance, détails) ; un seul signalement actif par type et entité |
 | `communications_incident`  | Communications d'incident publiées, nombre d'envois, mot de passe exigé                               |
-| `cadences_appels_externes` | Prochain appel autorisé par service externe, partagé entre web et worker                              |
+| `cadences_appels_externes` | Prochain appel autorisé par service externe (Ticketmaster, Nominatim), partagé entre web et worker    |
+| `couverture_departements`  | Concerts à venir relevés chaque nuit par département, depuis quand à zéro, absence reconnue par l'admin |
+| `push_differes`            | Push retenus pendant la plage silencieuse (22 h à 7 h), envoyés à 7 h                                  |
+| `notifications_version`    | Quelle version de l'application a déjà été notifiée à quel utilisateur                                |
 | `flyway_schema_history`    | Migrations appliquées                                                                                 |
