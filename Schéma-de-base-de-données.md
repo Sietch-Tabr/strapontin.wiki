@@ -14,6 +14,7 @@ Les tables de PostgreSQL 18, regroupées par domaine, avec le rôle de leurs col
 **`evenements`** : un concert réel, unique quelle que soit la billetterie.
 
 - Identité : `artiste_norm`, `date`, `heure`, `salle_id`, unique ensemble (`uq_evenements`, valeurs nulles comprises).
+- `maintenu_le` : séance que l’administrateur a gardée alors qu’une billetterie ne la renvoie plus ; elle n’est plus signalée à supprimer.
 - Rattachement : `artiste_id`, `salle_id` (null tant que non résolus), `salle_norm`, `dept`, `ville` (reprise de la salle quand la billetterie l'omet, jamais vide).
 - Vente : `statut` (`onsale`, `presale`, `offsale`, `rescheduled`, `postponed`, `cancelled`), `disponible` (calculé : en vente, prévente, reporté ou inconnu), `presale_debut`, `presale_nom`.
 - Disparition : `absences_consecutives`, `absence_detectee_le`, `suppression_suggeree_le` (proposé à l'administrateur).
@@ -82,7 +83,7 @@ Les tables de PostgreSQL 18, regroupées par domaine, avec le rôle de leurs col
 | `logs_admin`               | Journal (niveau, source, message, métadonnées JSON) ; 30 jours                                        |
 | `fetch_jobs`               | Dernière exécution de chaque job                                                                      |
 | `fetch_jobs_historique`    | Exécutions des 7 derniers jours, `retry_cible` distinguant un retry ciblé d'un cycle complet          |
-| `signalements_matching`    | Anomalies détectées (type, entité, confiance, détails) ; un seul signalement actif par type et entité |
+| `signalements_matching`    | Anomalies détectées (type, entité, confiance, détails, `resolu_manuellement`) ; un seul signalement actif par type et entité |
 | `communications_incident`  | Communications d'incident publiées, nombre d'envois, mot de passe exigé                               |
 | `cadences_appels_externes` | Prochain appel autorisé par service externe (Ticketmaster, Nominatim), partagé entre web et worker    |
 | `couverture_departements`  | Concerts à venir relevés chaque nuit par département, depuis quand à zéro, absence reconnue par l'admin |

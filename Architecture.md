@@ -21,28 +21,30 @@ Web et worker sont deux processus Java distincts sur la même base PostgreSQL. L
 1. Le worker interroge les billetteries selon le calendrier, ou à la demande du web (ajout d'un artiste ou d'une salle).
 2. Chaque concert brut est rattaché à un artiste et à une salle du référentiel, puis à un événement : existant si c'est le même concert, nouveau sinon. La publication de chaque billetterie est conservée comme observation de cet événement.
 3. Les correspondances par utilisateur (`user_matches`) sont recalculées.
-4. Les notifications partent à la fin de chaque récupération pour les utilisateurs en mode « à chaque nouvelle date », ou dans le récapitulatif de 8h.
+4. Les notifications partent à la fin de chaque récupération pour les utilisateurs en mode « à chaque nouvelle date », ou dans le récapitulatif de 12h (quotidien, et le dimanche pour l’hebdomadaire) ; les push retenus la nuit partent à 7h.
 5. L'application ne lit que la base : jamais d'appel à une source depuis le navigateur.
 
 ## Jobs
 
-| Job                                | Quand                               | Rôle                                                                 |
+| Job                                | Quand (Europe/Paris)                | Rôle                                                                 |
 | ---------------------------------- | ----------------------------------- | -------------------------------------------------------------------- |
-| `fetch:artistes:batch`             | 1h, puis toutes les 2 h de 5h à 23h | Concerts des artistes suivis (Ticketmaster par lots de 20, Eventim)  |
-| `fetch:salles:all`                 | 30 min après                        | Concerts des salles suivies                                          |
-| `recalculer:matches`               | Avec `fetch:artistes:batch`         | Recalcul complet des correspondances de tous les utilisateurs        |
-| `fetch:region`                     | 2h                                  | Concerts des départements suivis (page Découverte)                   |
-| `reconciliation:nocturne`          | 3h                                  | Identifiants Ticketmaster, enrichissement, fusions sûres, contrôles  |
-| `notifier:digest`                  | 8h                                  | Récapitulatif quotidien                                              |
-| `purger:concerts` (et variantes)   | 0h                                  | Concerts passés, concerts à confirmer, concerts hors de portée       |
+| `purger:concerts` (et variantes)   | 0h                                  | Concerts passés, concerts à confirmer, hors de portée, hors périmètre |
 | `purger:salles`, `purger:artistes` | 0h05, 0h06                          | Salles et artistes orphelins                                         |
 | `purger:logs-admin`                | 0h15                                | Journaux de plus de 30 jours, historique des jobs de plus de 7 jours |
 | `gerer:comptes-inactifs`           | 0h20                                | Relance et purge des comptes inactifs                                |
 | `gerer:invites-expires`            | 0h25                                | Relance et purge des invitations                                     |
+| `fetch:artistes:batch`             | 1h, puis toutes les 2 h de 5h à 23h | Concerts des artistes suivis (Ticketmaster par lots de 20, Eventim)  |
+| `fetch:salles:all`                 | 30 min après                        | Concerts des salles suivies, et des salles des départements suivis dont une fiche n’a plus été revue depuis une semaine |
+| `recalculer:matches`               | Avec `fetch:artistes:batch`         | Recalcul complet des correspondances de tous les utilisateurs        |
+| `fetch:region`                     | 2h                                  | Concerts des départements suivis (page Découverte)                   |
+| `reconciliation:nocturne`          | 3h                                  | Identifiants Ticketmaster, enrichissement, fusions sûres, contrôles  |
+| `notifier:digest`                  | 7h (push retenus), 12h, dimanche 12h | Récapitulatif quotidien, hebdomadaire, envois différés               |
+| `notifier:version`                 | 11h                                 | Annonce d’une nouvelle version par push                              |
+| `fetch:sites-salles`               | 14h                                 | Sites de salles hors Ticketmaster et Eventim (en journée)            |
 | `revoquer:admins`                  | Toutes les heures                   | Rétrogradations arrivées à échéance                                  |
 | `suivi:cycles-jobs`                | Toutes les heures à la demie        | Signale un job qui ne s'est plus exécuté depuis trop longtemps       |
 
-Le nom, le rôle et le thème de chaque job viennent de `core.CatalogueJobs`, affiché dans le tableau de bord. Un job hors catalogue est signalé.
+Tous les horaires sont réunis dans `core.HorairesJobs` (worker et tâches web, fuseau explicite) et reproduits dans la documentation du worker, qu’un test compare au code. Les purges de minuit passent avant la récupération et la réconciliation. Le nom, le rôle et le thème de chaque job viennent de `core.CatalogueJobs`, affiché dans le tableau de bord. Un job hors catalogue est signalé.
 
 **Fonctionnement commun**
 
@@ -55,7 +57,7 @@ Le nom, le rôle et le thème de chaque job viennent de `core.CatalogueJobs`, af
 
 1. Vérification des identifiants Ticketmaster suspects et de la cohérence des noms d'artistes.
 2. Enrichissement depuis Wikidata, OpenStreetMap et Deezer : les artistes d'abord, puis les salles (services publics plus lents, qui ne retardent pas les artistes). Positions des lieux Ticketmaster complétées.
-3. Fusions automatiques sûres : fiches périmées dans leur événement vivant et concerts déplacés, puis salles au même endroit qui partagent un concert, puis événements en double (même affiche comprise).
+3. Fusions automatiques sûres : fiches d’un même produit Eventim, fiches d’origine d’un report Ticketmaster marquées indisponibles, fiches périmées dans leur événement vivant et concerts déplacés, puis salles au même endroit qui partagent un concert, puis événements en double (même affiche comprise).
 4. Contrôles d'intégrité et des invariants de données, publiés comme signalements.
 
 ## Sources

@@ -21,12 +21,12 @@ Tout ce qui attend une décision :
   - _Faux positif_ ou _Salles distinctes_ : la décision est mémorisée, la même anomalie n'est plus signalée ;
   - _Accepter le nom publié_ par Ticketmaster pour un artiste (nom de scène) ;
   - _Supprimer le concert_ (après confirmation) pour une date de festival attribuée à tort ou un concert en double sur deux salles distinctes ; le concert est nommé (artiste, date, salle) ;
-  - _Marquer comme traité_ ; un contrôle se referme aussi de lui-même quand la donnée est corrigée ;
+  - _Marquer comme traité_ : la décision est mémorisée pour deux fiches au même créneau, un produit Eventim sur deux fiches et un candidat Wikidata écarté, qui ne reviennent pas la nuit suivante tant que rien ne change ; un contrôle se referme aussi de lui-même quand la donnée est corrigée ;
   - _Comparer et fusionner_ (doublon, même lieu, Wikidata partagé par deux salles) ouvre les deux salles côte à côte dans le Référentiel, déjà sélectionnées pour la fusion ; l'autre salle est nommée dans l'anomalie ;
   - _Aligner sur Wikidata_ pose sur la salle la position de son élément Wikidata (anomalie « Position de source éloignée de Wikidata », qui indique l'élément, les deux positions et l'écart de chaque lieu de billetterie : la position d'un lieu est réécrite par sa billetterie à chaque cycle, c'est donc la salle qui se corrige) ;
   - les adresses et les éléments Wikidata des détails s'ouvrent dans un nouvel onglet ;
   - _Voir la fiche_ ouvre la salle ou l'artiste dans le Référentiel.
-- **Concerts à confirmer** : concerts que les billetteries ne publient plus depuis longtemps. Les garder remet leur compteur à zéro ; les supprimer est définitif.
+- **Concerts à confirmer** : concerts que les billetteries ne publient plus depuis longtemps. Les garder (_Annuler (garder)_) remet leur compteur à zéro et les déclare maintenus : ils ne sont plus jamais proposés à la suppression ; les supprimer est définitif.
 
 ### Référentiel
 
@@ -41,7 +41,7 @@ Salles et artistes connus de l'application (bascule en haut de l'onglet), avec l
 
 ### Sources
 
-État des sources de données (Ticketmaster, Eventim, Deezer, Wikidata), puis la couverture par département : les départements sans aucun concert à venir, relevés chaque nuit, à examiner ou dont l'absence a été reconnue légitime (le département redevient à examiner s'il retrouve puis reperd ses concerts). Le lieu Eventim d'une salle se gère depuis le Référentiel.
+État des sources de données (Ticketmaster, Eventim, chaque site de salle avec ses salles, son dernier passage et son état, Deezer, Wikidata), puis la couverture par département : les départements sans aucun concert à venir, relevés chaque nuit, à examiner ou dont l'absence a été reconnue légitime (le département redevient à examiner s'il retrouve puis reperd ses concerts). Le lieu Eventim d'une salle se gère depuis le Référentiel.
 
 ### Logs
 

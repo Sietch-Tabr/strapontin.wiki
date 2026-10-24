@@ -4,9 +4,18 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 
 ## À venir
 
-- **3.0.7** : passage à Java 27, dès que Spring Boot et les outils de build le prennent en charge (Spring Boot 4.1.2 et JaCoCo avec support officiel de Java 27 pas encore publiés au 15 octobre).
+- Rien d’annoncé pour le moment.
 
 ## Versions
+
+### 3.1.0 — 24 octobre 2026
+
+- **Java 27** : l’application tourne sur Java 27 (Spring Boot 4.1.2), avec les en-têtes d’objets compacts et la prise en charge de TLS hybride post-quantique par défaut.
+- **Concerts** : Une fiche suit son produit Eventim ou la page de son site de salle quand le titre ou l’horaire change, au lieu de doubler. Une date reportée par Ticketmaster est notifiée de nouveau et la date d’origine encore publiée ailleurs n’apparaît plus comme un autre concert. Les spectacles de théâtre et d’humour des départements suivis sont revus chaque jour, les fiches hors périmètre sont purgées, un hommage n’est plus rattaché à l’artiste imité, y compris par la récupération par lieu.
+- **Salles et artistes** : Plus de renommage en alternance entre deux libellés d’une source, la commune accolée au nom n’en fait plus une sous-salle, la position suit Wikidata dès quelques centaines de mètres, la commune des sites de salles est lue même avec un trait d’union, « Rose » n’est plus « ROSÉ » et un humoriste ne reçoit plus le Deezer d’un musicien homonyme. Les recherches Nominatim et Wikidata avec accent ou virgule ne renvoyaient rien (double encodage) et fonctionnent de nouveau.
+- **Notifications** : Paramètres > Notifications est mieux présenté, signale les modifications non enregistrées et demande quoi en faire à la sortie.
+- **Administration** : L’onglet Sources liste chaque site de salle avec son dernier passage propre ; « Annuler (garder) » garde une séance pour de bon ; une décision prise sur un signalement n’est plus rouverte la nuit suivante ; nouveaux signalements (produit Eventim en double, fiches figées, salle sans commune). Les horaires des jobs sont réunis dans un seul registre.
+- **Fiabilité** : Plus de clé de session dupliquée à la première rafale de requêtes d’une session neuve ; l’email d’invitation invite au lieu d’annoncer un compte déjà créé.
 
 ### 3.0.6 — 18 octobre 2026
 
