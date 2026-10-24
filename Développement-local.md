@@ -5,7 +5,7 @@ Construire, tester et déployer sur l'environnement de développement. L'infrast
 ## Environnement
 
 - Code et build sur le poste du développeur ; application déployée sur le LXC dev (VMID 114, `192.168.20.78`), qui ne démarre pas tout seul (`pct start 114` sur l'hôte Proxmox).
-- Outils : JDK 26, Maven 3.9 ou plus, Node 26, Docker (tests d'intégration).
+- Outils : JDK 27, Maven 3.9 ou plus (3.10 en CI), Node 26, Docker (tests d'intégration).
 - Application : `http://192.168.20.78:8080`. Actuator : ports 9090 (web) et 9091 (worker). Le worker n'écoute qu'en local.
 - Journaux : `journalctl -fu strapontin-web`, `journalctl -fu strapontin-worker` sur le LXC.
 

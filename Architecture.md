@@ -4,7 +4,7 @@ Comment Strapontin est construit : modules, flux de données, jobs, et conventio
 
 ## Modules
 
-Monorepo Maven (`java/`, Java 26, Spring Boot 4.1) et application Vue (`front/`).
+Monorepo Maven (`java/`, Java 27, Spring Boot 4.1) et application Vue (`front/`).
 
 | Module    | Rôle                                                                                                                                                        |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -85,4 +85,4 @@ Les clients HTTP ont des délais bornés, construisent des URI dont chaque param
 
 ## Stack
 
-Java 26, Spring Boot 4.1, Spring Security 7, Spring Session JDBC, Quartz, Flyway 13, PostgreSQL 18, Jackson 3, Resend, web-push (VAPID) ; Vue 3, Vite, Vue Router, vite-plugin-pwa ; Maven, Woodpecker CI.
+Java 27, Spring Boot 4.1, Spring Security 7, Spring Session JDBC, Quartz, Flyway 13, PostgreSQL 18, Jackson 3, Resend, web-push (VAPID) ; Vue 3, Vite, Vue Router, vite-plugin-pwa ; Maven, Woodpecker CI.
