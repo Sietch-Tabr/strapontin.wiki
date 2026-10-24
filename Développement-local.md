@@ -42,13 +42,14 @@ Un seul jeu de migrations Flyway, dans `java/web/src/main/resources/db/migration
 
 ## Tests
 
-| Suite                    | Commande                                                                                                            |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| Java (4 modules, Docker) | `mvn -f java/pom.xml clean test -pl core,sources,web,worker -am`                                                    |
-| Fonctions pures du front | `cd front && npm run test:unit`                                                                                     |
-| Analyse statique Java    | `mvn -f java/pom.xml -pl core,sources,web,worker -am compile checkstyle:check pmd:check spotless:check -DskipTests` |
-| Analyse statique front   | `cd front && npm run lint && npm run lint:css`                                                                      |
-| Bout en bout (dev)       | `cd e2e && npx playwright test`                                                                                     |
+| Suite                          | Commande                                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Java (4 modules, Docker)       | `mvn -f java/pom.xml clean test -pl core,sources,web,worker -am`                                                    |
+| Fonctions pures du front       | `cd front && npm run test:unit`                                                                                     |
+| Analyse statique Java          | `mvn -f java/pom.xml -pl core,sources,web,worker -am compile checkstyle:check pmd:check spotless:check -DskipTests` |
+| Vulnérabilités des dépendances | `bash scripts/analyse-dependances.sh local` (Docker)                                                                | Même analyse que la CI |
+| Analyse statique front         | `cd front && npm run lint && npm run lint:css`                                                                      |
+| Bout en bout (dev)             | `cd e2e && npx playwright test`                                                                                     |
 
 - Les tests Java montent un vrai PostgreSQL (Testcontainers). Sous macOS, `caffeinate -i` évite qu'une mise en veille perturbe une longue exécution.
 - L'analyse statique est bloquante en CI : un échec local se corrige, ne se contourne pas.

@@ -19,16 +19,18 @@ Le LXC de CI n'a volontairement aucune route vers le réseau d'administration de
 
 Chaque push sur `main` déclenche `.woodpecker/ci.yaml`, qui teste, construit et déploie la prod. Un seul pipeline à la fois (`concurrency: limit: 1`).
 
-| Étape             | Contenu                                              | Après                  |
-| ----------------- | ---------------------------------------------------- | ---------------------- |
-| `test`            | Tests Java des quatre modules (Testcontainers)       | —                      |
-| `test-front`      | Vitest                                               | —                      |
-| `build-front`     | Build de l'application Vue                           | `test-front`           |
-| `lint-front`      | Contrôle de l'outillage `.claude`, ESLint, stylelint | `build-front`          |
-| `static-analysis` | Checkstyle, PMD, Spotless                            | `test`, `lint-front`   |
-| `build`           | JAR web et worker                                    | toutes les précédentes |
-| `backup`          | Sauvegarde de la prod                                | `build`                |
-| `deploy`          | Copie des JAR et des scripts, `update.sh`            | `backup`               |
+| Étape                    | Contenu                                              | Après                    |
+| ------------------------ | ---------------------------------------------------- | ------------------------ |
+| `test`                   | Tests Java des quatre modules (Testcontainers)       | —                        |
+| `test-front`             | Vitest                                               | —                        |
+| `build-front`            | Build de l'application Vue                           | `test-front`             |
+| `lint-front`             | Contrôle de l'outillage `.claude`, ESLint, stylelint | `build-front`            |
+| `static-analysis`        | Checkstyle, PMD, Spotless                            | `test`, `lint-front`     |
+| `inventaire-dependances` | Inventaire des dépendances Java (CycloneDX)          | `static-analysis`        |
+| `analyse-dependances`    | Vulnérabilités connues (OSV), Java et npm, bloquante | `inventaire-dependances` |
+| `build`                  | JAR web et worker                                    | toutes les précédentes   |
+| `backup`                 | Sauvegarde de la prod                                | `build`                  |
+| `deploy`                 | Copie des JAR et des scripts, `update.sh`            | `backup`                 |
 
 Les étapes lourdes sont sérialisées : avec 2 Go de mémoire, deux installations npm simultanées ou l'analyse statique en parallèle d'une étape front ont déjà provoqué des arrêts par manque de mémoire.
 

@@ -26,23 +26,23 @@ Web et worker sont deux processus Java distincts sur la même base PostgreSQL. L
 
 ## Jobs
 
-| Job                                | Quand (Europe/Paris)                | Rôle                                                                 |
-| ---------------------------------- | ----------------------------------- | -------------------------------------------------------------------- |
-| `purger:concerts` (et variantes)   | 0h                                  | Concerts passés, concerts à confirmer, hors de portée, hors périmètre |
-| `purger:salles`, `purger:artistes` | 0h05, 0h06                          | Salles et artistes orphelins                                         |
-| `purger:logs-admin`                | 0h15                                | Journaux de plus de 30 jours, historique des jobs de plus de 7 jours |
-| `gerer:comptes-inactifs`           | 0h20                                | Relance et purge des comptes inactifs                                |
-| `gerer:invites-expires`            | 0h25                                | Relance et purge des invitations                                     |
-| `fetch:artistes:batch`             | 1h, puis toutes les 2 h de 5h à 23h | Concerts des artistes suivis (Ticketmaster par lots de 20, Eventim)  |
-| `fetch:salles:all`                 | 30 min après                        | Concerts des salles suivies, et des salles des départements suivis dont une fiche n’a plus été revue depuis une semaine |
-| `recalculer:matches`               | Avec `fetch:artistes:batch`         | Recalcul complet des correspondances de tous les utilisateurs        |
-| `fetch:region`                     | 2h                                  | Concerts des départements suivis (page Découverte)                   |
-| `reconciliation:nocturne`          | 3h                                  | Identifiants Ticketmaster, enrichissement, fusions sûres, contrôles  |
-| `notifier:digest`                  | 7h (push retenus), 12h, dimanche 12h | Récapitulatif quotidien, hebdomadaire, envois différés               |
-| `notifier:version`                 | 11h                                 | Annonce d’une nouvelle version par push                              |
-| `fetch:sites-salles`               | 14h                                 | Sites de salles hors Ticketmaster et Eventim (en journée)            |
-| `revoquer:admins`                  | Toutes les heures                   | Rétrogradations arrivées à échéance                                  |
-| `suivi:cycles-jobs`                | Toutes les heures à la demie        | Signale un job qui ne s'est plus exécuté depuis trop longtemps       |
+| Job                                | Quand (Europe/Paris)                 | Rôle                                                                                                                    |
+| ---------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `purger:concerts` (et variantes)   | 0h                                   | Concerts passés, concerts à confirmer, hors de portée, hors périmètre                                                   |
+| `purger:salles`, `purger:artistes` | 0h05, 0h06                           | Salles et artistes orphelins                                                                                            |
+| `purger:logs-admin`                | 0h15                                 | Journaux de plus de 30 jours, historique des jobs de plus de 7 jours                                                    |
+| `gerer:comptes-inactifs`           | 0h20                                 | Relance et purge des comptes inactifs                                                                                   |
+| `gerer:invites-expires`            | 0h25                                 | Relance et purge des invitations                                                                                        |
+| `fetch:artistes:batch`             | 1h, puis toutes les 2 h de 5h à 23h  | Concerts des artistes suivis (Ticketmaster par lots de 20, Eventim)                                                     |
+| `fetch:salles:all`                 | 30 min après                         | Concerts des salles suivies, et des salles des départements suivis dont une fiche n’a plus été revue depuis une semaine |
+| `recalculer:matches`               | Avec `fetch:artistes:batch`          | Recalcul complet des correspondances de tous les utilisateurs                                                           |
+| `fetch:region`                     | 2h                                   | Concerts des départements suivis (page Découverte)                                                                      |
+| `reconciliation:nocturne`          | 3h                                   | Identifiants Ticketmaster, enrichissement, fusions sûres, contrôles                                                     |
+| `notifier:digest`                  | 7h (push retenus), 12h, dimanche 12h | Récapitulatif quotidien, hebdomadaire, envois différés                                                                  |
+| `notifier:version`                 | 11h                                  | Annonce d’une nouvelle version par push                                                                                 |
+| `fetch:sites-salles`               | 14h                                  | Sites de salles hors Ticketmaster et Eventim (en journée)                                                               |
+| `revoquer:admins`                  | Toutes les heures                    | Rétrogradations arrivées à échéance                                                                                     |
+| `suivi:cycles-jobs`                | Toutes les heures à la demie         | Signale un job qui ne s'est plus exécuté depuis trop longtemps                                                          |
 
 Tous les horaires sont réunis dans `core.HorairesJobs` (worker et tâches web, fuseau explicite) et reproduits dans la documentation du worker, qu’un test compare au code. Les purges de minuit passent avant la récupération et la réconciliation. Le nom, le rôle et le thème de chaque job viennent de `core.CatalogueJobs`, affiché dans le tableau de bord. Un job hors catalogue est signalé.
 
@@ -76,12 +76,13 @@ Les clients HTTP ont des délais bornés, construisent des URI dont chaque param
 
 ## Tests
 
-| Niveau                        | Outils                                           | Portée                                                          |
-| ----------------------------- | ------------------------------------------------ | --------------------------------------------------------------- |
-| Unitaires et intégration Java | JUnit 6, Mockito, Testcontainers (PostgreSQL 18) | Services, dépôts, migrations réelles                            |
-| Fonctions du front            | Vitest                                           | `front/src/utils/`, contrôle des gabarits (tableaux, dialogues) |
-| Bout en bout                  | Playwright, cinq navigateurs                     | Parcours réels sur le LXC dev                                   |
-| Analyse statique              | Checkstyle, PMD, Spotless, ESLint, stylelint     | Bloquante en CI                                                 |
+| Niveau                         | Outils                                           | Portée                                                           |
+| ------------------------------ | ------------------------------------------------ | ---------------------------------------------------------------- |
+| Unitaires et intégration Java  | JUnit 6, Mockito, Testcontainers (PostgreSQL 18) | Services, dépôts, migrations réelles                             |
+| Fonctions du front             | Vitest                                           | `front/src/utils/`, contrôle des gabarits (tableaux, dialogues)  |
+| Bout en bout                   | Playwright, cinq navigateurs                     | Parcours réels sur le LXC dev                                    |
+| Analyse statique               | Checkstyle, PMD, Spotless, ESLint, stylelint     | Bloquante en CI                                                  |
+| Vulnérabilités des dépendances | osv-scanner (Maven, npm)                         | Bloquante en CI, `scripts/analyse-dependances.sh local` en local |
 
 ## Stack
 

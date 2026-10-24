@@ -15,6 +15,7 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 - **Salles et artistes** : Plus de renommage en alternance entre deux libellés d’une source, la commune accolée au nom n’en fait plus une sous-salle, la position suit Wikidata dès quelques centaines de mètres, la commune des sites de salles est lue même avec un trait d’union, « Rose » n’est plus « ROSÉ » et un humoriste ne reçoit plus le Deezer d’un musicien homonyme. Les recherches Nominatim et Wikidata avec accent ou virgule ne renvoyaient rien (double encodage) et fonctionnent de nouveau.
 - **Notifications** : Paramètres > Notifications est mieux présenté, signale les modifications non enregistrées et demande quoi en faire à la sortie.
 - **Administration** : L’onglet Sources liste chaque site de salle avec son dernier passage propre ; « Annuler (garder) » garde une séance pour de bon ; une décision prise sur un signalement n’est plus rouverte la nuit suivante ; nouveaux signalements (produit Eventim en double, fiches figées, salle sans commune). Les horaires des jobs sont réunis dans un seul registre.
+- **Outillage** : Chaque mise en production est précédée d’une analyse des vulnérabilités connues des dépendances (Java et front) ; une bibliothèque vulnérable et inutilisée de l’envoi des notifications push a été retirée.
 - **Fiabilité** : Plus de clé de session dupliquée à la première rafale de requêtes d’une session neuve ; l’email d’invitation invite au lieu d’annoncer un compte déjà créé.
 
 ### 3.0.6 — 18 octobre 2026
