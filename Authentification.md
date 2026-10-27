@@ -35,7 +35,7 @@ L'utilisateur saisit son email sur `/forgot-password` ; s'il correspond à un co
 - Cookie `SESSION` : `HttpOnly`, `Secure` en production, `SameSite=Lax` (`Strict` empêchait Safari de suivre un lien entrant), 30 jours prolongés à chaque requête, 10 sessions au plus par compte.
 - Sans session, une page redirige vers `/login` et l'API répond 401 en JSON ; un accès refusé répond 403, en JSON pour l'API.
 - L'activité réelle (une requête par jour et par session) met à jour la date de dernière activité, qui sert à la purge des comptes inactifs.
-- Chaque utilisateur voit ses appareils connectés et peut en déconnecter un ; l'identifiant interne de session n'est jamais exposé au navigateur.
+- Chaque utilisateur voit ses appareils connectés et peut en déconnecter un ; l'identifiant interne de session n'est jamais exposé au navigateur. Un appareil est identifié par son navigateur, son système et son mode (application installée ou onglet, annoncé par le front) : une mise à jour de version ne le change pas, et sans modèle d'appareil un iPad récent se présente comme un Mac et Windows 10 comme Windows 11.
 
 **Limitation des tentatives** (en fenêtre glissante, en mémoire : le plafond est vrai sur toute période de la durée indiquée) :
 

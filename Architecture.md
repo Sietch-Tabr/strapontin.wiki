@@ -36,8 +36,8 @@ Web et worker sont deux processus Java distincts sur la même base PostgreSQL. L
 | `fetch:artistes:batch`             | 1h, puis toutes les 2 h de 5h à 23h  | Concerts des artistes suivis (Ticketmaster par lots de 20, Eventim)                                                     |
 | `fetch:salles:all`                 | 30 min après                         | Concerts des salles suivies, et des salles des départements suivis dont une fiche n’a plus été revue depuis une semaine |
 | `recalculer:matches`               | Avec `fetch:artistes:batch`          | Recalcul complet des correspondances de tous les utilisateurs                                                           |
-| `fetch:region`                     | 2h                                   | Concerts des départements suivis (page Découverte)                                                                      |
-| `reconciliation:nocturne`          | 3h                                   | Identifiants Ticketmaster, enrichissement, fusions sûres, contrôles                                                     |
+| `fetch:region`                     | 3h                                   | Concerts des départements suivis (page Découverte)                                                                      |
+| `reconciliation:nocturne`          | 4h15                                 | Identifiants Ticketmaster, enrichissement, fusions sûres, contrôles                                                     |
 | `notifier:digest`                  | 7h (push retenus), 12h, dimanche 12h | Récapitulatif quotidien, hebdomadaire, envois différés                                                                  |
 | `notifier:version`                 | 11h                                  | Annonce d’une nouvelle version par push                                                                                 |
 | `fetch:sites-salles`               | 14h                                  | Sites de salles hors Ticketmaster et Eventim (en journée)                                                               |
@@ -86,4 +86,4 @@ Les clients HTTP ont des délais bornés, construisent des URI dont chaque param
 
 ## Stack
 
-Java 27, Spring Boot 4.1, Spring Security 7, Spring Session JDBC, Quartz, Flyway 13, PostgreSQL 18, Jackson 3, Resend, web-push (VAPID) ; Vue 3, Vite, Vue Router, vite-plugin-pwa ; Maven, Woodpecker CI.
+Java 27, Spring Boot 4.1, Spring Security 7, Spring Session JDBC, Quartz, Flyway 13, PostgreSQL 18, Jackson 3, Resend, Web Push (VAPID, `com.interaso:webpush`) ; Vue 3, Vite, Vue Router, vite-plugin-pwa ; Maven, Woodpecker CI.

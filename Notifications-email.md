@@ -20,7 +20,7 @@ Les emails que l'application envoie, à qui et quand, et les garde-fous qui prot
 | Préavis de révocation administrateur   | Rétrogradation différée lancée (7 jours)                         |
 | Suppression du compte                  | Compte supprimé                                                  |
 | Relance et suppression pour inactivité | 6 mois sans activité, puis fin du délai de grâce                 |
-| Plus aucune notification joignable     | Dernier appareil push retiré, email désactivé ; une fois par perte |
+| Notifications push arrêtées            | Dernier appareil push retiré, quels que soient les autres canaux ; une fois par perte |
 | Communication d'incident               | Publiée par un administrateur avec le canal email                |
 | Confirmation d'un signalement de salle | Après le signalement d'une salle manquante                       |
 
@@ -44,7 +44,7 @@ Par utilisateur, selon ses préférences : à chaque cycle (« dès qu'un concer
 
 Un nouveau compte reçoit par défaut le récapitulatif hebdomadaire des concerts de ses artistes suivis ; l'accueil propose d'emblée de le désactiver ou d'activer le push. Les comptes créés avant la 3.0.3 gardent leur réglage.
 
-Quand le retrait automatique de son dernier appareil push laisse un utilisateur sans aucun canal joignable (email désactivé), il reçoit un email l'en avertissant, une seule fois par perte, et voit un bandeau dans l'application jusqu'à ce qu'il réactive un canal.
+Quand le retrait automatique de son dernier appareil push laisse un utilisateur sans appareil (quels que soient ses autres canaux), ses choix push sont décochés et il reçoit un email qui en donne la cause et ce qu'il doit refaire (réactiver les notifications sur l'appareil, puis recocher les contenus), une seule fois par perte ; un bandeau reste affiché dans l'application jusqu'à ce qu'un appareil soit de nouveau abonné. L'email de nouvelle connexion nomme l'appareil (« PWA sur iPhone ») et garde le User-Agent brut en petit.
 
 ## Quota d'envoi
 

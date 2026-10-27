@@ -20,7 +20,7 @@ Les tables de PostgreSQL 18, regroupées par domaine, avec le rôle de leurs col
 - Disparition : `absences_consecutives`, `absence_detectee_le`, `suppression_suggeree_le` (proposé à l'administrateur).
 - `first_seen`, `updated_at`.
 
-**`observations`** : une publication d'un événement par une billetterie.
+**`observations`** : une publication d'un événement par une billetterie, avec le `statut` qu'elle donne à l'événement (`cancelled` par exemple).
 
 - `evenement_id`, `source` (`ticketmaster`, `eventim`, `digitick`), `url` ; unique par événement, source et URL (`uq_observations`).
 - `artiste_brut`, `salle_brut` : noms tels que publiés.
@@ -47,7 +47,7 @@ Les tables de PostgreSQL 18, regroupées par domaine, avec le rôle de leurs col
 
 **`artistes`** : `nom`, `nom_norm` (unique), `nom_affiche`, `wikidata_id`, `deezer_id`, `alias_wikidata`, `jour_batch`.
 
-**`artiste_sources`** : identifiant d'un artiste chez une source.
+**`artiste_sources`** : identifiant d'un artiste chez une source, `verifie_le` (dernière vérification du nom de l'artiste chez Eventim).
 
 - `nb_zero_consecutifs`, `suspect_depuis`.
 - `necessite_intervention_le` : écart de nom à vérifier par un admin ; `nom_tm_incoherent`, `nom_tm_ignore` (écart accepté).
@@ -71,9 +71,9 @@ Les tables de PostgreSQL 18, regroupées par domaine, avec le rôle de leurs col
 
 **`user_matches`** : concerts proposés à un utilisateur (`concert_id` est l'identifiant de l'événement). `cree_le` (rapprochement avec le compte, point de départ du délai de notification attendu), `vu_le` (badge Nouveau), `masque_le`, `notification_envoyee_le`, `statut_notifie` (dernier statut de vente notifié).
 
-**`push_abonnements`** : `endpoint`, `p256dh`, `auth`, `appareil` (nommé d'après le navigateur), `echecs_consecutifs` (révocation après 5 échecs, 404/410 aussitôt), `dernier_echec_le` et `dernier_echec_statut`.
+**`push_abonnements`** : `endpoint`, `p256dh`, `auth`, `appareil` (nommé d'après le navigateur), `echecs_consecutifs` (révocation après 5 échecs sur 5 jours, 404/410 aussitôt), `premier_echec_le` (début de la série), `dernier_echec_le`, `dernier_echec_statut` et `dernier_envoi_reussi_le`.
 
-**`spring_session`**, **`spring_session_attributes`** : sessions (Spring Session). **`session_appareils`** : identifiant d'appareil exposé au navigateur à la place de l'identifiant de session, et `user_agent`.
+**`spring_session`**, **`spring_session_attributes`** : sessions (Spring Session). **`session_appareils`** : identifiant d'appareil exposé au navigateur à la place de l'identifiant de session, `user_agent` et `mode_affichage` (`PWA`, `NAVIGATEUR` ou `INCONNU`).
 
 ## Exploitation
 

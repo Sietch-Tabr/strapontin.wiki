@@ -8,6 +8,15 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 
 ## Versions
 
+### 3.1.1 — 27 octobre 2026
+
+- **Appareils et connexions** : un même nom d'appareil (« PWA sur iPhone », « Chrome sur Android ») dans l'email de nouvelle connexion, la liste des sessions et les appareils de notification ; une mise à jour du navigateur ou du système ne déclenche plus l'alerte de nouvelle connexion, un nouveau navigateur, système ou mode (application installée) en déclenche toujours une.
+- **Notifications push** : à la perte du dernier appareil, les choix push sont décochés et l'utilisateur est prévenu par email quels que soient ses autres canaux ; un appareil n'est retiré pour un échec passager qu'après cinq envois sur cinq jours, et jamais quand tout le service échoue. L'envoi repose sur `com.interaso:webpush` : `web-push`, `httpclient` 4 et `jose4j` sont retirés.
+- **Sécurité** : le secret TOTP de l'administrateur, resté en clair, est chiffré au démarrage ; un secret en clair ou illisible est signalé.
+- **Concerts** : une date annulée chez Eventim est indisponible, les fusions nocturnes ne sont plus défaites par Ticketmaster, un spectacle annulé n'absorbe plus son remplaçant, les hommages restent détachés de l'artiste imité, les séances déclarées dans deux salles sont signalées, les absences Eventim se comptent par lieu et les fiches hors horizon sont reprises par lieu.
+- **Salles** : un lieu détruit ou une gare n'est plus retenu comme élément Wikidata, une salle reçoit la position et la commune de son élément Wikidata, un identifiant Eventim d'un autre artiste est signalé.
+- **Exploitation** : `fetch:region` à 3 h et la réconciliation nocturne à 4 h 15 (plus aucun job quotidien dans la plage du changement d'heure) ; les avertissements npm et build sont déclarés avec leur cause et la pipeline échoue sur tout écart.
+
 ### 3.1.0 — 24 octobre 2026
 
 - **Java 27** : l’application tourne sur Java 27 (Spring Boot 4.1.2), avec les en-têtes d’objets compacts et la prise en charge de TLS hybride post-quantique par défaut.

@@ -30,11 +30,11 @@ Côté appareil, les notifications de concerts se remplacent au lieu de s'empile
 | ------------------------------------ | -------------------------------------------------------- |
 | 2xx                                  | Envoi réussi ; compteur d'échecs remis à zéro            |
 | 404 ou 410                           | Abonnement supprimé aussitôt (définitif selon Web Push)  |
-| Tout autre échec, exceptions comprises | Abonnement supprimé au cinquième échec consécutif      |
+| Tout autre échec, exceptions comprises | Abonnement supprimé après cinq échecs consécutifs répartis sur au moins cinq jours, sauf si tous les envois vers ce service échouent pour plusieurs comptes (panne signalée à l'administrateur, aucun appareil retiré) |
 
 La même règle vaut pour tous les envois (récapitulatif, nouvelle version, notification de test, communication d'incident). La raison donnée par le service de push est lue dans sa réponse et journalisée, l'adresse de l'abonnement réduite à son hôte.
 
-Chaque suppression automatique est tracée dans les journaux d'administration et datée sur le compte avec sa cause : si elle laisse l'utilisateur sans canal, il en est averti, cause et marche à suivre comprises (voir [[Notifications-email]]). Un compte qui a choisi le push sans qu'aucun appareil n'ait jamais été enregistré voit un bandeau, puis reçoit un email dès qu'un concert lui a échappé.
+Quand le dernier appareil d'un compte disparaît (suppression automatique, retrait manuel, régénération des clés), ses choix « artistes », « salles » et « nouvelle version » en push sont décochés. Chaque suppression automatique est tracée dans les journaux d'administration et datée sur le compte avec sa cause : si elle laisse l'utilisateur sans canal, il en est averti, cause et marche à suivre comprises (voir [[Notifications-email]]). Un compte qui a choisi le push sans qu'aucun appareil n'ait jamais été enregistré voit un bandeau, puis reçoit un email dès qu'un concert lui a échappé.
 
 ## Clés VAPID
 
