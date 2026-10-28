@@ -15,7 +15,7 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 - **Sécurité** : le secret TOTP de l'administrateur, resté en clair, est chiffré au démarrage ; un secret en clair ou illisible est signalé.
 - **Concerts** : une date annulée chez Eventim est indisponible, les fusions nocturnes ne sont plus défaites par Ticketmaster, un spectacle annulé n'absorbe plus son remplaçant, les hommages restent détachés de l'artiste imité, les séances déclarées dans deux salles sont signalées, les absences Eventim se comptent par lieu et les fiches hors horizon sont reprises par lieu.
 - **Salles** : un lieu détruit ou une gare n'est plus retenu comme élément Wikidata, une salle reçoit la position et la commune de son élément Wikidata, un identifiant Eventim d'un autre artiste est signalé.
-- **Exploitation** : `fetch:region` à 3 h et la réconciliation nocturne à 4 h 15 (plus aucun job quotidien dans la plage du changement d'heure) ; les avertissements npm et build sont déclarés avec leur cause et la pipeline échoue sur tout écart.
+- **Exploitation** : `fetch:region` à 3 h et la réconciliation nocturne à 4 h 15 (plus aucun job quotidien dans la plage du changement d'heure) ; les avertissements npm et build sont déclarés avec leur cause et la pipeline échoue sur tout écart ; l'analyse des vulnérabilités admet une exception datée (27 novembre 2026) pour une dépendance du service worker sans correctif, à lever quand la chaîne de génération sera remplacée.
 
 ### 3.1.0 — 24 octobre 2026
 
