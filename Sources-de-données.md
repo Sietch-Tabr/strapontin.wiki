@@ -52,6 +52,7 @@ D'où deux modes : pagination par `page` pour les lieux et les villes, fenêtres
 - Nom d'artiste d'une récupération par lieu : extrait du titre avant le séparateur « - » (espaces insécables compris) ; un festival multi-artistes ne s'y prête pas.
 - Récupération par artiste : un produit « Autres artistes - Festival », dont la partie avant le tiret nomme une autre attraction du produit sans l'artiste suivi et la suite nomme le festival, est écarté. Les festivals listent tous leurs artistes en attractions, et chaque date du festival était attribuée à chacun. Un titre qui nomme l'événement lui-même (« Les Voix de Carmen », « Firemaster Convention - Billet 1 Jour ») est gardé : Eventim liste aussi l'événement parmi les attractions. Quand un produit nomme l'artiste avant le festival (« Suzane - Les Rendez-vous Soniques #17 »), les produits titrés du seul nom de ce festival sont d'autres soirées et sont écartés ; sans un tel produit, un titre de festival seul reste gardé (Nancy Jazz Pulsations). Un concert déjà enregistré sous un produit écarté est signalé (« Date de festival attribuée à tort »).
 - Ville : « Paris » renvoyé pour un lieu de petite couronne est corrigé d'après le nom de la salle ; « Paris 07 » devient « Paris ».
+- Seules les séances de spectacle sont gardées : une requête par lieu renvoie aussi les visites de musée, les parcs de loisirs, les matchs et les produits de parking du même établissement. Sont retenues les catégories racines Concerts & Festivals, Classique & Danse, Théâtre, Humour et Spectacles ; un lieu « PARKING - … » est écarté, un produit sans catégorie est gardé.
 - Aucun statut de vente : Eventim ne distingue pas prévente et complet.
 - Une chute brutale du nombre de concerts d'un lieu est signalée (billetterie déplacée).
 
@@ -145,7 +146,8 @@ Les mots spécifiques excluent les termes génériques (théâtre, château, cas
 
 **Fusions automatiques**, seulement sur preuve forte :
 
-- une fiche périmée (absente depuis 3 passages au moins), fusionnée dans l'événement vivant de même URL, ou de même manifestation Ticketmaster à la même date apparu plus d'une heure après la dernière vue de la périmée (deux séances vues au même passage restent distinctes) ;
+- une fiche périmée (absente depuis 3 passages au moins, non maintenue par un administrateur), fusionnée dans l'événement vivant de même URL et de même date, ou de même manifestation Ticketmaster à la même date apparu plus d'une heure après la dernière vue de la périmée (deux séances vues au même passage restent distinctes) ;
+- un produit Eventim republié à une autre date ou à une autre heure : l'ancienne fiche (au moins 3 absences, aucune autre billetterie, non maintenue par un administrateur) rejoint l'unique fiche vivante du même produit dans la même salle ;
 - un concert déplacé : fiche périmée et un seul événement vivant de même artiste, date, heure et département dans une autre salle, avec une source commune (plusieurs candidats : journalisé, jamais deviné) ;
 - deux événements de même salle, date et heure à la même affiche, sans artiste reconnu ;
 - un même spectacle publié sous deux intitulés (« Lady Macbeth de Mzensk » / « of Mtsensk ») : les deux seuls événements de leur salle à ce créneau, l'un Ticketmaster seul, l'autre Eventim seul, sans artiste reconnu, dans une salle non signalée comme mélangeant plusieurs lieux ;
