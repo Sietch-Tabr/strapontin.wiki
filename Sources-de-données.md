@@ -120,7 +120,7 @@ Dans l'ordre, chaque étape par nom étant soumise au veto de position :
 
 **Département** : toute recherche par nom est filtrée par département, avec repli sur celui des concerts déjà rattachés si la salle n'en a pas. Une salle homonyme d'une autre ville est créée avec une clé distincte (`nom département`).
 
-**Renommage** : seule la source de référence d'une salle la renomme (Ticketmaster si elle y est connue, sinon toute source). Si cette source la publie sous plusieurs noms, seul un nom strictement meilleur (accents, casse) remplace le nom en base, sinon la salle changeait de nom à chaque cycle (« L'Olympia » / « LOlympia »).
+**Renommage** : seule la source de référence d'une salle la renomme (Ticketmaster si elle y est connue, sinon toute source). Si cette source la publie sous plusieurs noms, seul un nom strictement meilleur (accents, casse) remplace le nom en base, sinon la salle changeait de nom à chaque cycle (« L'Olympia » / « LOlympia »). Deux noms qui ne diffèrent que par les espaces ou l'apostrophe (« Theatre de L'Atelier » chez Ticketmaster, « Théâtre de lAtelier » chez Eventim) sont une même graphie : le nom en base ne change que pour une graphie strictement meilleure.
 
 ## Règles de doublon
 
