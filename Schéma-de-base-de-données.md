@@ -34,7 +34,7 @@ Les tables de PostgreSQL 18, regroupées par domaine, avec le rôle de leurs col
 **`salles`** : une salle réelle.
 
 - `nom`, `nom_norm`, `nom_affiche` (correction manuelle prioritaire), `salle_cle` (clé unique : nom normalisé, suivi du département pour un homonyme).
-- Lieu : `ville`, `dept`, `code_postal`, `latitude`, `longitude`, `origine_position` (`wikidata`, `sources` ou `geocodage`).
+- Lieu : `ville`, `dept`, `code_postal`, `latitude`, `longitude`, `origine_position` (`wikidata`, `sources` ou `geocodage`). `commune_verifiee_le` : dernière vérification de la commune par géocodage inverse.
 - `salle_parent_id` : complexe dont la salle est une sous-salle.
 - Enrichissement : `wikidata_id`, `jour_batch` (jour de passage dans la rotation hebdomadaire).
 - Signalements historiques : `contamination_signalee`, `doublon_signale`, `coherence_wikidata_signalee`.
