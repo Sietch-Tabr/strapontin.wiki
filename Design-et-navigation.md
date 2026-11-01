@@ -56,6 +56,7 @@ Automatique (préférence de l'appareil), clair ou sombre. La classe `sombre` es
 - À chaque nouvelle version, le service worker prend la main immédiatement et l'application se recharge derrière un écran « Mise à jour en cours ».
 - Hors connexion, une page de secours s'affiche si l'application ne démarre pas.
 - Les dernières listes de l'utilisateur (accueil, Mes spectacles, Découverte, artistes, salles, session) sont gardées dans le navigateur. Sans connexion, ou si le serveur ne répond pas en 5 secondes (15 sans copie gardée), elles s'affichent avec leur ancienneté ; une connexion lente est signalée au bout de 3 secondes. L'application sonde le serveur toutes les 15 secondes et se recharge d'elle-même, une fois par minute au plus, dès qu'il répond. Rien n'est gardé pour une recherche, et tout est effacé à la déconnexion, sur une session expirée et sur les pages de connexion. Le lancement à froid d'une application installée sur iOS n'a pas été testé.
+- Sans aucune copie gardée (premier lancement, juste après une connexion), une liste qui ne peut être lue fait afficher l'écran « Vous êtes hors ligne » à la place des pages, sans toast d'erreur ni attente de 15 secondes pour les listes suivantes ; la sonde de reconnexion recharge l'application dès que le serveur répond. Ce bandeau de données gardées n'apparaît jamais à côté de cet écran.
 
 ## Accessibilité
 
