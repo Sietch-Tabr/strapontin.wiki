@@ -66,6 +66,8 @@ Chaque billetterie implémente `SourceConcerts` (récupération par artiste, par
 
 Les clients HTTP ont des délais bornés, construisent des URI dont chaque paramètre est encodé, et sont cadencés selon chaque service : Nominatim une requête par seconde, Ticketmaster selon son quota.
 
+Le module `sources` est rangé en sous-packages par domaine : `eventim`, `ticketmaster`, `sites` (sites de salles), `enrichissement` (Wikidata, Deezer, Nominatim, nom canonique) et `http` (client HTTP, cadencement, encodage des URI, cause d'échec). La racine garde les contrats communs (`SourceConcerts`, bilan, types de résultat). Dans un sous-package, seules la classe de source et les types que lisent `worker` et `web` sont publics ; un sous-package ne dépend jamais d'un autre sous-package de source.
+
 ## Module web
 
 - Architecture en couches : contrôleur (HTTP), service (`@Transactional`), dépôt (SQL avec `NamedParameterJdbcTemplate`, visible du seul paquet). C'est la règle pour tout nouveau service non trivial.
