@@ -57,7 +57,7 @@ Tous les horaires sont réunis dans `core.HorairesJobs` (worker et tâches web, 
 
 1. Vérification des identifiants Ticketmaster suspects et de la cohérence des noms d'artistes.
 2. Enrichissement depuis Wikidata, OpenStreetMap et Deezer : les artistes d'abord, puis les salles (services publics plus lents, qui ne retardent pas les artistes). Positions des lieux Ticketmaster complétées.
-3. Fusions automatiques sûres : fiches d’un même produit Eventim, fiches d’origine d’un report Ticketmaster marquées indisponibles, fiches périmées dans leur événement vivant et concerts déplacés, puis salles au même endroit qui partagent un concert, puis événements en double (même affiche comprise).
+3. Fusions automatiques sûres : fiches d’un même produit Eventim (republié à une autre date comprise), fiches d’origine d’un report Ticketmaster marquées indisponibles, fiches périmées dans leur événement vivant, séances sans heure et concerts déplacés, puis salles au même endroit qui partagent un concert, puis événements en double (même affiche comprise).
 4. Contrôles d'intégrité et des invariants de données, publiés comme signalements.
 
 ## Sources
