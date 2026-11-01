@@ -8,6 +8,13 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 
 ## Versions
 
+### 3.1.2 — 1 novembre 2026
+
+- **Concerts** : les billets de visite d'un musée, les entrées de parc et les produits de parking ne deviennent plus des concerts ; un spectacle que la billetterie republie à une autre date ou à une autre heure reste une seule fiche ; une fiche absente n'est plus fusionnée dans une autre date de la même série et une fiche gardée par un administrateur n'est jamais absorbée ; une séance publiée sans heure par une billetterie et avec une heure par l'autre n'apparaît plus en double ; une fiche revue n'est plus marquée absente ni à confirmer.
+- **Salles** : deux salles dont les noms ne diffèrent que par un article collé (« Essaion » / « Théâtre de l'Essaion ») sont reconnues comme un seul lieu ; la ville d'une salle suit sa commune réelle (Le K est à Tinqueux) ; le nom d'une salle ne change plus deux fois par jour quand deux billetteries l'écrivent presque pareil.
+- **Administration** : les concerts à confirmer indiquent leur situation (même produit vivant ailleurs, annoncé par une autre billetterie, introuvable) ; les signalements « séance dans deux salles » et « créneau double » ne concernent plus des productions homonymes de salles éloignées ni les théâtres à plusieurs salles, et un type de signalement qui déborde est signalé dans le journal ; un artiste dont le nom est publié plus long par Eventim n'est plus signalé à tort.
+- **Application** : hors ligne juste après une connexion, sans donnée gardée, l'écran « Vous êtes hors ligne » s'affiche tout de suite, sans messages d'erreur, puis l'application se recharge au retour de la connexion.
+
 ### 3.1.1 — 27 octobre 2026
 
 - **Appareils et connexions** : un même nom d'appareil (« PWA sur iPhone », « Chrome sur Android ») dans l'email de nouvelle connexion, la liste des sessions et les appareils de notification ; une mise à jour du navigateur ou du système ne déclenche plus l'alerte de nouvelle connexion, un nouveau navigateur, système ou mode (application installée) en déclenche toujours une.
