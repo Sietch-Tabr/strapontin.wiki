@@ -152,7 +152,7 @@ Les mots spécifiques excluent les termes génériques (théâtre, château, cas
 - deux événements de même salle, date et heure à la même affiche, sans artiste reconnu ;
 - un même spectacle publié sous deux intitulés (« Lady Macbeth de Mzensk » / « of Mtsensk ») : les deux seuls événements de leur salle à ce créneau, l'un Ticketmaster seul, l'autre Eventim seul, sans artiste reconnu, dans une salle non signalée comme mélangeant plusieurs lieux ;
 - deux salles qui partagent un concert identique, aux noms doublons, de même département, toutes deux géolocalisées à moins de 500 m l'une de l'autre, hors complexe et sous-salle, jamais déclarées distinctes, ni l'une ni l'autre signalée comme mélangeant plusieurs lieux ;
-- deux salles dont des lieux publiés sont à moins de 50 m sous des noms qui désignent sans ambiguïté le même lieu (mots du nom seulement, élisions et mots d'activité comme « cinéma, musique » ignorés : « L'Européen » / « Leuropeen Paris 17 »), de même département, mêmes exclusions ; La Cigale et La Boule Noire restent distinctes.
+- deux salles dont des lieux publiés sont à moins de 50 m sous des noms qui désignent sans ambiguïté le même lieu (mots du nom seulement, élisions (article collé au mot : « lessaion » / « essaion ») et mots d'activité comme « cinéma, musique » ignorés : « L'Européen » / « Leuropeen Paris 17 »), de même département, mêmes exclusions ; La Cigale et La Boule Noire restent distinctes.
 
 Chaque fusion conserve toutes les observations et tous les lieux des deux salles, reporte les correspondances des utilisateurs et est journalisée, lieux reportés compris.
 
