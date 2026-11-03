@@ -52,7 +52,7 @@ Automatique (préférence de l'appareil), clair ou sombre. La classe `sombre` es
 ## Application installable
 
 - Manifeste servi par `/manifest.json`, avec trois raccourcis (Mes spectacles, Découverte, Nouveaux concerts).
-- Service worker généré par `vite-plugin-pwa` : il précharge les fichiers de l'application ; les fichiers à empreinte sont mis en cache un an, `index.html` et `sw.js` jamais.
+- Service worker construit par `@unplugin-pwa/vite` (stratégie `buildSW`, script classique) : il précharge les fichiers de l'application ; les fichiers à empreinte sont mis en cache un an, `index.html` et `sw.js` jamais.
 - À chaque nouvelle version, le service worker prend la main immédiatement et l'application se recharge derrière un écran « Mise à jour en cours ».
 - Hors connexion, une page de secours s'affiche si l'application ne démarre pas.
 - Les dernières listes de l'utilisateur (accueil, Mes spectacles, Découverte, artistes, salles, session) sont gardées dans le navigateur. Sans connexion, ou si le serveur ne répond pas en 5 secondes (15 sans copie gardée), elles s'affichent avec leur ancienneté ; une connexion lente est signalée au bout de 3 secondes. L'application sonde le serveur toutes les 15 secondes et se recharge d'elle-même, une fois par minute au plus, dès qu'il répond. Rien n'est gardé pour une recherche, et tout est effacé à la déconnexion, sur une session expirée et sur les pages de connexion. Le lancement à froid d'une application installée sur iOS n'a pas été testé.

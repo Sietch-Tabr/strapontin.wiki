@@ -8,6 +8,10 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 
 ## Versions
 
+### 3.1.3 — 2 novembre 2026
+
+- **Concerts** : la ville d'une salle suit la commune réelle même quand sa position vient déjà de Wikidata (Le Transbordeur est à Villeurbanne, pas à Lyon) ; une séance publiée à l'ouverture des portes par une billetterie et au début du spectacle par l'autre reste une seule fiche (Zimmer90 à l'Élysée Montmartre) ; une séance que la billetterie ne renvoie plus sans heure est rapprochée de la séance horodatée de l'autre billetterie (Sting au festival Aluna) ; un concert qu'Eventim republie dans une autre salle ne laisse plus l'ancienne fiche affichée à côté de la nouvelle (Brooke Combe) ; un accès prioritaire ou une visite vendus seuls ne sont plus affichés comme des concerts, un billet combiné avec un spectacle reste affiché et son titre annonce la visite (Grand Rex, Priority Pass) ; un artiste affiche la même classification sur toutes ses fiches, la plus fréquente (Sellig, Vincent Dedienne).
+
 ### 3.1.2 — 1 novembre 2026
 
 - **Concerts** : les billets de visite d'un musée, les entrées de parc et les produits de parking ne deviennent plus des concerts ; un spectacle que la billetterie republie à une autre date ou à une autre heure reste une seule fiche ; une fiche absente n'est plus fusionnée dans une autre date de la même série et une fiche gardée par un administrateur n'est jamais absorbée ; une séance publiée sans heure par une billetterie et avec une heure par l'autre n'apparaît plus en double ; une fiche revue n'est plus marquée absente ni à confirmer.

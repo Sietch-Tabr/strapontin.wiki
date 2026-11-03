@@ -27,7 +27,7 @@ Les tables de PostgreSQL 18, regroupées par domaine, avec le rôle de leurs col
 
 **`evenement_artistes`** : autres artistes d'une soirée partagée (festival, plateau) : `evenement_id`, `artiste_norm`, `artiste_nom` (tel que publié), `artiste_id` (relié dès que l'artiste entre au référentiel). Les matches et notifications en tiennent compte.
 
-**`concerts`** (vue) : chaque événement avec sa meilleure observation (fiche normale avant fiche « package », puis Ticketmaster, Eventim, Digitick). Les lectures passent par elle ; les écritures vont dans `evenements` et `observations`.
+**`concerts`** (vue) : chaque événement avec sa meilleure observation (fiche normale avant fiche « package », puis Ticketmaster, Eventim, Digitick) ; sa classification est la plus fréquente parmi toutes les fiches de l'artiste reconnu (à égalité, l'ordre alphabétique), celle de la fiche pour un artiste non reconnu. Les lectures passent par elle ; les écritures vont dans `evenements` et `observations`.
 
 ## Référentiel
 

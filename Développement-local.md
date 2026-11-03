@@ -50,10 +50,13 @@ Un seul jeu de migrations Flyway, dans `java/web/src/main/resources/db/migration
 | Vulnérabilités des dépendances | `bash scripts/analyse-dependances.sh local` (Docker)                                                                | Même analyse que la CI |
 | Analyse statique front         | `cd front && npm run lint && npm run lint:css`                                                                      |
 | Bout en bout (dev)             | `cd e2e && npx playwright test`                                                                                     |
+| Analyse statique complète      | `bash scripts/analyse-statique.sh`                                                                                  |
+| Bout en bout, run détaché      | `bash e2e/lancer-e2e.sh` (`--suivre` pour se rattacher) : bilan « N réussis, N échecs, N instables, N ignorés »   |
 
 - Les tests Java montent un vrai PostgreSQL (Testcontainers). Sous macOS, `caffeinate -i` évite qu'une mise en veille perturbe une longue exécution.
 - L'analyse statique est bloquante en CI : un échec local se corrige, ne se contourne pas.
 - Les tests de bout en bout tournent toujours sur les cinq navigateurs (Chromium, Firefox, WebKit, Chrome et Safari mobiles), sans `--project`.
+- Scripts du dev : `bash scripts/dev.sh demarrer|arreter|etat` (LXC 114), `bash scripts/sql-dev.sh "requête"` (SQL sur le dev, jamais la prod), `bash scripts/declencher-jobs-dev.sh [type…]` (les jobs Quartz un par un, détachés sur le LXC ; `--suivre` pour se rattacher). `node e2e/outils/releve-console.mjs` relève la console sur trois navigateurs en session utilisateur et admin, `node e2e/outils/verifier-service-worker.mjs` vérifie le service worker hors ligne sur `localhost`.
 
 ## Tests de bout en bout
 
