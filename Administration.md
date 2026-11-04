@@ -45,7 +45,7 @@ Salles et artistes connus de l'application (bascule en haut de l'onglet), avec l
 
 ### Logs
 
-Journal des événements de l'application (connexions, actions d'administration, jobs, erreurs), filtrable par niveau et par source. Les messages d'information sont masqués par défaut.
+Journal des événements de l'application (connexions, actions d'administration, jobs, erreurs), filtrable par niveau et par source. Les messages d'information sont masqués par défaut. Une erreur du navigateur indique la page, le mode d'affichage (application installée ou navigateur), l'état de la connexion et la visibilité de l'onglet ; une erreur masquée par le navigateur (« Script error. », script d'une autre origine ou extension, sans adresse ni pile d'appel) est consignée en avertissement et n'envoie pas d'alerte.
 
 ### Configuration
 

@@ -52,6 +52,12 @@ Les choix structurants du projet et leur raison. Chaque décision : le problème
 **Choix.** Les fusions automatiques exigent des preuves fortes (même lieu physique). Le reste est signalé à l'administrateur, qui décide ; ses décisions sont mémorisées pour ne plus être reposées.
 **Conséquences.** L'onglet « À traiter » centralise les décisions en attente.
 
+### Service worker construit par `@unplugin-pwa/vite`
+
+**Problème.** `vite-plugin-pwa` et `workbox-build` tiraient des dépendances sans correctif ou dépréciées (`deepmerge`, `glob`) : exceptions d'analyse des vulnérabilités et avertissements à chaque build. L'outil passe en maintenance au profit d'un successeur.
+**Choix.** `@unplugin-pwa/vite` (stratégie `buildSW`) avec `@vite-pwa/workbox-swkit` pour l'exécution : même précache (36 fichiers), même script classique, mêmes noms de cache, donc aucune migration pour les appareils déjà installés.
+**Conséquences.** Plus aucun avertissement de build ni d'installation. Le paquet est en version `0.x` : son journal de changements se relit à chaque montée de version.
+
 ## Remplacées
 
 | Décision                     | Remplacée par                             |

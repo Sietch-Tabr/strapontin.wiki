@@ -57,11 +57,14 @@ La dernière activité est mise à jour par le web, au plus une fois par jour et
 | En-tête                     | Valeur                                                                                                                  |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `Strict-Transport-Security` | `max-age=63072000; includeSubDomains`                                                                                   |
-| `Content-Security-Policy`   | `default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; object-src 'none'` |
+| `Content-Security-Policy`   | `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'` |
 | `X-Frame-Options`           | `DENY`                                                                                                                  |
 | `X-Content-Type-Options`    | `nosniff`                                                                                                               |
 | `Referrer-Policy`           | `strict-origin-when-cross-origin`                                                                                       |
-| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()`                                                                              |
+| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=(), payment=()`                                                                  |
+| `X-Robots-Tag`              | `noindex, nofollow`                                                                                                     |
+
+Sous WebKit (Safari), chaque liste déroulante produit dans la console une violation `style-src-attr` de cette politique : comportement du moteur, reproduit sur une page vide et absent de Chromium et de Firefox. La politique n'est pas assouplie pour la faire taire.
 | `X-Robots-Tag`              | `noindex, nofollow` (et `robots.txt` interdisant tout)                                                                  |
 
 **Journaux applicatifs.** Jamais de mot de passe, de jeton ni de clé API ; les emails y figurent sous forme d'empreinte ; une clé Ticketmaster présente dans un message d'erreur est masquée.
