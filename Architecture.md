@@ -34,7 +34,7 @@ Web et worker sont deux processus Java distincts sur la même base PostgreSQL. L
 | `gerer:comptes-inactifs`           | 0h20                                 | Relance et purge des comptes inactifs                                                                                   |
 | `gerer:invites-expires`            | 0h25                                 | Relance et purge des invitations                                                                                        |
 | `fetch:artistes:batch`             | 1h, puis toutes les 2 h de 5h à 23h  | Concerts des artistes suivis (Ticketmaster par lots de 20, Eventim)                                                     |
-| `fetch:salles:all`                 | 30 min après                         | Concerts des salles suivies, et des salles des départements suivis dont une fiche n’a plus été revue depuis une semaine |
+| `fetch:salles:all`                 | 30 min après                         | Concerts des salles suivies, et des salles des départements suivis dont une fiche n’a plus été revue depuis trois jours (Eventim) ou sept jours (Ticketmaster) |
 | `recalculer:matches`               | Avec `fetch:artistes:batch`          | Recalcul complet des correspondances de tous les utilisateurs                                                           |
 | `fetch:region`                     | 3h                                   | Concerts des départements suivis (page Découverte)                                                                      |
 | `reconciliation:nocturne`          | 4h15                                 | Identifiants Ticketmaster, enrichissement, fusions sûres, contrôles                                                     |
