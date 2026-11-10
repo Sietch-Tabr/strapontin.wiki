@@ -67,6 +67,8 @@ Les départements limitent les concerts de tes artistes suivis ; ceux de tes sal
 - Double authentification (TOTP) : à activer en scannant un QR code avec une application d'authentification.
 - Appareils connectés et abonnements push : liste, et révocation un par un.
 
+**Inviter.** Tu peux inviter une personne par son adresse email : elle reçoit un lien valable 7 jours pour créer son compte, et aucun compte n'existe tant qu'elle ne l'a pas activé. Tu as au plus 2 invitations en attente (une invitation activée, expirée ou annulée libère sa place) ; le nombre restant s'affiche avant la saisie. Tu suis l'état de chaque invitation (en attente, activée, expirée, annulée), tu peux la renvoyer ou l'annuler. Les envois sont limités à 5 par heure ; annuler une invitation ne remet pas cette limite à zéro. Si l'adresse a déjà un compte, tu reçois la même réponse qu'un envoi réussi.
+
 **Données.**
 
 - Export de tes artistes, salles et réglages au format JSON, et import avec fusion ou remplacement : voir [[Préférences-export-import]].

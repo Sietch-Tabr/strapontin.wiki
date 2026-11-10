@@ -65,6 +65,7 @@ Régénérer les clés VAPID invalide tous les abonnements push : les utilisateu
 - Modifier le nom, l'email et le rôle. Promouvoir un administrateur est immédiat ; le rétrograder passe par une révocation différée de 7 jours, avec préavis par email et possibilité d'annuler.
 - Réinitialiser le mot de passe ou la double authentification, révoquer les sessions, verrouiller ou déverrouiller un compte, le supprimer.
 - Le dernier administrateur ne peut pas être rétrogradé.
+- Invitations par les utilisateurs : la carte d'un compte indique qui l'a invité (`@parrain`) et permet de régler le nombre d'invitations en attente de ce compte (de 0, invitation coupée, à 50, ou retour à la valeur par défaut) ; le plafond par défaut se règle en tête de l'onglet. Chaque modification est consignée dans les logs. La cadence (5 envois par heure et par utilisateur, 30 par jour) se règle par `INVITATIONS_ENVOIS_PAR_HEURE` et `INVITATIONS_ENVOIS_PAR_JOUR` dans la configuration applicative.
 
 ## Alertes envoyées aux administrateurs
 
