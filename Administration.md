@@ -56,7 +56,7 @@ Régénérer les clés VAPID invalide tous les abonnements push : les utilisateu
 ### Communication
 
 - **Bannière d'information** visible de tous les utilisateurs.
-- **Notification de nouvelle version** : push aux utilisateurs qui l'ont activée (déplacée depuis Configuration en 3.0.4).
+- **Notification de nouvelle version** : push aux utilisateurs qui l'ont activée (email pour ceux sans appareil abonné) (déplacée depuis Configuration en 3.0.4).
 - **Communication d'incident**, placée en dernier sous « Communication exceptionnelle », nettement séparée : message affiché sur toutes les pages, y compris la connexion, avec envoi facultatif par email et par push, et exigence facultative d'un nouveau mot de passe. Dans ce dernier cas, toutes les sessions sont fermées (sauf celle de l'administrateur qui publie) et la connexion est refusée tant que le mot de passe n'a pas été réinitialisé par email. Un modèle de message est proposé ; la publication reste bloquée tant que ses champs entre crochets ne sont pas remplis.
 
 ### Utilisateurs

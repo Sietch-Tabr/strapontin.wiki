@@ -39,7 +39,7 @@ Web et worker sont deux processus Java distincts sur la même base PostgreSQL. L
 | `fetch:region`                     | 3h                                   | Concerts des départements suivis (page Découverte)                                                                      |
 | `reconciliation:nocturne`          | 4h15                                 | Identifiants Ticketmaster, enrichissement, fusions sûres, contrôles                                                     |
 | `notifier:digest`                  | 7h (push retenus), 12h, dimanche 12h | Récapitulatif quotidien, hebdomadaire, envois différés                                                                  |
-| `notifier:version`                 | 11h                                  | Annonce d’une nouvelle version par push                                                                                 |
+| `notifier:version`                 | 11h                                  | Annonce d’une nouvelle version par push, par email pour qui n’a aucun appareil abonné                                                                                 |
 | `fetch:sites-salles`               | 14h                                  | Sites de salles hors Ticketmaster et Eventim (en journée)                                                               |
 | `revoquer:admins`                  | Toutes les heures                    | Rétrogradations arrivées à échéance                                                                                     |
 | `suivi:cycles-jobs`                | Toutes les heures à la demie         | Signale un job qui ne s'est plus exécuté depuis trop longtemps                                                          |

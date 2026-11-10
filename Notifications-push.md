@@ -11,7 +11,7 @@ Seuls les services de push des navigateurs sont acceptés, en HTTPS sur le port 
 ## Ce qui est envoyé
 
 - **Nouveaux concerts** : avec le récapitulatif de l'utilisateur, à la même fréquence que ses emails (à chaque nouvelle date ou quotidien), séparément pour artistes et salles. Fréquence « jamais » : aucun push, et les cases push sont forcées à décochées (réglage enregistré, import de préférences, formulaire) ; un compte ne peut plus cumuler « jamais » et un canal push coché. Prévente, report et annulation y sont signalés. Aucun push entre 22 h et 7 h (heure de Paris) : ceux de la nuit sont envoyés à 7 h (les emails et le push de test ne sont pas concernés). Le récapitulatif quotidien part à 12 h, l'hebdomadaire le dimanche à 12 h. Une notification de nouvelle version est envoyée chaque jour à 11 h tant qu'une version n'a pas été notifiée (fréquence « jamais » exclue). Chaque appareil est nommé d'après son navigateur, avec son dernier refus.
-- **Nouvelle version** de l'application, pour les utilisateurs qui l'ont demandé.
+- **Nouvelle version** de l'application, pour les utilisateurs qui l'ont demandé et qui ont au moins un appareil abonné ; sans appareil, l'annonce part par email (une seule fois par version, quel que soit le canal).
 - **Communication d'incident**, si l'administrateur coche ce canal.
 - **Notification de test**, depuis les paramètres. En cas d'échec, la raison est donnée en français courant (service non configuré, appareil plus enregistré, service du navigateur non pris en charge ou retiré, envoi en échec), sans l'attribuer à l'utilisateur quand elle ne vient pas de lui.
 
@@ -34,7 +34,7 @@ Côté appareil, les notifications de concerts se remplacent au lieu de s'empile
 
 La même règle vaut pour tous les envois (récapitulatif, nouvelle version, notification de test, communication d'incident). La raison donnée par le service de push est lue dans sa réponse et journalisée, l'adresse de l'abonnement réduite à son hôte.
 
-Quand le dernier appareil d'un compte disparaît (suppression automatique, retrait manuel, régénération des clés), ses choix « artistes », « salles » et « nouvelle version » en push sont décochés. Chaque suppression automatique est tracée dans les journaux d'administration et datée sur le compte avec sa cause : si elle laisse l'utilisateur sans canal, il en est averti, cause et marche à suivre comprises (voir [[Notifications-email]]). Un compte qui a choisi le push sans qu'aucun appareil n'ait jamais été enregistré voit un bandeau, puis reçoit un email dès qu'un concert lui a échappé.
+Quand le dernier appareil d'un compte disparaît (suppression automatique, retrait manuel, régénération des clés), ses choix « artistes » et « salles » en push sont décochés ; le choix « nouvelle version » reste, l'annonce passant alors par email. Chaque suppression automatique est tracée dans les journaux d'administration et datée sur le compte avec sa cause : si elle laisse l'utilisateur sans canal, il en est averti, cause et marche à suivre comprises (voir [[Notifications-email]]). Un compte qui a choisi le push sans qu'aucun appareil n'ait jamais été enregistré voit un bandeau, puis reçoit un email dès qu'un concert lui a échappé.
 
 ## Clés VAPID
 
