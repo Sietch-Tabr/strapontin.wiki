@@ -58,6 +58,12 @@ Les choix structurants du projet et leur raison. Chaque décision : le problème
 **Choix.** `@unplugin-pwa/vite` (stratégie `buildSW`) avec `@vite-pwa/workbox-swkit` pour l'exécution : même précache (36 fichiers), même script classique, mêmes noms de cache, donc aucune migration pour les appareils déjà installés.
 **Conséquences.** Plus aucun avertissement de build ni d'installation. Le paquet est en version `0.x` : son journal de changements se relit à chaque montée de version.
 
+### Licence AGPL-3.0
+
+**Problème.** Strapontin est un service web : la licence MIT autorise à héberger une version modifiée sans publier ses modifications, et une licence copyleft classique (GPL) ne couvrirait pas ce cas, son obligation de publier ne s'appliquant qu'à la distribution.
+**Choix.** Le dépôt passe de MIT à la GNU Affero General Public License v3.0 (`LICENSE`, champs `license` des manifestes, README, page Aide, changelog) : une version modifiée proposée en ligne doit mettre son code source à disposition de ses utilisateurs. Les dépendances ont été contrôlées (117 artefacts Maven d'exécution, 109 paquets npm de production) : aucune incompatibilité. L'auteur étant unique, il peut relicencier sans accord de tiers. Une licence non commerciale a été écartée, car non libre.
+**Conséquences.** Le code déjà publié sous MIT le reste pour ceux qui l'ont récupéré. La page Aide garde son lien vers le code source, que l'AGPL rend obligatoire pour une version modifiée.
+
 ## Remplacées
 
 | Décision                     | Remplacée par                             |
