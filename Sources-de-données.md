@@ -176,6 +176,7 @@ Chaque fusion conserve toutes les observations et tous les lieux des deux salles
 - salle aux concerts sur plusieurs départements ; salle suivie déjà reconnue contaminée ;
 - salle hébergeant des lieux de noms incompatibles (un nom réduit à des mots génériques et à la ville de la salle n'en est pas un) ; doublons de salles par inclusion de noms ;
 - une même production dans deux salles d'une même commune le même soir, ou deux fiches d'une même salle (`seance_dans_deux_salles`, le détail nomme alors une seule salle) : signalée seulement si les deux salles sont à 2 km au plus (ou sans position connue), une salle à laquelle plus de trois créneaux doubles sont reconnus est un théâtre à plusieurs salles et n'est pas signalée (`creneau_double_meme_source`) ; un type de signalement qui dépasse 200 entrées actives en un passage écrit un avertissement dans le journal ;
+- ville d'une salle contredite par sa position (`ville_salle_divergente`) : la position d'une billetterie, imprécise près d'une limite communale, tombe dans une autre commune alors que les concerts de la salle nomment sa ville actuelle ; la ville est gardée et le signalement se referme quand ville et position s'accordent ;
 - cycles dans la hiérarchie complexe et sous-salle ; événements sans salle ni artiste depuis 14 jours ;
 - invariants de données (clés orphelines, sessions sans appareil, notifications bloquées, migration en échec, comptes incohérents, identifiant externe dupliqué).
 
