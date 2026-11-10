@@ -181,3 +181,5 @@ Chaque fusion conserve toutes les observations et tous les lieux des deux salles
 - invariants de données (clés orphelines, sessions sans appareil, notifications bloquées, migration en échec, comptes incohérents, identifiant externe dupliqué).
 
 La position d'une salle sans position Wikidata est recalée chaque nuit sur la médiane de ses lieux.
+
+Tout signalement se referme seul à la vérification suivante quand sa condition a disparu, quel que soit le contrôle qui l'a posé ; un test échoue si un contrôle publie un signalement sans prévoir sa fermeture.
