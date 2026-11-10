@@ -108,7 +108,7 @@ Chaque lot de 500 concerts traverse, dans cet ordre :
 
 ## Trouver la salle d'un concert
 
-Dans l'ordre, chaque étape par nom étant soumise au veto de position :
+Dans l'ordre, chaque étape par nom étant soumise au veto de position (salle trop éloignée du lieu, ou code postal connu différent de celui du lieu sans que les noms soient identiques) :
 
 1. **Par position** : salle à moins de 300 m du lieu publié, même département, nom doublon sans qualificatif de sous-salle divergent. Deux salles mitoyennes aux noms distincts restent distinctes.
 2. **Nom exact** dans le département.
