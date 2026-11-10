@@ -61,7 +61,10 @@ Les tables de PostgreSQL 18, regroupées par domaine, avec le rôle de leurs col
 - Compte : `username`, `display_username`, `email`, `pending_email`, `role` (`user`, `admin`).
 - Double authentification : `two_factor_enabled`, `two_factor_secret` (chiffré), `totp_failure_count`.
 - Sécurité : `verrouille`, `revocation_admin_le` (rétrogradation programmée), `changement_mdp_force_le` (nouveau mot de passe exigé).
+- Parrainage : `parrain_id` (utilisateur qui a invité le compte, `ON DELETE SET NULL`), `plafond_invitations` (plafond d'invitations en attente propre au compte, nul = plafond par défaut).
 - Cycle de vie : `must_change_credentials` (invitation non activée), `relance_invitation_envoyee_le`, `derniere_connexion_le` (dernière activité), `purge_le` (purge programmée).
+
+**`invitations_utilisateurs`** : invitation envoyée par un utilisateur (`parrain_id`, `email`, `token_hash`, `cree_le`, `expire_le`, `active_le`, `annulee_le`) ; le statut (en attente, activée, expirée, annulée) se déduit des dates. **`envois_invitations`** : un enregistrement par envoi (premier envoi et renvois), base de la cadence, conservé 7 jours.
 
 **`accounts`** : mot de passe bcrypt du compte. **`verifications`** : jetons hachés des liens envoyés par email (`reset:`, `invite:`, changement d'email), avec leur expiration.
 

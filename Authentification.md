@@ -23,6 +23,12 @@ Comptes, connexion, sessions et double authentification : comment un utilisateur
 3. Le lien ouvre `/reset-password`, qui reconnaît une invitation : l'invité choisit son identifiant et son mot de passe.
 4. Le compte est activé et l'invité est connecté directement.
 
+**Invitation par un utilisateur.** Depuis `/parametres`, un utilisateur invite une personne par son adresse email ; l'email part aussitôt et **aucun compte n'existe tant que le lien n'est pas activé** (l'invitation vit dans `invitations_utilisateurs`). Le lien ouvre le même `/reset-password` ; à l'activation, le compte est créé avec le rôle utilisateur et garde la trace de son parrain (`users.parrain_id`, visible dans l'administration). Supprimer ou désactiver le parrain n'a aucun effet sur les comptes qu'il a fait entrer.
+
+- **Plafond** : 2 invitations en attente au plus par utilisateur (réglable par un administrateur, de 0, invitation coupée, à 50, par utilisateur ou par défaut). Une invitation activée, expirée (7 jours) ou annulée libère le créneau ; le nombre total d'invitations activées n'est pas plafonné. Deux demandes simultanées ne peuvent pas dépasser le plafond (verrou sur la ligne du parrain).
+- **Cadence** : 5 envois par heure et par utilisateur, 30 par jour au total (premier envoi et renvois), comptés dans `envois_invitations` : annuler une invitation ne remet pas la cadence à zéro. Valeurs réglables sans redéploiement (`INVITATIONS_ENVOIS_PAR_HEURE`, `INVITATIONS_ENVOIS_PAR_JOUR`, `INVITATIONS_PLAFOND_DEFAUT` dans `app_config`). Un dépassement répond 429 et est consigné dans `logs_admin` (identifiant du parrain, aucune adresse).
+- **Anti-énumération** : une adresse déjà inscrite ou déjà invitée reçoit la même réponse qu'un envoi réussi, sans email ni invitation ; l'envoi compte dans la cadence.
+
 Tant que l'invitation n'est pas utilisée, l'administration affiche « activation en attente ». Une invitation jamais activée est relancée puis supprimée.
 
 ## Mot de passe oublié

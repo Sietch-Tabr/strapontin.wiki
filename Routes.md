@@ -72,6 +72,9 @@ Toute autre adresse sans extension renvoie l'application, qui affiche la bonne p
 | GET          | `/api/parametres/stats`                                                 | Nombre d'artistes et de salles suivis                       |
 | POST         | `/api/parametres/email-change`                                          | Changer d'email (confirmation envoyée)                      |
 | GET          | `/api/parametres/confirmer-email`                                       | Confirmation du nouvel email                                |
+| GET, POST    | `/api/invitations`                                                      | État et liste de ses invitations, inviter une personne      |
+| POST         | `/api/invitations/{id}/renvoyer`                                        | Renvoyer une invitation en attente                          |
+| DELETE       | `/api/invitations/{id}`                                                 | Annuler une invitation en attente                           |
 | POST, DELETE | `/api/push`                                                             | Abonnement et désabonnement push                            |
 | GET          | `/api/push/abonnements`                                                 | Abonnements push de l'utilisateur                           |
 | POST         | `/api/push/tester`                                                      | Notification de test                                        |
@@ -131,6 +134,9 @@ Toute autre adresse sans extension renvoie l'application, qui affiche la bonne p
 | POST          | `/api/admin/webhooks/resend/rotation-secret`                    | Renouveler le secret de signature                       |
 | GET           | `/api/admin/webhooks/resend/suppressions`                       | Liste de suppression Resend                             |
 | GET, POST     | `/api/admin/utilisateurs`                                       | Lister, inviter                                         |
+| GET           | `/api/admin/invitations/reglages`                               | Plafond par défaut et cadence des invitations           |
+| PUT           | `/api/admin/invitations/plafond-defaut`                         | Modifier le plafond par défaut                          |
+| PUT           | `/api/admin/utilisateurs/{userId}/plafond-invitations`          | Plafond propre à un utilisateur (nul : défaut)          |
 | PATCH, DELETE | `/api/admin/utilisateurs/{userId}`                              | Modifier (nom, email, promotion), supprimer             |
 | POST          | `/api/admin/utilisateurs/{userId}/reset-mdp`, `/reset-totp`     | Réinitialiser mot de passe ou double authentification   |
 | POST, DELETE  | `/api/admin/utilisateurs/{userId}/revoquer-admin`               | Lancer ou annuler une rétrogradation différée           |
