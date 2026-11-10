@@ -43,7 +43,7 @@ Les tables de PostgreSQL 18, regroupées par domaine, avec le rôle de leurs col
 
 - Clé : `source`, `identifiant_externe` (`internal:<nom>@<code postal>` pour Eventim, qui n'a pas d'identifiant de lieu).
 - Position publiée : `latitude`, `longitude`, `code_postal` ; `libelle_source`, `ville_source` (Eventim).
-- Santé : `nb_zero_consecutifs`, `suspect_depuis`, `dernier_nb_resultats` ; `contamination_acceptee_le` (faux positif décidé par un admin).
+- Santé : `nb_zero_consecutifs`, `suspect_depuis`, `dernier_nb_resultats`, `dernier_fetch_le` (dernière interrogation du lieu) ; `contamination_acceptee_le` (faux positif décidé par un admin).
 
 **`artistes`** : `nom`, `nom_norm` (unique), `nom_affiche`, `wikidata_id`, `deezer_id`, `alias_wikidata`, `jour_batch`.
 
