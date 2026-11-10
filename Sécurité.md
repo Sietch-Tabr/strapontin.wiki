@@ -112,7 +112,7 @@ Hors serveur, si la base a pu fuiter : régénérer les clés Ticketmaster et Re
 Un webshell ou un binaire remplacé ne laisse aucune trace applicative ; AIDE surveille donc les fichiers déployés sur les LXC prod et dev : `web.jar`, `worker.jar`, `.env`, les scripts et les unités systemd de l'application.
 
 - Contrôle quotidien à 4h (`strapontin-integrity.timer`) ; le résultat est envoyé au web (`/api/interne/integrite-statut`), journalisé, et une modification déclenche une alerte email.
-- `update.sh` contrôle avant chaque déploiement : un fichier modifié hors des fichiers que le déploiement installe bloque la mise à jour de la référence et lève une alerte. Une simple recopie à contenu identique n'est pas un changement.
+- `update.sh` contrôle avant chaque déploiement : un fichier modifié hors des fichiers que le déploiement installe bloque la mise à jour de la référence et lève une alerte. Une simple recopie à contenu identique n'est pas un changement. Un retour aux JAR précédents après échec de santé régénère la référence, comme un déploiement réussi (depuis la 3.1.4 : le retour supprimait les `.jar.prev` attendus, d'où une fausse alerte d'intégrité le lendemain et à chaque déploiement suivant), sauf changement externe déjà détecté.
 - Après un déploiement propre, la référence est régénérée.
 - Le timer `dailyaidecheck` du paquet Debian est masqué : il analyse tout l'OS et n'envoie qu'un mail local jamais lu.
 

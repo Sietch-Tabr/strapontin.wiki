@@ -44,7 +44,7 @@ Le script de mise à jour, sur le LXC, déployé par la CI ou `/deploy-dev` :
 
 1. Contrôle d'intégrité (AIDE) : un fichier modifié hors déploiement bloque la mise à jour de la référence et lève une alerte.
 2. `web.jar.new` et `worker.jar.new` remplacent les JAR en service, les précédents gardés en `.jar.prev`.
-3. Redémarrage puis contrôle de santé ; en cas d'échec, retour aux JAR précédents.
+3. Redémarrage puis contrôle de santé ; en cas d'échec, retour aux JAR précédents, qui retire les `.jar.prev` que la référence d'intégrité attend : elle est donc régénérée aussi dans ce cas (sauf si un changement externe a déjà été détecté, la référence reste alors à authentifier).
 4. Régénération de la référence d'intégrité.
 
 Les migrations Flyway s'appliquent au démarrage du web.
