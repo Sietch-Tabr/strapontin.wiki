@@ -139,6 +139,7 @@ Toute autre adresse sans extension renvoie l'application, qui affiche la bonne p
 | PUT           | `/api/admin/utilisateurs/{userId}/plafond-invitations`          | Plafond propre à un utilisateur (nul : défaut)          |
 | DELETE        | `/api/admin/invitations/envois`                                 | Vider la cadence d'envoi (profil dev, tests E2E)        |
 | DELETE        | `/api/admin/rate-limits/connexion`                              | Vider les limites de connexion (profil dev, tests E2E)  |
+| DELETE        | `/api/salles/rate-limits/signalement`                           | Vider les limites de signalement (profil dev, tests E2E) |
 | PATCH, DELETE | `/api/admin/utilisateurs/{userId}`                              | Modifier (nom, email, promotion), supprimer             |
 | POST          | `/api/admin/utilisateurs/{userId}/reset-mdp`, `/reset-totp`     | Réinitialiser mot de passe ou double authentification   |
 | POST, DELETE  | `/api/admin/utilisateurs/{userId}/revoquer-admin`               | Lancer ou annuler une rétrogradation différée           |
