@@ -25,7 +25,7 @@ Chaque push sur `main` déclenche `.woodpecker/ci.yaml`, qui teste, construit et
 | `test-front`             | Vitest                                               | —                        |
 | `build-front`            | Build de l'application Vue, sans avertissement non déclaré | `test-front`       |
 | `lint-front`             | Outillage `.claude`, essais du contrôle d'avertissements, avertissements de `npm ci`, ESLint, stylelint | `build-front` |
-| `static-analysis`        | Checkstyle, PMD, Spotless                            | `test`, `lint-front`     |
+| `static-analysis`        | Checkstyle, PMD (duplication comprise), Spotless     | `test`, `lint-front`     |
 | `inventaire-dependances` | Inventaire des dépendances Java (CycloneDX)          | `static-analysis`        |
 | `analyse-dependances`    | Vulnérabilités connues (OSV), Java et npm, bloquante | `inventaire-dependances` |
 | `build`                  | JAR web et worker                                    | toutes les précédentes   |
