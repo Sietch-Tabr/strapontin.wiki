@@ -60,10 +60,12 @@ Un seul jeu de migrations Flyway, dans `java/web/src/main/resources/db/migration
 
 ## Tests de bout en bout
 
-- Ils s'exécutent contre le LXC dev, avec deux comptes dédiés : `e2eadmin` et `e2euser`, créés par `bash scripts/seed-e2e.sh root@192.168.20.78` (idempotent ; supprimer ensuite `e2e/tests/e2e/.auth-*.json`). Le script ajoute aussi à `e2euser` un artiste suivi avec des concerts.
-- `global-setup.ts` ouvre les deux sessions, remet à zéro les limites de débit des signalements (profil dev) et ajoute l'en-tête applicatif exigé par la protection contre les requêtes forgées.
+- Ils s'exécutent contre le LXC dev, avec deux comptes dédiés : `e2eadmin` et `e2euser`, créés par `bash scripts/seed-e2e.sh root@192.168.20.78` (idempotent ; supprimer ensuite `e2e/tests/e2e/.auth-*.json`). Le script fait aussi suivre à `e2euser` les artistes les plus chargés jusqu'à plus de 150 concerts à venir (au moins deux pages de 100), pour que la pagination de Mes spectacles soit exercée.
+- `global-setup.ts` ouvre les deux sessions, remet à zéro les limites de débit des signalements et la cadence d'envoi des invitations (profil dev) et ajoute l'en-tête applicatif exigé par la protection contre les requêtes forgées.
 - La limite de connexion (15 essais par 15 minutes par IP) peut être atteinte par des exécutions répétées : redémarrer `strapontin-web` sur dev la remet à zéro.
 - Le dev est servi en HTTP : le service worker n'y est pas disponible.
+- Durée normale d'un run complet : environ 15 minutes pour cinq projets (un worker, traçage au premier retry seulement) ; `lancer-e2e.sh` affiche la durée cumulée par projet et avertit au-delà de deux fois la médiane, signe d'un run anormal à diagnostiquer (charge du poste ou du dev).
+- Un test ne s'ignore jamais faute de donnée : la précondition est posée par le seed ou par le test, sinon il échoue. Les navigateurs de Playwright doivent être réinstallés à chaque montée de version (`npx playwright install`).
 
 ## Instance vierge
 
