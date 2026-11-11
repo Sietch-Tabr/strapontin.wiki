@@ -137,6 +137,8 @@ Toute autre adresse sans extension renvoie l'application, qui affiche la bonne p
 | GET           | `/api/admin/invitations/reglages`                               | Plafond par défaut et cadence des invitations           |
 | PUT           | `/api/admin/invitations/plafond-defaut`                         | Modifier le plafond par défaut                          |
 | PUT           | `/api/admin/utilisateurs/{userId}/plafond-invitations`          | Plafond propre à un utilisateur (nul : défaut)          |
+| DELETE        | `/api/admin/invitations/envois`                                 | Vider la cadence d'envoi (profil dev, tests E2E)        |
+| DELETE        | `/api/admin/rate-limits/connexion`                              | Vider les limites de connexion (profil dev, tests E2E)  |
 | PATCH, DELETE | `/api/admin/utilisateurs/{userId}`                              | Modifier (nom, email, promotion), supprimer             |
 | POST          | `/api/admin/utilisateurs/{userId}/reset-mdp`, `/reset-totp`     | Réinitialiser mot de passe ou double authentification   |
 | POST, DELETE  | `/api/admin/utilisateurs/{userId}/revoquer-admin`               | Lancer ou annuler une rétrogradation différée           |
