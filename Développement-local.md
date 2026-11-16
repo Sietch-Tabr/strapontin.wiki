@@ -11,7 +11,7 @@ Construire, tester et déployer sur l'environnement de développement. L'infrast
 
 ## Variables d'environnement
 
-`/opt/strapontin/.env` (`chmod 600`), généré par `provision.sh`, commun au web et au worker :
+`/etc/opt/strapontin/strapontin.env` (root, `chmod 600`), généré par `provision.sh`, commun au web et au worker, lu par systemd :
 
 | Variable                                                                            | Rôle                                                       |
 | ----------------------------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -24,17 +24,19 @@ Le profil `dev` autorise l'accès par adresse IP, un cookie non `Secure` (HTTP) 
 
 ## Construire et déployer sur dev
 
-Le skill `/deploy-dev` enchaîne tout : build du front, build Maven avec tests, copie des JAR et des scripts, `update.sh`, lecture des journaux. À la main :
+Le skill `/deploy-dev` enchaîne tout : build du front, build Maven avec tests, livraison des scripts et des JAR, `update.sh`, lecture des journaux. À la main :
 
 ```bash
 cd front && npm ci && npm run build && cd ..
 mvn -f java/pom.xml -pl web,worker -am clean package
-scp java/web/target/web-*.jar root@192.168.20.78:/opt/strapontin/web.jar.new
-scp java/worker/target/worker-*.jar root@192.168.20.78:/opt/strapontin/worker.jar.new
-ssh root@192.168.20.78 /opt/strapontin/scripts/update.sh
+SSH=ssh SCP=scp HOST=root@192.168.20.78
+. scripts/deposer-exploitation.sh && deposer_exploitation
+scp java/web/target/web-*.jar root@192.168.20.78:/opt/strapontin/application/web.jar.new
+scp java/worker/target/worker-*.jar root@192.168.20.78:/opt/strapontin/application/worker.jar.new
+ssh root@192.168.20.78 /opt/strapontin/exploitation/update.sh
 ```
 
-`update.sh` contrôle l'intégrité, remplace les JAR en gardant les précédents (`.jar.prev`), redémarre, vérifie la santé et revient en arrière en cas d'échec.
+`update.sh` vérifie que les fichiers livrés sont ceux du dépôt, contrôle l'intégrité, aligne unités et configuration AIDE (chaque écart est signalé), remplace les JAR en gardant les précédents (`.jar.prev`), redémarre, vérifie la santé et revient en arrière en cas d'échec.
 
 ## Migrations de base
 

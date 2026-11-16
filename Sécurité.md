@@ -74,9 +74,9 @@ Sous WebKit (Safari), chaque liste déroulante produit dans la console une viola
 | Secret                                                | Où                                   |
 | ----------------------------------------------------- | ------------------------------------ |
 | Clés Ticketmaster, Resend, VAPID, webhook             | `app_config`, chiffré AES-256-GCM    |
-| `APP_CONFIG_SECRET` (clé de ce chiffrement)           | `/opt/strapontin/.env` (`chmod 600`) |
-| Mot de passe PostgreSQL                               | `.env`                               |
-| `BACKUP_INTERNAL_SECRET`, `INTEGRITY_INTERNAL_SECRET` | `.env`                               |
+| `APP_CONFIG_SECRET` (clé de ce chiffrement)           | `/etc/opt/strapontin/strapontin.env` (root, `chmod 600`) |
+| Mot de passe PostgreSQL                               | `strapontin.env`                     |
+| `BACKUP_INTERNAL_SECRET`, `INTEGRITY_INTERNAL_SECRET` | `strapontin.env`                     |
 | Clé SSH de déploiement                                | Secret Woodpecker                    |
 
 Le serveur refuse de démarrer sans `APP_CONFIG_SECRET`. Le changer sans la procédure de rotation rendrait illisibles toutes les clés de configuration et tous les secrets de double authentification.
@@ -109,7 +109,9 @@ Hors serveur, si la base a pu fuiter : régénérer les clés Ticketmaster et Re
 
 ## Contrôle d'intégrité des fichiers (AIDE)
 
-Un webshell ou un binaire remplacé ne laisse aucune trace applicative ; AIDE surveille donc les fichiers déployés sur les LXC prod et dev : `web.jar`, `worker.jar`, `.env`, les scripts et les unités systemd de l'application.
+Un webshell ou un binaire remplacé ne laisse aucune trace applicative ; AIDE surveille donc les fichiers déployés sur les LXC prod et dev : les JAR (`/opt/strapontin/application`), les scripts et la configuration d'exploitation (`/opt/strapontin/exploitation`), le fichier d'environnement (`/etc/opt/strapontin`), les unités systemd de l'application (web, worker, sauvegardes, intégrité) et leurs drop-ins.
+
+**Installation (3.1.5)** : le code et les scripts appartiennent à root et l'application n'y écrit rien ; son seul dossier inscriptible est `/var/log/strapontin` (journal d'accès, `LogsDirectory=`), avec `/tmp` privé au service. Les unités web et worker portent `NoNewPrivileges`, `ProtectSystem=strict`, `PrivateTmp` et `ProtectHome` ; le compte de service n'a ni shell de connexion ni dossier personnel. Une application compromise ne peut donc ni remplacer un JAR ou un script que root exécute, ni lire le fichier d'environnement. La disposition suit le FHS 3.0 (paquet de `/opt`) ; `migrer-arborescence.sh` y fait passer un LXC existant, de façon annulable, au premier déploiement.
 
 - Contrôle quotidien à 4h (`strapontin-integrity.timer`) ; le résultat est envoyé au web (`/api/interne/integrite-statut`), journalisé, et une modification déclenche une alerte email.
 - `update.sh` contrôle avant chaque déploiement : un fichier modifié hors des fichiers que le déploiement installe bloque la mise à jour de la référence et lève une alerte. Une simple recopie à contenu identique n'est pas un changement. Un retour aux JAR précédents après échec de santé régénère la référence, comme un déploiement réussi (depuis la 3.1.4 : le retour supprimait les `.jar.prev` attendus, d'où une fausse alerte d'intégrité le lendemain et à chaque déploiement suivant), sauf changement externe déjà détecté.

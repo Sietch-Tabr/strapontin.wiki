@@ -64,9 +64,9 @@ Les migrations Flyway s'appliquent au démarrage du web.
 
 ## Héberger sa propre instance
 
-**Prérequis** : Proxmox VE avec un modèle Debian 13, un bridge réseau, un NAS monté sur l'hôte pour la prod (`provision.sh` refuse le profil prod sans lui).
+**Prérequis** : Proxmox VE avec un modèle Debian 13, un bridge réseau, un NAS monté sur l'hôte (`provision.sh` refuse les deux profils sans lui).
 
-**À adapter** dans le bloc de paramètres en tête de `scripts/provision.sh` : `IP`, `GW`, `BRIDGE`, `VLAN_TAG`, `MAC`, `NAS_MOUNT_PATH`. Le script crée le LXC, installe PostgreSQL et Java, génère `.env` et ses secrets (à archiver : sans `APP_CONFIG_SECRET`, la configuration chiffrée est perdue), installe les services et les timers.
+**À adapter** dans le bloc de paramètres en tête de `scripts/provision.sh` : `IP`, `GW`, `BRIDGE`, `VLAN_TAG`, `MAC`, `NAS_MOUNT_PATH`. Le script crée le LXC, installe PostgreSQL et Java, génère `/etc/opt/strapontin/strapontin.env` et ses secrets (à archiver : sans `APP_CONFIG_SECRET`, la configuration chiffrée est perdue), installe les services et les timers.
 
 **Clés à obtenir**, toutes saisies ensuite dans Administration → Configuration, aucune n'empêchant le démarrage :
 
