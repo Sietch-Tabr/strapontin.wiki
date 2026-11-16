@@ -8,6 +8,14 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 
 ## Versions
 
+### 3.1.5 — 16 novembre 2026
+
+- **Accueil** : la liste des prochains concerts, ou une roue de chargement, s'affiche aussitôt même sur une connexion lente ; le marquage « vu » ne la retarde plus et le badge « Nouveau » est visible lors de la visite où il apparaît.
+- **Concerts et salles** : les spectacles Eventim de la catégorie « Sports mécaniques » (freestyle moto) sont rafraîchis comme les autres spectacles sportifs ; une salle retenue par clé forte n'est plus écartée pour un code postal différent (plus de salle provisoire) ; deux spectacles distincts au même créneau d'un théâtre à plusieurs scènes ne sont plus réunis sur une fiche (critère de titres durci : deux mots communs couvrant les trois quarts du plus court).
+- **Application** : l'identité déclarée à Nominatim et Wikidata (nom, version courante, adresse du projet, contact de la configuration) n'est définie qu'à un endroit ; le lien du code source de l'aide suit la même source.
+- **Exploitation et sécurité** : arborescence des LXC conforme au FHS 3.0 (code et scripts à root, fichier d'environnement sous `/etc/opt`, sauvegardes sous `/var/opt`, journaux sous `/var/log`), unités web et worker durcies (`NoNewPrivileges`, `ProtectSystem=strict`, `PrivateTmp`, `ProtectHome`), compte de service sans shell, migration annulable au premier déploiement ; une seule liste des scripts livrés, avec contrôle de dérive des fichiers, des unités et de la configuration AIDE ; sauvegardes du dev et de la prod distinctes sur le NAS (préfixes `strapontin-dev_`, `strapontin-prod_`), le dev ne lançant plus de sauvegarde NAS à son démarrage ; `provision.sh` aligné sur les LXC en service.
+- **Dépendances** : BouncyCastle 1.87, org.json 20260814, logback 1.6.7, vue-router 5.5.1, vite 8.3.8, eslint 10.15.0 (exception OSV minimatch retirée), @vitejs/plugin-vue 6.0.11, @unplugin-pwa/vite 0.0.6, lucide-static 1.73.0, postcss-html 2.0.1, Playwright 1.65.1.
+
 ### 3.1.4 — 10 novembre 2026
 
 - **Invitations** : un utilisateur invite une personne par son adresse email depuis Paramètres (onglet Inviter) ; aucun compte n'existe avant l'activation du lien, le compte créé garde son parrain ; deux invitations en attente au plus (réglable par compte et par défaut dans l'administration), 5 envois par heure et par utilisateur et 30 par jour au total, un état par invitation, renvoi et annulation ; une adresse déjà inscrite reçoit la même réponse qu'un envoi réussi.
