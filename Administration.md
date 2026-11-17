@@ -2,7 +2,7 @@
 
 Guide de la page `/admin`, réservée au rôle administrateur : ce que montre chaque onglet et comment traiter ce qu'il signale. Les points d'entrée de l'API sont dans [[Routes]].
 
-## Les huit onglets
+## Les neuf onglets
 
 ### Tableau de bord
 
@@ -66,6 +66,17 @@ Régénérer les clés VAPID invalide tous les abonnements push : les utilisateu
 - Réinitialiser le mot de passe ou la double authentification, révoquer les sessions, verrouiller ou déverrouiller un compte, le supprimer.
 - Le dernier administrateur ne peut pas être rétrogradé.
 - Invitations par les utilisateurs : la carte d'un compte indique qui l'a invité (`@parrain`) et permet de régler le nombre d'invitations en attente de ce compte (de 0, invitation coupée, à 50, ou retour à la valeur par défaut) ; le plafond par défaut se règle en tête de l'onglet. Chaque modification est consignée dans les logs. La cadence (5 envois par heure et par utilisateur, 30 par jour) se règle par `INVITATIONS_ENVOIS_PAR_HEURE` et `INVITATIONS_ENVOIS_PAR_JOUR` dans la configuration applicative.
+
+### Mise à jour
+
+Installe une nouvelle version de l'application sans passer par le serveur. L'onglet donne la version en service et, si une version publiée plus récente est disponible, un bouton « Installer la version X » (une seule version est proposée : la plus récente ; les pré-versions ne le sont que sur le dev).
+
+- **Confirmation** : l'installation exécute du code sur le serveur, elle demande donc votre mot de passe **et** le code de votre application d'authentification. Sans authentification à deux facteurs activée sur votre compte, le bouton reste inactif et l'onglet vous y invite. Cinq essais ratés en quinze minutes bloquent la confirmation (le compte n'est pas verrouillé).
+- **Avancement** : sept étapes s'affichent avec leur état (vérification, téléchargement, contrôle de la provenance, sauvegarde de la base, extraction, installation et redémarrage, contrôle de la version installée). L'application redémarre pendant l'installation : l'affichage reprend seul. En cas d'échec, l'étape et le motif sont indiqués et l'application reste sur sa version précédente (retour arrière automatique).
+- **Après une réussite** : un message confirme la version installée et un bouton « Recharger l'application » charge le nouveau front.
+- **Alertes** : un e-mail est envoyé à l'administrateur à chaque mise à jour terminée, réussie ou non ; une mise à jour réussie que vous n'avez pas demandée indique une session détournée.
+
+Détail technique et garanties (provenance vérifiée, sauvegarde préalable, retour arrière) : [[Sécurité]].
 
 ## Alertes envoyées aux administrateurs
 

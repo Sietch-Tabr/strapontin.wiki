@@ -15,7 +15,7 @@ Application web qui réunit les concerts et spectacles publiés en France par Ti
 
 | Page               | Pour                                                       |
 | ------------------ | ---------------------------------------------------------- |
-| [[Administration]] | Les huit onglets de l'administration et les alertes reçues |
+| [[Administration]] | Les neuf onglets de l'administration et les alertes reçues |
 | [[Limitations]]    | Ce que l'application ne fait pas, ou imparfaitement        |
 
 ## Comprendre et faire évoluer
