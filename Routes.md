@@ -39,6 +39,7 @@ Toute autre adresse sans extension renvoie l'application, qui affiche la bonne p
 | POST    | `/api/webhooks/resend`          | Événements Resend (signature vérifiée)                 |
 | POST    | `/api/interne/backup-statut`    | Résultat d'une sauvegarde (secret partagé)             |
 | POST    | `/api/interne/integrite-statut` | Résultat du contrôle d'intégrité (secret partagé)      |
+| POST    | `/api/interne/mise-a-jour-statut` | Issue d'une mise à jour, journal et e-mail (secret partagé) |
 
 ## Utilisateur
 
@@ -128,6 +129,7 @@ Toute autre adresse sans extension renvoie l'application, qui affiche la bonne p
 | POST, DELETE  | `/api/admin/banniere`                                           | Publier ou retirer la bannière                          |
 | GET, POST     | `/api/admin/incident`                                           | Communication d'incident en cours, publication          |
 | POST          | `/api/admin/incident/terminer`                                  | Clore la communication d'incident                       |
+| GET, POST     | `/api/admin/mise-a-jour`                                        | Versions, état de la mise à jour ; demander l'installation (mot de passe et TOTP) |
 | GET           | `/api/admin/webhooks/resend/evenements`                         | Événements de webhook Resend                            |
 | GET           | `/api/admin/webhooks/resend/evenements/{id}/tentatives`         | Tentatives de livraison d'un événement                  |
 | POST          | `/api/admin/webhooks/resend/evenements/{id}/rejouer`            | Relancer un événement                                   |
