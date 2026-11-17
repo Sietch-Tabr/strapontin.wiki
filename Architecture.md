@@ -1,6 +1,6 @@
 # Architecture
 
-Comment Strapontin est construit : modules, flux de données, jobs, et conventions du code. Le rapprochement des concerts et des salles est détaillé dans [[Sources-de-données]], le schéma dans [[Schéma-de-base-de-données]], les raisons des grands choix dans l'[[ADR]].
+Comment Strapontin est construit : modules, flux de données, jobs, et conventions du code. Le rapprochement des concerts et des salles est détaillé dans [[Sources-de-données]], le schéma dans [[Schéma-de-base-de-données]], les raisons des grands choix dans la page [[ADR]].
 
 ## Modules
 
