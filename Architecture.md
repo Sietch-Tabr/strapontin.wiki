@@ -70,6 +70,8 @@ Les clients HTTP ont des délais bornés, construisent des URI dont chaque param
 
 Le module `sources` est rangé en sous-packages par domaine : `eventim`, `ticketmaster`, `sites` (sites de salles), `enrichissement` (Wikidata, Deezer, Nominatim, nom canonique) et `http` (client HTTP, cadencement, encodage des URI, cause d'échec). La racine garde les contrats communs (`SourceConcerts`, bilan, types de résultat). Dans un sous-package, seules la classe de source et les types que lisent `worker` et `web` sont publics ; un sous-package ne dépend jamais d'un autre sous-package de source.
 
+Le module `worker` est rangé par domaine : `notification` (digest, annonce de version, push, email), `fetch` (récupération et retry des lots), `maintenance` (purge, révocation, statistiques, suivi des cycles), `planification` (déclencheurs Quartz, noms des jobs, journal des jobs), `interne` (déclenchement par le web, filtre de jeton), `jobs` (les classes Quartz), `persister`, `sante`, `enrichissement` et `quota`. La racine ne garde que le démarrage, la configuration, la lecture de la configuration chiffrée et l'écriture du journal d'administration.
+
 ## Module web
 
 - Architecture en couches : contrôleur (HTTP), service (`@Transactional`), dépôt (SQL avec `NamedParameterJdbcTemplate`, visible du seul paquet). C'est la règle pour tout nouveau service non trivial.
