@@ -69,7 +69,11 @@ Les migrations Flyway s'appliquent au démarrage du web.
 
 **Prérequis** : Proxmox VE avec un modèle Debian 13, un bridge réseau, un NAS monté sur l'hôte (`provision.sh` refuse les deux profils sans lui).
 
-**À adapter** dans le bloc de paramètres en tête de `scripts/provision.sh` : `IP`, `GW`, `BRIDGE`, `VLAN_TAG`, `MAC`, `NAS_MOUNT_PATH`. Le script crée le LXC, installe PostgreSQL et Java, génère `/etc/opt/strapontin/strapontin.env` et ses secrets (à archiver : sans `APP_CONFIG_SECRET`, la configuration chiffrée est perdue), installe les services et les timers.
+**À adapter** dans le bloc de paramètres en tête de `scripts/provision.sh` : `IP`, `GW`, `BRIDGE`, `VLAN_TAG`, `MAC`, `NAS_MOUNT_PATH`. Le script crée le LXC, installe PostgreSQL et Java, génère `/etc/opt/strapontin/strapontin.env` et ses secrets, dont celui du compte rendu de mise à jour (à archiver : sans `APP_CONFIG_SECRET`, la configuration chiffrée est perdue), installe les services et les timers.
+
+**Premier déploiement** : `provision.sh` ne livre aucun JAR. Après lui : (1) construire `mvn -f java/pom.xml -pl web,worker,mise-a-jour -am package` (après `npm run build` dans `front/`), ou prendre les trois JAR attestés d'un run vert de `main` ; (2) les copier dans `/opt/strapontin/application/` sous les noms `web.jar.new`, `worker.jar.new` et `mise-a-jour.jar.new` ; (3) lancer `/opt/strapontin/exploitation/update.sh`, qui les met en place, redémarre les services et prépare la mise à jour depuis l'administration ; (4) ouvrir `/setup`. `/deploy-dev` et `/deploiement-prod` font ces étapes.
+
+**Mise à jour depuis l'administration** : `preparer-mise-a-jour.sh` (appelé par `provision.sh` et par chaque `update.sh`, idempotent) crée les dossiers `demandes` (propriétaire `strapontin`, 0750, écrit par l'application), `etat` (root, 0755, lu par l'application), `telechargements` et `sigstore` (root, 0700) sous `/var/opt/strapontin`, ajoute `UPDATE_INTERNAL_SECRET` à `strapontin.env` s'il manque (jamais écrasé) et active `strapontin-mise-a-jour.path`. Un LXC déjà en service est donc prêt dès son prochain déploiement. Le module est ensuite remplacé par les mises à jour elles-mêmes (`mise-a-jour.jar.new`, mis en place par `update.sh` après un déploiement réussi).
 
 **Clés à obtenir**, toutes saisies ensuite dans Administration → Configuration, aucune n'empêchant le démarrage :
 

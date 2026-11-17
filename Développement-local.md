@@ -17,7 +17,7 @@ Construire, tester et déployer sur l'environnement de développement. L'infrast
 | ----------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | Connexion PostgreSQL                                       |
 | `APP_CONFIG_SECRET`                                                                 | Clé de chiffrement de la configuration et des secrets TOTP |
-| `BACKUP_INTERNAL_SECRET`, `INTEGRITY_INTERNAL_SECRET`                               | Authentification des scripts de sauvegarde et d'intégrité  |
+| `BACKUP_INTERNAL_SECRET`, `INTEGRITY_INTERNAL_SECRET`, `UPDATE_INTERNAL_SECRET`     | Authentification des scripts de sauvegarde et d'intégrité, compte rendu de la mise à jour |
 | `SPRING_PROFILES_ACTIVE`                                                            | `dev` ou `prod`                                            |
 
 Le profil `dev` autorise l'accès par adresse IP, un cookie non `Secure` (HTTP) et la remise à zéro des limites de débit par les tests. Les clés Ticketmaster, Resend et VAPID se saisissent dans Administration → Configuration.
