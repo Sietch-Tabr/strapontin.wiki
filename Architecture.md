@@ -8,7 +8,7 @@ Monorepo Maven (`java/`, Java 27, Spring Boot 4.1) et application Vue (`front/`)
 
 | Module    | Rôle                                                                                                                                                        |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`    | Types et algorithmes partagés : concert brut, normalisation, rapprochement flou des salles et artistes, chiffrement de la configuration, catalogue des jobs |
+| `core`    | Types et algorithmes partagés : concert brut, normalisation, rapprochement flou des salles et artistes, chiffrement de la configuration, catalogue des jobs ; plomberie commune au web et au worker (journal d'administration, lecture de la configuration chiffrée, compteur de quota Resend) |
 | `sources` | Clients des sources : Ticketmaster, Eventim, Deezer, Wikidata, Nominatim (OpenStreetMap)                                                                    |
 | `web`     | API REST et service de l'application Vue (port 8080) ; authentification ; administration                                                                    |
 | `worker`  | Jobs Quartz : récupération, persistance, correspondances, notifications, contrôles (port local 8081)                                                        |
