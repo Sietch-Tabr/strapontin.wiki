@@ -13,8 +13,10 @@ Monorepo Maven (`java/`, Java 27, Spring Boot 4.1) et application Vue (`front/`)
 | `web`     | API REST et service de l'application Vue (port 8080) ; authentification ; administration                                                                    |
 | `worker`  | Jobs Quartz : récupération, persistance, correspondances, notifications, contrôles (port local 8081)                                                        |
 | `front`   | Application Vue 3 (Vite), compilée dans les ressources statiques du module web                                                                              |
+| `exploitation-commun` | Bibliothèque des modules d'exploitation exécutés sur le LXC, sans Spring : versions (SemVer), chemins et ports, lecture du fichier d'environnement, verrou d'exploitation (3.2.0, en cours) |
+| `mise-a-jour` | Module de mise à jour depuis l'administration, exécuté en root par systemd : lecture des releases GitHub, téléchargement contrôlé, vérification de provenance Sigstore (3.2.0, en cours ; installateur et service à venir) |
 
-Web et worker sont deux processus Java distincts sur la même base PostgreSQL. Le web ne contacte le worker que par son API interne (déclencher un job), protégée par jeton.
+Les deux modules d'exploitation ne font pas partie de l'application : ils s'exécutent à côté, avec d'autres privilèges, ce qui justifie des modules séparés (un module ne se justifie pas par la taille du code : les JAR pèsent leurs bibliothèques communes, pas le code du projet). Web et worker sont deux processus Java distincts sur la même base PostgreSQL. Le web ne contacte le worker que par son API interne (déclencher un job), protégée par jeton.
 
 ## Flux de données
 

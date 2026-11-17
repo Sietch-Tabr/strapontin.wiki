@@ -33,6 +33,8 @@ Les actions sont épinglées par leur SHA de commit, les images d'outils par leu
 
 **Livraison** : le skill `/deploiement-prod`, lancé par l'administrateur, vérifie que le commit a un run vert, télécharge les JAR de l'artefact, vérifie leur attestation (`gh attestation verify`, avec le commit et le workflow attendus), sauvegarde la base, livre les scripts puis les JAR et lance `update.sh`. La prod ne reçoit jamais un JAR construit sur un poste.
 
+**Release** : un tag `vX.Y.Z` fait rejouer tous les jobs puis publier la release (commit dans `main`, étiquette `v<version du pom>`, ou avec un suffixe pour une pré-version). Elle contient `web.jar`, `worker.jar`, `exploitation.tar.gz` (scripts, unités systemd, `aide.conf`, manifeste sha256, rangés comme dans `/opt/strapontin/exploitation`) et `SHA256SUMS`. Leurs attestations sont lues par empreinte sur l'API de GitHub, elles ne sont pas jointes. Les notes viennent du changelog utilisateur.
+
 **Dépôt** : aucun secret n'est configuré dans la CI. Le push forcé et la suppression de `main` sont interdits par une règle du dépôt ; l'analyse des secrets de GitHub et sa protection au push sont activées ; Dependabot ne propose que les mises à jour des actions (les alertes de sécurité Maven et npm n'ouvrent aucune demande de fusion).
 
 **Règles** : jamais de push direct sur `main` ; travail sur une branche, validation sur dev, demande de fusion, merge. La clôture d'un jalon suit le skill `/cloture-jalon`.

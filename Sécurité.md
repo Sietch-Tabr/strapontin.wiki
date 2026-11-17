@@ -107,6 +107,15 @@ Hors serveur, si la base a pu fuiter : régénérer les clés Ticketmaster et Re
 5. **Vérifier** : santé des services, contrôle d'intégrité propre, connexions refusées tant que le nouveau mot de passe n'est pas défini, plus aucune activité suspecte.
 6. **Corriger la cause** et la consigner dans un ticket.
 
+## Provenance des mises à jour (3.2.0, en cours)
+
+Une version n'est installée depuis l'administration que si ses fichiers viennent bien de la CI du dépôt. Pour chaque fichier (`web.jar`, `worker.jar`, `exploitation.tar.gz`), le module de mise à jour calcule le SHA-256, lit l'attestation de provenance publiée par GitHub pour cette empreinte (API publique, sans jeton) et la vérifie avec Sigstore (`sigstore-java`). Sont **épinglés** : le nom du certificat (le workflow `ci.yml` du dépôt sur le tag `vX.Y.Z` de la version), l'émetteur (GitHub Actions), l'adresse du dépôt, la référence git et le déclencheur (`push`). Un fichier signé sur `main` ne passe donc pas pour une release. La racine de confiance publique de Sigstore est mise à jour en ligne et conservée dans un cache.
+
+- **Téléchargements** : HTTPS seulement, hôtes `github.com`, `api.github.com`, `objects.githubusercontent.com` et `release-assets.githubusercontent.com` (contrôlés à chaque redirection, 5 au plus), aucun identifiant dans l'adresse, 150 Mio au plus par fichier, taille annoncée respectée, empreinte comparée à `SHA256SUMS`, noms de fichiers sans chemin.
+- **Versions** : strictement croissantes (SemVer, une pré-version précède sa version finale) ; une version égale ou inférieure à l'installée est refusée.
+- **État du développement** : la lecture des releases et la vérification de provenance sont écrites et testées hors ligne sur une vraie attestation (fichier modifié, autre workflow, autre référence, autre dépôt, fichier de `main` présenté comme une release : refusés) ; l'installateur, le service systemd, l'endpoint interne et l'onglet d'administration (réauthentification par mot de passe et code TOTP) restent à écrire.
+- **Limite** : l'attestation prouve qu'un fichier a été construit par le workflow du dépôt, pas que son code a été relu. Qui peut publier un tag sur le dépôt peut publier une release valide ; les protections sont le clic de l'administrateur, les versions croissantes, la règle du dépôt sur `main` et le retour arrière automatique de `update.sh`.
+
 ## Contrôle d'intégrité des fichiers (AIDE)
 
 Un webshell ou un binaire remplacé ne laisse aucune trace applicative ; AIDE surveille donc les fichiers déployés sur les LXC prod et dev : les JAR (`/opt/strapontin/application`), les scripts et la configuration d'exploitation (`/opt/strapontin/exploitation`), le fichier d'environnement (`/etc/opt/strapontin`), les unités systemd de l'application (web, worker, sauvegardes, intégrité) et leurs drop-ins.
