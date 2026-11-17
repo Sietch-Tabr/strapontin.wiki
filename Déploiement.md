@@ -9,38 +9,37 @@ L'infrastructure de Strapontin, l'intégration continue et la mise en production
 | Hyperviseur    | Proxmox VE (hôte `192.168.1.99`, réseau d'administration distinct)                                       |
 | Prod           | LXC 113, Debian 13 non privilégié, `192.168.20.79` (VLAN 20), 2 vCPU, 2 Go, 20 Go                        |
 | Dev            | LXC 114, `192.168.20.78`, démarré à la demande                                                           |
-| CI             | Woodpecker, LXC 111 (`192.168.20.88`), 2 Go                                                              |
+| CI             | GitHub Actions (runners hébergés par GitHub, Ubuntu 24.04)                                               |
 | Reverse proxy  | Nginx Proxy Manager (LXC 100) : `strapontin.kwaite.fr` → `192.168.20.79:8080`                            |
 | Sur chaque LXC | PostgreSQL 18 ; `strapontin-web` (8080, actuator 9090) ; `strapontin-worker` (local 8081, actuator 9091) |
 
-Le LXC de CI n'a volontairement aucune route vers le réseau d'administration de Proxmox : un pipeline compromis ne peut pas atteindre l'hyperviseur.
+La CI ne reçoit aucun secret de déploiement et n'atteint ni les LXC ni l'hyperviseur : un pipeline compromis ne peut rien livrer. Les JAR sont livrés depuis le poste de l'administrateur.
 
 ## Intégration continue et mise en production
 
-Chaque push sur `main` déclenche `.woodpecker/ci.yaml`, qui teste, construit et déploie la prod. Un seul pipeline à la fois (`concurrency: limit: 1`).
+Chaque push sur `main` déclenche `.github/workflows/ci.yml`, qui teste, analyse et construit, mais ne déploie rien. Une seule exécution à la fois ; une exécution en attente est remplacée par la plus récente. Aucune exécution n'a lieu avant le merge.
 
-| Étape                    | Contenu                                              | Après                    |
-| ------------------------ | ---------------------------------------------------- | ------------------------ |
-| `test`                   | Tests Java des quatre modules (Testcontainers)       | —                        |
-| `test-front`             | Vitest                                               | —                        |
-| `build-front`            | Build de l'application Vue, sans avertissement non déclaré | `test-front`       |
-| `lint-front`             | Outillage `.claude`, essais du contrôle d'avertissements, avertissements de `npm ci`, ESLint, stylelint | `build-front` |
-| `static-analysis`        | Checkstyle, PMD (duplication comprise), Spotless     | `test`, `lint-front`     |
-| `inventaire-dependances` | Inventaire des dépendances Java (CycloneDX)          | `static-analysis`        |
-| `analyse-dependances`    | Vulnérabilités connues (OSV), Java et npm, bloquante | `inventaire-dependances` |
-| `build`                  | JAR web et worker                                    | toutes les précédentes   |
-| `backup`                 | Sauvegarde de la prod                                | `build`                  |
-| `deploy`                 | Copie des JAR et des scripts, `update.sh`            | `backup`                 |
+| Job               | Contenu                                                                                                  | Après                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `tests-java`      | Tests Java des quatre modules (Testcontainers)                                                           | —                                                           |
+| `analyse-statique`| Checkstyle, PMD (duplication comprise), Spotless, tests des scripts d'exploitation                       | —                                                           |
+| `front`           | Outillage `.claude`, avertissements de `npm ci` et du build, Vitest, ESLint, stylelint, build de l'application | —                                                    |
+| `dependances`     | Inventaire des dépendances Java (CycloneDX) puis vulnérabilités connues (OSV), Java et npm, bloquante    | —                                                           |
+| `secrets`         | Détection de secrets (gitleaks) sur tout l'historique                                                    | —                                                           |
+| `workflows`       | Contrôle des fichiers de workflow (actionlint, zizmor)                                                   | —                                                           |
+| `construction`    | JAR web et worker (avec l'application Vue du job `front`), attestation de provenance                     | tous les précédents                                         |
 
-Les étapes lourdes sont sérialisées : avec 2 Go de mémoire, deux installations npm simultanées ou l'analyse statique en parallèle d'une étape front ont déjà provoqué des arrêts par manque de mémoire.
+Les actions sont épinglées par leur SHA de commit, les images d'outils par leur condensat, et le jeton de la CI est en lecture seule sauf dans `construction` (attestation). Les JAR et le build du front passent d'un job à l'autre par des artefacts conservés un jour.
 
-**Secrets Woodpecker** : `ssh_key` (clé SSH vers le LXC prod), `lxc_host` (son adresse). Le dépôt doit être marqué « trusted » (volumes du cache Maven). Le webhook Codeberg ne doit envoyer que l'événement push.
+**Livraison** : le skill `/deploiement-prod`, lancé par l'administrateur, vérifie que le commit a un run vert, télécharge les JAR de l'artefact, vérifie leur attestation (`gh attestation verify`, avec le commit et le workflow attendus), sauvegarde la base, livre les scripts puis les JAR et lance `update.sh`. La prod ne reçoit jamais un JAR construit sur un poste.
+
+**Dépôt** : aucun secret n'est configuré dans la CI. Le push forcé et la suppression de `main` sont interdits par une règle du dépôt ; l'analyse des secrets de GitHub et sa protection au push sont activées ; Dependabot ne propose que les mises à jour des actions (les alertes de sécurité Maven et npm n'ouvrent aucune demande de fusion).
 
 **Règles** : jamais de push direct sur `main` ; travail sur une branche, validation sur dev, demande de fusion, merge. La clôture d'un jalon suit le skill `/cloture-jalon`.
 
 ## `update.sh`
 
-Le script de mise à jour, sur le LXC, déployé par la CI ou `/deploy-dev` :
+Le script de mise à jour, sur le LXC, lancé par `/deploiement-prod` ou `/deploy-dev` :
 
 1. Contrôle d'intégrité (AIDE) : un fichier modifié hors déploiement bloque la mise à jour de la référence et lève une alerte.
 2. `web.jar.new` et `worker.jar.new` remplacent les JAR en service, les précédents gardés en `.jar.prev`.
@@ -76,4 +75,4 @@ Les migrations Flyway s'appliquent au démarrage du web.
 | Resend et secret webhook | resend.com (3 000 emails par mois gratuits) | Aucun email ; liens affichés à l'admin |
 | VAPID                    | générées depuis l'administration            | Pas de notification push               |
 
-**Sans Woodpecker** : construire (`mvn -f java/pom.xml -pl web,worker -am clean package`), copier les JAR en `.jar.new` et lancer `update.sh`, comme décrit dans [[Développement-local]].
+**Sans la CI GitHub** : construire (`mvn -f java/pom.xml -pl web,worker -am clean package`), copier les JAR en `.jar.new` et lancer `update.sh`, comme décrit dans [[Développement-local]].

@@ -88,4 +88,4 @@ Le module `sources` est rangé en sous-packages par domaine : `eventim`, `ticket
 
 ## Stack
 
-Java 27, Spring Boot 4.1, Spring Security 7, Spring Session JDBC, Quartz, Flyway 13, PostgreSQL 18, Jackson 3, Resend, Web Push (VAPID, `com.interaso:webpush`) ; Vue 3, Vite, Vue Router, @unplugin-pwa/vite ; Maven, Woodpecker CI.
+Java 27, Spring Boot 4.1, Spring Security 7, Spring Session JDBC, Quartz, Flyway 13, PostgreSQL 18, Jackson 3, Resend, Web Push (VAPID, `com.interaso:webpush`) ; Vue 3, Vite, Vue Router, @unplugin-pwa/vite ; Maven, GitHub Actions.

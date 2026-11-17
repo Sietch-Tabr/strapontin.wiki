@@ -77,7 +77,7 @@ Sous WebKit (Safari), chaque liste déroulante produit dans la console une viola
 | `APP_CONFIG_SECRET` (clé de ce chiffrement)           | `/etc/opt/strapontin/strapontin.env` (root, `chmod 600`) |
 | Mot de passe PostgreSQL                               | `strapontin.env`                     |
 | `BACKUP_INTERNAL_SECRET`, `INTEGRITY_INTERNAL_SECRET` | `strapontin.env`                     |
-| Clé SSH de déploiement                                | Secret Woodpecker                    |
+| Clé SSH de déploiement                                | Poste de l'administrateur, aucun secret dans la CI |
 
 Le serveur refuse de démarrer sans `APP_CONFIG_SECRET`. Le changer sans la procédure de rotation rendrait illisibles toutes les clés de configuration et tous les secrets de double authentification.
 

@@ -4,7 +4,7 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 
 ## À venir
 
-- Rien d’annoncé pour le moment.
+- **3.2.0** : fin de la migration du projet vers GitHub (code, tickets, wiki et intégration continue), puis mise à jour de l’application depuis l’administration, à partir de versions publiées sur GitHub et vérifiées avant installation.
 
 ## Versions
 
