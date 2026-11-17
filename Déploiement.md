@@ -25,6 +25,7 @@ Chaque push sur `main` déclenche `.github/workflows/ci.yml`, qui teste, analyse
 | `analyse-statique`| Checkstyle, PMD (duplication comprise), Spotless, tests des scripts d'exploitation                       | —                                                           |
 | `front`           | Outillage `.claude`, avertissements de `npm ci` et du build, Vitest, ESLint, stylelint, build de l'application | —                                                    |
 | `dependances`     | Inventaire des dépendances Java (CycloneDX) puis vulnérabilités connues (OSV), Java et npm, bloquante    | —                                                           |
+| `secrets`         | Détection de secrets (gitleaks) sur tout l'historique                                                    | —                                                           |
 | `construction`    | JAR web et worker (avec l'application Vue du job `front`), attestation de provenance                     | tous les précédents                                         |
 
 Les actions sont épinglées par leur SHA de commit, les images d'outils par leur condensat, et le jeton de la CI est en lecture seule sauf dans `construction` (attestation). Les JAR et le build du front passent d'un job à l'autre par des artefacts conservés un jour.
