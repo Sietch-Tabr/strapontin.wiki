@@ -73,7 +73,7 @@ Installe une nouvelle version de l'application sans passer par le serveur. L'ong
 
 - **Confirmation** : l'installation exécute du code sur le serveur, elle demande donc votre mot de passe **et** le code de votre application d'authentification. Sans authentification à deux facteurs activée sur votre compte, le bouton reste inactif et l'onglet vous y invite. Cinq essais ratés en quinze minutes bloquent la confirmation (le compte n'est pas verrouillé).
 - **Avancement** : sept étapes s'affichent avec leur état (vérification, téléchargement, contrôle de la provenance, sauvegarde de la base, extraction, installation et redémarrage, contrôle de la version installée). L'application redémarre pendant l'installation : l'affichage reprend seul. En cas d'échec, l'étape et le motif sont indiqués et l'application reste sur sa version précédente (retour arrière automatique).
-- **Après une réussite** : un message confirme la version installée et un bouton « Recharger l'application » charge le nouveau front.
+- **Après une réussite** : dans la page qui a suivi l'installation, un message confirme la version installée et un bouton « Recharger l'application » charge le nouveau front. Une fois la page rechargée, l'onglet se réduit à une ligne « Dernière mise à jour : version X installée le … » ; le détail des étapes n'est conservé que pour un échec, jusqu'à la prochaine demande.
 - **Alertes** : un e-mail est envoyé à l'administrateur à chaque mise à jour terminée, réussie ou non ; une mise à jour réussie que vous n'avez pas demandée indique une session détournée.
 
 Détail technique et garanties (provenance vérifiée, sauvegarde préalable, retour arrière) : [[Sécurité]].
