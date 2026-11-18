@@ -75,6 +75,13 @@ Les départements limitent les concerts de tes artistes suivis ; ceux de tes sal
 - Export de tes artistes, salles et réglages au format JSON, et import avec fusion ou remplacement : voir [[Préférences-export-import]].
 - Suppression de ton compte, après confirmation. Le dernier administrateur ne peut pas supprimer le sien.
 
+## Quand la connexion est mauvaise
+
+- **Connexion lente** (bandeau bleu) : une demande met plus de trois secondes à aboutir. L'application attend ; le bandeau disparaît dès la réponse.
+- **Données gardées** : si le serveur ne répond pas à temps, l'application affiche les dernières listes que tu as consultées (accueil, Mes spectacles, Découverte, artistes, salles) avec leur ancienneté. Elles se remplacent d'elles-mêmes au retour de la connexion.
+- **Serveur injoignable** : l'application n'obtient aucune réponse (serveur arrêté, réseau coupé). Les données affichées peuvent ne pas être à jour ; elle réessaie seule et recharge la page dès que le serveur répond.
+- **Vous êtes hors ligne** : au premier lancement, sans aucune liste gardée, l'écran remplace les pages jusqu'au retour du serveur.
+
 ## Aide
 
 La page Aide regroupe la prise en main, les données personnelles (ce qui est collecté et pourquoi), la licence, le lien vers le code source, et un formulaire pour signaler un problème ou faire une suggestion.

@@ -16,7 +16,7 @@ Strapontin réunit les concerts et spectacles publiés en France par Ticketmaste
 | Découvrir              | Tous les concerts des départements choisis, mêmes filtres.                                                                                   |
 | Être notifié           | Email ou push, à chaque nouvelle date ou en récapitulatif quotidien à 8h ; prévente, report et annulation signalés.                          |
 | Gérer ses préférences  | Départements, concerts disponibles uniquement, thème, notifications, compte et double authentification, export et import JSON.               |
-| Administrer            | Comptes et invitations, santé des jobs et des sources, anomalies à traiter, référentiel, configuration, communication aux utilisateurs.      |
+| Administrer            | Comptes et invitations, santé des jobs et des sources, anomalies à traiter, référentiel, configuration, communication aux utilisateurs, mise à jour de l'application depuis une release publiée. |
 
 ## Règles métier
 

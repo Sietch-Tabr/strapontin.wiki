@@ -37,3 +37,11 @@ Ce que l'application ne fait pas, ou fait imparfaitement, par conception ou par 
 **Recalcul des correspondances.** Les correspondances de tous les utilisateurs sont recalculées après chaque cycle, ce qui convient à un petit nombre de comptes.
 
 **Import de préférences.** Une salle importée inconnue de l'instance est créée sans lieu de billetterie : ses concerts n'arrivent que lorsqu'une source la publie ou qu'un lieu Eventim lui est associé.
+
+## Exploitation
+
+**Mise à jour depuis l'administration.** Elle ne va que vers l'avant : une version égale ou inférieure à celle installée est refusée, et seule la release publiée la plus récente est proposée. Revenir à une version antérieure ne se fait pas depuis l'interface. Les pré-versions ne sont proposées que sur le dev. Un administrateur sans double authentification activée ne peut pas la lancer. Une seule à la fois : une demande en attente ou une mise à jour commencée depuis moins d'une heure refuse la suivante. Le serveur doit pouvoir joindre GitHub.
+
+**Restauration.** Elle remplace toute la base : les données écrites depuis la sauvegarde sont perdues. Les contrôles (fichier lisible, compte applicatif valide) passent avant l'arrêt des services, mais une fois la base recréée il n'y a pas de retour à la précédente : la première erreur SQL arrête tout et laisse les services arrêtés. Elle suppose le JAR d'exploitation livré, donc un premier déploiement sur un LXC neuf.
+
+**Rotation des secrets.** Elle ne renouvelle que les secrets du fichier d'environnement. Les clés Ticketmaster, Resend et VAPID et les mots de passe des comptes se renouvellent ensuite chez les fournisseurs et dans l'administration.

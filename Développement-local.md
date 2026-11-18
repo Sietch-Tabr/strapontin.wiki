@@ -28,13 +28,16 @@ Le skill `/deploy-dev` enchaîne tout : build du front, build Maven avec tests, 
 
 ```bash
 cd front && npm ci && npm run build && cd ..
-mvn -f java/pom.xml -pl web,worker -am clean package
+mvn -f java/pom.xml -pl web,worker,mise-a-jour,exploitation-controle -am clean package
 SSH=ssh SCP=scp HOST=root@192.168.20.78
 . scripts/deposer-exploitation.sh && deposer_exploitation
-scp java/web/target/web-*.jar root@192.168.20.78:/opt/strapontin/application/web.jar.new
-scp java/worker/target/worker-*.jar root@192.168.20.78:/opt/strapontin/application/worker.jar.new
+for jar in web worker mise-a-jour exploitation-controle; do
+  scp java/$jar/target/$jar-*.jar root@192.168.20.78:/opt/strapontin/application/$jar.jar.new
+done
 ssh root@192.168.20.78 /opt/strapontin/exploitation/update.sh
 ```
+
+Les quatre JAR viennent du même build : les scripts d'exploitation livrés appellent les commandes du JAR `exploitation-controle` de la même version (sans lui, une sauvegarde ou une restauration échoue avec un message clair). `update.sh` n'exige que `web.jar.new` et `worker.jar.new`, les deux autres sont mis en place s'ils sont présents.
 
 `update.sh` vérifie que les fichiers livrés sont ceux du dépôt, contrôle l'intégrité, aligne unités et configuration AIDE (chaque écart est signalé), remplace les JAR en gardant les précédents (`.jar.prev`), redémarre, vérifie la santé et revient en arrière en cas d'échec.
 

@@ -23,6 +23,9 @@ Rapprochement de deux publications du même concert, par la même billetterie ou
 **Disponible**
 Un concert est disponible s'il est en vente, en prévente, reporté, ou si son statut est inconnu. Une préférence permet de masquer les autres (complets, annulés).
 
+**Installateur**
+Module `mise-a-jour`, exécuté en root, qui installe depuis l'administration la version demandée : vérifie, télécharge, contrôle la provenance, sauvegarde la base, installe, et revient en arrière si l'installation échoue.
+
 **Job**
 Tâche automatique exécutée par le worker : récupération des concerts, calcul des correspondances, envoi des notifications, contrôles nocturnes, purges. Voir [[Architecture]].
 
@@ -35,8 +38,17 @@ Concert proposé à un utilisateur : soit son artiste est suivi (et, si des dép
 **Normalisation**
 Forme comparable d'un nom (minuscules, sans accents ni ponctuation superflue), base de tous les rapprochements. Ex. « Björk » devient `bjork`.
 
+**Pré-version**
+Version publiée avec un suffixe (par exemple `3.2.0-dev.1`), qui précède sa version finale. Elle n'est proposée à l'installation que sur le dev.
+
+**Provenance**
+Preuve, vérifiée avec Sigstore, qu'un fichier de release a été construit par le workflow du dépôt sur le tag de sa version.
+
 **Référentiel**
 L'ensemble des salles et artistes connus de l'application, avec leur nom affiché et leurs identifiants chez chaque source et chez Wikidata.
+
+**Release**
+Version publiée sur GitHub : un tag `vX.Y.Z`, les JARs, l'archive d'exploitation et `SHA256SUMS`, construits et attestés par la CI.
 
 **Signalement**
 Anomalie de données détectée automatiquement et présentée à l'administrateur dans l'onglet « À traiter ».

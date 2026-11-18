@@ -83,4 +83,4 @@ Les migrations Flyway s'appliquent au démarrage du web.
 | Resend et secret webhook | resend.com (3 000 emails par mois gratuits) | Aucun email ; liens affichés à l'admin |
 | VAPID                    | générées depuis l'administration            | Pas de notification push               |
 
-**Sans la CI GitHub** : construire (`mvn -f java/pom.xml -pl web,worker -am clean package`), copier les JAR en `.jar.new` et lancer `update.sh`, comme décrit dans [[Développement-local]].
+**Sans la CI GitHub** : construire (`mvn -f java/pom.xml -pl web,worker,mise-a-jour,exploitation-controle -am clean package`), copier les quatre JAR en `.jar.new` et lancer `update.sh`, comme décrit dans [[Développement-local]].
