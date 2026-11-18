@@ -40,6 +40,8 @@ Toute autre adresse sans extension renvoie l'application, qui affiche la bonne p
 | POST    | `/api/interne/backup-statut`    | Résultat d'une sauvegarde (secret partagé)             |
 | POST    | `/api/interne/integrite-statut` | Résultat du contrôle d'intégrité (secret partagé)      |
 | POST    | `/api/interne/mise-a-jour-statut` | Issue d'une mise à jour, journal et e-mail (secret partagé) |
+| POST    | `/api/interne/mise-a-jour-demande` | Demande la version proposée, sans TOTP (secret partagé, **profil dev seulement**) |
+| GET     | `/api/interne/mise-a-jour-etat` | Versions et dernier état de la mise à jour (secret partagé, **profil dev seulement**) |
 
 ## Utilisateur
 

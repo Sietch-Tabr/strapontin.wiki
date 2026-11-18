@@ -69,6 +69,18 @@ Un seul jeu de migrations Flyway, dans `java/web/src/main/resources/db/migration
 - Durée normale d'un run complet : environ 15 minutes pour cinq projets (un worker, traçage au premier retry seulement) ; `lancer-e2e.sh` affiche la durée cumulée par projet et avertit au-delà de deux fois la médiane, signe d'un run anormal à diagnostiquer (charge du poste ou du dev).
 - Un test ne s'ignore jamais faute de donnée : la précondition est posée par le seed ou par le test, sinon il échoue. Les navigateurs de Playwright doivent être réinstallés à chaque montée de version (`npx playwright install`).
 
+## Mettre à jour le dev depuis une release, sans interface
+
+Le dev expose, sur son seul profil, une demande de mise à jour protégée par le secret interne (pas de TOTP) :
+
+```bash
+SECRET=$(ssh root@192.168.20.78 "sed -n 's/^UPDATE_INTERNAL_SECRET=//p' /etc/opt/strapontin/strapontin.env")
+curl -s -X POST -H "Authorization: Bearer $SECRET" http://192.168.20.78:8080/api/interne/mise-a-jour-demande
+curl -s -H "Authorization: Bearer $SECRET" http://192.168.20.78:8080/api/interne/mise-a-jour-etat
+```
+
+La première demande la version proposée (la release publiée la plus récente, pré-versions comprises sur le dev) ; la seconde donne la version en service, la version proposée et le dernier état. Le module fait ensuite tout le reste (provenance, sauvegarde, retour arrière). Ces routes n'existent pas sur la prod.
+
 ## Instance vierge
 
 1. Provisionner : copier `scripts/provision.sh` et `scripts/update.sh` dans `/tmp` de l'hôte Proxmox, puis y lancer en root `bash /tmp/provision.sh dev`.
