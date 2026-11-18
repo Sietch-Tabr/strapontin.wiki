@@ -4,9 +4,16 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 
 ## À venir
 
-- **3.2.0** : fin de la migration du projet vers GitHub (code, tickets, wiki et intégration continue), puis mise à jour de l’application depuis l’administration, à partir de versions publiées sur GitHub et vérifiées avant installation.
+Aucune version annoncée.
 
 ## Versions
+
+### 3.2.0 — 18 novembre 2026
+
+- **Administration** : un onglet « Mise à jour » installe la dernière version publiée sur GitHub. Les fichiers sont vérifiés (sommes et provenance Sigstore épinglée sur le workflow du dépôt et le tag de la version), la base est sauvegardée avant tout remplacement, l'avancement s'affiche étape par étape, l'application revient seule à sa version précédente en cas d'échec et un e-mail rend compte du résultat. L'installation exige le mot de passe et le code de double authentification de l'administrateur ; cinq essais ratés en quinze minutes bloquent la confirmation.
+- **Application** : un serveur arrêté ou muet affiche « Serveur injoignable », distinct de « Connexion lente » ; les vérifications faites en arrière-plan ne signalent plus de lenteur.
+- **Exploitation et sécurité** : les six commandes d'exploitation (sauvegardes locale et NAS, restauration, rotation des secrets, contrôle d'intégrité, déclenchement de jobs) passent du shell à un module Java testé, les scripts n'en étant que des enveloppes. La restauration contrôle le fichier avant d'arrêter les services et s'arrête à la première erreur SQL ; la rotation des secrets revient en arrière si les services ne repartent pas et passe le mot de passe PostgreSQL par l'entrée standard, jamais en argument ; une seule opération à la fois sur un LXC (verrou d'exploitation) ; le dev se met à jour sans interface par une API interne réservée à son profil.
+- **Projet** : le code, les tickets, le wiki et l'intégration continue sont sur GitHub (dépôt public). La CI construit, atteste et publie les versions (`SHA256SUMS`, quatre JAR, archive d'exploitation), et le déploiement livre ces fichiers attestés.
 
 ### 3.1.5 — 16 novembre 2026
 
