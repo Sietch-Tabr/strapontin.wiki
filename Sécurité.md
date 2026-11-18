@@ -83,13 +83,13 @@ Le serveur refuse de démarrer sans `APP_CONFIG_SECRET`. Le changer sans la proc
 
 ### Rotation
 
-`scripts/rotation-secrets.sh`, lancé en root sur le LXC, avec `--db`, `--app-config`, `--backup`, `--integrite`, `--mise-a-jour` ou `--tous` :
+`scripts/rotation-secrets.sh` (enveloppe de la commande `rotation-secrets` du module `exploitation-controle`), lancé en root sur le LXC, avec `--db`, `--app-config`, `--backup`, `--integrite`, `--mise-a-jour` ou `--tous` :
 
 1. Contrôle d'intégrité préalable : refus si un fichier surveillé a changé hors déploiement (une compromission en cours se traite d'abord).
-2. Sauvegarde horodatée de `.env` dans `/root/`.
+2. Copie horodatée de `.env` dans `/root/` (droits 600, hors des dossiers surveillés). Le mot de passe PostgreSQL est changé par l'entrée standard de `psql`, jamais en argument, et la sortie de `psql` n'est jamais affichée.
 3. Génération des nouveaux secrets ; pour `APP_CONFIG_SECRET`, l'ancien est placé dans `APP_CONFIG_SECRET_PRECEDENT`.
 4. Redémarrage et contrôle de santé ; au démarrage, le web rechiffre toute la configuration et les secrets TOTP avec le nouveau secret (journal « rechiffrement APP_CONFIG_SECRET terminé »), puis le script retire l'ancien secret.
-5. En cas d'échec, restauration de l'ancien `.env`.
+5. En cas d'échec (redémarrage en erreur, services qui ne repartent pas, rechiffrement non confirmé), restauration de l'ancien `.env` et de l'ancien mot de passe PostgreSQL, puis redémarrage. Un échec après le retrait de l'ancienne clé est signalé sans retour arrière.
 6. Régénération de la référence du contrôle d'intégrité, puis affichage des actions à faire hors serveur.
 
 Hors serveur, si la base a pu fuiter : régénérer les clés Ticketmaster et Resend (et le secret de webhook) chez les fournisseurs et les saisir dans l'administration ; régénérer les clés VAPID (cela désabonne tout le monde) ; exiger un nouveau mot de passe de tous les comptes.
