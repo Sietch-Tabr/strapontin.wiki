@@ -6,6 +6,8 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 
 ### 3.2.1 (en cours)
 
+- **Concerts et salles** : les spectacles d'un lieu dont les premières pages de résultats sont des visites de musée (Institut du Monde Arabe) sont de nouveau rafraîchis ; les événements du Triton republiés sous une adresse suffixée sont lus ; deux productions de même titre dans deux salles proches (Casse-Noisette) ne sont plus signalées comme une séance en double ; la ville d'une salle suit sa commune réelle quand son code postal la confirme (Le K à Tinqueux).
+- **Exploitation** : l'alerte de baisse de volume d'un cycle se compare à la médiane des cinq derniers cycles et ne se déclenche plus à volume normal.
 - **Dépendances** : Spring Boot 4.2.0 (Spring Framework 7.1, Spring Security 7.2, Spring Data 2026.1, HikariCP 7.1), Flyway 13.13.0, Logback 1.6.8, Guava 33.8.0, resend-java 4.31.0. Les en-têtes du proxy inverse se configurent par `server.request.header.forwarded.strategy`.
 
 ## Versions

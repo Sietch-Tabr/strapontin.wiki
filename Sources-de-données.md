@@ -45,7 +45,7 @@ API `public-api.eventim.com/websearch/search/api/exploration`, `webId=web__event
 | `top`         | Obligatoire avec `attraction_ids` et `postal_code`, 50 au plus, et fait alors ignorer `page`           |
 | `page`        | Sans `top` : environ 20 produits par page, 103 pages au plus ; suivre `totalPages`, pas `totalResults` |
 
-D'où deux modes : pagination par `page` pour les lieux et les villes, fenêtres de dates de 50 produits (reprises au dernier jour reçu) pour les artistes et les codes postaux.
+D'où deux modes : pagination par `page` pour les lieux et les villes, fenêtres de dates de 50 produits (reprises au dernier jour reçu) pour les artistes et les codes postaux. La pagination d'un lieu s'arrête sur une page sans aucun produit ou à la dernière page annoncée, jamais sur une page dont tous les produits sont hors spectacle : un lieu qui commence par des pages de visites de musée atteint quand même ses spectacles.
 
 - Le lieu Eventim d'une salle suivie se saisit dans l'administration (onglet Sources) ; il est interrogé sur 24 mois. Les villes d'un département viennent des lieux déjà connus.
 - Identifiant de lieu : `internal:<nom normalisé>@<code postal>` ; la forme sans code postal reste reconnue.
@@ -61,7 +61,7 @@ D'où deux modes : pagination par `page` pour les lieux et les villes, fenêtres
 
 ## Sites de salles
 
-Des salles et billetteries absentes de Ticketmaster et d'Eventim sont lues sur leur propre site : Le Triton (Les Lilas), l'EMB (Sannois), L'Usine à Chapeaux (Rambouillet) et la billetterie Allmol Tickets (Antilles et Guyane, liste JSON publique du site).
+Des salles et billetteries absentes de Ticketmaster et d'Eventim sont lues sur leur propre site : Le Triton (Les Lilas, y compris les adresses d'événement suffixées après la date ; une fiche de l'agenda dont la date est illisible est journalisée), l'EMB (Sannois), L'Usine à Chapeaux (Rambouillet) et la billetterie Allmol Tickets (Antilles et Guyane, liste JSON publique du site).
 
 - Une seule lecture par jour, à 14 h (heure de Paris), jamais la nuit : un concert découvert pendant le sommeil d'un utilisateur en fréquence « à chaque nouveau concert » le réveillerait.
 - Le robot se déclare (`StrapontinBot/1.0`), respecte le `robots.txt` du site et espace ses requêtes de deux secondes.
@@ -177,8 +177,8 @@ Chaque fusion conserve toutes les observations et tous les lieux des deux salles
 - position hors du département de la salle (une position géocodée y est celle d'un homonyme et s'efface d'elle-même) ;
 - salle aux concerts sur plusieurs départements ; salle suivie déjà reconnue contaminée ;
 - salle hébergeant des lieux de noms incompatibles (un nom réduit à des mots génériques et à la ville de la salle n'en est pas un) ; doublons de salles par inclusion de noms ;
-- une même production dans deux salles d'une même commune le même soir, ou deux fiches d'une même salle (`seance_dans_deux_salles`, le détail nomme alors une seule salle) : signalée seulement si les deux salles sont à 2 km au plus (ou sans position connue), une salle à laquelle plus de trois créneaux doubles sont reconnus est un théâtre à plusieurs salles et n'est pas signalée tant que les titres de ses fiches simultanées ne sont pas des variantes d'un même programme (église aux concerts à répétition : Madeleine) (`creneau_double_meme_source`) ; un type de signalement qui dépasse 200 entrées actives en un passage écrit un avertissement dans le journal ;
-- ville d'une salle contredite par sa position (`ville_salle_divergente`) : la position d'une billetterie, imprécise près d'une limite communale, tombe dans une autre commune alors que les concerts de la salle nomment sa ville actuelle ; la ville est gardée et le signalement se referme quand ville et position s'accordent ;
+- une même production dans deux salles d'une même commune le même soir, ou deux fiches d'une même salle (`seance_dans_deux_salles`, le détail nomme alors une seule salle) : signalée seulement si les deux salles sont à 2 km au plus (ou sans position connue) et si les deux fiches ne portent pas chacune un produit Eventim distinct (deux productions de même titre), une salle à laquelle plus de trois créneaux doubles sont reconnus est un théâtre à plusieurs salles et n'est pas signalée tant que les titres de ses fiches simultanées ne sont pas des variantes d'un même programme (église aux concerts à répétition : Madeleine) (`creneau_double_meme_source`) ; un type de signalement qui dépasse 200 entrées actives en un passage écrit un avertissement dans le journal ;
+- ville d'une salle contredite par sa position (`ville_salle_divergente`) : la position d'une billetterie, imprécise près d'une limite communale, tombe dans une autre commune alors que les concerts de la salle nomment sa ville actuelle ; la ville est gardée et le signalement se referme quand ville et position s'accordent, sauf si le code postal de la salle est celui de la position (la ville est alors alignée) ;
 - fiche à venir portant une adresse de prestation, d'hospitalité ou d'accès prioritaire (`produit_prestation_visible`), quelle que soit la billetterie ;
 - fiche qui reçoit un doublon à la fusion nocturne trois nuits sur sept (`fusion_nocturne_repetee`) : la résolution à l'écriture ne rattache pas la republication, la fusion ne fait que corriger après coup ;
 - cycles dans la hiérarchie complexe et sous-salle ; événements sans salle ni artiste depuis 14 jours ;
