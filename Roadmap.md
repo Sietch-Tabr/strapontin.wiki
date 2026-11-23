@@ -4,7 +4,9 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 
 ## À venir
 
-Aucune version annoncée.
+### 3.2.1 (en cours)
+
+- **Dépendances** : Spring Boot 4.2.0 (Spring Framework 7.1, Spring Security 7.2, Spring Data 2026.1, HikariCP 7.1), Flyway 13.13.0, Logback 1.6.8, Guava 33.8.0, resend-java 4.31.0. Les en-têtes du proxy inverse se configurent par `server.request.header.forwarded.strategy`.
 
 ## Versions
 
