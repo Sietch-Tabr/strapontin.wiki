@@ -96,7 +96,7 @@ Les tables de PostgreSQL 19, regroupées par domaine, avec le rôle de leurs col
 
 ## Index trigramme
 
-Huit index GIN (sept après `V109`) `pg_trgm` servent les recherches par fragment de nom (`LIKE '%…%'`, `ILIKE`). Relevé du 23/11/2026 sur la copie de production du dev (16 041 événements, 18 667 observations, 580 salles, 182 artistes) : le plan par défaut, puis le plan forcé sur l'index (`enable_seqscan = off`) pour mesurer ce qu'il apporterait. Aucun index n'a été ajouté ni retiré. Les compteurs de parcours de la production (`pg_stat_user_indexes`) n'ont pas de date de départ avant PostgreSQL 19, qui ajoute `stats_reset` à ces vues : les relire après la migration.
+Huit index GIN (sept après `V109`) `pg_trgm` servent les recherches par fragment de nom (`LIKE '%…%'`, `ILIKE`). Relevé du 23/11/2026 sur la copie de production du dev (16 041 événements, 18 667 observations, 580 salles, 182 artistes) : le plan par défaut, puis le plan forcé sur l'index (`enable_seqscan = off`) pour mesurer ce qu'il apporterait. Aucun index n'a été ajouté ni retiré. Les compteurs de parcours de la production (`pg_stat_user_indexes`) n'ont pas de date de départ avant PostgreSQL 19, qui ajoute `stats_reset` à ces vues ; la colonne reste vide tant qu'aucune remise à zéro n'a eu lieu (`SELECT pg_stat_reset()` une fois après la migration en date le départ), puis les compteurs se relisent après plusieurs jours de charge.
 
 | Index | Taille (dev) | Requête qui le vise | Usage constaté ou seuil |
 |---|---|---|---|
