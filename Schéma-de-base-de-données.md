@@ -93,3 +93,18 @@ Les tables de PostgreSQL 19, regroupées par domaine, avec le rôle de leurs col
 | `push_differes`            | Push retenus pendant la plage silencieuse (22 h à 7 h), envoyés à 7 h                                  |
 | `notifications_version`    | Quelle version de l'application a déjà été notifiée à quel utilisateur                                |
 | `flyway_schema_history`    | Migrations appliquées                                                                                 |
+
+## Index trigramme
+
+Huit index GIN `pg_trgm` servent les recherches par fragment de nom (`LIKE '%…%'`, `ILIKE`). Relevé du 23/11/2026 sur la copie de production du dev (16 041 événements, 18 667 observations, 580 salles, 182 artistes) : le plan par défaut, puis le plan forcé sur l'index (`enable_seqscan = off`) pour mesurer ce qu'il apporterait. Aucun index n'a été ajouté ni retiré. Les compteurs de parcours de la production (`pg_stat_user_indexes`) n'ont pas de date de départ avant PostgreSQL 19, qui ajoute `stats_reset` à ces vues : les relire après la migration.
+
+| Index | Taille (dev) | Requête qui le vise | Usage constaté ou seuil |
+|---|---|---|---|
+| `idx_observations_artiste_brut_trgm`, `idx_observations_salle_brut_trgm` | 2,6 et 3,1 Mo | préfiltre de la recherche texte de Découverte | utilisés par défaut : 66 ms sans, 0,8 ms avec |
+| `idx_evenements_salle_cle_trgm` | 3,2 Mo | recherche d'une salle non résolue (`salle_cle LIKE`) | utilisé par défaut (1,7 ms ; 0,18 ms à chaud contre une lecture complète des 16 041 événements) |
+| `idx_salles_nom_cle_trgm` | 240 ko | recherche d'une salle à l'ajout (`nom_cle LIKE`) | non utilisé : lecture complète 0,09 ms contre 1,0 ms par l'index ; l'index l'emporte au-delà d'environ 1 000 salles |
+| `idx_salles_nom_trgm`, `idx_salles_ville_trgm` | 232 et 112 ko | filtres du Référentiel des salles (`ILIKE`) | non utilisés : 0,19 ms contre 0,23 ms (nom) et 0,15 ms contre 0,58 ms (ville) ; seuil d'environ 1 000 salles |
+| `idx_artistes_nom_trgm` | 104 ko | filtre du Référentiel des artistes (`ILIKE`) | non utilisé : 0,07 ms contre 0,23 ms ; seuil d'environ 700 artistes |
+| `idx_evenements_artiste_norm_trgm` | 2,9 Mo | aucune requête actuelle | inutilisable : la seule recherche d'artiste sur les événements compare `replace(artiste_norm, ' ', '')`, une expression que cet index ne couvre pas ; gardé en attente d'une décision (retrait, ou index sur l'expression si la recherche doit s'accélérer : 2,6 ms aujourd'hui) |
+
+Les seuils des salles et des artistes sont l'extrapolation linéaire de la lecture complète, mesurée à 0,3 µs par ligne, face au coût presque constant de l'index ; ils se vérifient en rejouant les mêmes requêtes quand ces tables approchent le seuil.
