@@ -85,7 +85,7 @@ Le module `worker` est rangé par domaine : `notification` (digest, annonce de v
 
 | Niveau                         | Outils                                           | Portée                                                           |
 | ------------------------------ | ------------------------------------------------ | ---------------------------------------------------------------- |
-| Unitaires et intégration Java  | JUnit 6, Mockito, Testcontainers (PostgreSQL 18) | Services, dépôts, migrations réelles                             |
+| Unitaires et intégration Java  | JUnit 6, Mockito, Testcontainers (PostgreSQL 19) | Services, dépôts, migrations réelles                             |
 | Fonctions du front             | Vitest                                           | `front/src/utils/`, contrôle des gabarits (tableaux, dialogues)  |
 | Bout en bout                   | Playwright, cinq navigateurs                     | Parcours réels sur le LXC dev                                    |
 | Analyse statique               | Checkstyle, PMD, Spotless, ESLint, stylelint     | Bloquante en CI                                                  |
@@ -93,4 +93,4 @@ Le module `worker` est rangé par domaine : `notification` (digest, annonce de v
 
 ## Stack
 
-Java 27, Spring Boot 4.2, Spring Security 7, Spring Session JDBC, Quartz, Flyway 13, PostgreSQL 18, Jackson 3, Resend, Web Push (VAPID, `com.interaso:webpush`) ; Vue 3, Vite, Vue Router, @unplugin-pwa/vite ; Maven, GitHub Actions.
+Java 27, Spring Boot 4.2, Spring Security 7, Spring Session JDBC, Quartz, Flyway 13, PostgreSQL 19, Jackson 3, Resend, Web Push (VAPID, `com.interaso:webpush`) ; Vue 3, Vite, Vue Router, @unplugin-pwa/vite ; Maven, GitHub Actions.

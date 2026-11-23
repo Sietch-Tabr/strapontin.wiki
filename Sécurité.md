@@ -150,3 +150,7 @@ L'application tourne dans un LXC privé, sur un VLAN isolé, derrière Nginx Pro
 | Fuite de secrets                           | `.env` hors git ; configuration chiffrée ; rotation outillée                                                           |
 | Fichier altéré sur le serveur              | Contrôle d'intégrité quotidien et avant déploiement                                                                    |
 | Saturation (quota, base)                   | Plafonds par utilisateur ; limites de débit ; `statement_timeout` PostgreSQL de 30 s                                   |
+
+## Accès au serveur (3.2.1)
+
+Le LXC n'accepte plus de mot de passe SSH, bannit les adresses qui échouent (fail2ban) et filtre son trafic entrant (nftables, refus par défaut). Le détail et le contrôle quotidien sont dans la page Exploitation.

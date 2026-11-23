@@ -12,6 +12,7 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 - **Administration** : « Marquer comme traité » est conservé pour tous les types de signalement : les lieux dispersés et les salles au même lieu traités à la main ne reviennent plus la nuit suivante.
 - **Salles** : un élément Wikidata qui est une œuvre d'art (statue, sculpture, peinture) n'est plus rattaché à une salle, et un rattachement déjà posé est invalidé par le contrôle nocturne.
 - **Exploitation** : l'alerte de baisse de volume d'un cycle se compare à la médiane des cinq derniers cycles et ne se déclenche plus à volume normal.
+- **Exploitation et sécurité** : PostgreSQL 19 (procédure de migration avec snapshot, essai préalable sur le dev) ; réglages PostgreSQL définis une fois, appliqués et contrôlés chaque nuit ; `pg_stat_statements` pour identifier les requêtes coûteuses sans journaliser de paramètres ; SSH par clé seulement, fail2ban et pare-feu nftables ; contrôle quotidien du retard de mises à jour système et mise à jour hebdomadaire planifiable avec snapshot.
 - **Dépendances** : Spring Boot 4.2.0 (Spring Framework 7.1, Spring Security 7.2, Spring Data 2026.1, HikariCP 7.1), Flyway 13.13.0, Logback 1.6.8, Guava 33.8.0, resend-java 4.31.0. Les en-têtes du proxy inverse se configurent par `server.request.header.forwarded.strategy`.
 
 ## Versions

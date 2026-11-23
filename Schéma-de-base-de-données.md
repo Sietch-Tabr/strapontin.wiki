@@ -1,6 +1,6 @@
 # Schéma de base de données
 
-Les tables de PostgreSQL 18, regroupées par domaine, avec le rôle de leurs colonnes notables. Le schéma est celui de la dernière migration ; la liste exhaustive des colonnes se lit dans la base (`\d nom_table`).
+Les tables de PostgreSQL 19, regroupées par domaine, avec le rôle de leurs colonnes notables. Le schéma est celui de la dernière migration ; la liste exhaustive des colonnes se lit dans la base (`\d nom_table`).
 
 ## Migrations
 

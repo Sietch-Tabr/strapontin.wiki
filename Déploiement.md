@@ -11,7 +11,7 @@ L'infrastructure de Strapontin, l'intégration continue et la mise en production
 | Dev            | LXC 114, `192.168.20.78`, démarré à la demande                                                           |
 | CI             | GitHub Actions (runners hébergés par GitHub, Ubuntu 24.04)                                               |
 | Reverse proxy  | Nginx Proxy Manager (LXC 100) : `strapontin.kwaite.fr` → `192.168.20.79:8080`                            |
-| Sur chaque LXC | PostgreSQL 18 ; `strapontin-web` (8080, actuator 9090) ; `strapontin-worker` (local 8081, actuator 9091) |
+| Sur chaque LXC | PostgreSQL 19 ; `strapontin-web` (8080, actuator 9090) ; `strapontin-worker` (local 8081, actuator 9091) |
 
 La CI ne reçoit aucun secret de déploiement et n'atteint ni les LXC ni l'hyperviseur : un pipeline compromis ne peut rien livrer. Les JAR sont livrés depuis le poste de l'administrateur.
 
