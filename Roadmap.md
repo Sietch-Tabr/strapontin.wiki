@@ -7,6 +7,7 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 ### 3.2.1 (en cours)
 
 - **Concerts et salles** : les spectacles d'un lieu dont les premières pages de résultats sont des visites de musée (Institut du Monde Arabe) sont de nouveau rafraîchis ; les événements du Triton republiés sous une adresse suffixée sont lus ; deux productions de même titre dans deux salles proches (Casse-Noisette) ne sont plus signalées comme une séance en double ; la ville d'une salle suit sa commune réelle quand son code postal la confirme (Le K à Tinqueux).
+- **Application** : au chargement complet d'une page, la session, la bannière système et l'alerte de canal de notification perdu ne sont plus demandées deux fois au serveur ; la bannière et l'alerte se relisent toujours à chaque changement de page.
 - **Administration** : une séance suivie que sa billetterie ne renvoie plus depuis environ deux jours apparaît dans « À traiter » (« Fiche suivie que sa billetterie ne renvoie plus ») pour être vérifiée sur le site de la salle avant qu'elle ne soit proposée à la suppression.
 - **Administration** : « Marquer comme traité » est conservé pour tous les types de signalement : les lieux dispersés et les salles au même lieu traités à la main ne reviennent plus la nuit suivante.
 - **Salles** : un élément Wikidata qui est une œuvre d'art (statue, sculpture, peinture) n'est plus rattaché à une salle, et un rattachement déjà posé est invalidé par le contrôle nocturne.
