@@ -4,7 +4,13 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 
 ## À venir
 
-Aucune version annoncée.
+### 3.2.2 — en préparation
+
+- **Concerts et salles** : un lot de la récupération par région n'échoue plus en entier à cause d'une salle dont le nom répète un mot (« Courbevoie Courbevoie ») ; les spectacles d'un théâtre dont la première page de résultats Ticketmaster n'a aucun concert (Essaïon) sont lus jusqu'au bout ; un lieu Eventim renommé est retrouvé par son code postal ; les soirées à deux plateaux du Triton sont lues.
+- **Salles** : deux lieux distincts d'une commune à nom composé (Brie-Comte-Robert) ne sont plus confondus ; une salle renommée (L'Échappée, ex-Théâtre de Châtillon) n'existe plus en double quand une même séance les relie ; une salle dont la position est périmée après un déménagement est signalée aux administrateurs.
+- **Concerts** : un concert annoncé sous un titre à deux artistes (Vitaa & Slimane) est une seule fiche, que l'on suive l'un ou l'autre.
+- **Exploitation** : l'alerte de baisse de volume reste affichée tant que le niveau n'est pas rétabli.
+- **Robustesse** : un signalement ou une bannière sans type, un verrouillage de compte sans nom d'utilisateur, un résultat Nominatim ou Deezer incomplet, un champ Ticketmaster absent et une version d'application inconnue n'interrompent plus l'opération ; la restauration refuse un chemin d'environnement sans dossier avant toute action.
 
 ## Versions
 
