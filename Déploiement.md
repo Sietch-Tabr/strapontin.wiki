@@ -28,7 +28,7 @@ Chaque push sur `main` déclenche `.github/workflows/ci.yml`, qui teste, analyse
 | `secrets`         | Détection de secrets (gitleaks) sur tout l'historique                                                    | —                                                           |
 | `construction`    | JAR web et worker (avec l'application Vue du job `front`), attestation de provenance                     | tous les précédents                                         |
 
-Les trois jobs qui ne livrent rien (`tests-java`, `analyse-statique`, `dependances`) gardent les dépendances Maven en cache, pour ne pas retélécharger environ 140 Mo à chaque exécution ; `construction` et `publication` n'ont aucun cache, donc les JAR livrés et attestés viennent toujours de Maven Central. Seuls les push de `main` et de tags écrivent dans ce cache.
+Les trois jobs qui ne livrent rien (`tests-java`, `analyse-statique`, `dependances`) gardent les dépendances Maven en cache, pour ne pas retélécharger environ 140 Mo à chaque exécution ; `construction` et `publication` n'ont aucun cache, donc les JAR livrés et attestés viennent toujours de Maven Central. Seuls les push de `main` et de tags écrivent dans ce cache. Quand Maven Central refuse un téléchargement malgré les reprises de Maven (limite de débit, HTTP 429), `scripts/mvn-avec-reprise.sh` relance la commande entière, trois exécutions au plus ; une erreur de construction n'est jamais rejouée et les fichiers livrés restent identiques.
 
 Les actions sont épinglées par leur SHA de commit, les images d'outils par leur condensat, et le jeton de la CI est en lecture seule sauf dans `construction` (attestation). Les JAR et le build du front passent d'un job à l'autre par des artefacts conservés un jour.
 
