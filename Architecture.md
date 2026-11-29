@@ -88,7 +88,7 @@ Le module `worker` est rangé par domaine : `notification` (digest, annonce de v
 | Unitaires et intégration Java  | JUnit 6, Mockito, Testcontainers (PostgreSQL 19) | Services, dépôts, migrations réelles                             |
 | Fonctions du front             | Vitest                                           | `front/src/utils/`, contrôle des gabarits (tableaux, dialogues)  |
 | Bout en bout                   | Playwright, cinq navigateurs                     | Parcours réels sur le LXC dev                                    |
-| Analyse statique               | Checkstyle, PMD, Spotless, ESLint, stylelint     | Bloquante en CI                                                  |
+| Analyse statique               | Checkstyle, PMD, SpotBugs, Spotless, ESLint, stylelint | Bloquante en CI                                                  |
 | Vulnérabilités des dépendances | osv-scanner (Maven, npm)                         | Bloquante en CI, `scripts/analyse-dependances.sh local` en local ; exceptions datées dans `osv-scanner.toml` |
 
 ## Stack

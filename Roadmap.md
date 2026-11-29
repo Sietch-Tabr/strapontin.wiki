@@ -4,19 +4,21 @@ Ce que chaque version apporte aux utilisateurs et aux administrateurs, de la plu
 
 ## À venir
 
-### 3.2.2 — en préparation
-
-- **Concerts et salles** : un lot de la récupération par région n'échoue plus en entier à cause d'une salle dont le nom répète un mot (« Courbevoie Courbevoie ») ; les spectacles d'un théâtre dont la première page de résultats Ticketmaster n'a aucun concert (Essaïon) sont lus jusqu'au bout ; un lieu Eventim renommé est retrouvé par son code postal ; les soirées à deux plateaux du Triton sont lues.
-- **Salles** : deux lieux distincts d'une commune à nom composé (Brie-Comte-Robert) ne sont plus confondus ; une salle renommée (L'Échappée, ex-Théâtre de Châtillon) n'existe plus en double quand une même séance les relie ; une salle dont la position est périmée après un déménagement est signalée aux administrateurs.
-- **Concerts** : un concert annoncé sous un titre à deux artistes (Vitaa & Slimane) est une seule fiche, que l'on suive l'un ou l'autre.
-- **Sécurité** : les adresses e-mail des journaux sont remplacées par une empreinte SHA-256 tronquée à la place d'un code de 32 bits qui pouvait confondre deux adresses ; la durée de conservation (30 jours) et la nature des données personnelles de `logs_admin` sont documentées.
-- **Qualité** : l'analyse statique ajoute SpotBugs, contrôle les captures d'exceptions génériques et le refus des paramètres nuls, et la lecture des réponses JSON externes est typée.
-- **Exploitation** : la chaîne d'intégration continue relance une commande Maven refusée par Maven Central (limite de débit, HTTP 429) au lieu d'exiger une relance manuelle du run, sans changer les fichiers livrés.
-- **Exploitation** : la réconciliation Wikidata (salles et artistes) utilise le nouveau service de requêtes de Wikimedia, qui remplace celui arrêté le 30 juin 2027 : plus de requêtes de 20 à 30 s ni de dépassements de délai sur un cycle normal.
-- **Exploitation** : l'alerte de baisse de volume reste affichée tant que le niveau n'est pas rétabli.
-- **Robustesse** : un signalement ou une bannière sans type, un verrouillage de compte sans nom d'utilisateur, un résultat Nominatim ou Deezer incomplet, un champ Ticketmaster absent et une version d'application inconnue n'interrompent plus l'opération ; la restauration refuse un chemin d'environnement sans dossier avant toute action.
+Aucune version annoncée.
 
 ## Versions
+
+### 3.2.2 — 29 novembre 2026
+
+- **Concerts et salles** : Les spectacles d'un théâtre dont la première page de résultats Ticketmaster ne contient aucun concert (Essaïon, La flûte enchantée) sont lus jusqu'au bout.
+- **Concerts et salles** : Un lieu dont Eventim écrit autrement le nom (accents, majuscules : Théâtre Jacques Prévert) est retrouvé par son code postal : ses spectacles ne disparaissent plus.
+- **Concerts et salles** : Deux lieux distincts d'une commune à nom composé (Le Potomak et Le Safran, à Brie-Comte-Robert) ne sont plus confondus, et une salle renommée (L'Échappée, ex-Théâtre de Châtillon) n'existe plus en double quand une même séance les relie.
+- **Concerts et salles** : Un concert annoncé sous un titre à deux artistes (Vitaa & Slimane) est une seule fiche, que l'on suive l'un ou l'autre ; les soirées à deux plateaux du Triton sont lues.
+- **Concerts et salles** : Une salle dont la position est périmée après un déménagement (Le K, à Reims) est signalée aux administrateurs : le changelog ne prétend plus qu'elle est à Tinqueux.
+- **Application** : Un signalement ou une bannière sans type, un verrouillage de compte sans nom d'utilisateur, un résultat incomplet de Nominatim ou de Deezer et un champ absent chez Ticketmaster n'interrompent plus l'opération.
+- **Application** : Les adresses e-mail des journaux d'administration sont représentées par une empreinte SHA-256 plutôt que par un code de 32 bits.
+- **Administration** : L'alerte de baisse de volume reste affichée tant que le niveau n'est pas rétabli, et un lot de récupération qui contient une fiche fautive écrit les autres fiches.
+- **Administration** : La réconciliation Wikidata des salles et des artistes utilise le nouveau service de requêtes de Wikimedia (environ 4 minutes au lieu de 20 à 35).
 
 ### 3.2.1 — 23 novembre 2026
 

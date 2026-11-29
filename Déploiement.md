@@ -22,7 +22,7 @@ Chaque push sur `main` déclenche `.github/workflows/ci.yml`, qui teste, analyse
 | Job               | Contenu                                                                                                  | Après                                                       |
 | ----------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | `tests-java`      | Tests Java des quatre modules (Testcontainers)                                                           | —                                                           |
-| `analyse-statique`| Checkstyle, PMD (duplication comprise), Spotless, tests des scripts d'exploitation                       | —                                                           |
+| `analyse-statique`| Checkstyle, PMD (duplication comprise), SpotBugs, Spotless, tests des scripts d'exploitation            | —                                                           |
 | `front`           | Outillage `.claude`, avertissements de `npm ci` et du build, Vitest, ESLint, stylelint, build de l'application | —                                                    |
 | `dependances`     | Inventaire des dépendances Java (CycloneDX) puis vulnérabilités connues (OSV), Java et npm, bloquante    | —                                                           |
 | `secrets`         | Détection de secrets (gitleaks) sur tout l'historique                                                    | —                                                           |
