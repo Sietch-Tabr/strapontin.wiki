@@ -82,6 +82,18 @@ Les choix structurants du projet et leur raison. Chaque décision : le problème
 **Choix.** Les six commandes (`aide-check`, `declencher-job`, `backup-local`, `backup`, `rotation-secrets`, `restore`) vivent dans le module `exploitation-controle`, sans Spring, au-dessus de la bibliothèque `exploitation-commun`. Les scripts de `scripts/` n'en sont que des enveloppes qui lancent le JAR. Les commandes du système sont injectées : chaque commande est testée sans PostgreSQL ni systemd, puis essayée en réel sur le dev. Aucun repli shell : si le JAR manque, l'opération échoue avec un message clair.
 **Conséquences.** Les opérations sensibles ont des tests de comportement (retours arrière, refus avant tout dommage, erreur SQL fatale). Le JAR est livré avec la release et mis en place par `update.sh` ; un LXC neuf a besoin d'un premier déploiement avant de pouvoir restaurer. La CI lance le vrai JAR avec de faux `su` et `systemctl` pour tester la restauration.
 
+### Wikidata lu sur le service de requêtes de nouvelle génération
+
+**Problème.** L'ancien service (`query.wikidata.org`, Blazegraph) accorde 60 s de calcul par minute à chaque client, répondait 429 ou dépassait le délai de lecture, et sera arrêté le 30 juin 2027 : la réconciliation nocturne durait de 20 à 35 minutes pour un résultat minime.
+**Choix.** `query-next.wikidata.org` (QLever), qui ne gère ni `wikibase:mwapi` ni `SERVICE wikibase:label`. Les candidats d'un nom viennent de la recherche d'entités de l'API Action, les propriétés d'une requête sur ces seuls candidats, les libellés d'un `OPTIONAL` par langue.
+**Conséquences.** Réconciliation du dev en environ 4 minutes, sans délai dépassé. Le même `wikidata_id` est retrouvé sur 15 artistes sur 16 et 13 salles sur 16 mesurés ; les écarts sont des refus voulus ou des absences côté API. Le service n'a aucun engagement de disponibilité (SLO) : une panne se reconnaît dans `logs_admin` (« en échec partiel ») sans bloquer le cycle.
+
+### SpotBugs bloquant avec un filtre de départ
+
+**Problème.** Aucun outil ne contrôlait les déréférencements de valeurs nulles, les copies de collections exposées ni les captures d'exceptions trop larges, racine commune de plusieurs défauts du jalon.
+**Choix.** SpotBugs 4.10.5.0 bloquant en CI, avec un fichier de filtre qui écarte, motif écrit à l'appui, l'injection de dépendances, les gabarits d'e-mail, les contrôleurs authentifiés et les types de réponse du module web. Règles PMD en complément : paramètres déréférencés refusés nuls, captures génériques justifiées méthode par méthode.
+**Conséquences.** Le filtre est la décision sur les alertes (322 mesurées, 0 restante). Une règle sur tous les paramètres (1 158 sites) a été essayée puis abandonnée : le code utilise `null` comme valeur absente et une soixantaine de tests ont échoué.
+
 ## Remplacées
 
 | Décision                     | Remplacée par                             |
