@@ -13,7 +13,7 @@ Les données conservées, les protections en place, la gestion des secrets et la
 | Artistes, salles suivis, préférences   | `user_artistes`, `user_salles`, `user_config` | Service rendu                          |
 | Sessions et appareils (navigateur, OS) | `SPRING_SESSION`, `session_appareils`         | Connexion, liste des appareils         |
 | Abonnements push                       | `push_abonnements`                            | Notifications                          |
-| Adresse IP, identifiant                | `logs_admin`                                  | Accès refusés, tentatives de connexion |
+| Adresse IP, identifiant, e-mail        | `logs_admin`, 30 jours                        | Connexions, accès refusés, audit admin |
 
 Aucune donnée de paiement : la billetterie se fait chez Ticketmaster ou Eventim.
 
@@ -34,7 +34,7 @@ La dernière activité est mise à jour par le web, au plus une fois par jour et
 
 **Suppression d'un compte** (par l'utilisateur, un administrateur ou une purge) : effacement en cascade de ses sessions, mot de passe, liens en attente, artistes et salles suivis, préférences, correspondances et abonnements push. Les concerts, partagés par tous, restent.
 
-**Journaux** : `logs_admin` est purgé après 30 jours.
+**Journaux** : `logs_admin` est purgé après 30 jours (`purger:logs-admin`, une seule durée pour tous les types d'entrée). Il contient, selon l'événement, l'identifiant et l'adresse IP de chaque connexion réussie ou échouée, des refus de limitation de débit, des défis et activations de la double authentification, des réauthentifications d'administrateur, et deux adresses e-mail en clair (compte créé par un administrateur, nouvelle adresse demandée par un utilisateur). Les autres adresses e-mail (envois, incidents Resend) n'y figurent que sous forme d'empreinte : SHA-256 tronqué à 64 bits, soit 16 caractères hexadécimaux. Ce n'est pas un pseudonyme : une adresse connue se retrouve par essai. Seuls les administrateurs lisent `logs_admin` (`/api/admin/**` exige le rôle `ADMIN`). La durée de 30 jours est une décision : elle laisse le temps d'enquêter sur une attaque ou un compte compromis ; la modifier suppose de revoir ce paragraphe.
 
 ## Protections
 
