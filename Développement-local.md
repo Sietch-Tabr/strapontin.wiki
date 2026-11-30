@@ -91,3 +91,12 @@ La première demande la version proposée (la release publiée la plus récente,
 3. Saisir les clés dans Administration → Configuration, puis lancer `seed-e2e.sh`.
 
 Pour repartir d'une copie de la prod sans en reprendre les secrets, voir le skill `/restauration-dev`.
+
+## Pièges connus de l'environnement
+
+- **Numéro de migration Flyway** : ne jamais chercher la dernière version avec `ls | tail` ni `MAX(version)` de `flyway_schema_history` (colonne texte, tri lexical : `"9"` dépasse `"20"`). Trier par numéro réel : `ls java/web/src/main/resources/db/migration | sed 's/V\([0-9]*\)__.*/\1 &/' | sort -n`. Deux migrations de même numéro empêchent le démarrage ; seuls un démarrage réel ou un test d'intégration le révèlent.
+- **Eclipse (jdtls) et Maven en ligne de commande** : sur le même arbre source, ils peuvent se concurrencer et produire des erreurs `cannot find symbol` ou `Failed to delete target/classes` transitoires. Relancer avec `clean` ; si l'erreur disparaît sans changement de code, c'était cette concurrence.
+- **Safari MCP** : un menu natif `<select>` ouvert par `page_interactions` peut geler tout le serveur MCP. Pour déboguer des pages avec des `<select>`, utiliser un script Playwright autonome (`e2e/outils/releve-console.mjs`).
+- **Lire le dev sans le démarrer** : depuis l'hôte Proxmox, `pct mount 114` monte son disque sous `/var/lib/lxc/114/rootfs` (journaux, base en lecture), puis `pct unmount 114`. Aucun service ni timer ne démarre.
+- **Maven après un renommage ou une extraction de classes** : `mvn clean compile test-compile`, jamais `compile` seul (les `.class` périmés de `target/` masquent un symbole manquant). Jamais `-DskipTests`.
+- **Hook de formatage Java** : il supprime tout import sans usage au moment de l'édition. Écrire l'import et son premier usage dans la même modification, sinon `grep -n "^import"` avant de compiler.

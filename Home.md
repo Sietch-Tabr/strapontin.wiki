@@ -9,7 +9,7 @@ Application web qui réunit les concerts et spectacles publiés en France par Ti
 | [[Manuel-utilisateur]]        | Suivre des artistes et des salles, filtrer, régler son compte |
 | [[Préférences-export-import]] | Sauvegarder et restaurer ses préférences                      |
 | [[Glossaire]]                 | Le vocabulaire du projet                                      |
-| [[Roadmap]]                   | Ce que chaque version a apporté, et ce qui vient              |
+| [[Roadmap]]                   | Ce qui est prévu (l'historique est dans /changelog et les releases) |
 
 ## Administrer
 
@@ -23,6 +23,7 @@ Application web qui réunit les concerts et spectacles publiés en France par Ti
 | Page                          | Pour                                                                 |
 | ----------------------------- | -------------------------------------------------------------------- |
 | [[Spécifications]]            | Fonctions et règles métier                                           |
+| [[Contribuer]]                | Du ticket à la release : tickets, branches, CI locale, dépendances   |
 | [[Architecture]]              | Modules, jobs, flux de données                                       |
 | [[Sources-de-données]]        | Billetteries et enrichissement, rapprochement des concerts et salles |
 | [[Schéma-de-base-de-données]] | Tables et migrations                                                 |
