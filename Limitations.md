@@ -22,7 +22,7 @@ Ce que l'application ne fait pas, ou fait imparfaitement, par conception ou par 
 
 **Doublons résiduels.** Deux publications du même concert peuvent rester distinctes si les noms divergent trop et qu'aucune position ne permet de les rapprocher (salle renommée en profondeur par une billetterie, par exemple). Les contrôles nocturnes en signalent une partie dans « À traiter ».
 
-**Positions approximatives.** Une billetterie publie parfois le centre-ville plutôt que l'adresse exacte (écart mesuré jusqu'à 7 km). Une salle n'est écartée pour cause de distance qu'au-delà de 20 km.
+**Positions approximatives.** Une billetterie publie parfois le centre-ville plutôt que l'adresse exacte (écart de plusieurs kilomètres). Une salle n'est écartée pour cause de distance qu'au-delà de 20 km.
 
 **Salle sans ville.** La commune vient des concerts, des lieux des billetteries, de l'élément Wikidata ou, à défaut, du géocodage inverse de la position de la salle (vingt par nuit, même département). Une salle sans position ni commune publiée reste sans ville et signalée.
 

@@ -86,13 +86,13 @@ Les choix structurants du projet et leur raison. Chaque décision : le problème
 
 **Problème.** L'ancien service (`query.wikidata.org`, Blazegraph) accorde 60 s de calcul par minute à chaque client, répondait 429 ou dépassait le délai de lecture, et sera arrêté le 30 juin 2027 : la réconciliation nocturne durait de 20 à 35 minutes pour un résultat minime.
 **Choix.** `query-next.wikidata.org` (QLever), qui ne gère ni `wikibase:mwapi` ni `SERVICE wikibase:label`. Les candidats d'un nom viennent de la recherche d'entités de l'API Action, les propriétés d'une requête sur ces seuls candidats, les libellés d'un `OPTIONAL` par langue.
-**Conséquences.** Réconciliation du dev en environ 4 minutes, sans délai dépassé. Le même `wikidata_id` est retrouvé sur 15 artistes sur 16 et 13 salles sur 16 mesurés ; les écarts sont des refus voulus ou des absences côté API. Le service n'a aucun engagement de disponibilité (SLO) : une panne se reconnaît dans `logs_admin` (« en échec partiel ») sans bloquer le cycle.
+**Conséquences.** La réconciliation n'attend plus de délai dépassé et retrouve les mêmes `wikidata_id` que l'ancien service, aux refus voulus et aux absences côté API près. Le service n'a aucun engagement de disponibilité (SLO) : une panne se reconnaît dans `logs_admin` (« en échec partiel ») sans bloquer le cycle.
 
 ### SpotBugs bloquant avec un filtre de départ
 
 **Problème.** Aucun outil ne contrôlait les déréférencements de valeurs nulles, les copies de collections exposées ni les captures d'exceptions trop larges, racine commune de plusieurs défauts du jalon.
 **Choix.** SpotBugs 4.10.5.0 bloquant en CI, avec un fichier de filtre qui écarte, motif écrit à l'appui, l'injection de dépendances, les gabarits d'e-mail, les contrôleurs authentifiés et les types de réponse du module web. Règles PMD en complément : paramètres déréférencés refusés nuls, captures génériques justifiées méthode par méthode.
-**Conséquences.** Le filtre est la décision sur les alertes (322 mesurées, 0 restante). Une règle sur tous les paramètres (1 158 sites) a été essayée puis abandonnée : le code utilise `null` comme valeur absente et une soixantaine de tests ont échoué.
+**Conséquences.** Le filtre est la décision sur les alertes (aucune alerte ne reste). Une règle sur tous les paramètres a été essayée puis abandonnée : le code utilise `null` comme valeur absente et de nombreux tests échouaient.
 
 ## Remplacées
 
