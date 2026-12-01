@@ -27,7 +27,7 @@ Automatique (préférence de l'appareil), clair ou sombre. La classe `sombre` es
 
 | Largeur      | Navigation                                                                                                                    |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| 1024 px et + | Barre latérale fixe : Accueil, Mes spectacles, Découverte, Mes artistes, Mes salles, puis Admin, Nouveautés, Aide, Paramètres |
+| 1024 px et + | Barre latérale fixe : Accueil, Mes spectacles, Découverte, Mes artistes, Mes salles, puis Admin, Paramètres, Aide, Nouveautés |
 | moins        | Barre du bas (Accueil, Mes spectacles, Découverte) et bouton « Plus » ouvrant un tiroir pour le reste                         |
 
 - Le tiroir est un `<dialog>` natif : fermeture par le fond, Échap ou glissement vers le bas.

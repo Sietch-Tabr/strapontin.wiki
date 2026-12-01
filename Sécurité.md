@@ -52,16 +52,16 @@ La dernière activité est mise à jour par le web, au plus une fois par jour et
 
 **Liens envoyés par email.** Jetons aléatoires stockés hachés (SHA-256), préfixés par usage (`reset:`, `invite:`), à durée limitée. Les liens sont construits sur `PUBLIC_BASE_URL`, jamais sur l'en-tête `Host` de la requête ; sans elle, l'envoi est refusé.
 
-**En-têtes HTTP** (Spring et Nginx Proxy Manager) :
+**En-têtes HTTP** (valeurs servies en production, relevées sur `https://strapontin.kwaite.fr` ; Nginx Proxy Manager masque et remplace cinq en-têtes de Spring : `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` et `X-Frame-Options`. Spring pose la même HSTS sans `preload` et une `Permissions-Policy` qui ajoute `payment=()`) :
 
 | En-tête                     | Valeur                                                                                                                                                                                                                                       |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains`                                                                                                                                                                                                        |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload`                    |
 | `Content-Security-Policy`   | `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'` |
 | `X-Frame-Options`           | `DENY`                                                                                                                                                                                                                                       |
 | `X-Content-Type-Options`    | `nosniff`                                                                                                                                                                                                                                    |
 | `Referrer-Policy`           | `strict-origin-when-cross-origin`                                                                                                                                                                                                            |
-| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=(), payment=()`                                                                                                                                                                                       |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |
 | `X-Robots-Tag`              | `noindex, nofollow` (et `robots.txt` interdisant tout)                                                                                                                                                                                       |
 
 Sous WebKit (Safari), chaque liste déroulante produit dans la console une violation `style-src-attr` de cette politique : comportement du moteur, reproduit sur une page vide et absent de Chromium et de Firefox. La politique n'est pas assouplie pour la faire taire.

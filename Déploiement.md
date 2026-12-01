@@ -7,7 +7,7 @@ L'infrastructure de Strapontin, l'intégration continue et la mise en production
 | Élément        | Valeur                                                                                                   |
 | -------------- | -------------------------------------------------------------------------------------------------------- |
 | Hyperviseur    | Proxmox VE (hôte `192.168.1.99`, réseau d'administration distinct)                                       |
-| Prod           | LXC 113, Debian 13 non privilégié, `192.168.20.79` (VLAN 20), 2 vCPU, 2 Go, 20 Go                        |
+| Prod           | LXC 113, Debian 13 non privilégié, `192.168.20.79` (VLAN 20), 2 vCPU, 3 Go, 20 Go                        |
 | Dev            | LXC 114, `192.168.20.78`, démarré à la demande                                                           |
 | CI             | GitHub Actions (runners hébergés par GitHub, Ubuntu 24.04)                                               |
 | Reverse proxy  | Nginx Proxy Manager (LXC 100) : `strapontin.kwaite.fr` → `192.168.20.79:8080`                            |

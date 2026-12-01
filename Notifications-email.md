@@ -20,7 +20,11 @@ Les emails que l'application envoie, à qui et quand, et les garde-fous qui prot
 | Préavis de révocation administrateur   | Rétrogradation différée lancée (7 jours)                                              |
 | Suppression du compte                  | Compte supprimé                                                                       |
 | Relance et suppression pour inactivité | 6 mois sans activité, puis fin du délai de grâce                                      |
+| Relance d'invitation | Invitation jamais activée au 6e jour, avec un nouveau lien valable 7 jours |
 | Notifications push arrêtées            | Dernier appareil push retiré, quels que soient les autres canaux ; une fois par perte |
+| Notifications push jamais activées | Push coché sans aucun appareil abonné, dès qu'un concert l'attend depuis plus d'un jour |
+| Clés push renouvelées | Régénération des clés VAPID : les appareils du compte sont supprimés |
+| Nouvelle version | Annonce d'une version aux utilisateurs sans appareil push abonné ; une fois par version |
 | Communication d'incident               | Publiée par un administrateur avec le canal email                                     |
 | Confirmation d'un signalement de salle | Après le signalement d'une salle manquante                                            |
 
@@ -35,6 +39,7 @@ Les emails que l'application envoie, à qui et quand, et les garde-fous qui prot
 | Rebond ou plainte pour spam                   | Webhook Resend ; au plus un par heure et par type       |
 | Signalement d'un utilisateur, salle manquante | Formulaires de l'Aide et de la page Salles              |
 | Quota Resend                                  | 80 % du quota du jour ou du mois                        |
+| Mise à jour de l'application | Fin d'une mise à jour depuis l'administration, réussie ou non |
 
 Sans clé Resend configurée, aucun email n'est envoyé : les liens d'invitation et de réinitialisation s'affichent alors dans l'administration.
 

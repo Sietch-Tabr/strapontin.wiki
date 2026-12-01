@@ -15,14 +15,14 @@ Les tables de PostgreSQL 19, regroupées par domaine, avec le rôle de leurs col
 
 - Identité : `artiste_norm`, `date`, `heure`, `salle_id`, unique ensemble (`uq_evenements`, valeurs nulles comprises).
 - `maintenu_le` : séance que l’administrateur a gardée alors qu’une billetterie ne la renvoie plus ; elle n’est plus signalée à supprimer.
-- Rattachement : `artiste_id`, `salle_id` (null tant que non résolus), `salle_norm`, `dept`, `ville` (reprise de la salle quand la billetterie l'omet, jamais vide).
+- Rattachement : `artiste_id`, `salle_id` (null tant que non résolus), `salle_norm`, `salle_cle` (colonne générée : `salle_norm` réduit aux lettres et chiffres, pour la recherche d'une salle non résolue), `dept`, `ville` (reprise de la salle quand la billetterie l'omet, jamais vide).
 - Vente : `statut` (`onsale`, `presale`, `offsale`, `rescheduled`, `postponed`, `cancelled`), `disponible` (calculé : en vente, prévente, reporté ou inconnu), `presale_debut`, `presale_nom`.
 - Disparition : `absences_consecutives`, `absence_detectee_le`, `suppression_suggeree_le` (proposé à l'administrateur).
 - `first_seen`, `updated_at`.
 
 **`observations`** : une publication d'un événement par une billetterie, avec le `statut` qu'elle donne à l'événement (`cancelled` par exemple).
 
-- `evenement_id`, `source` (`ticketmaster`, `eventim`, `digitick`), `url` ; unique par événement, source et URL (`uq_observations`).
+- `evenement_id`, `source` (`ticketmaster`, `eventim`, `digitick`, `site_salle`), `url` ; unique par événement, source et URL (`uq_observations`).
 - `artiste_brut`, `salle_brut` : noms tels que publiés.
 
 **`evenement_artistes`** : autres artistes d'une soirée partagée (festival, plateau) : `evenement_id`, `artiste_norm`, `artiste_nom` (tel que publié), `artiste_id` (relié dès que l'artiste entre au référentiel). Les matches et notifications en tiennent compte.
@@ -33,7 +33,7 @@ Les tables de PostgreSQL 19, regroupées par domaine, avec le rôle de leurs col
 
 **`salles`** : une salle réelle.
 
-- `nom`, `nom_norm`, `nom_affiche` (correction manuelle prioritaire), `salle_cle` (clé unique : nom normalisé, suivi du département pour un homonyme).
+- `nom`, `nom_norm`, `nom_cle` (colonne générée : `nom_norm` réduit aux lettres et chiffres, pour la recherche à l'ajout), `nom_affiche` (correction manuelle prioritaire), `salle_cle` (clé unique : nom normalisé, suivi du département pour un homonyme).
 - Lieu : `ville`, `dept`, `code_postal`, `latitude`, `longitude`, `origine_position` (`wikidata`, `sources` ou `geocodage`). `commune_verifiee_le` : dernière vérification de la commune par géocodage inverse.
 - `salle_parent_id` : complexe dont la salle est une sous-salle.
 - Enrichissement : `wikidata_id`, `jour_batch` (jour de passage dans la rotation hebdomadaire).
