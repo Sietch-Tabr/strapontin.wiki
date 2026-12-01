@@ -54,30 +54,29 @@ La dernière activité est mise à jour par le web, au plus une fois par jour et
 
 **En-têtes HTTP** (Spring et Nginx Proxy Manager) :
 
-| En-tête                     | Valeur                                                                                                                  |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains`                                                                                   |
+| En-tête                     | Valeur                                                                                                                                                                                                                                       |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains`                                                                                                                                                                                                        |
 | `Content-Security-Policy`   | `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'` |
-| `X-Frame-Options`           | `DENY`                                                                                                                  |
-| `X-Content-Type-Options`    | `nosniff`                                                                                                               |
-| `Referrer-Policy`           | `strict-origin-when-cross-origin`                                                                                       |
-| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=(), payment=()`                                                                  |
-| `X-Robots-Tag`              | `noindex, nofollow`                                                                                                     |
+| `X-Frame-Options`           | `DENY`                                                                                                                                                                                                                                       |
+| `X-Content-Type-Options`    | `nosniff`                                                                                                                                                                                                                                    |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`                                                                                                                                                                                                            |
+| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=(), payment=()`                                                                                                                                                                                       |
+| `X-Robots-Tag`              | `noindex, nofollow` (et `robots.txt` interdisant tout)                                                                                                                                                                                       |
 
 Sous WebKit (Safari), chaque liste déroulante produit dans la console une violation `style-src-attr` de cette politique : comportement du moteur, reproduit sur une page vide et absent de Chromium et de Firefox. La politique n'est pas assouplie pour la faire taire.
-| `X-Robots-Tag`              | `noindex, nofollow` (et `robots.txt` interdisant tout)                                                                  |
 
 **Journaux applicatifs.** Jamais de mot de passe, de jeton ni de clé API ; les emails y figurent sous forme d'empreinte ; une clé Ticketmaster présente dans un message d'erreur est masquée.
 
 ## Secrets
 
-| Secret                                                | Où                                   |
-| ----------------------------------------------------- | ------------------------------------ |
-| Clés Ticketmaster, Resend, VAPID, webhook             | `app_config`, chiffré AES-256-GCM    |
-| `APP_CONFIG_SECRET` (clé de ce chiffrement)           | `/etc/opt/strapontin/strapontin.env` (root, `chmod 600`) |
-| Mot de passe PostgreSQL                               | `strapontin.env`                     |
-| `BACKUP_INTERNAL_SECRET`, `INTEGRITY_INTERNAL_SECRET`, `UPDATE_INTERNAL_SECRET` | `strapontin.env`                     |
-| Clé SSH de déploiement                                | Poste de l'administrateur, aucun secret dans la CI |
+| Secret                                                                          | Où                                                       |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Clés Ticketmaster, Resend, VAPID, webhook                                       | `app_config`, chiffré AES-256-GCM                        |
+| `APP_CONFIG_SECRET` (clé de ce chiffrement)                                     | `/etc/opt/strapontin/strapontin.env` (root, `chmod 600`) |
+| Mot de passe PostgreSQL                                                         | `strapontin.env`                                         |
+| `BACKUP_INTERNAL_SECRET`, `INTEGRITY_INTERNAL_SECRET`, `UPDATE_INTERNAL_SECRET` | `strapontin.env`                                         |
+| Clé SSH de déploiement                                                          | Poste de l'administrateur, aucun secret dans la CI       |
 
 Le serveur refuse de démarrer sans `APP_CONFIG_SECRET`. Le changer sans la procédure de rotation rendrait illisibles toutes les clés de configuration et tous les secrets de double authentification.
 

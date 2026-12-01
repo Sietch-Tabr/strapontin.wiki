@@ -6,23 +6,23 @@ Les emails que l'application envoie, à qui et quand, et les garde-fous qui prot
 
 **Aux utilisateurs**
 
-| Email                                  | Déclencheur                                                      |
-| -------------------------------------- | ---------------------------------------------------------------- |
-| Invitation (« Créer mon compte »)      | Un administrateur crée le compte ; lien valable 7 jours          |
-| Réinitialisation du mot de passe       | « Mot de passe oublié » ou administrateur ; lien valable 1 heure |
-| Confirmation de nouvel email           | Changement d'email dans les paramètres                           |
-| Nouveaux concerts                      | Après un cycle, chaque jour à 8h ou le dimanche à 10h            |
-| Connexion depuis un nouvel appareil    | Première connexion depuis un appareil inconnu                    |
-| Échecs de connexion répétés            | Plusieurs échecs de connexion sur son compte                     |
-| Compte verrouillé                      | Verrouillage par un administrateur                               |
-| Double authentification réinitialisée  | Par un administrateur                                            |
-| Promotion administrateur               | Rôle admin accordé                                               |
-| Préavis de révocation administrateur   | Rétrogradation différée lancée (7 jours)                         |
-| Suppression du compte                  | Compte supprimé                                                  |
-| Relance et suppression pour inactivité | 6 mois sans activité, puis fin du délai de grâce                 |
+| Email                                  | Déclencheur                                                                           |
+| -------------------------------------- | ------------------------------------------------------------------------------------- |
+| Invitation (« Créer mon compte »)      | Un administrateur crée le compte ; lien valable 7 jours                               |
+| Réinitialisation du mot de passe       | « Mot de passe oublié » ou administrateur ; lien valable 1 heure                      |
+| Confirmation de nouvel email           | Changement d'email dans les paramètres                                                |
+| Nouveaux concerts                      | Après un cycle, chaque jour à 12h ou le dimanche à 12h                                |
+| Connexion depuis un nouvel appareil    | Première connexion depuis un appareil inconnu                                         |
+| Échecs de connexion répétés            | Plusieurs échecs de connexion sur son compte                                          |
+| Compte verrouillé                      | Verrouillage par un administrateur                                                    |
+| Double authentification réinitialisée  | Par un administrateur                                                                 |
+| Promotion administrateur               | Rôle admin accordé                                                                    |
+| Préavis de révocation administrateur   | Rétrogradation différée lancée (7 jours)                                              |
+| Suppression du compte                  | Compte supprimé                                                                       |
+| Relance et suppression pour inactivité | 6 mois sans activité, puis fin du délai de grâce                                      |
 | Notifications push arrêtées            | Dernier appareil push retiré, quels que soient les autres canaux ; une fois par perte |
-| Communication d'incident               | Publiée par un administrateur avec le canal email                |
-| Confirmation d'un signalement de salle | Après le signalement d'une salle manquante                       |
+| Communication d'incident               | Publiée par un administrateur avec le canal email                                     |
+| Confirmation d'un signalement de salle | Après le signalement d'une salle manquante                                            |
 
 **Aux administrateurs** (adresse d'alerte configurée, à défaut le premier administrateur créé ; jamais l'adresse d'expédition)
 
@@ -40,7 +40,7 @@ Sans clé Resend configurée, aucun email n'est envoyé : les liens d'invitation
 
 ## Récapitulatif des nouveaux concerts
 
-Par utilisateur, selon ses préférences : à chaque cycle (« dès qu'un concert est annoncé »), une fois par jour à 8h, une fois par semaine le dimanche à 10h, ou jamais ; séparément pour les artistes et les salles suivis, et séparément de la notification push. Il liste les concerts pas encore notifiés, signale prévente, report et annulation, puis les marque comme notifiés.
+Par utilisateur, selon ses préférences : à chaque cycle (« dès qu'un concert est annoncé »), une fois par jour à 12h, une fois par semaine le dimanche à 12h, ou jamais ; séparément pour les artistes et les salles suivis, et séparément de la notification push. Il liste les concerts pas encore notifiés, signale prévente, report et annulation, puis les marque comme notifiés.
 
 Un nouveau compte reçoit par défaut le récapitulatif hebdomadaire des concerts de ses artistes suivis ; l'accueil propose d'emblée de le désactiver ou d'activer le push. Les comptes créés avant la 3.0.3 gardent leur réglage.
 

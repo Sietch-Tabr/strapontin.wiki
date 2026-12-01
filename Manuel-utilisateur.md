@@ -56,7 +56,7 @@ Les départements limitent les concerts de tes artistes suivis ; ceux de tes sal
 
 **Notifications.**
 
-- Par email : jamais, à chaque nouvelle date, ou récapitulatif quotidien à 8h ; séparément pour tes artistes et tes salles.
+- Par email : jamais, à chaque nouvelle date, ou récapitulatif quotidien à 12h ; séparément pour tes artistes et tes salles.
 - Par push : à activer sur chaque appareil, si ton navigateur le permet.
 - Nouvelle version de l'application : option indépendante du canal, par push sur tes appareils abonnés, sinon par email ; une seule annonce par version. Désactivée avec la fréquence « jamais ».
 

@@ -26,7 +26,7 @@ Sauvegarder ses artistes, salles et réglages dans un fichier, et les restaurer 
 ```
 
 - Seule la version `1` est acceptée ; les champs inconnus sont ignorés.
-- `tmVenueId` n'est plus utilisé : il vaut toujours `null` à l'export et est ignoré à l'import (anciens fichiers compatibles).
+- `tmVenueId` vaut toujours `null` à l'export. À l'import, un ancien fichier qui le renseigne (identifiant de lieu Ticketmaster, chiffres et lettres) déclenche la récupération des concerts de ce lieu après l'import (`tm:<identifiant>`), sans rattacher la salle à ce lieu.
 
 ## Import
 

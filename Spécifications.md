@@ -8,14 +8,14 @@ Strapontin réunit les concerts et spectacles publiés en France par Ticketmaste
 
 ## Fonctions principales
 
-| Fonction               | Description                                                                                                                                  |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Suivre un artiste      | Recherche par nom (suggestions Deezer et base locale). Ses concerts sont récupérés aussitôt, puis à chaque cycle.                            |
-| Suivre une salle       | Recherche dans le référentiel, Ticketmaster ou OpenStreetMap. Ses concerts sont récupérés aussitôt si la salle est connue d'une billetterie. |
-| Consulter ses concerts | Accueil (prochains concerts, nouveautés, tournées) et « Mes spectacles » (tous ses concerts, filtres par mois, genre, catégorie, tri).       |
-| Découvrir              | Tous les concerts des départements choisis, mêmes filtres.                                                                                   |
-| Être notifié           | Email ou push, à chaque nouvelle date ou en récapitulatif quotidien à 8h ; prévente, report et annulation signalés.                          |
-| Gérer ses préférences  | Départements, concerts disponibles uniquement, thème, notifications, compte et double authentification, export et import JSON.               |
+| Fonction               | Description                                                                                                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Suivre un artiste      | Recherche par nom (suggestions Deezer et base locale). Ses concerts sont récupérés aussitôt, puis à chaque cycle.                                                                                |
+| Suivre une salle       | Recherche dans le référentiel, Ticketmaster ou OpenStreetMap. Ses concerts sont récupérés aussitôt si la salle est connue d'une billetterie.                                                     |
+| Consulter ses concerts | Accueil (prochains concerts, nouveautés, tournées) et « Mes spectacles » (tous ses concerts, filtres par mois, genre, catégorie, tri).                                                           |
+| Découvrir              | Tous les concerts des départements choisis, mêmes filtres.                                                                                                                                       |
+| Être notifié           | Email ou push, à chaque nouvelle date ou en récapitulatif quotidien à 12h ; prévente, report et annulation signalés.                                                                             |
+| Gérer ses préférences  | Départements, concerts disponibles uniquement, thème, notifications, compte et double authentification, export et import JSON.                                                                   |
 | Administrer            | Comptes et invitations, santé des jobs et des sources, anomalies à traiter, référentiel, configuration, communication aux utilisateurs, mise à jour de l'application depuis une release publiée. |
 
 ## Règles métier
@@ -24,7 +24,7 @@ Strapontin réunit les concerts et spectacles publiés en France par Ticketmaste
 
 **Un concert, une fois.** Les publications d'un même concert, par une ou plusieurs billetteries, sont rapprochées en un seul événement (artiste, date, heure et salle). Voir [[Sources-de-données]].
 
-**Rafraîchissement.** Artistes et salles suivis : 11 cycles par jour, toutes les deux heures de 5h à 23h, plus un à 1h. Départements de la page Découverte : une fois par nuit, à 2h. Un artiste ou une salle ajouté est récupéré immédiatement.
+**Rafraîchissement.** Artistes et salles suivis : 11 cycles par jour, toutes les deux heures de 5h à 23h, plus un à 1h. Départements de la page Découverte : une fois par nuit, à 3h. Un artiste ou une salle ajouté est récupéré immédiatement.
 
 **Concerts disparus.** Un concert absent des billetteries pendant 5 cycles consécutifs est noté absent ; au-delà de 50, il est proposé à l'administrateur pour suppression, jamais supprimé d'office.
 

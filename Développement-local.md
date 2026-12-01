@@ -13,12 +13,12 @@ Construire, tester et déployer sur l'environnement de développement. L'infrast
 
 `/etc/opt/strapontin/strapontin.env` (root, `chmod 600`), généré par `provision.sh`, commun au web et au worker, lu par systemd :
 
-| Variable                                                                            | Rôle                                                       |
-| ----------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | Connexion PostgreSQL                                       |
-| `APP_CONFIG_SECRET`                                                                 | Clé de chiffrement de la configuration et des secrets TOTP |
+| Variable                                                                            | Rôle                                                                                      |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | Connexion PostgreSQL                                                                      |
+| `APP_CONFIG_SECRET`                                                                 | Clé de chiffrement de la configuration et des secrets TOTP                                |
 | `BACKUP_INTERNAL_SECRET`, `INTEGRITY_INTERNAL_SECRET`, `UPDATE_INTERNAL_SECRET`     | Authentification des scripts de sauvegarde et d'intégrité, compte rendu de la mise à jour |
-| `SPRING_PROFILES_ACTIVE`                                                            | `dev` ou `prod`                                            |
+| `SPRING_PROFILES_ACTIVE`                                                            | `dev` ou `prod`                                                                           |
 
 Le profil `dev` autorise l'accès par adresse IP, un cookie non `Secure` (HTTP) et la remise à zéro des limites de débit par les tests. Les clés Ticketmaster, Resend et VAPID se saisissent dans Administration → Configuration.
 
@@ -47,16 +47,16 @@ Un seul jeu de migrations Flyway, dans `java/web/src/main/resources/db/migration
 
 ## Tests
 
-| Suite                          | Commande                                                                                                            |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| Java (4 modules, Docker)       | `mvn -f java/pom.xml clean test -pl core,sources,web,worker -am`                                                    |
-| Fonctions pures du front       | `cd front && npm run test:unit`                                                                                     |
+| Suite                          | Commande                                                                                                                                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Java (7 modules, Docker)       | `mvn -f java/pom.xml clean test -pl core,sources,web,worker,exploitation-commun,mise-a-jour,exploitation-controle -am`                                                                                 |
+| Fonctions pures du front       | `cd front && npm run test:unit`                                                                                                                                                                        |
 | Analyse statique Java          | `mvn -f java/pom.xml -pl core,sources,web,worker,exploitation-commun,mise-a-jour,exploitation-controle -am compile checkstyle:check pmd:check pmd:cpd-check spotless:check spotbugs:check -DskipTests` |
-| Vulnérabilités des dépendances | `bash scripts/analyse-dependances.sh local` (Docker)                                                                | Même analyse que la CI |
-| Analyse statique front         | `cd front && npm run lint && npm run lint:css`                                                                      |
-| Bout en bout (dev)             | `cd e2e && npx playwright test`                                                                                     |
-| Analyse statique complète      | `bash scripts/analyse-statique.sh`                                                                                  |
-| Bout en bout, run détaché      | `bash e2e/lancer-e2e.sh` (`--suivre` pour se rattacher) : bilan « N réussis, N échecs, N instables, N ignorés »   |
+| Vulnérabilités des dépendances | `bash scripts/analyse-dependances.sh local` (Docker, même analyse que la CI)                                                                                                                                                   |
+| Analyse statique front         | `cd front && npm run lint && npm run lint:css`                                                                                                                                                         |
+| Bout en bout (dev)             | `cd e2e && npx playwright test`                                                                                                                                                                        |
+| Analyse statique complète      | `bash scripts/analyse-statique.sh`                                                                                                                                                                     |
+| Bout en bout, run détaché      | `bash e2e/lancer-e2e.sh` (`--suivre` pour se rattacher) : bilan « N réussis, N échecs, N instables, N ignorés »                                                                                        |
 
 - Les tests Java montent un vrai PostgreSQL (Testcontainers). Sous macOS, `caffeinate -i` évite qu'une mise en veille perturbe une longue exécution.
 - L'analyse statique est bloquante en CI : un échec local se corrige, ne se contourne pas.

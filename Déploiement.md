@@ -19,14 +19,15 @@ La CI ne reçoit aucun secret de déploiement et n'atteint ni les LXC ni l'hyper
 
 Chaque push sur `main` déclenche `.github/workflows/ci.yml`, qui teste, analyse et construit, mais ne déploie rien. Une seule exécution à la fois ; une exécution en attente est remplacée par la plus récente. Aucune exécution n'a lieu avant le merge.
 
-| Job               | Contenu                                                                                                  | Après                                                       |
-| ----------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `tests-java`      | Tests Java des quatre modules (Testcontainers)                                                           | —                                                           |
-| `analyse-statique`| Checkstyle, PMD (duplication comprise), SpotBugs, Spotless, tests des scripts d'exploitation            | —                                                           |
-| `front`           | Outillage `.claude`, avertissements de `npm ci` et du build, Vitest, ESLint, stylelint, build de l'application | —                                                    |
-| `dependances`     | Inventaire des dépendances Java (CycloneDX) puis vulnérabilités connues (OSV), Java et npm, bloquante    | —                                                           |
-| `secrets`         | Détection de secrets (gitleaks) sur tout l'historique                                                    | —                                                           |
-| `construction`    | JAR web et worker (avec l'application Vue du job `front`), attestation de provenance                     | tous les précédents                                         |
+| Job                | Contenu                                                                                                        | Après               |
+| ------------------ | -------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `tests-java`       | Tests Java des sept modules (Testcontainers)                                                                   | —                   |
+| `analyse-statique` | Checkstyle, PMD (duplication comprise), SpotBugs, Spotless, tests des scripts d'exploitation                   | —                   |
+| `front`            | Outillage `.claude`, avertissements de `npm ci` et du build, Vitest, ESLint, stylelint, build de l'application | —                   |
+| `dependances`      | Inventaire des dépendances Java (CycloneDX) puis vulnérabilités connues (OSV), Java et npm, bloquante          | —                   |
+| `secrets`          | Détection de secrets (gitleaks) sur tout l'historique                                                          | —                   |
+| `construction`     | JAR web et worker (avec l'application Vue du job `front`), attestation de provenance                           | tous les précédents |
+| `publication`      | Release GitHub (tag `vX.Y.Z` seulement) : JAR, archive d'exploitation, `SHA256SUMS` | `construction` |
 
 Les trois jobs qui ne livrent rien (`tests-java`, `analyse-statique`, `dependances`) gardent les dépendances Maven en cache, pour ne pas retélécharger environ 140 Mo à chaque exécution ; `construction` et `publication` n'ont aucun cache, donc les JAR livrés et attestés viennent toujours de Maven Central. Seuls les push de `main` et de tags écrivent dans ce cache. Quand Maven Central refuse un téléchargement malgré les reprises de Maven (limite de débit, HTTP 429), `scripts/mvn-avec-reprise.sh` relance la commande entière, trois exécutions au plus ; une erreur de construction n'est jamais rejouée et les fichiers livrés restent identiques.
 
@@ -56,7 +57,7 @@ Les migrations Flyway s'appliquent au démarrage du web.
 
 - `strapontin-worker` : arrêt jusqu'à 90 s, le temps de terminer un job en cours (Quartz attend la fin des jobs ; les appels HTTP sont bornés dans le temps).
 - PostgreSQL : `statement_timeout` et `idle_in_transaction_session_timeout` à 30 s, pour qu'une transaction bloquée n'épuise jamais le pool de connexions.
-- Timers systemd : sauvegardes locale et NAS (quotidiennes, indépendantes des déploiements), contrôle d'intégrité (4h).
+- Timers systemd : sauvegardes locale et NAS (quotidiennes, indépendantes des déploiements), contrôle d'intégrité (4h), contrôle système (`strapontin-controle-systeme.timer`).
 
 ## Reverse proxy (Nginx Proxy Manager)
 
