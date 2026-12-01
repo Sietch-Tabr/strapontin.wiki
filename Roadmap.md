@@ -12,4 +12,5 @@ Tickets ouverts du jalon (liste à jour : `gh issue list --milestone 3.2.3`) :
 - #1622 : un titre Eventim à deux artistes (Vitaa & Slimane) reste en double avec la fiche Ticketmaster.
 - #1623 : Le Kilowatt (Vitry-sur-Seine) n'a aucune fiche, sa billetterie n'est pas Eventim.
 - #1624 : une observation Eventim n'est jamais rafraîchie quand la fiche est aussi publiée par Ticketmaster.
+- #1625 : des sessions anonymes de 30 jours sont créées par les accès non authentifiés (`SPRING_SECURITY_SAVED_REQUEST`).
 - #1561 : retirer le support des anciennes archives `.tar.gz` de la restauration (pas avant le 11/12/2026).
