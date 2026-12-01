@@ -96,13 +96,13 @@ Les choix structurants du projet et leur raison. Chaque décision : le problème
 
 ## Remplacées
 
-| Décision                     | Remplacée par                             |
-| ---------------------------- | ----------------------------------------- |
-| SvelteKit (serveur et rendu) | Java et Spring Boot, puis application Vue |
-| BullMQ et Redis              | Quartz                                    |
-| Monorepo pnpm                | Monorepo Maven                            |
-| Better-Auth                  | Spring Security                           |
-| Thymeleaf, Turbo Drive, HTMX | Application Vue                           |
-| Table unique `concerts`      | Événements et observations                |
-| Deux jeux de migrations      | Jeu unique du module web                  |
+| Décision                     | Remplacée par                                    |
+| ---------------------------- | ------------------------------------------------ |
+| SvelteKit (serveur et rendu) | Java et Spring Boot, puis application Vue        |
+| BullMQ et Redis              | Quartz                                           |
+| Monorepo pnpm                | Monorepo Maven                                   |
+| Better-Auth                  | Spring Security                                  |
+| Thymeleaf, Turbo Drive, HTMX | Application Vue                                  |
+| Table unique `concerts`      | Événements et observations                       |
+| Deux jeux de migrations      | Jeu unique du module web                         |
 | Scripts shell d'exploitation | Commandes Java du module `exploitation-controle` |

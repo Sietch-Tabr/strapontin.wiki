@@ -6,40 +6,40 @@ Les emails que l'application envoie, à qui et quand, et les garde-fous qui prot
 
 **Aux utilisateurs**
 
-| Email                                  | Déclencheur                                                                           |
-| -------------------------------------- | ------------------------------------------------------------------------------------- |
-| Invitation (« Créer mon compte »)      | Un administrateur crée le compte ; lien valable 7 jours                               |
-| Réinitialisation du mot de passe       | « Mot de passe oublié » ou administrateur ; lien valable 1 heure                      |
-| Confirmation de nouvel email           | Changement d'email dans les paramètres                                                |
-| Nouveaux concerts                      | Après un cycle, chaque jour à 12h ou le dimanche à 12h                                |
-| Connexion depuis un nouvel appareil    | Première connexion depuis un appareil inconnu                                         |
-| Échecs de connexion répétés            | Plusieurs échecs de connexion sur son compte                                          |
-| Compte verrouillé                      | Verrouillage par un administrateur                                                    |
-| Double authentification réinitialisée  | Par un administrateur                                                                 |
-| Promotion administrateur               | Rôle admin accordé                                                                    |
-| Préavis de révocation administrateur   | Rétrogradation différée lancée (7 jours)                                              |
-| Suppression du compte                  | Compte supprimé                                                                       |
-| Relance et suppression pour inactivité | 6 mois sans activité, puis fin du délai de grâce                                      |
-| Relance d'invitation | Invitation jamais activée au 6e jour, avec un nouveau lien valable 7 jours |
-| Notifications push arrêtées            | Dernier appareil push retiré, quels que soient les autres canaux ; une fois par perte |
-| Notifications push jamais activées | Push coché sans aucun appareil abonné, dès qu'un concert l'attend depuis plus d'un jour |
-| Clés push renouvelées | Régénération des clés VAPID : les appareils du compte sont supprimés |
-| Nouvelle version | Annonce d'une version aux utilisateurs sans appareil push abonné ; une fois par version |
-| Communication d'incident               | Publiée par un administrateur avec le canal email                                     |
-| Confirmation d'un signalement de salle | Après le signalement d'une salle manquante                                            |
+| Email                                  | Déclencheur                                                                             |
+| -------------------------------------- | --------------------------------------------------------------------------------------- |
+| Invitation (« Créer mon compte »)      | Un administrateur crée le compte ; lien valable 7 jours                                 |
+| Réinitialisation du mot de passe       | « Mot de passe oublié » ou administrateur ; lien valable 1 heure                        |
+| Confirmation de nouvel email           | Changement d'email dans les paramètres                                                  |
+| Nouveaux concerts                      | Après un cycle, chaque jour à 12h ou le dimanche à 12h                                  |
+| Connexion depuis un nouvel appareil    | Première connexion depuis un appareil inconnu                                           |
+| Échecs de connexion répétés            | Plusieurs échecs de connexion sur son compte                                            |
+| Compte verrouillé                      | Verrouillage par un administrateur                                                      |
+| Double authentification réinitialisée  | Par un administrateur                                                                   |
+| Promotion administrateur               | Rôle admin accordé                                                                      |
+| Préavis de révocation administrateur   | Rétrogradation différée lancée (7 jours)                                                |
+| Suppression du compte                  | Compte supprimé                                                                         |
+| Relance et suppression pour inactivité | 6 mois sans activité, puis fin du délai de grâce                                        |
+| Relance d'invitation                   | Invitation jamais activée au 6e jour, avec un nouveau lien valable 7 jours              |
+| Notifications push arrêtées            | Dernier appareil push retiré, quels que soient les autres canaux ; une fois par perte   |
+| Notifications push jamais activées     | Push coché sans aucun appareil abonné, dès qu'un concert l'attend depuis plus d'un jour |
+| Clés push renouvelées                  | Régénération des clés VAPID : les appareils du compte sont supprimés                    |
+| Nouvelle version                       | Annonce d'une version aux utilisateurs sans appareil push abonné ; une fois par version |
+| Communication d'incident               | Publiée par un administrateur avec le canal email                                       |
+| Confirmation d'un signalement de salle | Après le signalement d'une salle manquante                                              |
 
 **Aux administrateurs** (adresse d'alerte configurée, à défaut le premier administrateur créé ; jamais l'adresse d'expédition)
 
-| Email                                         | Déclencheur                                             |
-| --------------------------------------------- | ------------------------------------------------------- |
-| Récapitulatif des erreurs                     | Nouvelles erreurs dans les journaux, au plus 8 par jour |
-| Worker inactif                                | Aucune exécution depuis 3 heures                        |
-| Sauvegarde en échec                           | Résultat d'une sauvegarde                               |
-| Intégrité des fichiers                        | Modification détectée par le contrôle quotidien         |
-| Rebond ou plainte pour spam                   | Webhook Resend ; au plus un par heure et par type       |
-| Signalement d'un utilisateur, salle manquante | Formulaires de l'Aide et de la page Salles              |
-| Quota Resend                                  | 80 % du quota du jour ou du mois                        |
-| Mise à jour de l'application | Fin d'une mise à jour depuis l'administration, réussie ou non |
+| Email                                         | Déclencheur                                                   |
+| --------------------------------------------- | ------------------------------------------------------------- |
+| Récapitulatif des erreurs                     | Nouvelles erreurs dans les journaux, au plus 8 par jour       |
+| Worker inactif                                | Aucune exécution depuis 3 heures                              |
+| Sauvegarde en échec                           | Résultat d'une sauvegarde                                     |
+| Intégrité des fichiers                        | Modification détectée par le contrôle quotidien               |
+| Rebond ou plainte pour spam                   | Webhook Resend ; au plus un par heure et par type             |
+| Signalement d'un utilisateur, salle manquante | Formulaires de l'Aide et de la page Salles                    |
+| Quota Resend                                  | 80 % du quota du jour ou du mois                              |
+| Mise à jour de l'application                  | Fin d'une mise à jour depuis l'administration, réussie ou non |
 
 Sans clé Resend configurée, aucun email n'est envoyé : les liens d'invitation et de réinitialisation s'affichent alors dans l'administration.
 
