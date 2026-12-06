@@ -33,6 +33,7 @@ Tout ce qui attend une décision :
 Salles et artistes connus de l'application (bascule en haut de l'onglet), avec leur statut, leurs sources et leurs identifiants Wikidata ou Deezer.
 
 - Modifier le nom affiché (il remplace celui trouvé automatiquement ; vide, l'enrichissement reprend la main).
+- Déclarer une salle à plusieurs scènes (case de la même fenêtre) : deux spectacles différents au même créneau y sont normaux, le contrôle des créneaux doubles ne les signale plus et la fusion nocturne ne les rapproche pas sur le seul créneau.
 - Réinitialiser l'enrichissement pour qu'il soit refait au prochain passage nocturne.
 - Fusionner deux doublons : concerts, abonnements et sources passent à celui conservé.
 - Salles : répartir les concerts d'une salle par nom de lieu publié ; gérer son lieu Eventim (_Lieu Eventim_ : voir, saisir le nom exact tel qu'Eventim l'affiche, le tester avant de l'enregistrer, lancer sa récupération) ; filtrer les salles « sans source », un état normal (salle ajoutée à la main) et non une anomalie.
