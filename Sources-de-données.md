@@ -94,7 +94,7 @@ Chaque lot de 500 concerts traverse, dans cet ordre :
 4. **Salles** : rapprochement des noms dans le lot et avec la base, puis renommage par la source de référence (voir plus bas).
 5. **Artistes** : rapprochement flou avec l'existant ; un nom corrompu par une résolution Deezer erronée est corrigé d'après l'URL de l'événement. Deux formes d'un même nom selon la billetterie (« Damien Gillard » / « Damien Gillard « Rude » ») ne sont pas une corruption : la forme complète est gardée, sans quoi le nom changeait à chaque passage.
 6. Seconde passe sur les salles, dédoublonnage du lot, rattachement par nom normalisé exact.
-7. **Événement** : existant (même artiste normalisé, date, heure et salle), sinon même salle et même date avec artiste doublon et heures compatibles, sinon même salle, date et heure avec la même affiche, sinon création. L'observation de la billetterie y est ajoutée ou mise à jour.
+7. **Événement** : existant (même artiste normalisé, date, heure et salle), sinon même salle et même date avec artiste doublon et heures compatibles, sinon même salle, date et heure avec la même affiche, sinon création. L'observation de la billetterie y est ajoutée ou mise à jour. Quand le dédoublonnage du lot a absorbé le concert d'une autre billetterie dans celui-ci, l'observation déjà connue de cette autre billetterie est rafraîchie aussi, ainsi que sa fiche (absences remises à zéro, même jour) : un produit publié ne vieillit plus parce que l'autre billetterie le publie aussi.
 
 **Heures compatibles** : 3 minutes d'écart au plus, ou une fiche « package » d'un côté. Une matinée et une soirée restent deux événements.
 
