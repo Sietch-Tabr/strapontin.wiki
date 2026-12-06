@@ -44,7 +44,7 @@ Salles et artistes connus de l'application (bascule en haut de l'onglet), avec l
 
 État des sources de données (Ticketmaster, Eventim, chaque site de salle avec ses salles, son dernier passage et son état, Deezer, Wikidata), puis la couverture par département : les départements sans aucun concert à venir, relevés chaque nuit, à examiner ou dont l'absence a été reconnue légitime (le département redevient à examiner s'il retrouve puis reperd ses concerts). Le lieu Eventim d'une salle se gère depuis le Référentiel.
 
-### Logs
+### Journaux
 
 Journal des événements de l'application (connexions, actions d'administration, jobs, erreurs), filtrable par niveau et par source. Un même avertissement (même source et même message) n'est écrit qu'une fois par 24 heures, qu'il vienne de l'application web ou des jobs : les accès non authentifiés à l'API, répétés par des sondages, ne noient plus le journal (l'adresse IP et le navigateur ne sont gardés que pour la première occurrence du jour). Les messages d'information sont masqués par défaut. Une erreur du navigateur indique la page, le mode d'affichage (application installée ou navigateur), l'état de la connexion et la visibilité de l'onglet ; une erreur masquée par le navigateur (« Script error. », script d'une autre origine ou extension, sans adresse ni pile d'appel) est consignée en avertissement et n'envoie pas d'alerte.
 
@@ -72,7 +72,7 @@ Régénérer les clés VAPID invalide tous les abonnements push : les utilisateu
 
 Installe une nouvelle version de l'application sans passer par le serveur. L'onglet donne la version en service et, si une version publiée plus récente est disponible, un bouton « Installer la version X » (une seule version est proposée : la plus récente ; les pré-versions ne le sont que sur le dev).
 
-- **Confirmation** : l'installation exécute du code sur le serveur, elle demande donc votre mot de passe **et** le code de votre application d'authentification. Sans authentification à deux facteurs activée sur votre compte, le bouton reste inactif et l'onglet vous y invite. Cinq essais ratés en quinze minutes bloquent la confirmation (le compte n'est pas verrouillé).
+- **Confirmation** : l'installation exécute du code sur le serveur, elle demande donc votre mot de passe **et** le code de votre application d'authentification. Sans double authentification activée sur votre compte, le bouton reste inactif et l'onglet vous y invite. Cinq essais ratés en quinze minutes bloquent la confirmation (le compte n'est pas verrouillé).
 - **Avancement** : sept étapes s'affichent avec leur état (vérification, téléchargement, contrôle de la provenance, sauvegarde de la base, extraction, installation et redémarrage, contrôle de la version installée). L'application redémarre pendant l'installation : l'affichage reprend seul. En cas d'échec, l'étape et le motif sont indiqués et l'application reste sur sa version précédente (retour arrière automatique).
 - **Après une réussite** : dans la page qui a suivi l'installation, un message confirme la version installée et un bouton « Recharger l'application » charge le nouveau front. Une fois la page rechargée, l'onglet se réduit à une ligne « Dernière mise à jour : version X installée le … » ; le détail des étapes n'est conservé que pour un échec, jusqu'à la prochaine demande.
 - **Alertes** : un e-mail est envoyé à l'administrateur à chaque mise à jour terminée, réussie ou non ; une mise à jour réussie que vous n'avez pas demandée indique une session détournée.

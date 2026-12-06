@@ -65,10 +65,10 @@ Les départements limitent les concerts de tes artistes suivis ; ceux de tes sal
 - Email, avec confirmation par un lien envoyé à la nouvelle adresse.
 - Identifiant : 3 à 30 caractères, lettres, chiffres, point, tiret, souligné.
 - Mot de passe : 12 caractères au moins ; le changer te déconnecte.
-- Double authentification (TOTP) : à activer en scannant un QR code avec une application d'authentification.
+- Double authentification : à activer en scannant un QR code avec une application d'authentification.
 - Appareils connectés et abonnements push : liste, et révocation un par un.
 
-**Inviter.** Tu peux inviter une personne par son adresse email : elle reçoit un lien valable 7 jours pour créer son compte, et aucun compte n'existe tant qu'elle ne l'a pas activé. Tu as au plus 2 invitations en attente (une invitation activée, expirée ou annulée libère sa place) ; le nombre restant s'affiche avant la saisie. Tu suis l'état de chaque invitation (en attente, activée, expirée, annulée), tu peux la renvoyer ou l'annuler. Les envois sont limités à 5 par heure ; annuler une invitation ne remet pas cette limite à zéro. Si l'adresse a déjà un compte, tu reçois la même réponse qu'un envoi réussi.
+**Invitations.** Tu peux inviter une personne par son adresse email : elle reçoit un lien valable 7 jours pour créer son compte, et aucun compte n'existe tant qu'elle ne l'a pas activé. Tu as au plus 2 invitations en attente (une invitation activée, expirée ou annulée libère sa place) ; le nombre restant s'affiche avant la saisie. Tu suis l'état de chaque invitation (en attente, activée, expirée, annulée), tu peux la renvoyer ou l'annuler. Les envois sont limités à 5 par heure ; annuler une invitation ne remet pas cette limite à zéro. Si l'adresse a déjà un compte, tu reçois la même réponse qu'un envoi réussi.
 
 **Données.**
 

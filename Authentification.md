@@ -52,12 +52,12 @@ L'utilisateur saisit son email sur `/forgot-password` ; s'il correspond à un co
 | Demande de réinitialisation     | 15 tentatives par 15 min et par adresse, 3 par heure pour une même adresse email (au-delà, ignorée sans le montrer) |
 | Nouveau mot de passe            | 30 tentatives par heure                            |
 | Changement de mot de passe      | 5 mots de passe actuels faux par 15 min            |
-| Désactivation du TOTP           | 5 codes faux par 15 min                            |
+| Désactivation de la double authentification | 5 codes faux par 15 min                            |
 | Changement d'adresse email      | 3 par heure et par compte, 2 par jour vers une même adresse |
 
 Les adresses IPv6 comptent par préfixe /64. En production, `X-Forwarded-For` n'est accepté que du proxy inverse (Nginx Proxy Manager) et de la boucle locale : un poste du réseau local qui joint directement le port 8080 ne peut pas se faire passer pour une autre adresse. Les refus et le verrouillage d'un compte sont journalisés. L'accès au serveur par une adresse IP plutôt que par son nom de domaine est refusé (403), sauf en développement.
 
-## Double authentification (TOTP)
+## Double authentification
 
 Facultative, pour tout utilisateur, activée depuis Paramètres → Compte.
 
