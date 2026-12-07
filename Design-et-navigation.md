@@ -28,14 +28,14 @@ Automatique (préférence de l'appareil), clair ou sombre. La classe `sombre` es
 | Largeur      | Navigation                                                                                                                    |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | 1024 px et + | Barre latérale fixe : Accueil, Mes spectacles, Découverte, Mes artistes, Mes salles, puis Administration, Paramètres, Aide, Nouveautés |
-| moins        | Barre du bas (Accueil, Mes spectacles, Découverte) et bouton « Plus » ouvrant un tiroir pour le reste                         |
+| moins        | Barre du bas (Accueil, Spectacles, Découverte ; le lien garde « Mes spectacles » comme nom accessible) et bouton « Plus » ouvrant un tiroir pour le reste                         |
 
 - Le tiroir est un `<dialog>` natif : fermeture par le fond, Échap ou glissement vers le bas.
 - Un compteur sur Accueil indique les concerts d'artistes suivis pas encore vus ; il s'efface à la visite de l'accueil.
 - Un point sur Nouveautés signale une version pas encore consultée.
 - Toutes les pages, y compris la connexion, sont des routes Vue ; les transitions utilisent l'API View Transitions quand le navigateur la propose.
 
-**Titre d'onglet** : « Nom de la page · Strapontin » (`utils/titrePage.js`, nom lu dans `meta.titre` de la route) ; l'accueil et les pages de connexion gardent « Strapontin ». Les entrées de menu portent le même nom que le titre de leur page (« Accueil », « Mes spectacles », « Invitations », « Journaux »).
+**Titre d'onglet** : « Nom de la page · Strapontin » (`utils/titrePage.js`, nom lu dans `meta.titre` de la route) ; l'accueil garde « Strapontin » ; les pages de connexion, de code de vérification, de mot de passe oublié, de nouveau mot de passe et de premier compte administrateur ont leur propre titre. Les entrées de menu portent le même nom que le titre de leur page (« Accueil », « Mes spectacles », « Invitations », « Journaux »).
 
 **Pages à onglets** (Paramètres, Administration) : un onglet par sous-composant, chargé à sa première ouverture et conservé ensuite (`KeepAlive`). L'onglet actif figure dans l'adresse (`#compte`, `#a-traiter`…) ; sur mobile, les onglets deviennent une liste déroulante.
 

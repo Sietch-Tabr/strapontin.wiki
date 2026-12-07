@@ -22,7 +22,7 @@ Jusqu'à 500 artistes et 200 salles.
 
 ## Consulter ses concerts
 
-**Accueil.** Les prochains concerts de tes artistes suivis, groupés par artiste ; un artiste avec au moins deux dates affiche le badge « Tournée ». Les concerts des salles suivies n'y figurent pas.
+**Accueil.** Les prochains concerts de tes artistes suivis, groupés par artiste ; un artiste avec au moins deux dates affiche le badge « Tournée ». Le badge « Date à confirmer » s'y affiche aussi, comme sur Découverte, avec son explication pour les lecteurs d'écran. Les concerts des salles suivies n'y figurent pas.
 
 **Mes spectacles.** Tous tes concerts, artistes et salles suivis. Un pass valable plusieurs jours s'affiche « Date à confirmer » tant que la séance n'est pas connue.
 
