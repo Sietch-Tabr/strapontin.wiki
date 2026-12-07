@@ -14,6 +14,7 @@ Les tables de PostgreSQL 19, regroupées par domaine, avec le rôle de leurs col
 **`evenements`** : un concert réel, unique quelle que soit la billetterie.
 
 - Identité : `artiste_norm`, `date`, `heure`, `salle_id`, unique ensemble (`uq_evenements`, valeurs nulles comprises).
+- `date_a_confirmer` (V112) : fiche issue d'un pass de plusieurs jours, dont la date est celle du premier jour ; exposée par la vue `concerts`, signalée « date à confirmer » dans les messages.
 - `maintenu_le` : séance que l’administrateur a gardée alors qu’une billetterie ne la renvoie plus ; elle n’est plus signalée à supprimer.
 - Rattachement : `artiste_id`, `salle_id` (null tant que non résolus), `salle_norm`, `salle_cle` (colonne générée : `salle_norm` réduit aux lettres et chiffres, pour la recherche d'une salle non résolue), `dept`, `ville` (reprise de la salle quand la billetterie l'omet, jamais vide).
 - Vente : `statut` (`onsale`, `presale`, `offsale`, `rescheduled`, `postponed`, `cancelled`), `disponible` (calculé : en vente, prévente, reporté ou inconnu), `presale_debut`, `presale_nom`.
@@ -37,6 +38,7 @@ Les tables de PostgreSQL 19, regroupées par domaine, avec le rôle de leurs col
 - Lieu : `ville`, `dept`, `code_postal`, `latitude`, `longitude`, `origine_position` (`wikidata`, `sources` ou `geocodage`). `commune_verifiee_le` : dernière vérification de la commune par géocodage inverse.
 - `salle_parent_id` : complexe dont la salle est une sous-salle.
 - `plusieurs_scenes` (V110) : salle déclarée par un administrateur comme regroupant plusieurs scènes ; ses créneaux doubles ne sont plus signalés ni fusionnés, sauf titres variantes d'un même programme.
+- `position_cherchee_le` (V113) : dernier essai de géocodage d'une salle sans position (nouvel essai après 30 jours).
 - Enrichissement : `wikidata_id`, `jour_batch` (jour de passage dans la rotation hebdomadaire).
 - Signalements historiques : `contamination_signalee`, `doublon_signale`, `coherence_wikidata_signalee`.
 
@@ -73,7 +75,7 @@ Les tables de PostgreSQL 19, regroupées par domaine, avec le rôle de leurs col
 
 **`user_artistes`**, **`user_salles`** : artistes et salles suivis.
 
-**`user_matches`** : concerts proposés à un utilisateur (`concert_id` est l'identifiant de l'événement). `cree_le` (rapprochement avec le compte, point de départ du délai de notification attendu), `vu_le` (badge Nouveau), `masque_le`, `notification_envoyee_le`, `statut_notifie` (dernier statut de vente notifié).
+**`user_matches`** : concerts proposés à un utilisateur (`concert_id` est l'identifiant de l'événement). `cree_le` (rapprochement avec le compte, point de départ du délai de notification attendu), `vu_le` (badge Nouveau), `masque_le`, `notification_envoyee_le`, `statut_notifie` (dernier statut de vente notifié). `annonce_envoyee` (V111) : le match a réellement été annoncé à l'utilisateur, par opposition à un match marqué lu en silence (séance indisponible dès sa création) ; seul le premier appelle un message d'annulation.
 
 **`push_abonnements`** : `endpoint`, `p256dh`, `auth`, `appareil` (nommé d'après le navigateur), `echecs_consecutifs` (révocation après 5 échecs sur 5 jours, 404/410 aussitôt), `premier_echec_le` (début de la série), `dernier_echec_le`, `dernier_echec_statut` et `dernier_envoi_reussi_le`.
 
