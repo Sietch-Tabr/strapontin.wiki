@@ -33,7 +33,7 @@ Tant que l'invitation n'est pas utilisée, l'administration affiche « activatio
 
 ## Mot de passe oublié
 
-L'utilisateur saisit son email sur `/forgot-password` ; s'il correspond à un compte, un lien valable une heure lui est envoyé. La réponse est identique dans tous les cas, pour ne pas révéler quels emails ont un compte.
+L'utilisateur saisit son email sur `/forgot-password` ; s'il correspond à un compte, un lien valable une heure lui est envoyé. La réponse est identique dans tous les cas, pour ne pas révéler quels emails ont un compte ; l'envoi du message se fait hors de la requête (fil virtuel), pour que la durée de la réponse ne trahisse pas non plus l'existence du compte. Un échec d'envoi est journalisé sans citer l'adresse.
 
 ## Connexion et sessions
 
