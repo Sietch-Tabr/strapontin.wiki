@@ -47,6 +47,10 @@ Sans clé Resend configurée, aucun email n'est envoyé : les liens d'invitation
 
 Par utilisateur, selon ses préférences : à chaque cycle (« dès qu'un concert est annoncé »), une fois par jour à 12h, une fois par semaine le dimanche à 12h, ou jamais ; séparément pour les artistes et les salles suivis, et séparément de la notification push. Il liste les concerts pas encore notifiés, signale prévente, report et annulation, puis les marque comme notifiés.
 
+Un seul message est envoyé par cycle et par utilisateur : les annulations d'abord (une annulation incertaine est annoncée « à confirmer »), puis les nouveaux concerts, puis, le cas échéant, le signalement du dernier appareil push retiré. Des titres de section (« Annulations », puis les annonces) n'apparaissent que si le message mêle les deux. Le sujet dit l'essentiel : « Artiste en concert à Salle, Ville » pour un concert, « Artiste et N autres concerts viennent d'être annoncés » pour plusieurs, « N annulations et M nouveaux concerts » quand les deux se mêlent, « Annulation d'un concert de vos artistes » (suivi de « : à confirmer » si toutes sont incertaines). Chaque message HTML a sa version texte brut.
+
+Les sujets des emails aux utilisateurs ne commencent pas par « Strapontin » (« Votre invitation à créer un compte », « Réinitialisation de votre mot de passe »…) ; ceux des alertes aux administrateurs gardent le préfixe « Strapontin : ». L'alerte de nouvelle connexion donne la date et l'heure de Paris, l'alerte d'échecs répétés le nombre de tentatives et la plage horaire, la relance d'inactivité la date limite de connexion (`EmailTemplatesSecurite`, `EmailCompteTemplate`).
+
 Un nouveau compte reçoit par défaut le récapitulatif hebdomadaire des concerts de ses artistes suivis ; l'accueil propose d'emblée de le désactiver ou d'activer le push. Les comptes créés avant la 3.0.3 gardent leur réglage.
 
 Quand le retrait automatique de son dernier appareil push laisse un utilisateur sans appareil (quels que soient ses autres canaux), ses choix push sont décochés et il reçoit un email qui en donne la cause et ce qu'il doit refaire (réactiver les notifications sur l'appareil, puis recocher les contenus), une seule fois par perte ; un bandeau reste affiché dans l'application jusqu'à ce qu'un appareil soit de nouveau abonné. L'email de nouvelle connexion nomme l'appareil (« PWA sur iPhone ») et garde le User-Agent brut en petit.
@@ -62,7 +66,7 @@ Le compte Resend gratuit autorise 100 emails par jour et 3 000 par mois.
 
 ## Rebonds et plaintes
 
-Resend appelle `POST /api/webhooks/resend` (signature Svix vérifiée avec `RESEND_WEBHOOK_SECRET`). Un rebond ou une plainte journalise l'événement et alerte les administrateurs, au plus une fois par heure et par type : cette limite empêche une boucle d'alertes de vider le quota. L'administration permet de consulter les événements, de les relancer, de renouveler le secret et de voir la liste de suppression Resend.
+Resend appelle `POST /api/webhooks/resend` (signature Svix vérifiée avec `RESEND_WEBHOOK_SECRET`). Un rebond ou une plainte journalise l'événement et alerte les administrateurs, au plus une fois par heure et par type : cette limite empêche une boucle d'alertes de vider le quota. Un événement dont l'identifiant `svix-id` a déjà été traité est ignoré (mémoire des événements reçus) : une livraison répétée ne déclenche pas une seconde alerte. L'administration permet de consulter les événements, de les relancer, de renouveler le secret et de voir la liste de suppression Resend.
 
 ## Mise en place
 

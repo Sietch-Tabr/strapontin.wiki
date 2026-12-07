@@ -89,4 +89,4 @@ Détail technique et garanties (provenance vérifiée, sauvegarde préalable, re
 | Contrôle d'intégrité des fichiers | Modification détectée sur le serveur                                    |
 | Sauvegardes                       | Échec d'une sauvegarde                                                  |
 
-Elles sont envoyées à l'adresse d'alerte configurée, à défaut au premier administrateur créé.
+Elles sont envoyées à l'adresse d'alerte configurée, à défaut au premier administrateur créé. Les dates et heures qu'elles citent sont celles de Paris (`DatesAlerte`).

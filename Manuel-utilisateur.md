@@ -24,7 +24,7 @@ Jusqu'à 500 artistes et 200 salles.
 
 **Accueil.** Les prochains concerts de tes artistes suivis, groupés par artiste ; un artiste avec au moins deux dates affiche le badge « Tournée ». Les concerts des salles suivies n'y figurent pas.
 
-**Mes spectacles.** Tous tes concerts, artistes et salles suivis.
+**Mes spectacles.** Tous tes concerts, artistes et salles suivis. Un pass valable plusieurs jours s'affiche « Date à confirmer » tant que la séance n'est pas connue.
 
 - Raccourcis : Mes artistes, Mes salles, 15 prochains jours, Indisponibles.
 - Filtres : catégorie, genre, mois ; tri par date ou par nouveauté ; recherche par nom d'artiste.
@@ -62,18 +62,18 @@ Les départements limitent les concerts de tes artistes suivis ; ceux de tes sal
 
 **Compte.**
 
-- Email, avec confirmation par un lien envoyé à la nouvelle adresse.
-- Identifiant : 3 à 30 caractères, lettres, chiffres, point, tiret, souligné.
+- Email, avec confirmation par un lien envoyé à la nouvelle adresse. Ton mot de passe est demandé, et le code de ton application d'authentification si la double authentification est activée.
+- Identifiant : 3 à 30 caractères, lettres, chiffres, point, tiret, souligné. Même demande de mot de passe (et de code) pour le changer.
 - Mot de passe : 12 caractères au moins ; le changer te déconnecte.
 - Double authentification : à activer en scannant un QR code avec une application d'authentification.
-- Appareils connectés et abonnements push : liste, et révocation un par un.
+- Appareils connectés et abonnements push : liste, et révocation un par un. Dix appareils au plus restent connectés ensemble, et une session se ferme au plus tard 90 jours après la connexion.
 
 **Invitations.** Tu peux inviter une personne par son adresse email : elle reçoit un lien valable 7 jours pour créer son compte, et aucun compte n'existe tant qu'elle ne l'a pas activé. Tu as au plus 2 invitations en attente (une invitation activée, expirée ou annulée libère sa place) ; le nombre restant s'affiche avant la saisie. Tu suis l'état de chaque invitation (en attente, activée, expirée, annulée), tu peux la renvoyer ou l'annuler. Les envois sont limités à 5 par heure ; annuler une invitation ne remet pas cette limite à zéro. Si l'adresse a déjà un compte, tu reçois la même réponse qu'un envoi réussi.
 
 **Données.**
 
 - Export de tes artistes, salles et réglages au format JSON, et import avec fusion ou remplacement : voir [[Préférences-export-import]].
-- Suppression de ton compte, après confirmation. Le dernier administrateur ne peut pas supprimer le sien.
+- Suppression de ton compte, après confirmation par ton mot de passe (et ton code de double authentification s'il est activé). Le dernier administrateur ne peut pas supprimer le sien.
 
 ## Quand la connexion est mauvaise
 
