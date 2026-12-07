@@ -41,6 +41,7 @@ Règles :
 
 - Une salle est retrouvée dans le référentiel par son nom (rapprochement flou) ; inconnue, elle est créée, sans lieu de billetterie associé tant qu'aucune source ne la publie.
 - Au-delà de 500 artistes ou 200 salles, l'excédent est ignoré, comme les noms vides et les artistes de tribute ; le nombre d'éléments ignorés est indiqué.
+- Le fichier fait 1 Mo au plus (2 Mo pour la requête multipart entière, `spring.servlet.multipart`) ; au-delà, l'import est refusé avant toute lecture.
 - L'import est tout ou rien : une erreur annule l'ensemble.
 - Après l'import, les concerts des artistes et des salles importés sont récupérés en arrière-plan ; un échec de cette récupération n'annule pas l'import.
 

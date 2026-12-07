@@ -88,5 +88,7 @@ Détail technique et garanties (provenance vérifiée, sauvegarde préalable, re
 | Quota d'emails Resend             | 80 % du quota du jour ou du mois atteint                                |
 | Contrôle d'intégrité des fichiers | Modification détectée sur le serveur                                    |
 | Sauvegardes                       | Échec d'une sauvegarde                                                  |
+| Mise à jour de l'application      | Fin d'une mise à jour, réussie ou non                                   |
+| Rebond ou plainte Resend          | Un événement de ce type reçu, au plus une fois par heure et par type    |
 
 Elles sont envoyées à l'adresse d'alerte configurée, à défaut au premier administrateur créé. Les dates et heures qu'elles citent sont celles de Paris (`DatesAlerte`).

@@ -67,13 +67,13 @@ Toute autre adresse sans extension renvoie l'application, qui affiche la bonne p
 | GET, POST    | `/api/user/config/onboarding`, `/api/user/config/onboarding-vu`         | Présentation de bienvenue                                      |
 | GET          | `/api/user/config/canal-perdu`, `/departements-sans-concert`            | Canal de notification perdu, départements choisis sans concert |
 | GET          | `/api/user/profile`                                                     | Profil                                                         |
-| PATCH        | `/api/user/identifiant`                                                 | Changer d'identifiant                                          |
+| PATCH        | `/api/user/identifiant`                                                 | Changer d'identifiant (mot de passe et code TOTP si activé)    |
 | POST         | `/api/user/password`                                                    | Changer de mot de passe                                        |
-| DELETE       | `/api/user`                                                             | Supprimer son compte                                           |
+| DELETE       | `/api/user`                                                             | Supprimer son compte (mot de passe et code TOTP si activé)     |
 | GET          | `/api/user/appareils`                                                   | Appareils connectés                                            |
 | DELETE       | `/api/user/appareils/{appareilId}`                                      | Déconnecter un appareil                                        |
 | GET          | `/api/parametres/stats`                                                 | Nombre d'artistes et de salles suivis                          |
-| POST         | `/api/parametres/email-change`                                          | Changer d'email (confirmation envoyée)                         |
+| POST         | `/api/parametres/email-change`                                          | Changer d'email (mot de passe et TOTP ; confirmation envoyée)  |
 | GET          | `/api/parametres/confirmer-email`                                       | Confirmation du nouvel email                                   |
 | GET, POST    | `/api/invitations`                                                      | État et liste de ses invitations, inviter une personne         |
 | POST         | `/api/invitations/{id}/renvoyer`                                        | Renvoyer une invitation en attente                             |

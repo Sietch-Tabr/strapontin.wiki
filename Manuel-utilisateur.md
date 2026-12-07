@@ -29,7 +29,7 @@ Jusqu'à 500 artistes et 200 salles.
 - Raccourcis : Mes artistes, Mes salles, 15 prochains jours, Indisponibles.
 - Filtres : catégorie, genre, mois ; tri par date ou par nouveauté ; recherche par nom d'artiste.
 - **Masquer** retire un concert, ou toutes les dates d'un artiste, après confirmation ; le raccourci « Masqués » permet de les réafficher.
-- Une soirée à plusieurs artistes apparaît sous l'artiste que vous suivez, avec la mention de la tête d'affiche.
+- Une soirée à plusieurs artistes apparaît sous l'artiste que tu suis, avec la mention de la tête d'affiche.
 
 **Badges.**
 

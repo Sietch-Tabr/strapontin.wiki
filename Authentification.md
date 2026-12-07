@@ -54,6 +54,7 @@ L'utilisateur saisit son email sur `/forgot-password` ; s'il correspond à un co
 | Changement de mot de passe      | 5 mots de passe actuels faux par 15 min            |
 | Désactivation de la double authentification | 5 codes faux par 15 min                            |
 | Changement d'adresse email      | 3 par heure et par compte, 2 par jour vers une même adresse |
+| Changement d'identifiant ou d'adresse email, suppression du compte | 5 échecs par 15 min sur le mot de passe actuel et, si la double authentification est active, sur son code (comptés ensemble) |
 
 Les adresses IPv6 comptent par préfixe /64. En production, `X-Forwarded-For` n'est accepté que du proxy inverse (Nginx Proxy Manager) et de la boucle locale : un poste du réseau local qui joint directement le port 8080 ne peut pas se faire passer pour une autre adresse. Les refus et le verrouillage d'un compte sont journalisés. L'accès au serveur par une adresse IP plutôt que par son nom de domaine est refusé (403), sauf en développement.
 

@@ -26,7 +26,7 @@ Le déroulé d'un changement, du ticket à la release. Les commandes de démarra
 
 1. Code, puis tests E2E créés ou mis à jour.
 2. Build Maven **avec tests** (jamais `-DskipTests`, Docker actif), déploiement sur le dev (`/deploy-dev`), tests.
-3. Commit sur un message de la forme `type: description courte en français` (`feat`, `fix`, `refactor`, `docs`, `test`, `style`, `perf`, `chore`).
+3. Commit sur un message de la forme `type: description courte en français` (`feat`, `fix`, `refactor`, `docs`, `test`, `style`, `perf`, `ci` pour un workflow GitHub Actions, `chore`).
 4. Documentation dans le même tour (voir plus bas).
 
 La CI ne tourne que sur `main`, jamais avant le merge (un job jamais lancé en local est la première cause de pipeline rouge après fusion) : rejouer en local toutes les commandes des jobs de `.github/workflows/ci.yml` qui le permettent (`front`, `analyse-statique`, `dependances`, `tests-java`, `secrets`).
