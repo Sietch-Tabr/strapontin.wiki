@@ -48,7 +48,7 @@ L'utilisateur saisit son email sur `/forgot-password` ; s'il correspond à un co
 | Action                          | Limite                                             |
 | ------------------------------- | -------------------------------------------------- |
 | Connexion                       | 15 tentatives par 15 min et par adresse            |
-| Connexion à un même compte      | 10 mots de passe faux par 15 min, quelle que soit l'adresse |
+| Connexion à un même compte      | 10 mots de passe faux par 15 min pour un même couple identifiant et adresse |
 | Demande de réinitialisation     | 15 tentatives par 15 min et par adresse, 3 par heure pour une même adresse email (au-delà, ignorée sans le montrer) |
 | Nouveau mot de passe            | 30 tentatives par heure                            |
 | Changement de mot de passe      | 5 mots de passe actuels faux par 15 min            |

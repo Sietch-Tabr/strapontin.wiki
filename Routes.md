@@ -107,6 +107,7 @@ Toute autre adresse sans extension renvoie l'application, qui affiche la bonne p
 | GET           | `/api/admin/concerts-a-confirmer`                                   | Concerts à confirmer                                                              |
 | POST          | `/api/admin/concerts-a-confirmer/{uuid}/confirmer`, `/annuler`      | Supprimer ou garder un concert                                                    |
 | GET, PATCH    | `/api/admin/salles`, `/api/admin/salles/{uuid}`                     | Référentiel des salles, nom affiché                                               |
+| PATCH         | `/api/admin/salles/{uuid}/plusieurs-scenes`                         | Déclarer une salle à plusieurs scènes                                             |
 | POST          | `/api/admin/salles/{uuid}/reinitialiser-enrichissement`             | Refaire l'enrichissement d'une salle                                              |
 | POST          | `/api/admin/salles/{uuid}/fusionner/{uuidCible}`                    | Fusionner deux salles                                                             |
 | GET           | `/api/admin/salles/{uuid}/libelles-sources`                         | Noms de lieu publiés pour une salle                                               |

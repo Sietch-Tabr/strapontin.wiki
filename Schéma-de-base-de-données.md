@@ -93,6 +93,7 @@ Les tables de PostgreSQL 19, regroupées par domaine, avec le rôle de leurs col
 | `couverture_departements`  | Concerts à venir relevés chaque nuit par département, depuis quand à zéro, absence reconnue par l'admin |
 | `push_differes`            | Push retenus pendant la plage silencieuse (22 h à 7 h), envoyés à 7 h                                  |
 | `notifications_version`    | Quelle version de l'application a déjà été notifiée à quel utilisateur                                |
+| `webhooks_resend_recus`    | Identifiants Svix des événements Resend déjà traités (V114), purgés après 7 jours : un rejeu n'est pas retraité |
 | `flyway_schema_history`    | Migrations appliquées                                                                                 |
 
 ## Index trigramme
