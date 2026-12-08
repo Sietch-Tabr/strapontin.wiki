@@ -27,12 +27,13 @@ Chaque push sur `main` déclenche `.github/workflows/ci.yml`, qui teste, analyse
 | `dependances`      | Inventaire des dépendances Java (CycloneDX) puis vulnérabilités connues (OSV), Java et npm, bloquante          | —                   |
 | `secrets`          | Détection de secrets (gitleaks) sur tout l'historique                                                          | —                   |
 | `origine-du-tag`   | Un tag `v*` dont le commit n'appartient pas à `main` fait échouer le job : ni JAR ni release (sans effet sur un push de `main`) | —                   |
-| `construction`     | Les quatre JAR (web, worker, mise-a-jour, exploitation-controle, avec l'application Vue du job `front`), archive d'exploitation, `tester-sauvegardes.sh` avec le JAR construit, attestation de provenance | tous les précédents |
-| `publication`      | Release GitHub (tag `vX.Y.Z` seulement) : JAR, archive d'exploitation, `SHA256SUMS` | `construction` |
+| `construction`     | Les quatre JAR (web, worker, mise-a-jour, exploitation-controle, avec l'application Vue du job `front`), archive d'exploitation, `tester-sauvegardes.sh` avec le JAR construit ; lecture seule, sans jeton OIDC | tous les précédents |
+| `attestation`      | Attestation de provenance des fichiers de l'artefact `jars` : job sans Maven, seul à signer (dépôt public seulement) | `construction` |
+| `publication`      | Release GitHub (tag `vX.Y.Z` seulement) : JAR, archive d'exploitation, `SHA256SUMS` | `construction`, `attestation` |
 
 Les trois jobs qui ne livrent rien (`tests-java`, `analyse-statique`, `dependances`) gardent les dépendances Maven en cache, pour ne pas retélécharger environ 140 Mo à chaque exécution ; `construction` et `publication` n'ont aucun cache, donc les JAR livrés et attestés viennent toujours de Maven Central. Seuls les push de `main` et de tags écrivent dans ce cache. Quand Maven Central refuse un téléchargement malgré les reprises de Maven (limite de débit, HTTP 429), `scripts/mvn-avec-reprise.sh` relance la commande entière, trois exécutions au plus ; une erreur de construction n'est jamais rejouée et les fichiers livrés restent identiques.
 
-Les actions sont épinglées par leur SHA de commit, les images d'outils par leur condensat, et le jeton de la CI est en lecture seule sauf dans `construction` (attestation). Les JAR et le build du front passent d'un job à l'autre par des artefacts conservés un jour.
+Les actions sont épinglées par leur SHA de commit, les images d'outils par leur condensat, et le jeton de la CI est en lecture seule sauf dans `attestation` (OIDC et attestation, sans Maven) et `publication` (release). Les JAR et le build du front passent d'un job à l'autre par des artefacts conservés un jour.
 
 **Livraison** : le skill `/deploiement-prod`, lancé par l'administrateur, vérifie que le commit a un run vert, télécharge les JAR de l'artefact, vérifie leur attestation (`gh attestation verify`, avec le commit et le workflow attendus), sauvegarde la base, livre les scripts puis les JAR et lance `update.sh`. La prod ne reçoit jamais un JAR construit sur un poste.
 
