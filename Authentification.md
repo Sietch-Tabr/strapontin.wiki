@@ -51,13 +51,13 @@ L'utilisateur saisit son email sur `/forgot-password` ; s'il correspond à un co
 | Connexion à un même compte      | 10 mots de passe faux par 15 min pour un même couple identifiant et adresse |
 | Demande de réinitialisation     | 15 tentatives par 15 min et par adresse, 3 par heure pour une même adresse email (au-delà, ignorée sans le montrer) |
 | Nouveau mot de passe            | 30 tentatives par heure                            |
-| Changement de mot de passe      | 5 mots de passe actuels faux par 15 min            |
+| Changement de mot de passe      | 5 mots de passe actuels faux par 15 min (budget commun, voir ci-dessous) |
 | Désactivation de la double authentification | 5 codes faux par 15 min                            |
 | Changement d'adresse email      | 3 par heure et par compte, 2 par jour vers une même adresse |
 | Activation de la double authentification | 5 mots de passe actuels faux par 15 min (comptés avec les lignes ci-dessous) |
 | Changement d'identifiant ou d'adresse email, suppression du compte | 5 échecs par 15 min sur le mot de passe actuel et, si la double authentification est active, sur son code (comptés ensemble) |
 
-La tentative est comptée avant la vérification du mot de passe ou du code : des requêtes simultanées ne passent pas toutes sous le plafond. Les adresses IPv6 comptent par préfixe /64, y compris pour le verrouillage d'un compte. En production, `X-Forwarded-For` n'est accepté que du proxy inverse (Nginx Proxy Manager) et de la boucle locale : un poste du réseau local qui joint directement le port 8080 ne peut pas se faire passer pour une autre adresse. Les refus et le verrouillage d'un compte sont journalisés. L'accès au serveur par une adresse IP plutôt que par son nom de domaine est refusé (403), sauf en développement.
+Le changement de mot de passe, l'activation de la double authentification, le changement d'identifiant ou d'adresse email, la suppression du compte et la mise à jour depuis l'administration partagent un seul budget de 5 mots de passe actuels faux par 15 minutes et par utilisateur : une session volée n'a pas un budget par action. La tentative est comptée avant la vérification du mot de passe ou du code : des requêtes simultanées ne passent pas toutes sous le plafond. Les adresses IPv6 comptent par préfixe /64, y compris pour le verrouillage d'un compte. En production, `X-Forwarded-For` n'est accepté que du proxy inverse (Nginx Proxy Manager) et de la boucle locale : un poste du réseau local qui joint directement le port 8080 ne peut pas se faire passer pour une autre adresse. Les refus et le verrouillage d'un compte sont journalisés. L'accès au serveur par une adresse IP plutôt que par son nom de domaine est refusé (403), sauf en développement.
 
 ## Double authentification
 
