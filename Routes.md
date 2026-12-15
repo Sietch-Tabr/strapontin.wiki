@@ -89,7 +89,7 @@ Toute autre adresse sans extension renvoie l'application, qui affiche la bonne p
 | POST         | `/api/aide/signalement`                                                 | Signaler un problème                                           |
 | GET          | `/api/changelog/nouveaute`                                              | Nouveautés non vues                                            |
 | POST         | `/api/changelog/marquer-vue`                                            | Nouveautés vues                                                |
-| POST         | `/api/client/erreur`                                                    | Remontée d'une erreur JavaScript (débit limité)                |
+| POST         | `/api/client/erreur`                                                    | Remontée d'une erreur JavaScript (débit limité, sans session : `warn` et plafond commun) |
 
 ## Administration (rôle admin)
 
