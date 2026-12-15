@@ -53,7 +53,7 @@ Tous les horaires sont réunis dans `core.HorairesJobs` (worker et tâches web, 
 
 - Jobs en mémoire (Quartz `RAMJobStore`), dix fils d'exécution virtuels, les jobs de récupération non concurrents d'eux-mêmes.
 - Chaque exécution met à jour `fetch_jobs` et `fetch_jobs_historique`.
-- Un lot en échec sur panne réseau est rejoué 15 minutes plus tard, deux fois au plus. Un sous-lot dont l'écriture échoue est repris fiche par fiche : seules les fiches fautives sont écartées, le bilan compte les fiches réellement écrites et le lot n'est pas rejoué à l'identique. Une chute du volume récupéré de plus de 30 % par rapport à la plus haute médiane glissante (cinq exécutions réussies consécutives) des 14 derniers jours est signalée, ce qui la maintient tant que le niveau n'est pas rétabli ; les exécutions à volume nul sont exclues. Un échec répété plus de trois cycles de suite est qualifié de chronique.
+- Un lot en échec sur panne réseau est rejoué 15 minutes plus tard, deux fois au plus. Un sous-lot dont l'écriture échoue est repris fiche par fiche : seules les fiches fautives sont écartées, le bilan compte les fiches réellement écrites et le lot n'est pas rejoué à l'identique. Une chute du volume récupéré de plus de 30 % par rapport à la médiane des exécutions réussies des 14 derniers jours (cinq au moins) est signalée ; un cycle exceptionnel haut ne relève pas cette référence et une baisse reste signalée tant que le niveau d'avant fait plus de la moitié de la période ; les exécutions à volume nul sont exclues. Un échec répété plus de trois cycles de suite est qualifié de chronique.
 - Ticketmaster est cadencé par une réservation en base partagée entre web et worker, sous le quota du jour.
 
 **Nuit (`reconciliation:nocturne`)**
