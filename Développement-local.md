@@ -9,6 +9,13 @@ Construire, tester et déployer sur l'environnement de développement. L'infrast
 - Application : `http://192.168.20.78:8080`. Actuator : ports 9090 (web) et 9091 (worker). Le worker n'écoute qu'en local.
 - Journaux : `journalctl -fu strapontin-web`, `journalctl -fu strapontin-worker` sur le LXC.
 
+## Installer un nouveau poste
+
+- Cloner le dépôt et, à côté, le wiki : `git clone https://github.com/Sietch-Tabr/strapontin.wiki.git strapontin-wiki` (`scripts/verifier-doc.sh` le cherche en `../strapontin-wiki`, ou dans `$DEPOT_WIKI`). Le wiki GitHub se sert depuis `master` : publier par `git push origin main:master` si le remote s'appelle `origin`, puis comparer `git ls-remote <remote> refs/heads/master` à `git rev-parse HEAD`.
+- Outils : ceux de la section Environnement, plus `gh` connecté au dépôt, `npm ci` dans `front/` et `e2e/` puis `npx playwright install`, et l'accès SSH au réseau local des conteneurs (tunnel `ssh -L 15432:127.0.0.1:5432 root@192.168.20.78` pour les tests d'intégration sur la base du dev).
+- Fichiers locaux, jamais versionnés : `.claude/scripts/acces.local.sh` (à créer depuis `acces.exemple.sh`, accès aux conteneurs prod et dev), `CLAUDE.local.md` (préférences du poste), `.claude/settings.local.json` (permissions).
+- Mémoire de Claude Code : elle n'est pas dans le dépôt. L'état d'un jalon vit dans les tickets, la Roadmap et la pull request ; l'historique du suivi de fiabilité est dans `.claude/skills/suivi-fiabilite/HISTORIQUE.md`, et le skill recrée son fichier d'état au premier check.
+
 ## Variables d'environnement
 
 `/etc/opt/strapontin/strapontin.env` (root, `chmod 600`), généré par `provision.sh`, commun au web et au worker, lu par systemd :
@@ -52,7 +59,7 @@ Un seul jeu de migrations Flyway, dans `java/web/src/main/resources/db/migration
 | Java (7 modules, Docker)       | `mvn -f java/pom.xml clean test -pl core,sources,web,worker,exploitation-commun,mise-a-jour,exploitation-controle -am`                                                                                 |
 | Fonctions pures du front       | `cd front && npm run test:unit`                                                                                                                                                                        |
 | Analyse statique Java          | `mvn -f java/pom.xml -pl core,sources,web,worker,exploitation-commun,mise-a-jour,exploitation-controle -am compile checkstyle:check pmd:check pmd:cpd-check spotless:check spotbugs:check -DskipTests` |
-| Vulnérabilités des dépendances | `bash scripts/analyse-dependances.sh local` (Docker, même analyse que la CI)                                                                                                                                                   |
+| Vulnérabilités des dépendances | `bash scripts/analyse-dependances.sh local` (Docker, même analyse que la CI)                                                                                                                           |
 | Analyse statique front         | `cd front && npm run lint && npm run lint:css`                                                                                                                                                         |
 | Bout en bout (dev)             | `cd e2e && npx playwright test`                                                                                                                                                                        |
 | Analyse statique complète      | `bash scripts/analyse-statique.sh`                                                                                                                                                                     |
