@@ -35,6 +35,8 @@ Tant que l'invitation n'est pas utilisée, l'administration affiche « activatio
 
 L'utilisateur saisit son email sur `/forgot-password` ; s'il correspond à un compte, un lien valable une heure lui est envoyé. La réponse est identique dans tous les cas, pour ne pas révéler quels emails ont un compte ; l'envoi du message se fait hors de la requête (fil virtuel), pour que la durée de la réponse ne trahisse pas non plus l'existence du compte. Un échec d'envoi est journalisé sans citer l'adresse.
 
+Un utilisateur qui a oublié son identifiant le demande sur `/forgot-username` (lien « Identifiant oublié ? » de la page de connexion) : l'identifiant est envoyé à l'adresse du compte, avec la même réponse pour toute adresse et le même envoi hors de la requête. L'envoi est limité à 3 demandes par heure pour une adresse et à 30 par heure pour l'ensemble, afin de ménager le quota Resend ; un dépassement est consigné sans citer l'adresse.
+
 ## Connexion et sessions
 
 - Sessions enregistrées en base (Spring Session JDBC) : elles survivent aux redémarrages.

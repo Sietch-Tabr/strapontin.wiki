@@ -9,6 +9,7 @@ Les pages de l'application et les points d'entrée de l'API, tels que déclarés
 | `/login`           | Connexion                                              |
 | `/auth/totp`       | Code de double authentification                        |
 | `/forgot-password` | Demande de réinitialisation du mot de passe            |
+| `/forgot-username` | Demande d'envoi de l'identifiant oublié                |
 | `/reset-password`  | Nouveau mot de passe, ou activation d'un compte invité |
 | `/setup`           | Création du premier administrateur (instance vide)     |
 | `/`                | Accueil : prochains concerts des artistes suivis       |
@@ -30,6 +31,7 @@ Toute autre adresse sans extension renvoie l'application, qui affiche la bonne p
 | ------- | ---------------------------------- | ------------------------------------------------------------------------------------- |
 | POST    | `/api/auth/login`                  | Connexion                                                                             |
 | POST    | `/api/auth/forgot-password`        | Envoi d'un lien de réinitialisation                                                   |
+| POST    | `/api/auth/forgot-username`        | Envoi de l'identifiant à l'adresse du compte                                          |
 | GET     | `/api/auth/type-token`             | Nature d'un lien reçu (réinitialisation ou invitation)                                |
 | POST    | `/api/auth/reset-password`         | Nouveau mot de passe depuis un lien                                                   |
 | GET     | `/api/setup`, POST `/api/setup`    | État et création du premier administrateur                                            |
