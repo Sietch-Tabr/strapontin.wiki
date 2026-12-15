@@ -13,7 +13,7 @@ Liste à jour : `gh issue list --milestone 3.2.5 --state all`.
 - #1664 : `derive-volume`, un cycle exceptionnel haut relève la référence pendant 14 jours et déclenche l'alerte à chaque cycle (fait).
 - #1666 : un produit Eventim qui nomme l'artiste suivi après un autre artiste est écarté (fait).
 - #1667 : les ligatures `œ` et `æ` effacent une lettre des clés normalisées (fait, migration V116 et contrôle d'invariants).
-- #1668 : des salles du Luxembourg sont publiées par Eventim (fait, migration V117 et signalement des salles sans département).
+- #1668 : des salles du Luxembourg sont publiées par Eventim (fait, filtre à la lecture, purge existante pour les fiches déjà en base et signalement des salles sans département).
 - #1669 : récupération d'un identifiant oublié par email (fait, `/forgot-username`).
 - #1670 : les erreurs client des pages sans session ne sont pas consignées (fait, `POST /api/client/erreur` ouverte sous plafond commun).
 
