@@ -8,6 +8,8 @@ Les tables de PostgreSQL 19, regroupées par domaine, avec le rôle de leurs col
 - Une migration appliquée ne se modifie jamais.
 - Toute clé étrangère est indexée ; un test le vérifie à chaque build.
 - Règles complètes : `.claude/rules/sql-migrations.md`.
+- V116 recalcule les clés normalisées (`evenements.artiste_norm`, `evenement_artistes.artiste_norm`, `artistes.nom_norm`) qui avaient perdu la lettre d'une ligature `œ` ou `æ`, seulement quand la clé actuelle est celle de l'ancienne règle ; les collisions sont laissées au rapprochement habituel.
+- V117 supprime les fiches à venir des salles sans département dont la fiche n'a pas non plus de département, sauf celles qu'un utilisateur suit (artiste, salle, concert proposé).
 
 ## Concerts
 

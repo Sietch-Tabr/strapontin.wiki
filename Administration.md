@@ -26,6 +26,7 @@ Tout ce qui attend une décision :
   - _Aligner sur Wikidata_ pose sur la salle la position de son élément Wikidata (anomalie « Position de source éloignée de Wikidata », qui indique l'élément, les deux positions et l'écart de chaque lieu de billetterie : la position d'un lieu est réécrite par sa billetterie à chaque cycle, c'est donc la salle qui se corrige) ;
   - les adresses et les éléments Wikidata des détails s'ouvrent dans un nouvel onglet ;
   - _Voir la fiche_ ouvre la salle ou l'artiste dans le Référentiel.
+  - Signalements d'intégrité ajoutés en 3.2.5 : « Nom amputé d'une lettre » (une clé normalisée à venir a perdu une lettre latine du nom brut) et « Salle sans département » (une salle sans département ne peut être rapprochée ni par position ni par filtre).
 - **Concerts à confirmer** : concerts que les billetteries ne publient plus depuis longtemps. Les garder (_Annuler (garder)_) remet leur compteur à zéro et les déclare maintenus : ils ne sont plus jamais proposés à la suppression ; les supprimer est définitif. Une colonne _Situation_ indique ce que les billetteries en savent : _Même produit à une autre date_ (le produit Eventim est vivant sur une autre fiche de la salle, l'ancienne fiche est un doublon à supprimer), _Annoncé par une autre billetterie_ (vue depuis moins de sept jours, à garder) ou _Introuvable partout_ (à vérifier sur le site de la salle avant de supprimer).
 
 ### Référentiel

@@ -8,10 +8,14 @@ Ce qui est prévu. L'historique des versions n'est pas recopié ici : il est aff
 
 Liste à jour : `gh issue list --milestone 3.2.5 --state all`.
 
-- #1561 : retirer le support des anciennes archives `.tar.gz` de restauration, pas avant le 11/12/2026.
-- #1623 : Le Kilowatt (Vitry-sur-Seine) n'a aucune fiche, sa billetterie est Placeminute et aucune source ne la lit.
-- #1664 : `derive-volume`, un cycle exceptionnel haut relève la référence pendant 14 jours et déclenche l'alerte à chaque cycle.
-- #1666 : un produit Eventim qui nomme l'artiste suivi après un autre artiste est écarté (Drag Race France, Zazie, Grand Corps Malade, MC Solaar).
+- #1561 : retirer le support des anciennes archives `.tar.gz` de restauration (fait, sauvegardes `.sql.gz` seules).
+- #1623 : Le Kilowatt (Vitry-sur-Seine) n'a aucune fiche, sa billetterie est Placeminute (fait, page de la salle lue par `SiteKilowatt`).
+- #1664 : `derive-volume`, un cycle exceptionnel haut relève la référence pendant 14 jours et déclenche l'alerte à chaque cycle (fait).
+- #1666 : un produit Eventim qui nomme l'artiste suivi après un autre artiste est écarté (fait).
+- #1667 : les ligatures `œ` et `æ` effacent une lettre des clés normalisées (fait, migration V116 et contrôle d'invariants).
+- #1668 : des salles du Luxembourg sont publiées par Eventim (fait, migration V117 et signalement des salles sans département).
+- #1669 : récupération d'un identifiant oublié par email (fait, `/forgot-username`).
+- #1670 : les erreurs client des pages sans session ne sont pas consignées (fait, `POST /api/client/erreur` ouverte sous plafond commun).
 
 ## Abandonné
 
