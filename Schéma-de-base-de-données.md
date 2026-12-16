@@ -7,6 +7,7 @@ Les tables de PostgreSQL 19, regroupées par domaine, avec le rôle de leurs col
 - Flyway, un seul jeu de migrations : `java/web/src/main/resources/db/migration/` (`V{N}__description.sql`), appliqué au démarrage du web et par les tests du worker.
 - Une migration appliquée ne se modifie jamais.
 - Toute clé étrangère est indexée ; un test le vérifie à chaque build.
+- V117 fait de même pour le `ı` (i sans point, « Atlı » donnait « atl »), qui devient `i` ; une clé d'une autre origine ou en collision est laissée telle quelle.
 - Règles complètes : `.claude/rules/sql-migrations.md`.
 - V116 recalcule les clés normalisées (`evenements.artiste_norm`, `evenement_artistes.artiste_norm`, `artistes.nom_norm`) qui avaient perdu la lettre d'une ligature `œ` ou `æ`, seulement quand la clé actuelle est celle de l'ancienne règle ; les collisions sont laissées au rapprochement habituel.
 

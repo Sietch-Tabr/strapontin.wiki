@@ -12,7 +12,7 @@ Liste à jour : `gh issue list --milestone 3.2.5 --state all`.
 - #1623 : Le Kilowatt (Vitry-sur-Seine) n'a aucune fiche, sa billetterie est Placeminute (fait, page de la salle lue par `SiteKilowatt`).
 - #1664 : `derive-volume`, un cycle exceptionnel haut relève la référence pendant 14 jours et déclenche l'alerte à chaque cycle (fait).
 - #1666 : un produit Eventim qui nomme l'artiste suivi après un autre artiste est écarté (fait).
-- #1667 : les ligatures `œ` et `æ` effacent une lettre des clés normalisées (fait, migration V116 et contrôle d'invariants).
+- #1667 : les ligatures `œ` et `æ` effacent une lettre des clés normalisées (fait, migrations V116 et V117 pour le `ı`, et contrôle d'invariants).
 - #1668 : des salles du Luxembourg sont publiées par Eventim (fait, filtre à la lecture, purge existante pour les fiches déjà en base et signalement des salles sans département).
 - #1654 : une série dont la fiche Ticketmaster n'est plus revue restait en double avec la fiche Eventim d'un autre titre (fait, décompte des salles à plusieurs scènes sans les fiches périmées).
 - #1669 : récupération d'un identifiant oublié par email (fait, `/forgot-username`).
