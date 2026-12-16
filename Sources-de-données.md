@@ -35,6 +35,8 @@ API `public-api.eventim.com/websearch/search/api/exploration`, `webId=web__event
 
 **Par artiste** : `/v1/attractions?search_term=` puis `/v1/products?attraction_ids=`. L'attraction retenue est celle dont le nom normalisé est identique au nom suivi. À défaut, une attraction qui contient ce nom n'est acceptée que si le reste est un autre nom connu de l'artiste (libellé ou alias Wikidata), par exemple « -M- Matthieu Chedid » pour « -M- » : un simple préfixe a déjà rattaché des concerts d'un autre groupe.
 
+**Produit absent de l'API** : l'API garde les produits complets (`inStock` faux, statut `Available`) et annulés (`Cancelled`) ; un produit qui manque a été retiré du catalogue (annulation, report sous un nouvel identifiant). La fiche gagne des absences et n'est proposée à la suppression qu'à 50, jamais supprimée d'office. Pour le vérifier, la page `/event/<identifiant>/` de Fnac Spectacles (même plateforme) répond 404 pour un produit retiré ; les pages d'eventim.fr sont derrière un défi anti-robot.
+
 **Par lieu et par villes** : Eventim n'expose aucun identifiant de salle, et `query` est ignoré pour un département. Ce qui filtre réellement :
 
 | Paramètre     | Comportement constaté                                                                                  |
