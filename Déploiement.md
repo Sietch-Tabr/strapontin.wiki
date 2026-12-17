@@ -27,7 +27,7 @@ Chaque push sur `main` déclenche `.github/workflows/ci.yml`, qui teste, analyse
 | `dependances`      | Inventaire des dépendances Java (CycloneDX) puis vulnérabilités connues (OSV), Java et npm, bloquante          | —                   |
 | `secrets`          | Détection de secrets (gitleaks) sur tout l'historique                                                          | —                   |
 | `origine-du-tag`   | Un tag `v*` dont le commit n'appartient pas à `main` fait échouer le job : ni JAR ni release (sans effet sur un push de `main`) | —                   |
-| `construction`     | Les quatre JAR (web, worker, mise-a-jour, exploitation-controle, avec l'application Vue du job `front`), archive d'exploitation, `tester-sauvegardes.sh` avec le JAR construit ; lecture seule, sans jeton OIDC | tous les précédents |
+| `construction`     | Les quatre JAR (web, worker, mise-a-jour, exploitation-controle, avec l'application Vue du job `front`), archive d'exploitation (reproductible octet pour octet : entrées triées, dates et propriétaires fixés, empaquetage Python, contrôlé par `tester-exploitation.sh`), `tester-sauvegardes.sh` avec le JAR construit ; lecture seule, sans jeton OIDC | tous les précédents |
 | `attestation`      | Attestation de provenance des fichiers de l'artefact `jars` : job sans Maven, seul à signer (dépôt public seulement) | `construction` |
 | `publication`      | Release GitHub (tag `vX.Y.Z` seulement) : JAR, archive d'exploitation, `SHA256SUMS` | `construction`, `attestation` |
 
