@@ -4,10 +4,7 @@ Ce qui est prévu. L'historique des versions n'est pas recopié ici : il est aff
 
 ## À venir
 
-### 3.2.6
-
-- [#1672](https://github.com/Sietch-Tabr/strapontin/issues/1672) : archive d'exploitation de la release non reproductible (les dates de construction diffèrent d'un run à l'autre).
-- [#1673](https://github.com/Sietch-Tabr/strapontin/issues/1673) : Placeminute lu comme une billetterie générale et non comme une seule salle (Le Kilowatt est aujourd'hui la seule salle lue).
+Aucun ticket planifié. Jalon ouvert : 3.2.7. Liste des jalons à venir : `gh api -X GET repos/{owner}/{repo}/milestones -f state=open`.
 
 ## Abandonné
 
