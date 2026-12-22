@@ -48,7 +48,7 @@ Automatique (préférence de l'appareil), clair ou sombre. La classe `sombre` es
 
 ## Bannières
 
-- **Bannière d'information**, publiée depuis l'administration : bandeau en haut de page, vérifié chaque minute. Information et avertissement se ferment seuls ; une erreur reste jusqu'à fermeture.
+- **Bannière d'information**, publiée depuis l'administration : bandeau en haut de page, vérifié chaque minute. Information et avertissement se ferment seuls, le décompte étant suspendu au survol et au focus clavier ; une erreur reste jusqu'à fermeture.
 - **Communication d'incident** : bandeau persistant sur toutes les pages, y compris la connexion, masquable par chaque utilisateur.
 
 ## Application installable
