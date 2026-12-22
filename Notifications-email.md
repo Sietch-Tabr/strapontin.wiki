@@ -61,6 +61,9 @@ Le compte Resend gratuit autorise 100 emails par jour et 3 000 par mois.
 
 - Le worker bloque les récapitulatifs une fois le quota atteint, et l'écrit en erreur dans les journaux.
 - Le web alerte à 80 % du quota, après avoir recalé son compteur sur l'usage réel déclaré par Resend (un envoi hors de l'application resterait sinon invisible).
+- Un e-mail bloqué n'est jamais annoncé comme envoyé : mot de passe oublié, identifiant oublié, invitation d'un utilisateur et signalements répondent « momentanément indisponible » (la même réponse pour toute adresse) ; un changement d'adresse n'est pas enregistré ; à la création d'un compte ou à la réinitialisation par un administrateur, le lien lui est affiché.
+- Une relance avant suppression d'un compte (inactivité, invitation jamais activée) qui ne part pas laisse le compte en place et écrit une erreur dans les journaux, donc un e-mail à l'administrateur.
+- Un concert signalé annulé puis remis en vente est signalé à nouveau.
 - Une communication d'incident par email est refusée d'emblée si le quota restant ne couvre pas tous les comptes.
 - Le compteur est partagé entre web et worker (`app_config`).
 
