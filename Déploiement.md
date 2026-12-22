@@ -17,7 +17,7 @@ La CI ne reçoit aucun secret de déploiement et n'atteint ni les LXC ni l'hyper
 
 ## Intégration continue et mise en production
 
-Chaque push sur `main` déclenche `.github/workflows/ci.yml`, qui teste, analyse et construit, mais ne déploie rien. Une seule exécution à la fois ; une exécution en attente est remplacée par la plus récente. Aucune exécution n'a lieu avant le merge.
+Chaque push sur `main` déclenche `.github/workflows/ci.yml`, qui teste, analyse et construit, mais ne déploie rien. Une seule exécution à la fois ; une exécution en attente est remplacée par la plus récente. La même CI tourne aussi sur chaque PR vers `main`, sans attestation ni release.
 
 | Job                | Contenu                                                                                                        | Après               |
 | ------------------ | -------------------------------------------------------------------------------------------------------------- | ------------------- |
