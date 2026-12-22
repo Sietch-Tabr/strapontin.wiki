@@ -78,3 +78,8 @@ Réinitialiser le mot de passe (lien envoyé) ou la double authentification, fer
 ## Nouveau mot de passe exigé après un incident
 
 Une communication d'incident peut exiger un nouveau mot de passe de tous les comptes. Toutes les sessions sont alors fermées, sauf celle de l'administrateur qui publie ; à la connexion, un mot de passe correct est refusé (403, code `reinitialisation_requise`) tant que l'utilisateur n'en a pas défini un nouveau par « Mot de passe oublié ». Seul ce lien reçu par email lève l'exigence : un changement depuis les paramètres ne suffit pas, l'ancien mot de passe ayant pu fuiter.
+
+## Comptes
+
+- Changer d’identifiant déconnecte les autres appareils.
+- « Mot de passe oublié » sur un compte invité pas encore activé envoie une nouvelle invitation, qui remplace l’ancienne.

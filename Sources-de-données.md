@@ -205,3 +205,7 @@ Chaque fusion conserve toutes les observations et tous les lieux des deux salles
 La position d'une salle sans position Wikidata est recalée chaque nuit sur la médiane de ses lieux.
 
 Tout signalement se referme seul à la vérification suivante quand sa condition a disparu, quel que soit le contrôle qui l'a posé ; un test échoue si un contrôle publie un signalement sans prévoir sa fermeture.
+
+## Séance annulée par une seule billetterie
+
+Un concert ne passe à « Annulé » que si aucune autre source ne le vend encore (statut vu depuis moins de 8 jours). Une fiche annulée revient en vente dans ce cas. Le désaccord reste signalé dans l’onglet « À traiter ».
