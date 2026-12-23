@@ -20,7 +20,7 @@ Comptes, connexion, sessions et double authentification : comment un utilisateur
 
 1. L'administrateur saisit l'email du futur utilisateur.
 2. Un compte provisoire est créé, et un lien « Créer mon compte » valable 7 jours lui est envoyé (affiché dans l'administration si l'envoi d'email n'est pas configuré).
-3. Le lien ouvre `/reset-password`, qui reconnaît une invitation : l'invité choisit son identifiant et son mot de passe.
+3. Le lien ouvre `/reset-password`, qui reconnaît une invitation : l'invité choisit son identifiant et son mot de passe (72 octets au plus en UTF-8, limite de bcrypt : une lettre accentuée en compte deux).
 4. Le compte est activé et l'invité est connecté directement.
 
 **Invitation par un utilisateur.** Depuis `/parametres`, un utilisateur invite une personne par son adresse email ; l'email part aussitôt et **aucun compte n'existe tant que le lien n'est pas activé** (l'invitation vit dans `invitations_utilisateurs`). Le lien ouvre le même `/reset-password` ; à l'activation, le compte est créé avec le rôle utilisateur et garde la trace de son parrain (`users.parrain_id`, visible dans l'administration). Supprimer ou désactiver le parrain n'a aucun effet sur les comptes qu'il a fait entrer.

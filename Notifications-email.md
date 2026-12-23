@@ -11,7 +11,7 @@ Les emails que l'application envoie, à qui et quand, et les garde-fous qui prot
 | Invitation (« Créer mon compte »)      | Un administrateur crée le compte ; lien valable 7 jours                                 |
 | Réinitialisation du mot de passe       | « Mot de passe oublié » ou administrateur ; lien valable 1 heure                        |
 | Confirmation de nouvel email           | Changement d'email dans les paramètres                                                  |
-| Nouveaux concerts                      | Après un cycle, chaque jour à 12h ou le dimanche à 12h                                  |
+| Nouveaux concerts                      | Après un cycle, chaque jour à 12h ou le dimanche à 12h ; un concert trouvé par le plateau nomme l'artiste suivi « (avec X) », par email comme en push                                  |
 | Connexion depuis un nouvel appareil    | Première connexion depuis un appareil inconnu                                           |
 | Échecs de connexion répétés            | Plusieurs échecs de connexion sur son compte                                            |
 | Compte verrouillé                      | Verrouillage par un administrateur                                                      |

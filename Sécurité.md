@@ -46,6 +46,8 @@ La dernière activité est mise à jour par le web, au plus une fois par jour et
 
 **Accès direct au serveur.** Une requête adressée à une adresse IP plutôt qu'au nom de domaine est refusée (403), ce qui empêche de contourner le reverse proxy. L'adresse du client est celle transmise par le proxy (`X-Forwarded-For`).
 
+**Endpoints `/api/interne/` du web.** Protégés par un secret partagé ; après 10 secrets faux en 15 minutes depuis une même adresse, ils répondent 429.
+
 **API interne du worker.** Elle n'écoute que sur 127.0.0.1 et exige un jeton dérivé par HMAC de `APP_CONFIG_SECRET` : une requête que le serveur web émettrait lui-même vers cette adresse (URL fournie par un utilisateur, par exemple) serait refusée.
 
 **Adresses appelées par le serveur.** Les abonnements push sont limités aux services de push des navigateurs (voir [[Notifications-push]]). Les paramètres des requêtes vers les billetteries sont encodés : un nom d'artiste contenant `&`, `#` ou `+` reste une seule valeur.
