@@ -79,8 +79,11 @@ Sous WebKit (Safari), chaque liste déroulante produit dans la console une viola
 | Clés Ticketmaster, Resend, VAPID, webhook                                       | `app_config`, chiffré AES-256-GCM                        |
 | `APP_CONFIG_SECRET` (clé de ce chiffrement)                                     | `/etc/opt/strapontin/strapontin.env` (root, `chmod 600`) |
 | Mot de passe PostgreSQL                                                         | `strapontin.env`                                         |
+| Mot de passe du rôle des migrations (`SPRING_FLYWAY_PASSWORD`)                  | `strapontin.env`                                         |
 | `BACKUP_INTERNAL_SECRET`, `INTEGRITY_INTERNAL_SECRET`, `UPDATE_INTERNAL_SECRET` | `strapontin.env`                                         |
 | Clé SSH de déploiement                                                          | Poste de l'administrateur, aucun secret dans la CI       |
+
+L'application se connecte avec un rôle qui ne peut que lire et écrire les données ; la base et son schéma appartiennent à `strapontin_migration`, utilisé par les seules migrations (`scripts/separer-roles.sh`, appliqué à l'installation et à chaque déploiement).
 
 Le serveur refuse de démarrer sans `APP_CONFIG_SECRET`. Le changer sans la procédure de rotation rendrait illisibles toutes les clés de configuration et tous les secrets de double authentification.
 
