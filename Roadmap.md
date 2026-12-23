@@ -7,6 +7,7 @@ Ce qui est prévu. L'historique des versions n'est pas recopié ici : il est aff
 ### 3.2.8
 
 - [#1683](https://github.com/Sietch-Tabr/strapontin/issues/1683) : conteneurs utilisables en IPv6 sur un réseau en double pile.
+- [#1684](https://github.com/Sietch-Tabr/strapontin/issues/1684) : un concert annulé ne revient plus en vente quand Ticketmaster cesse de le renvoyer.
 
 Liste des jalons à venir : `gh api -X GET repos/{owner}/{repo}/milestones -f state=open`.
 
