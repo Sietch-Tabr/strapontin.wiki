@@ -83,7 +83,9 @@ Sous WebKit (Safari), chaque liste déroulante produit dans la console une viola
 | `BACKUP_INTERNAL_SECRET`, `INTEGRITY_INTERNAL_SECRET`, `UPDATE_INTERNAL_SECRET` | `strapontin.env`                                         |
 | Clé SSH de déploiement                                                          | Poste de l'administrateur, aucun secret dans la CI       |
 
-L'application se connecte avec un rôle qui ne peut que lire et écrire les données ; la base et son schéma appartiennent à `strapontin_migration`, utilisé par les seules migrations (`scripts/separer-roles.sh`, appliqué à l'installation et à chaque déploiement).
+L'application se connecte avec un rôle qui ne peut que lire et écrire les données ; la base et son schéma appartiennent à `strapontin_migration`, utilisé par les seules migrations (`scripts/separer-roles.sh`, appliqué à l'installation et à chaque déploiement). Lors d'un déploiement, la séparation est appliquée après la validation de la nouvelle version ; un échec est signalé et reprend au déploiement suivant. Cette séparation protège d'une injection SQL, pas d'une exécution de code sur le serveur (le web et le worker lisent le même fichier d'environnement).
+
+Modifier `PUBLIC_BASE_URL`, `RESEND_API_KEY` ou `RESEND_WEBHOOK_SECRET` depuis `/admin` demande le mot de passe de l'administrateur, et son code TOTP s'il est actif.
 
 Le serveur refuse de démarrer sans `APP_CONFIG_SECRET`. Le changer sans la procédure de rotation rendrait illisibles toutes les clés de configuration et tous les secrets de double authentification.
 
