@@ -4,7 +4,7 @@ Ce qui est prévu. L'historique des versions n'est pas recopié ici : il est aff
 
 ## À venir
 
-Aucun ticket planifié. Jalon ouvert : 3.2.7. Liste des jalons à venir : `gh api -X GET repos/{owner}/{repo}/milestones -f state=open`.
+Aucun ticket planifié, aucun jalon ouvert. Liste des jalons à venir : `gh api -X GET repos/{owner}/{repo}/milestones -f state=open`.
 
 ## Abandonné
 
