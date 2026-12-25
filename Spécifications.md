@@ -26,7 +26,9 @@ Strapontin réunit les concerts et spectacles publiés en France par Ticketmaste
 
 **Rafraîchissement.** Artistes et salles suivis : 11 cycles par jour, toutes les deux heures de 5h à 23h, plus un à 1h. Départements de la page Découverte : une fois par nuit, à 3h. Un artiste ou une salle ajouté est récupéré immédiatement.
 
-**Concerts disparus.** Un concert absent des billetteries pendant 5 cycles consécutifs est noté absent ; au-delà de 50, il est proposé à l'administrateur pour suppression, jamais supprimé d'office.
+**Concerts disparus.** Un concert absent des billetteries pendant 5 cycles consécutifs est noté absent ; au-delà de 50, il est proposé à l'administrateur pour suppression, jamais supprimé d'office. Une salle que les billetteries ne renvoient plus du tout (au moins trois concerts à venir, tous absents) est signalée, et ses concerts ne sont pas proposés à la suppression.
+
+**Annulation.** Un concert annulé le reste tant qu'aucune vente n'a été observée après l'annulation.
 
 **Concerts passés.** Supprimés 7 jours après leur date.
 
@@ -41,3 +43,5 @@ Strapontin réunit les concerts et spectacles publiés en France par Ticketmaste
 | Artistes suivis  | 500    |
 | Salles suivies   | 200    |
 | Abonnements push | 10     |
+| Ajouts d'artistes, ajouts de salles | 100 par heure chacun |
+| Imports de préférences | 30 par heure |

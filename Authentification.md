@@ -23,7 +23,7 @@ Comptes, connexion, sessions et double authentification : comment un utilisateur
 3. Le lien ouvre `/reset-password`, qui reconnaît une invitation : l'invité choisit son identifiant et son mot de passe (72 octets au plus en UTF-8, limite de bcrypt : une lettre accentuée en compte deux).
 4. Le compte est activé et l'invité est connecté directement.
 
-**Invitation par un utilisateur.** Depuis `/parametres`, un utilisateur invite une personne par son adresse email ; l'email part aussitôt et **aucun compte n'existe tant que le lien n'est pas activé** (l'invitation vit dans `invitations_utilisateurs`). Le lien ouvre le même `/reset-password` ; à l'activation, le compte est créé avec le rôle utilisateur et garde la trace de son parrain (`users.parrain_id`, visible dans l'administration). Supprimer ou désactiver le parrain n'a aucun effet sur les comptes qu'il a fait entrer.
+**Invitation par un utilisateur.** Depuis `/parametres`, un utilisateur invite une personne par son adresse email ; l'email part aussitôt et **aucun compte n'existe tant que le lien n'est pas activé** (l'invitation vit dans `invitations_utilisateurs`). Le lien ouvre le même `/reset-password` ; à l'activation, le compte est créé avec le rôle utilisateur et garde la trace de son parrain (`users.parrain_id`, visible dans l'administration). Supprimer ou verrouiller le parrain n'a aucun effet sur les comptes qu'il a déjà fait entrer ; une invitation en attente d'un parrain verrouillé ne peut pas être activée.
 
 - **Plafond** : 2 invitations en attente au plus par utilisateur (réglable par un administrateur, de 0, invitation coupée, à 50, par utilisateur ou par défaut). Une invitation activée, expirée (7 jours) ou annulée libère le créneau ; le nombre total d'invitations activées n'est pas plafonné. Deux demandes simultanées ne peuvent pas dépasser le plafond (verrou sur la ligne du parrain).
 - **Cadence** : 5 envois par heure et par utilisateur, 30 par jour au total (premier envoi et renvois), comptés dans `envois_invitations` : annuler une invitation ne remet pas la cadence à zéro. Valeurs réglables sans redéploiement (`INVITATIONS_ENVOIS_PAR_HEURE`, `INVITATIONS_ENVOIS_PAR_JOUR`, `INVITATIONS_PLAFOND_DEFAUT` dans `app_config`). Un dépassement répond 429 et est consigné dans `logs_admin` (identifiant du parrain, aucune adresse).
@@ -73,7 +73,7 @@ Facultative, pour tout utilisateur, activée depuis Paramètres → Compte.
 
 ## Ce qu'un administrateur peut faire
 
-Réinitialiser le mot de passe (lien envoyé) ou la double authentification, fermer toutes les sessions d'un utilisateur, verrouiller son compte (connexion refusée, sessions fermées) puis le déverrouiller, le promouvoir administrateur, ou le rétrograder avec un préavis de 7 jours. Le dernier administrateur ne peut pas être rétrogradé.
+Réinitialiser le mot de passe (lien envoyé) ou la double authentification, fermer toutes les sessions d'un utilisateur, verrouiller son compte (connexion refusée, sessions fermées) puis le déverrouiller, le promouvoir administrateur, ou le rétrograder avec un préavis de 7 jours. Le dernier administrateur ne peut être ni rétrogradé, ni verrouillé, ni supprimé.
 
 ## Nouveau mot de passe exigé après un incident
 
@@ -81,5 +81,5 @@ Une communication d'incident peut exiger un nouveau mot de passe de tous les com
 
 ## Comptes
 
-- Changer d’identifiant déconnecte les autres appareils.
+- Changer d’identifiant, ou confirmer une nouvelle adresse email, déconnecte les autres appareils ; l'appareil en cours reste connecté, à jour. Le lien de confirmation ouvert sans session renvoie à la page de connexion.
 - « Mot de passe oublié » sur un compte invité pas encore activé envoie une nouvelle invitation, qui remplace l’ancienne.

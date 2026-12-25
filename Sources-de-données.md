@@ -117,7 +117,7 @@ Chaque lot de 500 concerts traverse, dans cet ordre :
 
 **Statut** : jamais effacé par une source qui ne le connaît pas, et jamais ramené en arrière depuis un report ou une annulation.
 
-**Disparition** : un concert absent d'une récupération qui couvrait sa date gagne une absence ; à 5, il est noté « à vérifier » ; à 50, il est proposé à l'administrateur pour suppression. Aucune absence n'est comptée sur un périmètre injoignable (panne réseau) ni sur une réponse incomplète (quota refusé, erreur HTTP) : les concerts reçus sont gardés, la recherche par département ne couvre que les dates reçues. Une salle que les billetteries ne renvoient plus du tout (au moins trois fiches à venir, toutes absentes au moins cinq fois) est signalée dans « À traiter » au lieu de voir ses concerts proposés à la suppression.
+**Disparition** : un concert absent d'une récupération qui couvrait sa date gagne une absence ; à 5, il est noté « à vérifier » ; à 50, il est proposé à l'administrateur pour suppression. Aucune absence n'est comptée sur un périmètre injoignable (panne réseau) ni sur une réponse incomplète (quota refusé, erreur HTTP) : les concerts reçus sont gardés, la recherche par département ne couvre que les dates reçues. Une récupération hors cycle (ajout d'un artiste) ne compte aucune absence. Une salle que les billetteries ne renvoient plus du tout (au moins trois fiches à venir, toutes absentes au moins cinq fois) est signalée dans « À traiter » au lieu de voir ses concerts proposés à la suppression.
 
 ## Trouver la salle d'un concert
 

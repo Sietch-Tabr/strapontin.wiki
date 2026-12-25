@@ -21,7 +21,7 @@ Un même rôle a partout le même aspect ; `front/src/charte.test.js` le vérifi
 
 ## Thème
 
-Automatique (préférence de l'appareil), clair ou sombre. La classe `sombre` est posée sur `<html>`. Le choix est enregistré dans un cookie (un an, pas de flash au chargement) et dans le compte (`user_config.theme`), pour suivre l'utilisateur d'un appareil à l'autre.
+Automatique (préférence de l'appareil), clair ou sombre. La classe `sombre` est posée sur `<html>`. Le choix est enregistré dans un cookie (un an, pas de flash au chargement) et dans le compte (`user_config.theme`), pour suivre l'utilisateur d'un appareil à l'autre : à la connexion, le thème du compte l'emporte sur celui de l'appareil.
 
 ## Navigation
 
@@ -70,4 +70,5 @@ Objectif WCAG 2.1 niveau AA.
 - Navigation : page courante signalée (`aria-current`), cibles tactiles de 44 px au moins.
 - Messages d'erreur annoncés immédiatement (`role="alert"`), confirmations poliment (`role="status"`).
 - Contrastes de 4,5:1 au moins ; focus visible sur tous les champs.
+- Animations supprimées quand le système demande moins de mouvement (`prefers-reduced-motion`).
 - Contrôle automatique : `eslint-plugin-vuejs-accessibility`, plus un test des gabarits (tableaux et dialogues).

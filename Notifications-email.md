@@ -45,7 +45,7 @@ Sans clé Resend configurée, aucun email n'est envoyé : les liens d'invitation
 
 ## Récapitulatif des nouveaux concerts
 
-Si un seul des deux canaux (email ou push) échoue, lui seul est retenté au cycle suivant ; un canal coupé depuis n'est plus repris.
+Si un seul des deux canaux (email ou push) échoue, lui seul est retenté au cycle suivant ; un canal coupé depuis n'est plus repris. Un concert suivi à la fois par l'artiste et par la salle part sur chaque canal coché pour l'un des deux.
 
 Par utilisateur, selon ses préférences : à chaque cycle (« dès qu'un concert est annoncé »), une fois par jour à 12h, une fois par semaine le dimanche à 12h, ou jamais ; séparément pour les artistes et les salles suivis, et séparément de la notification push. Il liste les concerts pas encore notifiés, signale prévente, report et annulation, puis les marque comme notifiés.
 

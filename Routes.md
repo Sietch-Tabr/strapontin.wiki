@@ -76,7 +76,7 @@ Toute autre adresse sans extension renvoie l'application, qui affiche la bonne p
 | DELETE       | `/api/user/appareils/{appareilId}`                                      | Déconnecter un appareil                                        |
 | GET          | `/api/parametres/stats`                                                 | Nombre d'artistes et de salles suivis                          |
 | POST         | `/api/parametres/email-change`                                          | Changer d'email (mot de passe et TOTP ; confirmation envoyée)  |
-| GET          | `/api/parametres/confirmer-email`                                       | Confirmation du nouvel email                                   |
+| GET          | `/api/parametres/confirmer-email`                                       | Confirmation du nouvel email (sans session : page de connexion) |
 | GET, POST    | `/api/invitations`                                                      | État et liste de ses invitations, inviter une personne         |
 | POST         | `/api/invitations/{id}/renvoyer`                                        | Renvoyer une invitation en attente                             |
 | DELETE       | `/api/invitations/{id}`                                                 | Annuler une invitation en attente                              |

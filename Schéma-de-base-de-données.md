@@ -84,7 +84,7 @@ Les tables de PostgreSQL 19, regroupées par domaine, avec le rôle de leurs col
 
 **`push_abonnements`** : `endpoint`, `p256dh`, `auth`, `appareil` (nommé d'après le navigateur), `echecs_consecutifs` (révocation après 5 échecs sur 5 jours, 404/410 aussitôt), `premier_echec_le` (début de la série), `dernier_echec_le`, `dernier_echec_statut` et `dernier_envoi_reussi_le`.
 
-**`spring_session`**, **`spring_session_attributes`** : sessions (Spring Session). **`session_appareils`** : identifiant d'appareil exposé au navigateur à la place de l'identifiant de session, `user_agent` et `mode_affichage` (`PWA`, `NAVIGATEUR` ou `INCONNU`). **`appareils_connus`** (V121) : appareils déjà vus pour un compte (`user_id`, `user_agent` borné à 512 caractères, `mode_affichage`, `vu_le`), référence de l'alerte « connexion depuis un nouvel appareil ».
+**`spring_session`**, **`spring_session_attributes`** : sessions (Spring Session). **`session_appareils`** : identifiant d'appareil exposé au navigateur à la place de l'identifiant de session, `user_agent` et `mode_affichage` (`PWA`, `NAVIGATEUR` ou `INCONNU`). **`appareils_connus`** (V121) : appareils déjà vus pour un compte (`user_id`, `user_agent` borné à 512 caractères, `mode_affichage`, `vu_le`), référence de l'alerte « connexion depuis un nouvel appareil » (les vingt vus le plus récemment sont gardés).
 
 ## Exploitation
 
@@ -93,7 +93,7 @@ Les tables de PostgreSQL 19, regroupées par domaine, avec le rôle de leurs col
 | `app_config`               | Configuration chiffrée (clés d'API, quotas, curseurs, bannière)                                       |
 | `logs_admin`               | Journal (niveau, source, message, métadonnées JSON) ; 30 jours                                        |
 | `fetch_jobs`               | Dernière exécution de chaque job                                                                      |
-| `fetch_jobs_historique`    | Exécutions des 7 derniers jours, `retry_cible` distinguant un retry ciblé d'un cycle complet          |
+| `fetch_jobs_historique`    | Exécutions des 14 derniers jours, `retry_cible` distinguant un retry ciblé d'un cycle complet          |
 | `signalements_matching`    | Anomalies détectées (type, entité, confiance, détails, `resolu_manuellement`) ; un seul signalement actif par type et entité |
 | `communications_incident`  | Communications d'incident publiées, nombre d'envois, mot de passe exigé                               |
 | `cadences_appels_externes` | Prochain appel autorisé par service externe (Ticketmaster, Nominatim), partagé entre web et worker    |

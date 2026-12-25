@@ -26,6 +26,7 @@ Tout ce qui attend une décision :
   - _Aligner sur Wikidata_ pose sur la salle la position de son élément Wikidata (anomalie « Position de source éloignée de Wikidata », qui indique l'élément, les deux positions et l'écart de chaque lieu de billetterie : la position d'un lieu est réécrite par sa billetterie à chaque cycle, c'est donc la salle qui se corrige) ;
   - les adresses et les éléments Wikidata des détails s'ouvrent dans un nouvel onglet ;
   - _Voir la fiche_ ouvre la salle ou l'artiste dans le Référentiel.
+  - « Salle dont plusieurs fiches ne sont plus renvoyées » : au moins trois fiches à venir absentes cinq fois. Quand toutes les fiches à venir de la salle sont dans ce cas, aucune n'est proposée à la suppression, la billetterie ayant sans doute changé.
   - Signalements d'intégrité ajoutés en 3.2.5 : « Nom amputé d'une lettre » (une clé normalisée à venir a perdu une lettre latine du nom brut) et « Salle sans département » (une salle sans département ne peut être rapprochée ni par position ni par filtre).
 - **Concerts à confirmer** : concerts que les billetteries ne publient plus depuis longtemps. Les garder (_Annuler (garder)_) remet leur compteur à zéro et les déclare maintenus : ils ne sont plus jamais proposés à la suppression ; les supprimer est définitif. Une colonne _Situation_ indique ce que les billetteries en savent : _Même produit à une autre date_ (le produit Eventim est vivant sur une autre fiche de la salle, l'ancienne fiche est un doublon à supprimer), _Annoncé par une autre billetterie_ (vue depuis moins de sept jours, à garder) ou _Introuvable partout_ (à vérifier sur le site de la salle avant de supprimer).
 
@@ -66,7 +67,7 @@ Régénérer les clés VAPID invalide tous les abonnements push : les utilisateu
 - Inviter un utilisateur par email (lien valable 7 jours, affiché à l'écran si l'envoi d'email n'est pas configuré).
 - Modifier le nom, l'email et le rôle. Promouvoir un administrateur est immédiat ; le rétrograder passe par une révocation différée de 7 jours, avec préavis par email et possibilité d'annuler.
 - Réinitialiser le mot de passe ou la double authentification, révoquer les sessions, verrouiller ou déverrouiller un compte, le supprimer.
-- Le dernier administrateur ne peut pas être rétrogradé.
+- Le dernier administrateur ne peut être ni rétrogradé, ni verrouillé, ni supprimé.
 - Invitations par les utilisateurs : la carte d'un compte indique qui l'a invité (`@parrain`) et permet de régler le nombre d'invitations en attente de ce compte (de 0, invitation coupée, à 50, ou retour à la valeur par défaut) ; le plafond par défaut se règle en tête de l'onglet. Chaque modification est consignée dans les logs. La cadence (5 envois par heure et par utilisateur, 30 par jour) se règle par `INVITATIONS_ENVOIS_PAR_HEURE` et `INVITATIONS_ENVOIS_PAR_JOUR` dans la configuration applicative.
 
 ### Mise à jour
@@ -79,6 +80,8 @@ Installe une nouvelle version de l'application sans passer par le serveur. L'ong
 - **Alertes** : un e-mail est envoyé à l'administrateur à chaque mise à jour terminée, réussie ou non ; une mise à jour réussie que vous n'avez pas demandée indique une session détournée.
 
 Détail technique et garanties (provenance vérifiée, sauvegarde préalable, retour arrière) : [[Sécurité]].
+
+Les actions qui effacent des données demandent une confirmation, « Annuler » présélectionné.
 
 ## Alertes envoyées aux administrateurs
 

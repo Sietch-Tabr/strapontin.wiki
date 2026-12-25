@@ -33,7 +33,7 @@ Les deux modules d'exploitation ne font pas partie de l'application : ils s'exé
 | ---------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | `purger:concerts` (et variantes)   | 0h                                   | Concerts passés, concerts à confirmer, hors de portée, hors périmètre                                                   |
 | `purger:salles`, `purger:artistes` | 0h05, 0h06                           | Salles et artistes orphelins (une salle qui a encore une sous-salle n'est jamais candidate)                              |
-| `purger:logs-admin`                | 0h15                                 | Journaux de plus de 30 jours, historique des jobs de plus de 7 jours                                                    |
+| `purger:logs-admin`                | 0h15                                 | Journaux de plus de 30 jours, historique des jobs de plus de 14 jours                                                    |
 | `gerer:comptes-inactifs`           | 0h20                                 | Relance et purge des comptes inactifs                                                                                   |
 | `gerer:invites-expires`            | 0h25                                 | Relance et purge des invitations                                                                                        |
 | `fetch:artistes:batch`             | 1h, puis toutes les 2 h de 5h à 23h  | Concerts des artistes suivis (Ticketmaster par lots de 20, Eventim)                                                     |
