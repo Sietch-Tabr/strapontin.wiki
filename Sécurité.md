@@ -32,6 +32,8 @@ La dernière activité est mise à jour par le web, au plus une fois par jour et
 1. Au 6e jour, l'invité reçoit une relance avec un nouveau lien valable 7 jours, dont la date limite figure dans l'email.
 2. Le compte invité n'est supprimé qu'une fois tous ses liens expirés.
 
+**Invitations envoyées par un utilisateur** : expirée ou annulée, l'invitation est effacée, adresse invitée comprise, au bout de 30 jours. Supprimer un compte efface aussi les invitations à son adresse.
+
 **Suppression d'un compte** (par l'utilisateur, un administrateur ou une purge) : effacement en cascade de ses sessions, mot de passe, liens en attente, artistes et salles suivis, préférences, correspondances et abonnements push. Les concerts, partagés par tous, restent.
 
 **Journaux** : `logs_admin` est purgé après 30 jours (`purger:logs-admin`, une seule durée pour tous les types d'entrée). Il contient, selon l'événement, l'identifiant et l'adresse IP de chaque connexion réussie ou échouée, des refus de limitation de débit, des défis et activations de la double authentification, des réauthentifications d'administrateur, et deux adresses e-mail en clair (compte créé par un administrateur, nouvelle adresse demandée par un utilisateur). Les autres adresses e-mail (envois, incidents Resend) n'y figurent que sous forme d'empreinte : SHA-256 tronqué à 64 bits, soit 16 caractères hexadécimaux. Ce n'est pas un pseudonyme : une adresse connue se retrouve par essai. Seuls les administrateurs lisent `logs_admin` (`/api/admin/**` exige le rôle `ADMIN`). La durée de 30 jours est une décision : elle laisse le temps d'enquêter sur une attaque ou un compte compromis ; la modifier suppose de revoir ce paragraphe.
@@ -52,7 +54,7 @@ La dernière activité est mise à jour par le web, au plus une fois par jour et
 
 **Adresses appelées par le serveur.** Les abonnements push sont limités aux services de push des navigateurs (voir [[Notifications-push]]). Les paramètres des requêtes vers les billetteries sont encodés : un nom d'artiste contenant `&`, `#` ou `+` reste une seule valeur.
 
-**Limites de débit.** Connexion (par adresse et par compte), réinitialisation de mot de passe, changement d'email, de mot de passe et du TOTP (voir [[Authentification]]), recherches d'artistes et de salles (15 par minute et par utilisateur, plafond global par service externe), signalement d'erreurs JavaScript (20 par heure et par utilisateur, message identique ignoré), récapitulatif des erreurs (8 par jour).
+**Limites de débit.** Connexion (par adresse et par compte), réinitialisation de mot de passe, changement d'email, de mot de passe et du TOTP (voir [[Authentification]]), recherches d'artistes et de salles (15 par minute et par utilisateur, plafond global par service externe), ajout de salles (100 par heure), import de préférences (30 par heure), signalement d'erreurs JavaScript (20 par heure et par utilisateur, message identique ignoré), récapitulatif des erreurs (8 par jour).
 
 **Validation des entrées.** Tout corps de requête passe par un objet validé (longueurs, formats) ; recherches bornées à 200 caractères ; requêtes SQL toujours paramétrées ; champs utilisateur échappés dans les emails ; identifiants Wikidata contrôlés (`Q` suivi de chiffres) avant tout appel.
 
@@ -163,4 +165,4 @@ L'application tourne dans un LXC privé, sur un VLAN isolé, derrière Nginx Pro
 
 ## Accès au serveur (3.2.1)
 
-Le LXC n'accepte plus de mot de passe SSH, bannit les adresses qui échouent (fail2ban) et filtre son trafic entrant (nftables, refus par défaut). Le détail et le contrôle quotidien sont dans la page Exploitation.
+Le LXC n'accepte plus de mot de passe SSH, bannit les adresses qui échouent (fail2ban) et filtre son trafic entrant (nftables, refus par défaut). Sur un réseau en double pile, les mêmes règles couvrent l'IPv6 (`RESEAU_IPV6`, `PROXY_INVERSE_IPV6`). Le détail et le contrôle quotidien sont dans la page Exploitation.

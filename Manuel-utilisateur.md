@@ -50,7 +50,7 @@ Les concerts complets, annulés ou reportés sans date sont masqués par défaut
 
 ## Paramètres
 
-**Préférences.** Départements (codes séparés par des virgules ; 2A et 2B pour la Corse), affichage des seuls concerts disponibles, thème (automatique, clair, sombre).
+**Préférences.** Départements (codes séparés par des virgules ; 2A et 2B pour la Corse), affichage des seuls concerts disponibles, thème (automatique, clair, sombre). Le thème enregistré sur ton compte s'applique à chaque appareil à la connexion. Les actions qui effacent des données demandent une confirmation, et un nom d'artiste sans lettre latine ni chiffre est refusé à l'ajout.
 
 Les départements limitent les concerts de tes artistes suivis ; ceux de tes salles suivies sont toujours affichés.
 
@@ -68,7 +68,7 @@ Les départements limitent les concerts de tes artistes suivis ; ceux de tes sal
 - Double authentification : à activer en scannant un QR code avec une application d'authentification, puis en confirmant avec ton mot de passe et le premier code affiché.
 - Appareils connectés et abonnements push : liste, et révocation un par un. Dix appareils au plus restent connectés ensemble, et une session se ferme au plus tard 90 jours après la connexion.
 
-**Invitations.** Tu peux inviter une personne par son adresse email : elle reçoit un lien valable 7 jours pour créer son compte, et aucun compte n'existe tant qu'elle ne l'a pas activé. Tu as au plus 2 invitations en attente (une invitation activée, expirée ou annulée libère sa place) ; le nombre restant s'affiche avant la saisie. Tu suis l'état de chaque invitation (en attente, activée, expirée, annulée), tu peux la renvoyer ou l'annuler. Les envois sont limités à 5 par heure ; annuler une invitation ne remet pas cette limite à zéro. Si l'adresse a déjà un compte, tu reçois la même réponse qu'un envoi réussi.
+**Invitations.** Tu peux inviter une personne par son adresse email : elle reçoit un lien valable 7 jours pour créer son compte, et aucun compte n'existe tant qu'elle ne l'a pas activé. Tu as au plus 2 invitations en attente (une invitation activée, expirée ou annulée libère sa place) ; le nombre restant s'affiche avant la saisie. Tu suis l'état de chaque invitation (en attente, activée, expirée, annulée), tu peux la renvoyer ou l'annuler. Les envois sont limités à 5 par heure ; annuler une invitation ne remet pas cette limite à zéro. Une invitation expirée ou annulée est effacée au bout de 30 jours. Si l'adresse a déjà un compte, tu reçois la même réponse qu'un envoi réussi.
 
 **Données.**
 

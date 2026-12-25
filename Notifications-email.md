@@ -45,6 +45,8 @@ Sans clé Resend configurée, aucun email n'est envoyé : les liens d'invitation
 
 ## Récapitulatif des nouveaux concerts
 
+Si un seul des deux canaux (email ou push) échoue, lui seul est retenté au cycle suivant ; un canal coupé depuis n'est plus repris.
+
 Par utilisateur, selon ses préférences : à chaque cycle (« dès qu'un concert est annoncé »), une fois par jour à 12h, une fois par semaine le dimanche à 12h, ou jamais ; séparément pour les artistes et les salles suivis, et séparément de la notification push. Il liste les concerts pas encore notifiés, signale prévente, report et annulation, puis les marque comme notifiés.
 
 Un seul message est envoyé par cycle et par utilisateur : les annulations d'abord (une annulation incertaine est annoncée « à confirmer »), puis les nouveaux concerts, puis, le cas échéant, le signalement du dernier appareil push retiré. Des titres de section (« Annulations », puis les annonces) n'apparaissent que si le message mêle les deux. Le sujet dit l'essentiel : « Artiste en concert à Salle, Ville » pour un concert, « Artiste et N autres concerts viennent d'être annoncés » pour plusieurs, « N annulations et M nouveaux concerts » quand les deux se mêlent, « Annulation d'un concert de vos artistes » (suivi de « : à confirmer » si toutes sont incertaines). Chaque message HTML a sa version texte brut.
